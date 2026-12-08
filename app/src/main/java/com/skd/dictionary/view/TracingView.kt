@@ -20,6 +20,7 @@ import kotlin.math.min
  * of [letter], and whatever the user draws on top with a finger or stylus.
  *
  * Ink only appears inside the writing box, which reaches 20dp beyond the letter.
+ * A pencil cursor shows where the line is being drawn.
  */
 class TracingView @JvmOverloads constructor(
     context: Context,
@@ -46,9 +47,15 @@ class TracingView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val areaMargin = resources.getDimension(R.dimen.writing_area_margin)
     private val topInset = resources.getDimension(R.dimen.board_top_inset)
+    private val pencilLength = resources.getDimension(R.dimen.pencil_length)
 
     private val strokes = Path()
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
+
+    /** Where the pencil tip is while touching; otherwise the pencil is parked. */
+    private var cursorX = 0f
+    private var cursorY = 0f
+    private var isCursorActive = false
 
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.letter_shadow)
@@ -77,6 +84,16 @@ class TracingView @JvmOverloads constructor(
         alpha = 110
     }
 
+    private val pencilFill = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private val pencilOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.text_primary)
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        strokeWidth = 1.2f * density
+    }
+
+    private val pencilPart = Path()
     private val guidePath = Path()
     private val dashedGuidePath = Path()
     private val writingArea = RectF()
@@ -151,6 +168,58 @@ class TracingView @JvmOverloads constructor(
         canvas.clipRect(writingArea)
         canvas.drawPath(strokes, penPaint)
         canvas.restore()
+
+        drawPencil(canvas)
+    }
+
+    private fun drawPencil(canvas: Canvas) {
+        val parkMargin = 12f * density
+        val tipX = if (isCursorActive) cursorX else width - pencilLength * 0.8f - parkMargin
+        val tipY = if (isCursorActive) cursorY else height - parkMargin
+        // A faded pencil means "outside the box, nothing is being written".
+        val outside = isCursorActive && !writingArea.contains(cursorX, cursorY)
+
+        val length = pencilLength
+        val half = length * 0.09f
+        val cone = length * 0.24f
+
+        canvas.save()
+        canvas.translate(tipX, tipY)
+        canvas.rotate(-45f) // The pencil leans up and to the right of its tip.
+        if (outside) {
+            canvas.saveLayerAlpha(-half, -length, length + half, length, 90)
+        }
+
+        // Sharpened wood, with the lead in the same colour as the ink.
+        drawPencilShape(canvas, R.color.pencil_wood, 0f, 0f, cone, -half, cone, half)
+        drawPencilShape(
+            canvas, R.color.primary_dark,
+            0f, 0f, cone * 0.4f, -half * 0.4f, cone * 0.4f, half * 0.4f
+        )
+        // Body, metal band and eraser.
+        drawPencilBlock(canvas, R.color.pencil_body, cone, length * 0.78f, half)
+        drawPencilBlock(canvas, R.color.pencil_band, length * 0.78f, length * 0.87f, half)
+        drawPencilBlock(canvas, R.color.pencil_eraser, length * 0.87f, length, half)
+
+        if (outside) canvas.restore()
+        canvas.restore()
+    }
+
+    private fun drawPencilBlock(canvas: Canvas, colorRes: Int, from: Float, to: Float, half: Float) {
+        drawPencilShape(canvas, colorRes, from, -half, to, -half, to, half, from, half)
+    }
+
+    /** Fills and outlines a polygon given as x, y pairs. */
+    private fun drawPencilShape(canvas: Canvas, colorRes: Int, vararg points: Float) {
+        pencilPart.reset()
+        pencilPart.moveTo(points[0], points[1])
+        for (i in 2 until points.size step 2) {
+            pencilPart.lineTo(points[i], points[i + 1])
+        }
+        pencilPart.close()
+        pencilFill.color = ContextCompat.getColor(context, colorRes)
+        canvas.drawPath(pencilPart, pencilFill)
+        canvas.drawPath(pencilPart, pencilOutline)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -172,6 +241,7 @@ class TracingView @JvmOverloads constructor(
                     strokes.lineTo(event.getHistoricalX(index, i), event.getHistoricalY(index, i))
                 }
                 strokes.lineTo(event.getX(index), event.getY(index))
+                moveCursor(event.getX(index), event.getY(index))
             }
 
             MotionEvent.ACTION_POINTER_UP -> {
@@ -204,6 +274,7 @@ class TracingView @JvmOverloads constructor(
         strokes.moveTo(x, y)
         // A zero-length stroke draws nothing; nudge it so a tap leaves a dot (i, j).
         strokes.lineTo(x + 0.1f, y)
+        moveCursor(x, y)
     }
 
     /** The lift-off event can be further along than the last move, so draw up to it. */
@@ -214,6 +285,13 @@ class TracingView @JvmOverloads constructor(
 
     private fun releasePointer() {
         activePointerId = MotionEvent.INVALID_POINTER_ID
+        isCursorActive = false
+    }
+
+    private fun moveCursor(x: Float, y: Float) {
+        cursorX = x
+        cursorY = y
+        isCursorActive = true
     }
 
     override fun performClick(): Boolean {
