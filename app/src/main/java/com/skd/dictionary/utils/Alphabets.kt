@@ -188,6 +188,29 @@ object Alphabets {
         topSample = "क"
     )
 
+    private val gujarati = Alphabet(
+        name = StringConstant.GUJARATI,
+        nativeName = "ગુજરાતી",
+        locales = indian(StringConstant.SHORT_GUJARATI),
+        groups = listOf(
+            vowels(
+                letters(
+                    """અ a, આ aa, ઇ i, ઈ ee, ઉ u, ઊ oo, ઋ ri, એ e, ઐ ai, ઓ o, ઔ au, અં an,
+                    અઃ ah"""
+                )
+            ),
+            consonants(
+                letters(
+                    """ક ka, ખ kha, ગ ga, ઘ gha, ચ cha, છ chha, જ ja, ઝ jha, ટ Ta, ઠ Tha,
+                    ડ Da, ઢ Dha, ણ Na, ત ta, થ tha, દ da, ધ dha, ન na, પ pa, ફ pha,
+                    બ ba, ભ bha, મ ma, ય ya, ર ra, લ la, વ va, શ sha, ષ Sha, સ sa,
+                    હ ha, ળ La, ક્ષ ksha, જ્ઞ gya"""
+                )
+            )
+        ),
+        topSample = "ક"
+    )
+
     /** In the order of the language list: English first, then as on the Translate tab. */
-    val all: List<Alphabet> = listOf(english, hindi, tamil, telugu, kannada, bengali, marathi)
+    val all: List<Alphabet> = listOf(english, hindi, tamil, telugu, kannada, bengali, marathi, gujarati)
 }
