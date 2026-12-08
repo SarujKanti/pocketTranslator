@@ -107,7 +107,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun selectLetter(index: Int) {
         val current = letters
         letterIndex = Math.floorMod(index, current.size)
-        tracingView?.letter = current[letterIndex].glyph.first()
+        tracingView?.alphabet = alphabet
+        tracingView?.letter = current[letterIndex].glyph
         letterAdapter.submit(current, letterIndex, alphabet.locales.first())
         rvLetters?.let { row -> row.post { revealAround(row, letterIndex) } }
         showMode()
