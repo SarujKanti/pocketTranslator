@@ -29,4 +29,8 @@
         <item name="android:textStyle">bold</item>
         <item name="strokeColor">@color/primary</item>
     </style>
+
+    <style name="Widget.Dictionary.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/primary</item>
+    </style>
 </resources>
