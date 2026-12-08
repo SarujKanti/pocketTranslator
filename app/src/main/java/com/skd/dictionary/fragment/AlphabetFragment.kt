@@ -138,6 +138,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     /** Sets up the parts of the screen that depend on the language. */
     private fun showAlphabet() {
+        rvLetters?.layoutDirection =
+            if (alphabet.isRightToLeft) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+
         // The switch (ABC/abc, Vowels/Consonants) is hidden for a single list of letters.
         val toggle = toggleGroup ?: return
         val groups = alphabet.groups
