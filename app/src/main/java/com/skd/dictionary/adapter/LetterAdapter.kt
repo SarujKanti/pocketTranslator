@@ -8,7 +8,16 @@ import com.skd.dictionary.R
 import com.skd.dictionary.utils.Letter
 import java.util.Locale
 
-/** Horizontal A–Z picker with one highlighted letter. */
+/** Puts a letter on a chip. [locale] picks the right shapes where languages share a script. */
+fun TextView.showLetter(letter: Letter, locale: Locale) {
+    textLocale = locale
+    text = letter.glyph
+    // Chandrabindu is drawn wholly above the line, so push it down to the chip's middle.
+    val drop = if (letter.glyph.endsWith('ঁ')) textSize.toInt() else 0
+    setPadding(paddingLeft, drop, paddingRight, 0)
+}
+
+/** Horizontal letter picker for phones, with one highlighted letter. */
 class LetterAdapter(
     private val onLetterClick: (Int) -> Unit
 ) : RecyclerView.Adapter<LetterAdapter.LetterViewHolder>() {
@@ -41,13 +50,7 @@ class LetterAdapter(
     }
 
     override fun onBindViewHolder(holder: LetterViewHolder, position: Int) {
-        holder.label.textLocale = locale
-        holder.label.text = letters[position].glyph
-        // Chandrabindu is drawn wholly above the line, so push it down to the chip's middle.
-        val drop = if (letters[position].glyph.endsWith('\u0981')) holder.label.textSize else 0f
-        holder.label.setPadding(
-            holder.label.paddingLeft, drop.toInt(), holder.label.paddingRight, 0
-        )
+        holder.label.showLetter(letters[position], locale)
         holder.label.isSelected = position == selected
         holder.label.setOnClickListener { onLetterClick(holder.bindingAdapterPosition) }
     }
