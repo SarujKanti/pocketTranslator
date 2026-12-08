@@ -28,6 +28,7 @@
     <string name="say_letter">Say the letter</string>
     <string name="writing_board">Writing board</string>
     <string name="speech_not_ready">Speech engine is not ready yet</string>
+    <string name="voice_missing">No %1$s voice on this device. You can add it in the text-to-speech settings.</string>
 
     <string name="translate">Translate</string>
     <string name="enter_english_text">Enter English text</string>

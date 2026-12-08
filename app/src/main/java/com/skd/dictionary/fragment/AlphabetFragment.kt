@@ -19,10 +19,9 @@ import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.TracingView
-import java.util.Locale
 
 /**
- * "Learn ABC" tab. The user picks a language and a letter, then either
+ * "Learn ABC" tab. The user picks a language and a letter, hears it, then either
  * traces over its shadow or writes it on a blank board.
  */
 class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
@@ -40,6 +39,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
+    private var hasVoice = false
 
     private val alphabet: Alphabet
         get() = Alphabets.all[languageIndex]
@@ -103,8 +103,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         tts = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                tts?.language = Locale.US
                 isTtsReady = true
+                applyVoice()
             }
         }
 
@@ -132,6 +132,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         languageIndex = index
         groupIndex = 0
         showAlphabet()
+        applyVoice()
         selectLetter(0)
         rvLetters?.scrollToPosition(0)
     }
@@ -201,9 +202,23 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         }
     }
 
+    private fun applyVoice() {
+        if (!isTtsReady) return
+        hasVoice = alphabet.locales.any {
+            (tts?.setLanguage(it) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
+        }
+    }
+
     private fun sayLetter() {
         if (!isTtsReady) {
             Toast.makeText(requireContext(), R.string.speech_not_ready, Toast.LENGTH_SHORT).show()
+            return
+        }
+        // Check again: the user may have installed the voice since the language was picked.
+        if (!hasVoice) applyVoice()
+        if (!hasVoice) {
+            val message = getString(R.string.voice_missing, alphabet.name)
+            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             return
         }
         tts?.speak(letters[letterIndex].spoken, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
@@ -214,6 +229,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tts?.shutdown()
         tts = null
         isTtsReady = false
+        hasVoice = false
         toggleGroup = null
         tracingView = null
         tvHint = null
