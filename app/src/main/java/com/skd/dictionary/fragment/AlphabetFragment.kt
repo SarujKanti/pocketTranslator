@@ -18,6 +18,7 @@ import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.Letter
+import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.TracingView
 
 /**
@@ -33,7 +34,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private var tracingView: TracingView? = null
     private var tvHint: TextView? = null
+    // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
+    private var letterGrid: LetterGridView? = null
     private var toggleGroup: MaterialButtonToggleGroup? = null
     private lateinit var letterAdapter: LetterAdapter
 
@@ -71,10 +74,16 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tvHint = view.findViewById(R.id.tvTracingHint)
 
         letterAdapter = LetterAdapter { selectLetter(it) }
-        rvLetters = view.findViewById<RecyclerView>(R.id.rvLetters).apply {
+        rvLetters = view.findViewById<RecyclerView?>(R.id.rvLetters)?.apply {
             layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
             adapter = letterAdapter
             itemAnimator = null
+        }
+        letterGrid = view.findViewById<LetterGridView?>(R.id.letterGrid)?.apply {
+            onLetterClick = { group, index ->
+                groupIndex = group
+                selectLetter(index)
+            }
         }
 
         view.findViewById<MaterialButtonToggleGroup>(R.id.toggleMode).apply {
@@ -87,7 +96,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        toggleGroup = view.findViewById<MaterialButtonToggleGroup>(R.id.toggleGroup).apply {
+        toggleGroup = view.findViewById<MaterialButtonToggleGroup?>(R.id.toggleGroup)?.apply {
             addOnButtonCheckedListener { _, checkedId, isChecked ->
                 val index = if (checkedId == R.id.btnGroupFirst) 0 else 1
                 if (isChecked && index != groupIndex) selectGroup(index)
@@ -96,8 +105,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         setupLanguagePicker(view.findViewById(R.id.spinnerAlphabet))
 
-        view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { selectLetter(letterIndex - 1) }
-        view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { selectLetter(letterIndex + 1) }
+        view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }
+        view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { step(1) }
         view.findViewById<View>(R.id.btnClearBoard).setOnClickListener { tracingView?.clear() }
         view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
 
@@ -139,8 +148,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     /** Sets up the parts of the screen that depend on the language. */
     private fun showAlphabet() {
-        rvLetters?.layoutDirection =
+        val direction =
             if (alphabet.isRightToLeft) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        rvLetters?.layoutDirection = direction
+        letterGrid?.layoutDirection = direction
 
         // The switch (ABC/abc, Vowels/Consonants) is hidden for a single list of letters.
         val toggle = toggleGroup ?: return
@@ -159,12 +170,27 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         selectLetter(if (alphabet.groupsMatch) letterIndex else 0)
     }
 
-    /** Selects a letter, wrapping around from the last to the first and back. */
+    /** Moves to the next or previous letter. */
+    private fun step(delta: Int) {
+        if (letterGrid == null) {
+            selectLetter(letterIndex + delta)
+            return
+        }
+        // With every letter on screen, Next runs on from the vowels into the consonants.
+        val sizes = alphabet.groups.map { it.letters.size }
+        var position = Math.floorMod(sizes.take(groupIndex).sum() + letterIndex + delta, sizes.sum())
+        groupIndex = 0
+        while (position >= sizes[groupIndex]) position -= sizes[groupIndex++]
+        selectLetter(position)
+    }
+
+    /** Selects a letter of the current group, wrapping around at either end. */
     private fun selectLetter(index: Int) {
         val current = letters
         letterIndex = Math.floorMod(index, current.size)
         tracingView?.alphabet = alphabet
         tracingView?.letter = current[letterIndex].glyph
+        letterGrid?.show(alphabet, groupIndex, letterIndex)
         letterAdapter.submit(current, letterIndex, alphabet.locales.first())
         rvLetters?.let { row -> row.post { revealAround(row, letterIndex) } }
         showMode()
@@ -234,6 +260,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView = null
         tvHint = null
         rvLetters = null
+        letterGrid = null
     }
 
     private companion object {
