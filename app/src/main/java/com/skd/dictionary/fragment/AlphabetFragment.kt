@@ -189,10 +189,15 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private fun showMode() {
         tracingView?.showShadow = isTracing
-        tvHint?.text = if (isTracing) {
-            getString(R.string.hint_trace)
-        } else {
-            getString(R.string.hint_write, letters[letterIndex].glyph)
+        val letter = letters[letterIndex]
+        // English letters are their own reading; other scripts also show how to say them.
+        val showReading = letter.reading != letter.glyph
+        tvHint?.text = when {
+            isTracing && showReading ->
+                getString(R.string.hint_trace_reading, letter.glyph, letter.reading)
+            isTracing -> getString(R.string.hint_trace)
+            showReading -> getString(R.string.hint_write_reading, letter.glyph, letter.reading)
+            else -> getString(R.string.hint_write, letter.glyph)
         }
     }
 

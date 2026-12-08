@@ -152,6 +152,7 @@
             android:gravity="center"
             android:paddingHorizontal="52dp"
             android:textColor="@color/text_secondary"
+            android:textDirection="ltr"
             android:textSize="@dimen/hint_text" />
 
         <ImageButton
