@@ -3,7 +3,9 @@ package com.skd.dictionary.fragment
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.View
+import android.widget.AdapterView
 import android.widget.Button
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -11,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.skd.dictionary.R
+import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
@@ -19,11 +22,12 @@ import com.skd.dictionary.view.TracingView
 import java.util.Locale
 
 /**
- * "Learn ABC" tab. The user picks a letter, then either traces over its shadow
- * or writes it on a blank board.
+ * "Learn ABC" tab. The user picks a language and a letter, then either
+ * traces over its shadow or writes it on a blank board.
  */
 class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
+    private var languageIndex = 0
     private var groupIndex = 0
     private var letterIndex = 0
     private var isTracing = true
@@ -38,7 +42,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var isTtsReady = false
 
     private val alphabet: Alphabet
-        get() = Alphabets.all.first()
+        get() = Alphabets.all[languageIndex]
 
     private val letters: List<Letter>
         get() = alphabet.groups[groupIndex].letters
@@ -46,6 +50,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.let {
+            languageIndex = it.getInt(KEY_LANGUAGE)
             groupIndex = it.getInt(KEY_GROUP)
             letterIndex = it.getInt(KEY_LETTER)
             isTracing = it.getBoolean(KEY_TRACING)
@@ -54,6 +59,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putInt(KEY_LANGUAGE, languageIndex)
         outState.putInt(KEY_GROUP, groupIndex)
         outState.putInt(KEY_LETTER, letterIndex)
         outState.putBoolean(KEY_TRACING, isTracing)
@@ -88,6 +94,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
+        setupLanguagePicker(view.findViewById(R.id.spinnerAlphabet))
+
         view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { selectLetter(letterIndex - 1) }
         view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { selectLetter(letterIndex + 1) }
         view.findViewById<View>(R.id.btnClearBoard).setOnClickListener { tracingView?.clear() }
@@ -102,6 +110,30 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         showAlphabet()
         selectLetter(letterIndex)
+    }
+
+    private fun setupLanguagePicker(spinner: Spinner) {
+        val items = Alphabets.all.map {
+            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName)
+        }
+        spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
+        spinner.setSelection(languageIndex, false)
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                if (position != languageIndex) selectLanguage(position)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) = Unit
+        }
+    }
+
+    /** Switches language and starts again from its first letter. */
+    private fun selectLanguage(index: Int) {
+        languageIndex = index
+        groupIndex = 0
+        showAlphabet()
+        selectLetter(0)
+        rvLetters?.scrollToPosition(0)
     }
 
     /** Sets up the parts of the screen that depend on the language. */
@@ -182,6 +214,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private companion object {
         const val LETTERS_AHEAD = 3
+        const val KEY_LANGUAGE = "language_index"
         const val KEY_GROUP = "group_index"
         const val KEY_LETTER = "letter_index"
         const val KEY_TRACING = "is_tracing"

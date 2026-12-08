@@ -9,6 +9,17 @@
     android:paddingVertical="10dp"
     android:theme="@style/ThemeOverlay.Dictionary.Light">
 
+    <!-- Language to practise -->
+    <Spinner
+        android:id="@+id/spinnerAlphabet"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_spinner"
+        android:contentDescription="@string/choose_language"
+        android:popupBackground="@drawable/bg_spinner_dropdown"
+        android:spinnerMode="dropdown" />
+
     <!-- Mode (trace / write) and letter group -->
     <LinearLayout
         android:layout_width="match_parent"
