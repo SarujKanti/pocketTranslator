@@ -43,6 +43,11 @@ class LetterAdapter(
     override fun onBindViewHolder(holder: LetterViewHolder, position: Int) {
         holder.label.textLocale = locale
         holder.label.text = letters[position].glyph
+        // Chandrabindu is drawn wholly above the line, so push it down to the chip's middle.
+        val drop = if (letters[position].glyph.endsWith('\u0981')) holder.label.textSize else 0f
+        holder.label.setPadding(
+            holder.label.paddingLeft, drop.toInt(), holder.label.paddingRight, 0
+        )
         holder.label.isSelected = position == selected
         holder.label.setOnClickListener { onLetterClick(holder.bindingAdapterPosition) }
     }

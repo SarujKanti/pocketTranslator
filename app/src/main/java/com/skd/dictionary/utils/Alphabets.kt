@@ -149,6 +149,34 @@ object Alphabets {
         topSample = "ಕ"
     )
 
+    private val bengali = Alphabet(
+        name = StringConstant.BENGALI,
+        nativeName = "বাংলা",
+        locales = indian(StringConstant.SHORT_BENGALI),
+        groups = listOf(
+            vowels(
+                letters(
+                    """অ o, আ aa, ই i, ঈ ee, উ u, ঊ oo, ঋ ri, এ e, ঐ oi, ও o, ঔ ou"""
+                )
+            ),
+            consonants(
+                letters(
+                    """ক ko, খ kho, গ go, ঘ gho, ঙ ngo, চ cho, ছ chho, জ jo, ঝ jho, ঞ nyo,
+                    ট To, ঠ Tho, ড Do, ঢ Dho, ণ No, ত to, থ tho, দ do, ধ dho, ন no,
+                    প po, ফ pho, ব bo, ভ bho, ম mo, য jo, র ro, ল lo, শ sho, ষ sho,
+                    স so, হ ho, ড় Ro, ঢ় Rho, য় yo, ৎ t"""
+                ) + listOf(
+                    // Marks that never stand alone sit on a non-breaking space,
+                    // which stops a dotted circle being drawn under them.
+                    Letter(" ং", "ng", "অনুস্বার"),
+                    Letter(" ঃ", "h", "বিসর্গ"),
+                    Letter(" ঁ", "n", "চন্দ্রবিন্দু")
+                )
+            )
+        ),
+        topSample = "ক"
+    )
+
     private val marathi = Alphabet(
         name = StringConstant.MARATHI,
         nativeName = "मराठी",
@@ -161,5 +189,5 @@ object Alphabets {
     )
 
     /** In the order of the language list: English first, then as on the Translate tab. */
-    val all: List<Alphabet> = listOf(english, hindi, tamil, telugu, kannada, marathi)
+    val all: List<Alphabet> = listOf(english, hindi, tamil, telugu, kannada, bengali, marathi)
 }
