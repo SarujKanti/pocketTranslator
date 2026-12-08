@@ -22,6 +22,7 @@ data class LetterGroup(@StringRes val label: Int, val letters: List<Letter>)
  * @param locales voices to try, best first
  * @param topSample a letter whose height gives the upper guide line
  * @param midSample a letter whose height gives the dashed middle line, if the script has one
+ * @param groupsMatch true when the groups hold the same letters in the same order (ABC and abc)
  */
 data class Alphabet(
     val name: String,
@@ -30,6 +31,7 @@ data class Alphabet(
     val groups: List<LetterGroup>,
     val topSample: String,
     val midSample: String? = null,
+    val groupsMatch: Boolean = false,
     val isRightToLeft: Boolean = false
 )
 
@@ -58,7 +60,8 @@ object Alphabets {
             LetterGroup(R.string.case_lower, ('a'..'z').map { Letter("$it", "$it", "${it.uppercaseChar()}") })
         ),
         topSample = "H",
-        midSample = "x"
+        midSample = "x",
+        groupsMatch = true
     )
 
     // Devanagari consonants shared by Hindi and Marathi, from ka to ha.

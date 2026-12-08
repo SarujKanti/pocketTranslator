@@ -3,6 +3,7 @@ package com.skd.dictionary.fragment
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.View
+import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -11,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LetterAdapter
+import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.TracingView
@@ -22,36 +24,38 @@ import java.util.Locale
  */
 class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
+    private var groupIndex = 0
     private var letterIndex = 0
-    private var isLowercase = false
     private var isTracing = true
 
     private var tracingView: TracingView? = null
     private var tvHint: TextView? = null
     private var rvLetters: RecyclerView? = null
+    private var toggleGroup: MaterialButtonToggleGroup? = null
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
 
-    private val alphabet = Alphabets.all.first()
+    private val alphabet: Alphabet
+        get() = Alphabets.all.first()
 
     private val letters: List<Letter>
-        get() = alphabet.groups[if (isLowercase) 1 else 0].letters
+        get() = alphabet.groups[groupIndex].letters
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.let {
+            groupIndex = it.getInt(KEY_GROUP)
             letterIndex = it.getInt(KEY_LETTER)
-            isLowercase = it.getBoolean(KEY_LOWERCASE)
             isTracing = it.getBoolean(KEY_TRACING)
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putInt(KEY_GROUP, groupIndex)
         outState.putInt(KEY_LETTER, letterIndex)
-        outState.putBoolean(KEY_LOWERCASE, isLowercase)
         outState.putBoolean(KEY_TRACING, isTracing)
     }
 
@@ -77,13 +81,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        view.findViewById<MaterialButtonToggleGroup>(R.id.toggleCase).apply {
-            check(if (isLowercase) R.id.btnLowercase else R.id.btnUppercase)
+        toggleGroup = view.findViewById<MaterialButtonToggleGroup>(R.id.toggleGroup).apply {
             addOnButtonCheckedListener { _, checkedId, isChecked ->
-                if (isChecked) {
-                    isLowercase = checkedId == R.id.btnLowercase
-                    selectLetter(letterIndex)
-                }
+                val index = if (checkedId == R.id.btnGroupFirst) 0 else 1
+                if (isChecked && index != groupIndex) selectGroup(index)
             }
         }
 
@@ -99,11 +100,30 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        showMode()
+        showAlphabet()
         selectLetter(letterIndex)
     }
 
-    /** Selects a letter, wrapping around from Z to A and back. */
+    /** Sets up the parts of the screen that depend on the language. */
+    private fun showAlphabet() {
+        // The switch (ABC/abc, Vowels/Consonants) is hidden for a single list of letters.
+        val toggle = toggleGroup ?: return
+        val groups = alphabet.groups
+        toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
+        if (groups.size > 1) {
+            toggle.findViewById<Button>(R.id.btnGroupFirst).setText(groups[0].label)
+            toggle.findViewById<Button>(R.id.btnGroupSecond).setText(groups[1].label)
+            toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+        }
+    }
+
+    private fun selectGroup(index: Int) {
+        groupIndex = index
+        // ABC to abc stays on the same letter; vowels to consonants starts at the beginning.
+        selectLetter(if (alphabet.groupsMatch) letterIndex else 0)
+    }
+
+    /** Selects a letter, wrapping around from the last to the first and back. */
     private fun selectLetter(index: Int) {
         val current = letters
         letterIndex = Math.floorMod(index, current.size)
@@ -154,6 +174,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tts?.shutdown()
         tts = null
         isTtsReady = false
+        toggleGroup = null
         tracingView = null
         tvHint = null
         rvLetters = null
@@ -161,8 +182,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private companion object {
         const val LETTERS_AHEAD = 3
+        const val KEY_GROUP = "group_index"
         const val KEY_LETTER = "letter_index"
-        const val KEY_LOWERCASE = "is_lowercase"
         const val KEY_TRACING = "is_tracing"
     }
 }
