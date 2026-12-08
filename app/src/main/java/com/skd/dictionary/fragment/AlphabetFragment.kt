@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LetterAdapter
+import com.skd.dictionary.utils.Alphabets
+import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.TracingView
 import java.util.Locale
 
@@ -32,8 +34,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
 
-    private val letters: List<Char>
-        get() = if (isLowercase) ('a'..'z').toList() else ('A'..'Z').toList()
+    private val alphabet = Alphabets.all.first()
+
+    private val letters: List<Letter>
+        get() = alphabet.groups[if (isLowercase) 1 else 0].letters
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,8 +107,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun selectLetter(index: Int) {
         val current = letters
         letterIndex = Math.floorMod(index, current.size)
-        tracingView?.letter = current[letterIndex]
-        letterAdapter.submit(current, letterIndex)
+        tracingView?.letter = current[letterIndex].glyph.first()
+        letterAdapter.submit(current, letterIndex, alphabet.locales.first())
         rvLetters?.let { row -> row.post { revealAround(row, letterIndex) } }
         showMode()
     }
@@ -132,7 +136,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tvHint?.text = if (isTracing) {
             getString(R.string.hint_trace)
         } else {
-            getString(R.string.hint_write, letters[letterIndex].toString())
+            getString(R.string.hint_write, letters[letterIndex].glyph)
         }
     }
 
@@ -141,8 +145,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             Toast.makeText(requireContext(), R.string.speech_not_ready, Toast.LENGTH_SHORT).show()
             return
         }
-        val letter = letters[letterIndex].uppercaseChar().toString()
-        tts?.speak(letter, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
+        tts?.speak(letters[letterIndex].spoken, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
     }
 
     override fun onDestroyView() {

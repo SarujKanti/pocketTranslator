@@ -5,20 +5,25 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.Letter
+import java.util.Locale
 
 /** Horizontal A–Z picker with one highlighted letter. */
 class LetterAdapter(
     private val onLetterClick: (Int) -> Unit
 ) : RecyclerView.Adapter<LetterAdapter.LetterViewHolder>() {
 
-    private var letters: List<Char> = emptyList()
+    private var letters: List<Letter> = emptyList()
+    private var locale: Locale = Locale.US
     private var selected = 0
 
-    fun submit(newLetters: List<Char>, selectedPosition: Int) {
+    /** @param newLocale picks the right letter shapes where languages share a script. */
+    fun submit(newLetters: List<Letter>, selectedPosition: Int, newLocale: Locale) {
         val previous = selected
         selected = selectedPosition
-        if (letters != newLetters) {
+        if (letters != newLetters || locale != newLocale) {
             letters = newLetters
+            locale = newLocale
             notifyDataSetChanged()
         } else {
             // Rebind only the two chips that changed, so the row keeps its scroll position.
@@ -36,7 +41,8 @@ class LetterAdapter(
     }
 
     override fun onBindViewHolder(holder: LetterViewHolder, position: Int) {
-        holder.label.text = letters[position].toString()
+        holder.label.textLocale = locale
+        holder.label.text = letters[position].glyph
         holder.label.isSelected = position == selected
         holder.label.setOnClickListener { onLetterClick(holder.bindingAdapterPosition) }
     }
