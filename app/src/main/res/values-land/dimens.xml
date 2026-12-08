@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Landscape shows the hint beside the board, so the letter can use the full height -->
+    <dimen name="board_top_inset">0dp</dimen>
+</resources>
