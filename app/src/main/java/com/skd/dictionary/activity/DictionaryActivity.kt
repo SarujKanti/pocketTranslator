@@ -24,6 +24,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
@@ -62,6 +63,7 @@ class DictionaryActivity : AppCompatActivity() {
         translatorHelper = TranslatorHelper()
         toolbar()
         initViews()
+        setupBottomTabs()
         dictionaryViewModel = ViewModelProvider(this)[DictionaryViewModel::class.java]
         observeDictionaryData()
         setupLanguageSpinner()
@@ -121,13 +123,27 @@ class DictionaryActivity : AppCompatActivity() {
             view.requestLayout()
             insets
         }
+    }
 
-        // Prevent scroll content from being hidden behind the navigation bar
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scrollContent)) { view, insets ->
-            val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            view.setPadding(0, 0, 0, navBar.bottom)
-            insets
+    private fun setupBottomTabs() {
+        findViewById<BottomNavigationView>(R.id.bottomNav).setOnItemSelectedListener { item ->
+            showTab(item.itemId)
+            true
         }
+    }
+
+    // Both tabs stay alive and are only hidden, so typed text and drawings survive a switch.
+    private fun showTab(tabId: Int) {
+        val learning = tabId == R.id.tabLearn
+        if (learning) hideKeyboard()
+        findViewById<View>(R.id.scrollContent).visibility = if (learning) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.learnContainer).visibility = if (learning) View.VISIBLE else View.GONE
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        // The nav bar restores its selection without notifying the listener.
+        showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
     }
 
     private fun observeDictionaryData() {

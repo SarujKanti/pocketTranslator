@@ -1,0 +1,164 @@
+package com.skd.dictionary.fragment
+
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.view.View
+import android.widget.TextView
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.skd.dictionary.R
+import com.skd.dictionary.adapter.LetterAdapter
+import com.skd.dictionary.view.TracingView
+import java.util.Locale
+
+/**
+ * "Learn ABC" tab. The user picks a letter, then either traces over its shadow
+ * or writes it on a blank board.
+ */
+class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
+
+    private var letterIndex = 0
+    private var isLowercase = false
+    private var isTracing = true
+
+    private var tracingView: TracingView? = null
+    private var tvHint: TextView? = null
+    private var rvLetters: RecyclerView? = null
+    private lateinit var letterAdapter: LetterAdapter
+
+    private var tts: TextToSpeech? = null
+    private var isTtsReady = false
+
+    private val letters: List<Char>
+        get() = if (isLowercase) ('a'..'z').toList() else ('A'..'Z').toList()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        savedInstanceState?.let {
+            letterIndex = it.getInt(KEY_LETTER)
+            isLowercase = it.getBoolean(KEY_LOWERCASE)
+            isTracing = it.getBoolean(KEY_TRACING)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_LETTER, letterIndex)
+        outState.putBoolean(KEY_LOWERCASE, isLowercase)
+        outState.putBoolean(KEY_TRACING, isTracing)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        tracingView = view.findViewById(R.id.tracingView)
+        tvHint = view.findViewById(R.id.tvTracingHint)
+
+        letterAdapter = LetterAdapter { selectLetter(it) }
+        rvLetters = view.findViewById<RecyclerView>(R.id.rvLetters).apply {
+            layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+            adapter = letterAdapter
+            itemAnimator = null
+        }
+
+        view.findViewById<MaterialButtonToggleGroup>(R.id.toggleMode).apply {
+            check(if (isTracing) R.id.btnModeTrace else R.id.btnModeWrite)
+            addOnButtonCheckedListener { _, checkedId, isChecked ->
+                if (isChecked) {
+                    isTracing = checkedId == R.id.btnModeTrace
+                    showMode()
+                }
+            }
+        }
+
+        view.findViewById<MaterialButtonToggleGroup>(R.id.toggleCase).apply {
+            check(if (isLowercase) R.id.btnLowercase else R.id.btnUppercase)
+            addOnButtonCheckedListener { _, checkedId, isChecked ->
+                if (isChecked) {
+                    isLowercase = checkedId == R.id.btnLowercase
+                    selectLetter(letterIndex)
+                }
+            }
+        }
+
+        view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { selectLetter(letterIndex - 1) }
+        view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { selectLetter(letterIndex + 1) }
+        view.findViewById<View>(R.id.btnClearBoard).setOnClickListener { tracingView?.clear() }
+        view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
+
+        tts = TextToSpeech(requireContext()) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                tts?.language = Locale.US
+                isTtsReady = true
+            }
+        }
+
+        showMode()
+        selectLetter(letterIndex)
+    }
+
+    /** Selects a letter, wrapping around from Z to A and back. */
+    private fun selectLetter(index: Int) {
+        val current = letters
+        letterIndex = Math.floorMod(index, current.size)
+        tracingView?.letter = current[letterIndex]
+        letterAdapter.submit(current, letterIndex)
+        rvLetters?.let { row -> row.post { revealAround(row, letterIndex) } }
+        showMode()
+    }
+
+    /**
+     * When the selected letter reaches either end of the visible row, scrolls on so the
+     * next (or previous) few letters come into view.
+     */
+    private fun revealAround(row: RecyclerView, index: Int) {
+        val layout = row.layoutManager as LinearLayoutManager
+        val first = layout.findFirstCompletelyVisibleItemPosition()
+        val last = layout.findLastCompletelyVisibleItemPosition()
+        val end = letterAdapter.itemCount - 1
+        when {
+            // Not laid out yet (tab still hidden): start a few letters before the selection.
+            first == RecyclerView.NO_POSITION ->
+                layout.scrollToPositionWithOffset((index - LETTERS_AHEAD).coerceAtLeast(0), 0)
+            index >= last -> row.smoothScrollToPosition((index + LETTERS_AHEAD).coerceAtMost(end))
+            index <= first -> row.smoothScrollToPosition((index - LETTERS_AHEAD).coerceAtLeast(0))
+        }
+    }
+
+    private fun showMode() {
+        tracingView?.showShadow = isTracing
+        tvHint?.text = if (isTracing) {
+            getString(R.string.hint_trace)
+        } else {
+            getString(R.string.hint_write, letters[letterIndex].toString())
+        }
+    }
+
+    private fun sayLetter() {
+        if (!isTtsReady) {
+            Toast.makeText(requireContext(), R.string.speech_not_ready, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val letter = letters[letterIndex].uppercaseChar().toString()
+        tts?.speak(letter, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        tts?.shutdown()
+        tts = null
+        isTtsReady = false
+        tracingView = null
+        tvHint = null
+        rvLetters = null
+    }
+
+    private companion object {
+        const val LETTERS_AHEAD = 3
+        const val KEY_LETTER = "letter_index"
+        const val KEY_LOWERCASE = "is_lowercase"
+        const val KEY_TRACING = "is_tracing"
+    }
+}

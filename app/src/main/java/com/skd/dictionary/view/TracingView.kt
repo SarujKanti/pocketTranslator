@@ -1,0 +1,317 @@
+package com.skd.dictionary.view
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.DashPathEffect
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.View
+import androidx.core.content.ContextCompat
+import com.skd.dictionary.R
+import kotlin.math.min
+
+/**
+ * Handwriting practice board: ruled guide lines, an optional faded "shadow"
+ * of [letter], and whatever the user draws on top with a finger or stylus.
+ *
+ * Ink only appears inside the writing box, which reaches 20dp beyond the letter.
+ * A pencil cursor shows where the line is being drawn.
+ */
+class TracingView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : View(context, attrs) {
+
+    /** The letter shown as a shadow. Changing it wipes the board. */
+    var letter: Char = 'A'
+        set(value) {
+            if (field != value) {
+                field = value
+                updateWritingArea()
+                clear()
+            }
+        }
+
+    /** When false the user writes from memory. Strokes are kept, so they can be compared. */
+    var showShadow: Boolean = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    private val density = resources.displayMetrics.density
+    private val areaMargin = resources.getDimension(R.dimen.writing_area_margin)
+    private val topInset = resources.getDimension(R.dimen.board_top_inset)
+    private val pencilLength = resources.getDimension(R.dimen.pencil_length)
+
+    private val strokes = Path()
+    private var activePointerId = MotionEvent.INVALID_POINTER_ID
+
+    /** Where the pencil tip is while touching or hovering; otherwise the pencil is parked. */
+    private var cursorX = 0f
+    private var cursorY = 0f
+    private var isCursorActive = false
+
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.letter_shadow)
+        typeface = Typeface.SANS_SERIF
+    }
+
+    private val penPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.primary_dark)
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+
+    private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.card_border)
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * density
+    }
+
+    private val dashedGuidePaint = Paint(guidePaint).apply {
+        pathEffect = DashPathEffect(floatArrayOf(6f * density, 6f * density), 0f)
+    }
+
+    private val areaPaint = Paint(dashedGuidePaint).apply {
+        color = ContextCompat.getColor(context, R.color.primary)
+        alpha = 110
+    }
+
+    private val pencilFill = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private val pencilOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.text_primary)
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        strokeWidth = 1.2f * density
+    }
+
+    private val pencilPart = Path()
+    private val guidePath = Path()
+    private val dashedGuidePath = Path()
+    private val writingArea = RectF()
+    /** Outline of the current letter; drawing and measuring it keeps the box exact. */
+    private val letterPath = Path()
+    private var baseline = 0f
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (w == 0 || h == 0) return
+
+        // Strokes are stored in pixels, so they no longer line up after a resize.
+        strokes.reset()
+
+        // Measure the font once at a reference size, then scale it to fit the board.
+        val reference = 100f
+        shadowPaint.textSize = reference
+        val capHeight = inkBounds("H").height()
+        val xHeight = inkBounds("x").height()
+        val ascender = -inkBounds("Hbdfhklij").top
+        val descender = inkBounds("gjpqy").bottom
+        val widest = shadowPaint.measureText("W")
+
+        // The tallest and widest letters must fit with the writing-box margin around them.
+        val usableHeight = h - topInset
+        val scale = min(
+            (usableHeight - 2.4f * areaMargin) / (ascender + descender),
+            (w - 2.4f * areaMargin) / widest
+        )
+        shadowPaint.textSize = reference * scale
+        penPaint.strokeWidth = shadowPaint.textSize * 0.055f
+
+        baseline = topInset + (usableHeight + (ascender - descender) * scale) / 2f
+
+        val side = w * 0.05f
+        guidePath.reset()
+        for (y in floatArrayOf(baseline - capHeight * scale, baseline)) {
+            guidePath.moveTo(side, y)
+            guidePath.lineTo(w - side, y)
+        }
+        dashedGuidePath.reset()
+        dashedGuidePath.moveTo(side, baseline - xHeight * scale)
+        dashedGuidePath.lineTo(w - side, baseline - xHeight * scale)
+
+        updateWritingArea()
+    }
+
+    private fun inkBounds(text: String): Rect =
+        Rect().also { shadowPaint.getTextBounds(text, 0, text.length, it) }
+
+    /** Centres the current letter and fits the writing box around its ink. */
+    private fun updateWritingArea() {
+        if (width == 0 || height == 0) return
+        shadowPaint.getTextPath(letter.toString(), 0, 1, 0f, 0f, letterPath)
+        letterPath.computeBounds(writingArea, true)
+        letterPath.offset(width / 2f - writingArea.centerX(), baseline)
+        letterPath.computeBounds(writingArea, true)
+        writingArea.inset(-areaMargin, -areaMargin)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        canvas.drawPath(guidePath, guidePaint)
+        canvas.drawPath(dashedGuidePath, dashedGuidePaint)
+        if (showShadow) {
+            canvas.drawPath(letterPath, shadowPaint)
+        }
+        canvas.drawRoundRect(writingArea, 12f * density, 12f * density, areaPaint)
+
+        // Clipping keeps ink inside the box even when the finger wanders out of it.
+        canvas.save()
+        canvas.clipRect(writingArea)
+        canvas.drawPath(strokes, penPaint)
+        canvas.restore()
+
+        drawPencil(canvas)
+    }
+
+    private fun drawPencil(canvas: Canvas) {
+        val parkMargin = 12f * density
+        val tipX = if (isCursorActive) cursorX else width - pencilLength * 0.8f - parkMargin
+        val tipY = if (isCursorActive) cursorY else height - parkMargin
+        // A faded pencil means "outside the box, nothing is being written".
+        val outside = isCursorActive && !writingArea.contains(cursorX, cursorY)
+
+        val length = pencilLength
+        val half = length * 0.09f
+        val cone = length * 0.24f
+
+        canvas.save()
+        canvas.translate(tipX, tipY)
+        canvas.rotate(-45f) // The pencil leans up and to the right of its tip.
+        if (outside) {
+            canvas.saveLayerAlpha(-half, -length, length + half, length, 90)
+        }
+
+        // Sharpened wood, with the lead in the same colour as the ink.
+        drawPencilShape(canvas, R.color.pencil_wood, 0f, 0f, cone, -half, cone, half)
+        drawPencilShape(
+            canvas, R.color.primary_dark,
+            0f, 0f, cone * 0.4f, -half * 0.4f, cone * 0.4f, half * 0.4f
+        )
+        // Body, metal band and eraser.
+        drawPencilBlock(canvas, R.color.pencil_body, cone, length * 0.78f, half)
+        drawPencilBlock(canvas, R.color.pencil_band, length * 0.78f, length * 0.87f, half)
+        drawPencilBlock(canvas, R.color.pencil_eraser, length * 0.87f, length, half)
+
+        if (outside) canvas.restore()
+        canvas.restore()
+    }
+
+    private fun drawPencilBlock(canvas: Canvas, colorRes: Int, from: Float, to: Float, half: Float) {
+        drawPencilShape(canvas, colorRes, from, -half, to, -half, to, half, from, half)
+    }
+
+    /** Fills and outlines a polygon given as x, y pairs. */
+    private fun drawPencilShape(canvas: Canvas, colorRes: Int, vararg points: Float) {
+        pencilPart.reset()
+        pencilPart.moveTo(points[0], points[1])
+        for (i in 2 until points.size step 2) {
+            pencilPart.lineTo(points[i], points[i + 1])
+        }
+        pencilPart.close()
+        pencilFill.color = ContextCompat.getColor(context, colorRes)
+        canvas.drawPath(pencilPart, pencilFill)
+        canvas.drawPath(pencilPart, pencilOutline)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+                activePointerId = MotionEvent.INVALID_POINTER_ID
+                startStroke(event, 0)
+            }
+
+            // A palm resting outside the box must not stop a finger or pen from writing.
+            MotionEvent.ACTION_POINTER_DOWN -> startStroke(event, event.actionIndex)
+
+            MotionEvent.ACTION_MOVE -> {
+                // Follow only the writing pointer so a second touch can't drag the line away.
+                val index = event.findPointerIndex(activePointerId)
+                if (index < 0) return true
+                for (i in 0 until event.historySize) {
+                    strokes.lineTo(event.getHistoricalX(index, i), event.getHistoricalY(index, i))
+                }
+                strokes.lineTo(event.getX(index), event.getY(index))
+                moveCursor(event.getX(index), event.getY(index))
+            }
+
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (event.getPointerId(event.actionIndex) == activePointerId) {
+                    finishStroke(event, event.actionIndex)
+                }
+            }
+
+            MotionEvent.ACTION_UP -> {
+                if (event.getPointerId(event.actionIndex) == activePointerId) {
+                    finishStroke(event, event.actionIndex)
+                }
+                performClick()
+            }
+
+            MotionEvent.ACTION_CANCEL -> releasePointer()
+        }
+        invalidate()
+        return true
+    }
+
+    /** Lets the pencil follow a hovering stylus or mouse before it touches down. */
+    override fun onHoverEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE ->
+                moveCursor(event.x, event.y)
+            MotionEvent.ACTION_HOVER_EXIT -> isCursorActive = false
+        }
+        invalidate()
+        return true
+    }
+
+    /** Starts writing with this pointer, but only if no other is writing and it is in the box. */
+    private fun startStroke(event: MotionEvent, index: Int) {
+        if (activePointerId != MotionEvent.INVALID_POINTER_ID) return
+        val x = event.getX(index)
+        val y = event.getY(index)
+        if (!writingArea.contains(x, y)) return
+
+        activePointerId = event.getPointerId(index)
+        strokes.moveTo(x, y)
+        // A zero-length stroke draws nothing; nudge it so a tap leaves a dot (i, j).
+        strokes.lineTo(x + 0.1f, y)
+        moveCursor(x, y)
+    }
+
+    /** The lift-off event can be further along than the last move, so draw up to it. */
+    private fun finishStroke(event: MotionEvent, index: Int) {
+        strokes.lineTo(event.getX(index), event.getY(index))
+        releasePointer()
+    }
+
+    private fun releasePointer() {
+        activePointerId = MotionEvent.INVALID_POINTER_ID
+        isCursorActive = false
+    }
+
+    private fun moveCursor(x: Float, y: Float) {
+        cursorX = x
+        cursorY = y
+        isCursorActive = true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
+    fun clear() {
+        strokes.reset()
+        invalidate()
+    }
+}

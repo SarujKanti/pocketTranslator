@@ -9,6 +9,20 @@
     <string name="nothing_to_speak">Nothing to speak</string>
     <string name="details_not_found">Details not found</string>
 
+    <string name="tab_learn">Learn ABC</string>
+    <string name="mode_trace">Trace</string>
+    <string name="mode_write">Write</string>
+    <string name="case_upper">ABC</string>
+    <string name="case_lower">abc</string>
+    <string name="hint_trace">Trace the letter inside the box</string>
+    <string name="hint_write">Write \"%1$s\" inside the box</string>
+    <string name="previous">Previous</string>
+    <string name="clear">Clear</string>
+    <string name="next">Next</string>
+    <string name="say_letter">Say the letter</string>
+    <string name="writing_board">Writing board</string>
+    <string name="speech_not_ready">Speech engine is not ready yet</string>
+
     <string name="translate">Translate</string>
     <string name="enter_english_text">Enter English text</string>
     <string name="translate_to">Translate To</string>
