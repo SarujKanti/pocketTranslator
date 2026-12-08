@@ -14,6 +14,8 @@
     <string name="mode_write">Write</string>
     <string name="case_upper">ABC</string>
     <string name="case_lower">abc</string>
+    <string name="group_vowels">Vowels</string>
+    <string name="group_consonants">Consonants</string>
     <string name="hint_trace">Trace the letter inside the box</string>
     <string name="hint_write">Write \"%1$s\" inside the box</string>
     <string name="previous">Previous</string>
