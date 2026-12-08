@@ -6,4 +6,20 @@
     </style>
 
     <style name="Theme.Dictionary" parent="Base.Theme.Dictionary" />
+
+    <!--
+        The screens use light backgrounds in both day and night mode, so Material
+        widgets placed on them need matching light-surface colours.
+    -->
+    <style name="ThemeOverlay.Dictionary.Light" parent="">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/primary_dark</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/primary</item>
+    </style>
+
 </resources>
