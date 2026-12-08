@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tabTranslate"
+        android:icon="@drawable/ic_tab_translate"
+        android:title="@string/translate" />
+    <item
+        android:id="@+id/tabLearn"
+        android:icon="@drawable/ic_tab_learn"
+        android:title="@string/tab_learn" />
+</menu>
