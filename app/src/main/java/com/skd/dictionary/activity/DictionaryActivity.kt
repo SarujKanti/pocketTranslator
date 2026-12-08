@@ -140,6 +140,12 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.learnContainer).visibility = if (learning) View.VISIBLE else View.GONE
     }
 
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        // The nav bar restores its selection without notifying the listener.
+        showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
+    }
+
     private fun observeDictionaryData() {
         dictionaryViewModel.wordDetails.observe(this) { responseList ->
             progressWordDetails.visibility = View.GONE
