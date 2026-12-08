@@ -3,6 +3,7 @@ package com.skd.dictionary.view
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
@@ -113,6 +114,7 @@ class TracingView @JvmOverloads constructor(
     private val writingArea = RectF()
     /** Outline of the current letter; drawing and measuring it keeps the box exact. */
     private val letterPath = Path()
+    private val letterMatrix = Matrix()
     private var baseline = 0f
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -175,6 +177,13 @@ class TracingView @JvmOverloads constructor(
         if (width == 0 || height == 0) return
         shadowPaint.getTextPath(letter, 0, letter.length, 0f, 0f, letterPath)
         letterPath.computeBounds(writingArea, true)
+        val widest = width - 2.4f * areaMargin
+        if (writingArea.width() > widest) {
+            val shrink = widest / writingArea.width()
+            letterMatrix.setScale(shrink, shrink)
+            letterPath.transform(letterMatrix)
+            letterPath.computeBounds(writingArea, true)
+        }
         letterPath.offset(width / 2f - writingArea.centerX(), baseline)
         letterPath.computeBounds(writingArea, true)
         writingArea.inset(-areaMargin, -areaMargin)
