@@ -22,4 +22,11 @@
         <item name="colorOutline">@color/primary</item>
     </style>
 
+    <!-- Trace/Write and ABC/abc switches: the selected side is filled solid -->
+    <style name="Widget.Dictionary.SegmentTab" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/tab_background</item>
+        <item name="android:textColor">@color/tab_text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="strokeColor">@color/primary</item>
+    </style>
 </resources>

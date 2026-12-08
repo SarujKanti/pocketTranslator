@@ -26,7 +26,7 @@
 
             <Button
                 android:id="@+id/btnModeTrace"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.Dictionary.SegmentTab"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -35,7 +35,7 @@
 
             <Button
                 android:id="@+id/btnModeWrite"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.Dictionary.SegmentTab"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -54,7 +54,7 @@
 
             <Button
                 android:id="@+id/btnUppercase"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.Dictionary.SegmentTab"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -63,7 +63,7 @@
 
             <Button
                 android:id="@+id/btnLowercase"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.Dictionary.SegmentTab"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
