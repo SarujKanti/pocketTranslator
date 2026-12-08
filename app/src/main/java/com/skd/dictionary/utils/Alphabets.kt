@@ -29,10 +29,11 @@ data class Alphabet(
     val locales: List<Locale>,
     val groups: List<LetterGroup>,
     val topSample: String,
-    val midSample: String? = null
+    val midSample: String? = null,
+    val isRightToLeft: Boolean = false
 )
 
-/** The alphabets that can be practised. */
+/** English and the eight Indian languages the app translates to. */
 object Alphabets {
 
     /** Parses "glyph reading, glyph reading, …". A reading may itself contain spaces. */
@@ -211,6 +212,64 @@ object Alphabets {
         topSample = "ક"
     )
 
+    private val urdu = Alphabet(
+        name = StringConstant.URDU,
+        nativeName = "اردو",
+        locales = listOf(
+            Locale(StringConstant.SHORT_URDU, StringConstant.INDIA),
+            Locale(StringConstant.SHORT_URDU, "PK")
+        ),
+        // Urdu is taught as one list, and each letter is read out by its name.
+        groups = listOf(
+            LetterGroup(
+                R.string.group_letters,
+                listOf(
+                    Letter("ا", "alif", "الف"),
+                    Letter("ب", "be", "بے"),
+                    Letter("پ", "pe", "پے"),
+                    Letter("ت", "te", "تے"),
+                    Letter("ٹ", "Te", "ٹے"),
+                    Letter("ث", "se", "ثے"),
+                    Letter("ج", "jeem", "جیم"),
+                    Letter("چ", "che", "چے"),
+                    Letter("ح", "baRi he", "بڑی حے"),
+                    Letter("خ", "khe", "خے"),
+                    Letter("د", "daal", "دال"),
+                    Letter("ڈ", "Daal", "ڈال"),
+                    Letter("ذ", "zaal", "ذال"),
+                    Letter("ر", "re", "رے"),
+                    Letter("ڑ", "Re", "ڑے"),
+                    Letter("ز", "ze", "زے"),
+                    Letter("ژ", "zhe", "ژے"),
+                    Letter("س", "seen", "سین"),
+                    Letter("ش", "sheen", "شین"),
+                    Letter("ص", "suad", "صاد"),
+                    Letter("ض", "zuad", "ضاد"),
+                    Letter("ط", "toe", "طوئے"),
+                    Letter("ظ", "zoe", "ظوئے"),
+                    Letter("ع", "ain", "عین"),
+                    Letter("غ", "ghain", "غین"),
+                    Letter("ف", "fe", "فے"),
+                    Letter("ق", "qaaf", "قاف"),
+                    Letter("ک", "kaaf", "کاف"),
+                    Letter("گ", "gaaf", "گاف"),
+                    Letter("ل", "laam", "لام"),
+                    Letter("م", "meem", "میم"),
+                    Letter("ن", "noon", "نون"),
+                    Letter("و", "wao", "واؤ"),
+                    Letter("ہ", "choti he", "چھوٹی ہے"),
+                    Letter("ھ", "do-chashmi he", "دو چشمی ہے"),
+                    Letter("ء", "hamza", "ہمزہ"),
+                    Letter("ی", "choti ye", "چھوٹی یے"),
+                    Letter("ے", "baRi ye", "بڑی یے")
+                )
+            )
+        ),
+        topSample = "ا",
+        isRightToLeft = true
+    )
+
     /** In the order of the language list: English first, then as on the Translate tab. */
-    val all: List<Alphabet> = listOf(english, hindi, tamil, telugu, kannada, bengali, marathi, gujarati)
+    val all: List<Alphabet> =
+        listOf(english, hindi, tamil, telugu, kannada, bengali, marathi, gujarati, urdu)
 }
