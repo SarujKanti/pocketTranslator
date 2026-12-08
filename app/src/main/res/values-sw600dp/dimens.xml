@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tablets -->
+    <dimen name="board_top_inset">56dp</dimen>
+    <dimen name="pencil_length">120dp</dimen>
+    <dimen name="letter_chip_size">60dp</dimen>
+    <dimen name="letter_chip_text">24sp</dimen>
+    <dimen name="hint_text">18sp</dimen>
+</resources>
