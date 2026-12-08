@@ -82,6 +82,73 @@ object Alphabets {
         topSample = "क"
     )
 
+    private val tamil = Alphabet(
+        name = StringConstant.TAMIL,
+        nativeName = "தமிழ்",
+        locales = indian(StringConstant.SHORT_TAMIL),
+        groups = listOf(
+            vowels(
+                letters(
+                    """அ a, ஆ aa, இ i, ஈ ee, உ u, ஊ oo, எ e, ஏ ae, ஐ ai, ஒ o, ஓ oa, ஔ au,
+                    ஃ akh"""
+                )
+            ),
+            consonants(
+                letters(
+                    """க் k, ங் ng, ச் ch, ஞ் nj, ட் t, ண் N, த் th, ந் n, ப் p, ம் m,
+                    ய் y, ர் r, ல் l, வ் v, ழ் zh, ள் L, ற் R, ன் n, ஜ ja, ஷ sha, ஸ sa, ஹ ha"""
+                )
+            )
+        ),
+        topSample = "க"
+    )
+
+    private val telugu = Alphabet(
+        name = StringConstant.TELUGU,
+        nativeName = "తెలుగు",
+        locales = indian(StringConstant.SHORT_TELUGU),
+        groups = listOf(
+            vowels(
+                letters(
+                    """అ a, ఆ aa, ఇ i, ఈ ee, ఉ u, ఊ oo, ఋ ru, ౠ roo, ఎ e, ఏ ae, ఐ ai,
+                    ఒ o, ఓ oa, ఔ au, అం am, అః aha"""
+                )
+            ),
+            consonants(
+                letters(
+                    """క ka, ఖ kha, గ ga, ఘ gha, ఙ nga, చ cha, ఛ chha, జ ja, ఝ jha, ఞ nya,
+                    ట Ta, ఠ Tha, డ Da, ఢ Dha, ణ Na, త ta, థ tha, ద da, ధ dha, న na,
+                    ప pa, ఫ pha, బ ba, భ bha, మ ma, య ya, ర ra, ల la, వ va, శ sha,
+                    ష Sha, స sa, హ ha, ళ La, క్ష ksha, ఱ Ra"""
+                )
+            )
+        ),
+        topSample = "క"
+    )
+
+    private val kannada = Alphabet(
+        name = StringConstant.KANNADA,
+        nativeName = "ಕನ್ನಡ",
+        locales = indian(StringConstant.SHORT_KANNADA),
+        groups = listOf(
+            vowels(
+                letters(
+                    """ಅ a, ಆ aa, ಇ i, ಈ ee, ಉ u, ಊ oo, ಋ ru, ಎ e, ಏ ae, ಐ ai, ಒ o, ಓ oa,
+                    ಔ au, ಅಂ am, ಅಃ aha"""
+                )
+            ),
+            consonants(
+                letters(
+                    """ಕ ka, ಖ kha, ಗ ga, ಘ gha, ಙ nga, ಚ cha, ಛ chha, ಜ ja, ಝ jha, ಞ nya,
+                    ಟ Ta, ಠ Tha, ಡ Da, ಢ Dha, ಣ Na, ತ ta, ಥ tha, ದ da, ಧ dha, ನ na,
+                    ಪ pa, ಫ pha, ಬ ba, ಭ bha, ಮ ma, ಯ ya, ರ ra, ಲ la, ವ va, ಶ sha,
+                    ಷ Sha, ಸ sa, ಹ ha, ಳ La"""
+                )
+            )
+        ),
+        topSample = "ಕ"
+    )
+
     private val marathi = Alphabet(
         name = StringConstant.MARATHI,
         nativeName = "मराठी",
@@ -94,5 +161,5 @@ object Alphabets {
     )
 
     /** In the order of the language list: English first, then as on the Translate tab. */
-    val all: List<Alphabet> = listOf(english, hindi, marathi)
+    val all: List<Alphabet> = listOf(english, hindi, tamil, telugu, kannada, marathi)
 }
