@@ -35,6 +35,22 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private val letters: List<Char>
         get() = if (isLowercase) ('a'..'z').toList() else ('A'..'Z').toList()
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        savedInstanceState?.let {
+            letterIndex = it.getInt(KEY_LETTER)
+            isLowercase = it.getBoolean(KEY_LOWERCASE)
+            isTracing = it.getBoolean(KEY_TRACING)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_LETTER, letterIndex)
+        outState.putBoolean(KEY_LOWERCASE, isLowercase)
+        outState.putBoolean(KEY_TRACING, isTracing)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         tracingView = view.findViewById(R.id.tracingView)
@@ -119,5 +135,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView = null
         tvHint = null
         rvLetters = null
+    }
+
+    private companion object {
+        const val KEY_LETTER = "letter_index"
+        const val KEY_LOWERCASE = "is_lowercase"
+        const val KEY_TRACING = "is_tracing"
     }
 }
