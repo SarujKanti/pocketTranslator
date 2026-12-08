@@ -118,7 +118,7 @@ class DictionaryActivity : AppCompatActivity() {
             // Push tvTitle / cardInfoLogo below the status bar
             view.setPadding(0, statusBarHeight, 0, 0)
             // Expand the header height to include the status bar area
-            val visualHeight = (80 * resources.displayMetrics.density).toInt()
+            val visualHeight = resources.getDimensionPixelSize(R.dimen.header_height)
             view.layoutParams.height = statusBarHeight + visualHeight
             view.requestLayout()
             insets

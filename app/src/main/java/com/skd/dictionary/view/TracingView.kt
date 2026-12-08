@@ -3,6 +3,7 @@ package com.skd.dictionary.view
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
@@ -13,11 +14,14 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.Alphabet
+import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Handwriting practice board: ruled guide lines, an optional faded "shadow"
  * of [letter], and whatever the user draws on top with a finger or stylus.
+ * Any script can be practised; [alphabet] sets the size and guide lines it needs.
  *
  * Ink only appears inside the writing box, which reaches 20dp beyond the letter.
  * A pencil cursor shows where the line is being drawn.
@@ -27,8 +31,19 @@ class TracingView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
+    /** The script being practised. All its letters share one size and one set of guides. */
+    var alphabet: Alphabet? = null
+        set(value) {
+            if (field != value) {
+                field = value
+                value?.let { shadowPaint.textLocale = it.locales.first() }
+                layoutBoard()
+                clear()
+            }
+        }
+
     /** The letter shown as a shadow. Changing it wipes the board. */
-    var letter: Char = 'A'
+    var letter: String = ""
         set(value) {
             if (field != value) {
                 field = value
@@ -99,44 +114,57 @@ class TracingView @JvmOverloads constructor(
     private val writingArea = RectF()
     /** Outline of the current letter; drawing and measuring it keeps the box exact. */
     private val letterPath = Path()
+    private val letterMatrix = Matrix()
     private var baseline = 0f
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (w == 0 || h == 0) return
-
         // Strokes are stored in pixels, so they no longer line up after a resize.
         strokes.reset()
+        layoutBoard()
+    }
 
-        // Measure the font once at a reference size, then scale it to fit the board.
+    /** Picks the letter size for the current alphabet and places the guide lines. */
+    private fun layoutBoard() {
+        val script = alphabet ?: return
+        if (width == 0 || height == 0) return
+
+        // Measure every letter once at a reference size, then scale to fit the board.
         val reference = 100f
         shadowPaint.textSize = reference
-        val capHeight = inkBounds("H").height()
-        val xHeight = inkBounds("x").height()
-        val ascender = -inkBounds("Hbdfhklij").top
-        val descender = inkBounds("gjpqy").bottom
-        val widest = shadowPaint.measureText("W")
+        val bounds = script.groups.flatMap { it.letters }.map { inkBounds(it.glyph) }
+        val ascent = bounds.maxOf { -it.top }
+        val descent = bounds.maxOf { it.bottom }
+        // A few very wide letters must not make all the others small; they are shrunk alone.
+        val widths = bounds.map { it.width() }.sorted()
+        val usualWidth = widths[(widths.size - 1) * 9 / 10]
+        val fitWidth = min(widths.last().toFloat(), usualWidth * 1.35f)
 
-        // The tallest and widest letters must fit with the writing-box margin around them.
-        val usableHeight = h - topInset
+        // Letters must fit with the writing-box margin around them.
+        val usableHeight = height - topInset
         val scale = min(
-            (usableHeight - 2.4f * areaMargin) / (ascender + descender),
-            (w - 2.4f * areaMargin) / widest
+            (usableHeight - 2.4f * areaMargin) / (ascent + descent),
+            (width - 2.4f * areaMargin) / fitWidth
         )
         shadowPaint.textSize = reference * scale
-        penPaint.strokeWidth = shadowPaint.textSize * 0.055f
+        penPaint.strokeWidth = max(shadowPaint.textSize * 0.055f, 6f * density)
 
-        baseline = topInset + (usableHeight + (ascender - descender) * scale) / 2f
+        baseline = topInset + (usableHeight + (ascent - descent) * scale) / 2f
 
-        val side = w * 0.05f
+        // Guide heights are measured at the final size.
+        val side = width * 0.05f
         guidePath.reset()
-        for (y in floatArrayOf(baseline - capHeight * scale, baseline)) {
+        val top = baseline + inkBounds(script.topSample).top
+        for (y in floatArrayOf(top, baseline)) {
             guidePath.moveTo(side, y)
-            guidePath.lineTo(w - side, y)
+            guidePath.lineTo(width - side, y)
         }
         dashedGuidePath.reset()
-        dashedGuidePath.moveTo(side, baseline - xHeight * scale)
-        dashedGuidePath.lineTo(w - side, baseline - xHeight * scale)
+        script.midSample?.let {
+            val middle = baseline + inkBounds(it).top
+            dashedGuidePath.moveTo(side, middle)
+            dashedGuidePath.lineTo(width - side, middle)
+        }
 
         updateWritingArea()
     }
@@ -147,8 +175,15 @@ class TracingView @JvmOverloads constructor(
     /** Centres the current letter and fits the writing box around its ink. */
     private fun updateWritingArea() {
         if (width == 0 || height == 0) return
-        shadowPaint.getTextPath(letter.toString(), 0, 1, 0f, 0f, letterPath)
+        shadowPaint.getTextPath(letter, 0, letter.length, 0f, 0f, letterPath)
         letterPath.computeBounds(writingArea, true)
+        val widest = width - 2.4f * areaMargin
+        if (writingArea.width() > widest) {
+            val shrink = widest / writingArea.width()
+            letterMatrix.setScale(shrink, shrink)
+            letterPath.transform(letterMatrix)
+            letterPath.computeBounds(writingArea, true)
+        }
         letterPath.offset(width / 2f - writingArea.centerX(), baseline)
         letterPath.computeBounds(writingArea, true)
         writingArea.inset(-areaMargin, -areaMargin)

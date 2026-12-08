@@ -17,14 +17,15 @@
         android:gravity="center_vertical"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvTracingHint"
+        <Spinner
+            android:id="@+id/spinnerAlphabet"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
             android:layout_marginBottom="4dp"
-            android:gravity="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="@dimen/hint_text" />
+            android:background="@drawable/bg_spinner"
+            android:contentDescription="@string/choose_language"
+            android:popupBackground="@drawable/bg_spinner_dropdown"
+            android:spinnerMode="dropdown" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -59,16 +60,16 @@
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/toggleCase"
+                android:id="@+id/toggleGroup"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:layout_weight="1"
+                android:layout_weight="1.4"
                 app:singleSelection="true"
                 app:selectionRequired="true">
 
                 <Button
-                    android:id="@+id/btnUppercase"
+                    android:id="@+id/btnGroupFirst"
                     style="@style/Widget.Dictionary.SegmentTab"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -77,7 +78,7 @@
                     android:text="@string/case_upper" />
 
                 <Button
-                    android:id="@+id/btnLowercase"
+                    android:id="@+id/btnGroupSecond"
                     style="@style/Widget.Dictionary.SegmentTab"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -91,7 +92,7 @@
             android:id="@+id/rvLetters"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="8dp" />
+            android:layout_marginVertical="4dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -142,6 +143,17 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@string/writing_board" />
+
+        <TextView
+            android:id="@+id/tvTracingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:paddingHorizontal="52dp"
+            android:textColor="@color/text_secondary"
+            android:textDirection="ltr"
+            android:textSize="@dimen/hint_text" />
 
         <ImageButton
             android:id="@+id/btnSayLetter"

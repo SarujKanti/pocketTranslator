@@ -14,14 +14,21 @@
     <string name="mode_write">Write</string>
     <string name="case_upper">ABC</string>
     <string name="case_lower">abc</string>
+    <string name="group_vowels">Vowels</string>
+    <string name="group_consonants">Consonants</string>
+    <string name="group_letters">Letters</string>
+    <string name="choose_language">Choose a language to learn</string>
     <string name="hint_trace">Trace the letter inside the box</string>
     <string name="hint_write">Write \"%1$s\" inside the box</string>
+    <string name="hint_trace_reading">%1$s = %2$s · trace inside the box</string>
+    <string name="hint_write_reading">Write %1$s (%2$s) inside the box</string>
     <string name="previous">Previous</string>
     <string name="clear">Clear</string>
     <string name="next">Next</string>
     <string name="say_letter">Say the letter</string>
     <string name="writing_board">Writing board</string>
     <string name="speech_not_ready">Speech engine is not ready yet</string>
+    <string name="voice_missing">No %1$s voice on this device. You can add it in the text-to-speech settings.</string>
 
     <string name="translate">Translate</string>
     <string name="enter_english_text">Enter English text</string>
