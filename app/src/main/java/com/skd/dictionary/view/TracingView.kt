@@ -19,6 +19,7 @@ import kotlin.math.min
  * Handwriting practice board: ruled guide lines, an optional faded "shadow"
  * of [letter], and whatever the user draws on top with a finger or stylus.
  *
+ * Ink only appears inside the writing box, which reaches 20dp beyond the letter.
  */
 class TracingView @JvmOverloads constructor(
     context: Context,
@@ -43,6 +44,7 @@ class TracingView @JvmOverloads constructor(
         }
 
     private val density = resources.displayMetrics.density
+    private val areaMargin = resources.getDimension(R.dimen.writing_area_margin)
     private val topInset = resources.getDimension(R.dimen.board_top_inset)
 
     private val strokes = Path()
@@ -70,10 +72,14 @@ class TracingView @JvmOverloads constructor(
         pathEffect = DashPathEffect(floatArrayOf(6f * density, 6f * density), 0f)
     }
 
+    private val areaPaint = Paint(dashedGuidePaint).apply {
+        color = ContextCompat.getColor(context, R.color.primary)
+        alpha = 110
+    }
 
     private val guidePath = Path()
     private val dashedGuidePath = Path()
-    private val letterBounds = RectF()
+    private val writingArea = RectF()
     /** Outline of the current letter; drawing and measuring it keeps the box exact. */
     private val letterPath = Path()
     private var baseline = 0f
@@ -94,11 +100,11 @@ class TracingView @JvmOverloads constructor(
         val descender = inkBounds("gjpqy").bottom
         val widest = shadowPaint.measureText("W")
 
-        // The tallest and widest letters must fit on the board.
+        // The tallest and widest letters must fit with the writing-box margin around them.
         val usableHeight = h - topInset
         val scale = min(
-            usableHeight * 0.8f / (ascender + descender),
-            w * 0.88f / widest
+            (usableHeight - 2.4f * areaMargin) / (ascender + descender),
+            (w - 2.4f * areaMargin) / widest
         )
         shadowPaint.textSize = reference * scale
         penPaint.strokeWidth = shadowPaint.textSize * 0.055f
@@ -121,13 +127,14 @@ class TracingView @JvmOverloads constructor(
     private fun inkBounds(text: String): Rect =
         Rect().also { shadowPaint.getTextBounds(text, 0, text.length, it) }
 
-    /** Centres the current letter from the bounds of its ink. */
+    /** Centres the current letter and fits the writing box around its ink. */
     private fun updateWritingArea() {
         if (width == 0 || height == 0) return
         shadowPaint.getTextPath(letter.toString(), 0, 1, 0f, 0f, letterPath)
-        letterPath.computeBounds(letterBounds, true)
-        letterPath.offset(width / 2f - letterBounds.centerX(), baseline)
-        letterPath.computeBounds(letterBounds, true)
+        letterPath.computeBounds(writingArea, true)
+        letterPath.offset(width / 2f - writingArea.centerX(), baseline)
+        letterPath.computeBounds(writingArea, true)
+        writingArea.inset(-areaMargin, -areaMargin)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -137,8 +144,13 @@ class TracingView @JvmOverloads constructor(
         if (showShadow) {
             canvas.drawPath(letterPath, shadowPaint)
         }
+        canvas.drawRoundRect(writingArea, 12f * density, 12f * density, areaPaint)
 
+        // Clipping keeps ink inside the box even when the finger wanders out of it.
+        canvas.save()
+        canvas.clipRect(writingArea)
         canvas.drawPath(strokes, penPaint)
+        canvas.restore()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -149,7 +161,7 @@ class TracingView @JvmOverloads constructor(
                 startStroke(event, 0)
             }
 
-            // Another finger can start writing once the first has lifted.
+            // A palm resting outside the box must not stop a finger or pen from writing.
             MotionEvent.ACTION_POINTER_DOWN -> startStroke(event, event.actionIndex)
 
             MotionEvent.ACTION_MOVE -> {
@@ -181,11 +193,12 @@ class TracingView @JvmOverloads constructor(
         return true
     }
 
-    /** Starts writing with this pointer, but only if no other is writing. */
+    /** Starts writing with this pointer, but only if no other is writing and it is in the box. */
     private fun startStroke(event: MotionEvent, index: Int) {
         if (activePointerId != MotionEvent.INVALID_POINTER_ID) return
         val x = event.getX(index)
         val y = event.getY(index)
+        if (!writingArea.contains(x, y)) return
 
         activePointerId = event.getPointerId(index)
         strokes.moveTo(x, y)
