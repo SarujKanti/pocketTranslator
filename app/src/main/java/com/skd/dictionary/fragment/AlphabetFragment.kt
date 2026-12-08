@@ -105,8 +105,26 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         letterIndex = Math.floorMod(index, current.size)
         tracingView?.letter = current[letterIndex]
         letterAdapter.submit(current, letterIndex)
-        rvLetters?.scrollToPosition(letterIndex)
+        rvLetters?.let { row -> row.post { revealAround(row, letterIndex) } }
         showMode()
+    }
+
+    /**
+     * When the selected letter reaches either end of the visible row, scrolls on so the
+     * next (or previous) few letters come into view.
+     */
+    private fun revealAround(row: RecyclerView, index: Int) {
+        val layout = row.layoutManager as LinearLayoutManager
+        val first = layout.findFirstCompletelyVisibleItemPosition()
+        val last = layout.findLastCompletelyVisibleItemPosition()
+        val end = letterAdapter.itemCount - 1
+        when {
+            // Not laid out yet (tab still hidden): start a few letters before the selection.
+            first == RecyclerView.NO_POSITION ->
+                layout.scrollToPositionWithOffset((index - LETTERS_AHEAD).coerceAtLeast(0), 0)
+            index >= last -> row.smoothScrollToPosition((index + LETTERS_AHEAD).coerceAtMost(end))
+            index <= first -> row.smoothScrollToPosition((index - LETTERS_AHEAD).coerceAtLeast(0))
+        }
     }
 
     private fun showMode() {
@@ -138,6 +156,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private companion object {
+        const val LETTERS_AHEAD = 3
         const val KEY_LETTER = "letter_index"
         const val KEY_LOWERCASE = "is_lowercase"
         const val KEY_TRACING = "is_tracing"

@@ -15,9 +15,16 @@ class LetterAdapter(
     private var selected = 0
 
     fun submit(newLetters: List<Char>, selectedPosition: Int) {
-        letters = newLetters
+        val previous = selected
         selected = selectedPosition
-        notifyDataSetChanged()
+        if (letters != newLetters) {
+            letters = newLetters
+            notifyDataSetChanged()
+        } else {
+            // Rebind only the two chips that changed, so the row keeps its scroll position.
+            notifyItemChanged(previous)
+            notifyItemChanged(selected)
+        }
     }
 
     class LetterViewHolder(val label: TextView) : RecyclerView.ViewHolder(label)
