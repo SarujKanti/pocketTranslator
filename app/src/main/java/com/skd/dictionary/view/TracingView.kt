@@ -52,7 +52,7 @@ class TracingView @JvmOverloads constructor(
     private val strokes = Path()
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
 
-    /** Where the pencil tip is while touching; otherwise the pencil is parked. */
+    /** Where the pencil tip is while touching or hovering; otherwise the pencil is parked. */
     private var cursorX = 0f
     private var cursorY = 0f
     private var isCursorActive = false
@@ -258,6 +258,17 @@ class TracingView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_CANCEL -> releasePointer()
+        }
+        invalidate()
+        return true
+    }
+
+    /** Lets the pencil follow a hovering stylus or mouse before it touches down. */
+    override fun onHoverEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE ->
+                moveCursor(event.x, event.y)
+            MotionEvent.ACTION_HOVER_EXIT -> isCursorActive = false
         }
         invalidate()
         return true
