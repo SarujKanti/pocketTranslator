@@ -12,5 +12,7 @@
     <dimen name="result_min_height">150dp</dimen>
     <dimen name="board_top_inset">56dp</dimen>
     <dimen name="pencil_length">120dp</dimen>
-    <dimen name="hint_text">18sp</dimen>
+    <dimen name="hint_text">20sp</dimen>
+    <dimen name="say_button_size">56dp</dimen>
+    <dimen name="board_card_padding">18dp</dimen>
 </resources>

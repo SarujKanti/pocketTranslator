@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hint, the speaker button and the writing board, on one card -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_learn_card"
+    android:orientation="vertical"
+    android:padding="@dimen/board_card_padding">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvTracingHint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:textColor="@color/text_primary"
+            android:textDirection="ltr"
+            android:textSize="@dimen/hint_text" />
+
+        <ImageButton
+            android:id="@+id/btnSayLetter"
+            android:layout_width="@dimen/say_button_size"
+            android:layout_height="@dimen/say_button_size"
+            android:background="@drawable/bg_round_button"
+            android:contentDescription="@string/say_letter"
+            android:src="@drawable/ic_speaker"
+            app:tint="@color/primary" />
+    </LinearLayout>
+
+    <com.skd.dictionary.view.TracingView
+        android:id="@+id/tracingView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/board_card_padding"
+        android:layout_weight="1"
+        android:background="@drawable/bg_board"
+        android:contentDescription="@string/writing_board" />
+
+</LinearLayout>
