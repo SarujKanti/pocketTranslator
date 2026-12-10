@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:theme="@style/ThemeOverlay.Dictionary">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginBottom="8dp"
+            android:accessibilityHeading="true"
+            android:text="@string/settings"
+            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/rowTheme"
+            style="@style/Widget.Dictionary.SettingsRow">
+
+            <ImageView
+                style="@style/Widget.Dictionary.SettingsIcon"
+                android:src="@drawable/ic_theme" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/theme"
+                    android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
+
+                <TextView
+                    android:id="@+id/tvThemeValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Dictionary.SettingsValue" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivThemeChevron"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_down" />
+        </LinearLayout>
+
+        <RadioGroup
+            android:id="@+id/optionsTheme"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/segment_height"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_segment_group"
+            android:orientation="horizontal"
+            android:padding="2dp"
+            android:visibility="gone">
+
+            <RadioButton
+                android:id="@+id/btnThemeDefault"
+                style="@style/Widget.Dictionary.Segment"
+                android:text="@string/theme_default" />
+
+            <RadioButton
+                android:id="@+id/btnThemeLight"
+                style="@style/Widget.Dictionary.Segment"
+                android:text="@string/theme_light" />
+
+            <RadioButton
+                android:id="@+id/btnThemeDark"
+                style="@style/Widget.Dictionary.Segment"
+                android:text="@string/theme_dark" />
+        </RadioGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="76dp"
+            android:background="@color/card_border" />
+
+        <LinearLayout
+            android:id="@+id/rowPencil"
+            style="@style/Widget.Dictionary.SettingsRow">
+
+            <ImageView
+                style="@style/Widget.Dictionary.SettingsIcon"
+                android:src="@drawable/ic_pencil"
+                app:tint="@color/text_primary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/pencil_thickness"
+                    android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
+
+                <TextView
+                    android:id="@+id/tvPencilValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Dictionary.SettingsValue" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivPencilChevron"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_down" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/optionsPencil"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginBottom="12dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Shows how thick the chosen pencil draws -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_board"
+                android:paddingHorizontal="24dp">
+
+                <View
+                    android:id="@+id/viewPencilPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="12dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_pencil_stroke" />
+            </FrameLayout>
+
+            <RadioGroup
+                android:id="@+id/groupPencil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/btnPencil1"
+                    style="@style/Widget.Dictionary.Point"
+                    android:text="1" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <RadioButton
+                    android:id="@+id/btnPencil2"
+                    style="@style/Widget.Dictionary.Point"
+                    android:text="2" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <RadioButton
+                    android:id="@+id/btnPencil3"
+                    style="@style/Widget.Dictionary.Point"
+                    android:text="3" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <RadioButton
+                    android:id="@+id/btnPencil4"
+                    style="@style/Widget.Dictionary.Point"
+                    android:text="4" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <RadioButton
+                    android:id="@+id/btnPencil5"
+                    style="@style/Widget.Dictionary.Point"
+                    android:text="5" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="76dp"
+            android:background="@color/card_border" />
+
+        <LinearLayout
+            android:id="@+id/rowVoice"
+            style="@style/Widget.Dictionary.SettingsRow">
+
+            <ImageView
+                style="@style/Widget.Dictionary.SettingsIcon"
+                android:src="@drawable/ic_speaker"
+                app:tint="@color/text_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/voice_settings"
+                android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="76dp"
+            android:background="@color/card_border" />
+
+        <LinearLayout
+            android:id="@+id/rowClearSaved"
+            style="@style/Widget.Dictionary.SettingsRow">
+
+            <ImageView
+                style="@style/Widget.Dictionary.SettingsIcon"
+                android:src="@drawable/ic_delete"
+                app:tint="@color/danger" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/clear_saved"
+                android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle"
+                android:textColor="@color/danger" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
