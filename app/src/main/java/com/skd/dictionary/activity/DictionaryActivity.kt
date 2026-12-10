@@ -42,6 +42,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.skd.dictionary.R
+import com.skd.dictionary.fragment.AlphabetFragment
+import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.view.SettingsSheet
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.SavedTranslationAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
@@ -80,6 +83,7 @@ class DictionaryActivity : AppCompatActivity() {
     private lateinit var progressWordDetails: ProgressBar
     private lateinit var rvWordDetails: RecyclerView
     private lateinit var wordDetailAdapter: WordDetailAdapter
+    private var settingsSheet: SettingsSheet? = null
 
     private var source = TranslationLanguages.english
     private var target = TranslationLanguages.named("Hindi")
@@ -587,21 +591,17 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun showSettings() {
-        val options = arrayOf(
-            getString(R.string.about_app),
-            getString(R.string.voice_settings),
-            getString(R.string.clear_saved)
-        )
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> showAppInfoDialog()
-                    1 -> openVoiceSettings()
-                    else -> confirmClearSaved()
-                }
-            }
-            .show()
+        hideKeyboard()
+        SettingsSheet(
+            this,
+            AppSettings(this),
+            onPencilChanged = { level ->
+                val learn = supportFragmentManager.findFragmentById(R.id.learnContainer)
+                (learn as? AlphabetFragment)?.setPencilThickness(level)
+            },
+            onVoiceSettings = ::openVoiceSettings,
+            onClearSaved = ::confirmClearSaved
+        ).also { settingsSheet = it }.show()
     }
 
     private fun openVoiceSettings() {
@@ -709,6 +709,8 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        // Otherwise the window leaks if the screen is rebuilt while the sheet is open.
+        settingsSheet?.dismiss()
         super.onDestroy()
         requestId++
         handler.removeCallbacks(slowDownloadNotice)
