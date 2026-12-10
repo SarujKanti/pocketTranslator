@@ -3,6 +3,8 @@ package com.skd.dictionary.utils
 /** Rules about the text typed on the home screen. */
 object TextRules {
 
+    const val MAX_LENGTH = 500
+
     private val word = Regex("[A-Za-z]+(['-][A-Za-z]+)*")
 
     /**

@@ -45,6 +45,7 @@ class DictionaryActivity : AppCompatActivity() {
     private var isTtsReady = false
 
     private lateinit var etInput: EditText
+    private lateinit var tvCounter: TextView
     private lateinit var btnClearInput: ImageButton
     private lateinit var btnSpeakInput: ImageButton
     private lateinit var spinnerSource: Spinner
@@ -124,6 +125,7 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun initViews() {
         etInput = findViewById(R.id.etInput)
+        tvCounter = findViewById(R.id.tvCounter)
         btnClearInput = findViewById(R.id.btnClearInput)
         btnSpeakInput = findViewById(R.id.btnSpeakInput)
         spinnerSource = findViewById(R.id.spinnerSource)
@@ -193,15 +195,17 @@ class DictionaryActivity : AppCompatActivity() {
             val kept = TextRules.keepEnglish(typed)
             if (kept.length == typed.length) null else kept
         }
-        etInput.filters = arrayOf(englishFilter)
+        etInput.filters = arrayOf(englishFilter, InputFilter.LengthFilter(TextRules.MAX_LENGTH))
 
         etInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 if (isTranslating && s.toString().trim() != requestedText) cancelTranslation()
+                showInputState()
             }
         })
+        showInputState()
 
         btnTranslate.setOnClickListener { translate() }
         btnClearInput.setOnClickListener {
@@ -216,6 +220,11 @@ class DictionaryActivity : AppCompatActivity() {
     private fun setInput(text: String) {
         etInput.setText(text)
         etInput.setSelection(etInput.text.length)
+    }
+
+    private fun showInputState() {
+        val length = etInput.text.length
+        tvCounter.text = getString(R.string.character_count, length, TextRules.MAX_LENGTH)
     }
 
     // ── Translation ─────────────────────────────────────────────────────────
