@@ -11,6 +11,7 @@ class HomeTest {
 
     private val english = TranslationLanguages.english
     private val hindi = TranslationLanguages.named("Hindi")
+    private val tamil = TranslationLanguages.named("Tamil")
 
     @Test
     fun offersEnglishAndEveryIndianLanguage() {
@@ -20,6 +21,15 @@ class HomeTest {
         )
         assertEquals("hi-IN", hindi.locale.toLanguageTag())
         assertEquals(english, TranslationLanguages.named("Klingon"))
+    }
+
+    @Test
+    fun theTwoSidesNeverMatch() {
+        assertEquals(tamil to hindi, TranslationLanguages.choose(english, hindi, tamil, true))
+        assertEquals(english to tamil, TranslationLanguages.choose(english, hindi, tamil, false))
+        // Picking the other side's language swaps them.
+        assertEquals(hindi to english, TranslationLanguages.choose(english, hindi, hindi, true))
+        assertEquals(hindi to english, TranslationLanguages.choose(english, hindi, english, false))
     }
 
     @Test

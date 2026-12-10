@@ -40,4 +40,17 @@ object TranslationLanguages {
     /** The language with this name, or English if there is none. */
     fun named(name: String?): TranslationLanguage = all.firstOrNull { it.name == name } ?: english
 
+    /**
+     * The (from, to) pair after the user picks [picked] on one side. The two sides are
+     * never the same: picking the other side's language swaps them.
+     */
+    fun choose(
+        from: TranslationLanguage,
+        to: TranslationLanguage,
+        picked: TranslationLanguage,
+        isSource: Boolean
+    ): Pair<TranslationLanguage, TranslationLanguage> = when {
+        isSource -> picked to (if (picked == to) from else to)
+        else -> (if (picked == from) to else from) to picked
+    }
 }
