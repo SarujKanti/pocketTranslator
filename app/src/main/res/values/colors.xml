@@ -4,17 +4,27 @@
     <color name="white">#FFFFFFFF</color>
     <color name="transparent">#00FFFFFF</color>
 
-    <!-- App palette -->
+    <!-- App palette. values-night/colors.xml holds the dark versions. -->
+    <!-- Bars, cards, sheets and boxes that sit on top of the page -->
+    <color name="surface">#FFFFFF</color>
+    <color name="danger">#B3261E</color>
     <color name="primary">#0B57D0</color>
     <color name="primary_dark">#0842A0</color>
     <color name="primary_bright">#0A6CF5</color>
+    <color name="button_gradient_end">#0842A0</color>
     <color name="bg_page">#F0F4FF</color>
     <color name="bg_result_card">#E8F1FE</color>
     <color name="text_primary">#0F1B33</color>
     <color name="text_secondary">#556070</color>
     <color name="card_border">#E1E6F0</color>
     <color name="primary_container">#E2ECFD</color>
-    <color name="letter_shadow">#D3DAF0</color>
+    <color name="letter_shadow">#D1D6E8</color>
+    <!-- Learn tab: page, writing board, guide lines and the quiet button -->
+    <color name="bg_learn">#F8F9FE</color>
+    <color name="bg_board">#F0F3FF</color>
+    <color name="guide_line">#C5CCEA</color>
+    <color name="bg_soft_button">#ECEEFB</color>
+    <color name="pencil_outline">#0F1B33</color>
     <color name="pencil_body">#FFC83D</color>
     <color name="pencil_wood">#F1D3A5</color>
     <color name="pencil_band">#B8C0CC</color>

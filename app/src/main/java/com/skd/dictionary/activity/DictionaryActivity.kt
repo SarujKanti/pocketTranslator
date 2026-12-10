@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -41,6 +42,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.skd.dictionary.R
+import com.skd.dictionary.fragment.AlphabetFragment
+import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.view.SettingsSheet
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.SavedTranslationAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
@@ -79,6 +83,7 @@ class DictionaryActivity : AppCompatActivity() {
     private lateinit var progressWordDetails: ProgressBar
     private lateinit var rvWordDetails: RecyclerView
     private lateinit var wordDetailAdapter: WordDetailAdapter
+    private var settingsSheet: SettingsSheet? = null
 
     private var source = TranslationLanguages.english
     private var target = TranslationLanguages.named("Hindi")
@@ -141,11 +146,20 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun setupWindow() {
-        // Dark status and navigation bar icons on the white screen.
+        // Dark status and navigation bar icons on the light theme, light ones on the dark.
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightStatusBars = night != Configuration.UI_MODE_NIGHT_YES
+            isAppearanceLightNavigationBars = night != Configuration.UI_MODE_NIGHT_YES
         }
+
+        // Switching theme rebuilds the screen in the same window, and Android 15 then lays it
+        // out between the system bars again. These older flags keep it edge to edge.
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
 
         val header = findViewById<View>(R.id.viewHeader)
         val navContainer = findViewById<View>(R.id.navContainer)
@@ -192,7 +206,6 @@ class DictionaryActivity : AppCompatActivity() {
     private fun setupHeader() {
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
-        findViewById<View>(R.id.ivInfoLogo).setOnClickListener { showAppInfoDialog() }
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
     }
@@ -585,21 +598,17 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun showSettings() {
-        val options = arrayOf(
-            getString(R.string.about_app),
-            getString(R.string.voice_settings),
-            getString(R.string.clear_saved)
-        )
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> showAppInfoDialog()
-                    1 -> openVoiceSettings()
-                    else -> confirmClearSaved()
-                }
-            }
-            .show()
+        hideKeyboard()
+        SettingsSheet(
+            this,
+            AppSettings(this),
+            onPencilChanged = { level ->
+                val learn = supportFragmentManager.findFragmentById(R.id.learnContainer)
+                (learn as? AlphabetFragment)?.setPencilThickness(level)
+            },
+            onVoiceSettings = ::openVoiceSettings,
+            onClearSaved = ::confirmClearSaved
+        ).also { settingsSheet = it }.show()
     }
 
     private fun openVoiceSettings() {
@@ -617,26 +626,6 @@ class DictionaryActivity : AppCompatActivity() {
             .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
             .setNegativeButton(R.string.cancel, null)
             .show()
-    }
-
-    private fun showAppInfoDialog() {
-        val dialog = android.app.Dialog(this)
-        dialog.setContentView(R.layout.dialog_app_info)
-        dialog.setCancelable(true)
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-        dialog.show()
-
-        val window = dialog.window ?: return
-        val params = window.attributes
-
-        val marginInDp = 20
-        val density = resources.displayMetrics.density
-        val marginInPx = (marginInDp * density).toInt()
-
-        params.width = resources.displayMetrics.widthPixels - (marginInPx * 2)
-        window.attributes = params
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────
@@ -707,6 +696,8 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        // Otherwise the window leaks if the screen is rebuilt while the sheet is open.
+        settingsSheet?.dismiss()
         super.onDestroy()
         requestId++
         handler.removeCallbacks(slowDownloadNotice)

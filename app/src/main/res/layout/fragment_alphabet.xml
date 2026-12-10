@@ -1,162 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- Learn ABC on a phone, portrait. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="10dp"
-    android:theme="@style/ThemeOverlay.Dictionary.Light">
+    android:paddingHorizontal="@dimen/home_side_padding"
+    android:paddingTop="8dp"
+    android:paddingBottom="6dp"
+    android:theme="@style/ThemeOverlay.Dictionary">
 
-    <!-- Language to practise -->
     <Spinner
         android:id="@+id/spinnerAlphabet"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:layout_marginBottom="6dp"
         android:background="@drawable/bg_spinner"
         android:contentDescription="@string/choose_language"
         android:popupBackground="@drawable/bg_spinner_dropdown"
         android:spinnerMode="dropdown" />
 
-    <!-- Mode (trace / write) and letter group -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/toggleMode"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <Button
-                android:id="@+id/btnModeTrace"
-                style="@style/Widget.Dictionary.SegmentTab"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:paddingHorizontal="4dp"
-                android:text="@string/mode_trace" />
-
-            <Button
-                android:id="@+id/btnModeWrite"
-                style="@style/Widget.Dictionary.SegmentTab"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:paddingHorizontal="4dp"
-                android:text="@string/mode_write" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/toggleGroup"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.4"
-            android:layout_marginStart="12dp"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <Button
-                android:id="@+id/btnGroupFirst"
-                style="@style/Widget.Dictionary.SegmentTab"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:paddingHorizontal="4dp"
-                android:text="@string/case_upper" />
-
-            <Button
-                android:id="@+id/btnGroupSecond"
-                style="@style/Widget.Dictionary.SegmentTab"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:paddingHorizontal="4dp"
-                android:text="@string/case_lower" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-    </LinearLayout>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvLetters"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="8dp" />
-
-    <!-- Writing board -->
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="0dp"
-        app:cardBackgroundColor="@color/white">
-
-        <com.skd.dictionary.view.TracingView
-            android:id="@+id/tracingView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/writing_board" />
-
-        <TextView
-            android:id="@+id/tvTracingHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:paddingHorizontal="52dp"
-            android:gravity="center"
-            android:textColor="@color/text_secondary"
-            android:textDirection="ltr"
-            android:textSize="@dimen/hint_text" />
-
-        <ImageButton
-            android:id="@+id/btnSayLetter"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="top|end"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_lock_silent_mode_off"
-            android:contentDescription="@string/say_letter"
-            app:tint="@color/primary" />
-
-    </androidx.cardview.widget.CardView>
-
-    <!-- Previous / Clear / Next -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btnPrevLetter"
-            style="?attr/materialButtonOutlinedStyle"
+        <include
+            layout="@layout/learn_mode_switch"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/previous" />
+            android:layout_height="@dimen/segment_height"
+            android:layout_weight="1" />
 
-        <Button
-            android:id="@+id/btnClearBoard"
-            style="?attr/materialButtonOutlinedStyle"
+        <include
+            layout="@layout/learn_group_switch"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginHorizontal="8dp"
-            android:text="@string/clear" />
-
-        <Button
-            android:id="@+id/btnNextLetter"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/next" />
+            android:layout_height="@dimen/segment_height"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1" />
     </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvLetters"
+        android:layout_marginHorizontal="-3dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="8dp" />
+
+    <include
+        layout="@layout/learn_board"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <include
+        layout="@layout/learn_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
 
 </LinearLayout>

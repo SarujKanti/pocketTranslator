@@ -1,29 +1,78 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.Dictionary" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Base.Theme.Dictionary" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Dictionary.BottomSheet</item>
     </style>
 
     <style name="Theme.Dictionary" parent="Base.Theme.Dictionary" />
 
-    <!-- Material widgets sit on light surfaces, so give them matching colours. -->
-    <style name="ThemeOverlay.Dictionary.Light" parent="">
+    <!-- Gives Material widgets the app's own colours. -->
+    <style name="ThemeOverlay.Dictionary" parent="">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondaryContainer">@color/primary_container</item>
         <item name="colorOnSecondaryContainer">@color/primary_dark</item>
-        <item name="colorSurface">@color/white</item>
+        <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/primary</item>
     </style>
 
-    <!-- Trace/Write and ABC/abc switches: the selected side is filled solid -->
-    <style name="Widget.Dictionary.SegmentTab" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="backgroundTint">@color/tab_background</item>
-        <item name="android:textColor">@color/tab_text</item>
+    <!-- One side of the Trace/Write and ABC/abc switches -->
+    <style name="Widget.Dictionary.Segment" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_segment</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="strokeColor">@color/primary</item>
+    </style>
+
+    <!-- Previous / Clear / Next on the Learn tab -->
+    <style name="Widget.Dictionary.LearnButton" parent="Widget.Material3.Button">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <!-- Shrinks a label that would not fit, e.g. with a large system font -->
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">11sp</item>
+        <item name="autoSizeMaxTextSize">15sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/white</item>
+    </style>
+
+    <style name="Widget.Dictionary.LearnButton.Outlined">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="backgroundTint">@color/surface</item>
+        <item name="iconTint">@color/text_primary</item>
+        <item name="strokeColor">@color/card_border</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.Dictionary.LearnButton.Soft">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="backgroundTint">@color/bg_soft_button</item>
+        <item name="iconTint">@color/text_secondary</item>
     </style>
 
     <style name="TextAppearance.Dictionary.Nav" parent="TextAppearance.Material3.LabelLarge">
@@ -36,5 +85,61 @@
         <item name="android:layout_height">44dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="ThemeOverlay.Dictionary.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="bottomSheetStyle">@style/Widget.Dictionary.BottomSheet</item>
+    </style>
+
+    <style name="Widget.Dictionary.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+    </style>
+
+    <!-- A tappable line of the settings sheet, its round icon and its two texts -->
+    <style name="Widget.Dictionary.SettingsRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">68dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Widget.Dictionary.SettingsIcon" parent="">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:background">@drawable/bg_settings_icon</item>
+        <item name="android:padding">9dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="TextAppearance.Dictionary.SettingsTitle" parent="">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Dictionary.SettingsValue" parent="">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- One of the five pencil thicknesses -->
+    <style name="Widget.Dictionary.Point" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/bg_point</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>

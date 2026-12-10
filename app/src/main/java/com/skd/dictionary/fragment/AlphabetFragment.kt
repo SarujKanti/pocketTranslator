@@ -4,19 +4,21 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.View
 import android.widget.AdapterView
-import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
+import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.TracingView
@@ -37,7 +39,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
     private var letterGrid: LetterGridView? = null
-    private var toggleGroup: MaterialButtonToggleGroup? = null
+    private var toggleGroup: RadioGroup? = null
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
@@ -71,6 +73,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         tracingView = view.findViewById(R.id.tracingView)
+        tracingView?.thickness = AppSettings(requireContext()).pencilThickness
         tvHint = view.findViewById(R.id.tvTracingHint)
 
         letterAdapter = LetterAdapter { selectLetter(it) }
@@ -78,6 +81,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
             adapter = letterAdapter
             itemAnimator = null
+            // The row's width is only known once it is laid out, and changes with the screen.
+            addOnLayoutChangeListener { row, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) row.post {
+                    letterAdapter.fitInto(right - left, resources.displayMetrics.density)
+                    rvLetters?.post { rvLetters?.let { revealAround(it, letterIndex) } }
+                }
+            }
         }
         letterGrid = view.findViewById<LetterGridView?>(R.id.letterGrid)?.apply {
             onLetterClick = { group, index ->
@@ -86,20 +96,18 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        view.findViewById<MaterialButtonToggleGroup>(R.id.toggleMode).apply {
+        view.findViewById<RadioGroup>(R.id.toggleMode).apply {
             check(if (isTracing) R.id.btnModeTrace else R.id.btnModeWrite)
-            addOnButtonCheckedListener { _, checkedId, isChecked ->
-                if (isChecked) {
-                    isTracing = checkedId == R.id.btnModeTrace
-                    showMode()
-                }
+            setOnCheckedChangeListener { _, checkedId ->
+                isTracing = checkedId == R.id.btnModeTrace
+                showMode()
             }
         }
 
-        toggleGroup = view.findViewById<MaterialButtonToggleGroup?>(R.id.toggleGroup)?.apply {
-            addOnButtonCheckedListener { _, checkedId, isChecked ->
+        toggleGroup = view.findViewById<RadioGroup?>(R.id.toggleGroup)?.apply {
+            setOnCheckedChangeListener { _, checkedId ->
                 val index = if (checkedId == R.id.btnGroupFirst) 0 else 1
-                if (isChecked && index != groupIndex) selectGroup(index)
+                if (index != groupIndex) selectGroup(index)
             }
         }
 
@@ -119,6 +127,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         showAlphabet()
         selectLetter(letterIndex)
+    }
+
+    /** Applies a pencil thickness picked on the settings sheet. */
+    fun setPencilThickness(level: Int) {
+        tracingView?.thickness = level
     }
 
     private fun setupLanguagePicker(spinner: Spinner) {
@@ -158,9 +171,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val groups = alphabet.groups
         toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size > 1) {
-            toggle.findViewById<Button>(R.id.btnGroupFirst).setText(groups[0].label)
-            toggle.findViewById<Button>(R.id.btnGroupSecond).setText(groups[1].label)
+            toggle.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
+            toggle.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
             toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            // "Consonants" needs more room than "abc".
+            toggle.layoutParams = (toggle.layoutParams as LinearLayout.LayoutParams).apply {
+                weight = if (alphabet.groupsMatch) 1f else 1.35f
+            }
         }
     }
 

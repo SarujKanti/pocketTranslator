@@ -12,9 +12,11 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Alphabet
+import com.skd.dictionary.utils.AppSettings
 import kotlin.math.max
 import kotlin.math.min
 
@@ -24,7 +26,8 @@ import kotlin.math.min
  * Any script can be practised; [alphabet] sets the size and guide lines it needs.
  *
  * Ink only appears inside the writing box, which reaches 20dp beyond the letter.
- * A pencil cursor shows where the line is being drawn.
+ * A pencil cursor shows where the line is being drawn; at rest, a small pencil
+ * waits in the corner.
  */
 class TracingView @JvmOverloads constructor(
     context: Context,
@@ -59,9 +62,16 @@ class TracingView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** How thick the pencil draws, as a level from the settings. */
+    var thickness: Int = AppSettings.DEFAULT_PENCIL
+        set(value) {
+            field = value
+            sizePen()
+            invalidate()
+        }
+
     private val density = resources.displayMetrics.density
     private val areaMargin = resources.getDimension(R.dimen.writing_area_margin)
-    private val topInset = resources.getDimension(R.dimen.board_top_inset)
     private val pencilLength = resources.getDimension(R.dimen.pencil_length)
 
     private val strokes = Path()
@@ -74,7 +84,7 @@ class TracingView @JvmOverloads constructor(
 
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.letter_shadow)
-        typeface = Typeface.SANS_SERIF
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     }
 
     private val penPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -85,7 +95,7 @@ class TracingView @JvmOverloads constructor(
     }
 
     private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.card_border)
+        color = ContextCompat.getColor(context, R.color.guide_line)
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * density
     }
@@ -96,17 +106,22 @@ class TracingView @JvmOverloads constructor(
 
     private val areaPaint = Paint(dashedGuidePaint).apply {
         color = ContextCompat.getColor(context, R.color.primary)
-        alpha = 110
+        alpha = 70
     }
 
     private val pencilFill = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val pencilOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.text_primary)
+        color = ContextCompat.getColor(context, R.color.pencil_outline)
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
         strokeWidth = 1.2f * density
     }
+
+    private val restingPencil =
+        AppCompatResources.getDrawable(context, R.drawable.ic_pencil)!!.mutate().apply {
+            setTint(ContextCompat.getColor(context, R.color.primary))
+        }
 
     private val pencilPart = Path()
     private val guidePath = Path()
@@ -116,6 +131,9 @@ class TracingView @JvmOverloads constructor(
     private val letterPath = Path()
     private val letterMatrix = Matrix()
     private var baseline = 0f
+    /** The size and baseline shared by the letters of scripts that are not fitted one by one. */
+    private var sharedTextSize = 0f
+    private var sharedBaseline = 0f
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -130,27 +148,34 @@ class TracingView @JvmOverloads constructor(
         if (width == 0 || height == 0) return
 
         // Measure every letter once at a reference size, then scale to fit the board.
-        val reference = 100f
-        shadowPaint.textSize = reference
+        shadowPaint.textSize = REFERENCE_SIZE
         val bounds = script.groups.flatMap { it.letters }.map { inkBounds(it.glyph) }
         val ascent = bounds.maxOf { -it.top }
         val descent = bounds.maxOf { it.bottom }
         // A few very wide letters must not make all the others small; they are shrunk alone.
         val widths = bounds.map { it.width() }.sorted()
         val usualWidth = widths[(widths.size - 1) * 9 / 10]
-        val fitWidth = min(widths.last().toFloat(), usualWidth * 1.35f)
 
-        // Letters must fit with the writing-box margin around them.
-        val usableHeight = height - topInset
+        // As large as fits with the writing-box margin around the letters.
         val scale = min(
-            (usableHeight - 2.4f * areaMargin) / (ascent + descent),
-            (width - 2.4f * areaMargin) / fitWidth
+            (height - 2.4f * areaMargin) / (ascent + descent),
+            (width - 2.4f * areaMargin) / usualWidth
         )
-        shadowPaint.textSize = reference * scale
-        penPaint.strokeWidth = max(shadowPaint.textSize * 0.055f, 6f * density)
+        sharedTextSize = REFERENCE_SIZE * scale
+        sharedBaseline = (height + (ascent - descent) * scale) / 2f
+        sizePen()
 
-        baseline = topInset + (usableHeight + (ascent - descent) * scale) / 2f
+        updateWritingArea()
+    }
 
+    /** The line is in proportion to the letters, then made finer or bolder as chosen. */
+    private fun sizePen() {
+        penPaint.strokeWidth =
+            max(sharedTextSize * 0.045f, 6f * density) * AppSettings.pencilScale(thickness)
+    }
+
+    /** Draws the guide lines to match the current letter size and baseline. */
+    private fun placeGuides(script: Alphabet) {
         // Guide heights are measured at the final size.
         val side = width * 0.05f
         guidePath.reset()
@@ -165,8 +190,23 @@ class TracingView @JvmOverloads constructor(
             dashedGuidePath.moveTo(side, middle)
             dashedGuidePath.lineTo(width - side, middle)
         }
+    }
 
-        updateWritingArea()
+    /** Chooses the size and baseline for the current letter. */
+    private fun sizeLetter(script: Alphabet) {
+        shadowPaint.textSize = REFERENCE_SIZE
+        val ink = inkBounds(letter)
+        if (!script.fitEachLetter || ink.isEmpty) {
+            shadowPaint.textSize = sharedTextSize
+            baseline = sharedBaseline
+            return
+        }
+        val scale = min(
+            (height - 2.2f * areaMargin) / ink.height(),
+            (width - 2.2f * areaMargin) / ink.width()
+        )
+        shadowPaint.textSize = REFERENCE_SIZE * scale
+        baseline = (height - (ink.top + ink.bottom) * scale) / 2f
     }
 
     private fun inkBounds(text: String): Rect =
@@ -174,10 +214,13 @@ class TracingView @JvmOverloads constructor(
 
     /** Centres the current letter and fits the writing box around its ink. */
     private fun updateWritingArea() {
+        val script = alphabet ?: return
         if (width == 0 || height == 0) return
+        sizeLetter(script)
+        placeGuides(script)
         shadowPaint.getTextPath(letter, 0, letter.length, 0f, 0f, letterPath)
         letterPath.computeBounds(writingArea, true)
-        val widest = width - 2.4f * areaMargin
+        val widest = width - (if (script.fitEachLetter) 2.2f else 2.4f) * areaMargin
         if (writingArea.width() > widest) {
             val shrink = widest / writingArea.width()
             letterMatrix.setScale(shrink, shrink)
@@ -208,18 +251,23 @@ class TracingView @JvmOverloads constructor(
     }
 
     private fun drawPencil(canvas: Canvas) {
-        val parkMargin = 12f * density
-        val tipX = if (isCursorActive) cursorX else width - pencilLength * 0.8f - parkMargin
-        val tipY = if (isCursorActive) cursorY else height - parkMargin
+        if (!isCursorActive) {
+            val size = (28 * density).toInt()
+            val right = width - (14 * density).toInt()
+            val bottom = height - (14 * density).toInt()
+            restingPencil.setBounds(right - size, bottom - size, right, bottom)
+            restingPencil.draw(canvas)
+            return
+        }
         // A faded pencil means "outside the box, nothing is being written".
-        val outside = isCursorActive && !writingArea.contains(cursorX, cursorY)
+        val outside = !writingArea.contains(cursorX, cursorY)
 
         val length = pencilLength
         val half = length * 0.09f
         val cone = length * 0.24f
 
         canvas.save()
-        canvas.translate(tipX, tipY)
+        canvas.translate(cursorX, cursorY)
         canvas.rotate(-45f) // The pencil leans up and to the right of its tip.
         if (outside) {
             canvas.saveLayerAlpha(-half, -length, length + half, length, 90)
@@ -348,5 +396,9 @@ class TracingView @JvmOverloads constructor(
     fun clear() {
         strokes.reset()
         invalidate()
+    }
+
+    private companion object {
+        const val REFERENCE_SIZE = 100f
     }
 }

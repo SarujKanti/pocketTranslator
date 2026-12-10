@@ -10,7 +10,9 @@
     <dimen name="nav_padding_bottom">11dp</dimen>
     <dimen name="nav_pill_inset">7dp</dimen>
     <dimen name="result_min_height">150dp</dimen>
-    <dimen name="board_top_inset">56dp</dimen>
     <dimen name="pencil_length">120dp</dimen>
-    <dimen name="hint_text">18sp</dimen>
+    <dimen name="hint_text">20sp</dimen>
+    <dimen name="segment_height">52dp</dimen>
+    <dimen name="say_button_size">56dp</dimen>
+    <dimen name="board_card_padding">18dp</dimen>
 </resources>
