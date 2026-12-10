@@ -47,9 +47,12 @@
     <string name="translate">Translate</string>
     <string name="translated_text_">Translation appears here…</string>
     <string name="listen_translation">Listen to the translation</string>
+    <string name="copy_translation">Copy translation</string>
+    <string name="share_translation">Share translation</string>
 
     <string name="copied">Copied</string>
     <string name="clipboard_empty">There is no text to paste</string>
+    <string name="nothing_to_copy">Translate something first</string>
     <string name="voice_input_unavailable">Voice typing is not available on this device</string>
 
     <string name="delete_saved">Delete saved translation</string>

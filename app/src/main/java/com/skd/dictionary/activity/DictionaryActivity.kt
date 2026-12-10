@@ -387,6 +387,21 @@ class DictionaryActivity : AppCompatActivity() {
                 R.string.nothing_to_pronounce
             )
         }
+        findViewById<View>(R.id.btnCopy).setOnClickListener {
+            val shown = current
+            if (shown == null) toast(R.string.nothing_to_copy) else copy(shown.translation)
+        }
+        findViewById<View>(R.id.btnShare).setOnClickListener {
+            val shown = current
+            if (shown == null) {
+                toast(R.string.nothing_to_copy)
+            } else {
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, shown.translation)
+                startActivity(Intent.createChooser(send, getString(R.string.share_translation)))
+            }
+        }
     }
 
     // ── Dictionary details ──────────────────────────────────────────────────

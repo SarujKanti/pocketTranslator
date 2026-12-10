@@ -354,6 +354,20 @@
                         android:layout_width="40dp"
                         android:contentDescription="@string/listen_translation"
                         android:src="@drawable/ic_speaker" />
+
+                    <ImageButton
+                        android:id="@+id/btnCopy"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:layout_width="40dp"
+                        android:contentDescription="@string/copy_translation"
+                        android:src="@drawable/ic_copy" />
+
+                    <ImageButton
+                        android:id="@+id/btnShare"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:layout_width="40dp"
+                        android:contentDescription="@string/share_translation"
+                        android:src="@drawable/ic_share" />
                 </LinearLayout>
 
                 <LinearLayout
