@@ -3,6 +3,8 @@ package com.skd.dictionary.utils
 /** Rules about the text typed on the home screen. */
 object TextRules {
 
+    private val word = Regex("[A-Za-z]+(['-][A-Za-z]+)*")
+
     /**
      * [text] without letters from other scripts, for when English is being typed.
      * Digits, punctuation, spaces and emoji are kept.
@@ -24,4 +26,7 @@ object TextRules {
         return kept.toString()
     }
 
+    /** The word to look up in the dictionary, or null if [text] is more than one word. */
+    fun dictionaryWord(text: String): String? =
+        text.trim().trimEnd('.', '!', '?', ',').takeIf { word.matches(it) }
 }

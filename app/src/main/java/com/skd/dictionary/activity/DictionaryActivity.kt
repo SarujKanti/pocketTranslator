@@ -330,10 +330,16 @@ class DictionaryActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Dictionary lookup
-            progressWordDetails.visibility = View.VISIBLE
-            rvWordDetails.visibility = View.INVISIBLE
-            dictionaryViewModel.getWordDetails(word)
+            // Dictionary lookup, which only knows single words
+            val dictionaryWord = TextRules.dictionaryWord(word)
+            if (dictionaryWord != null) {
+                progressWordDetails.visibility = View.VISIBLE
+                rvWordDetails.visibility = View.INVISIBLE
+                dictionaryViewModel.getWordDetails(dictionaryWord.lowercase())
+            } else {
+                progressWordDetails.visibility = View.GONE
+                rvWordDetails.visibility = View.GONE
+            }
 
             // Show translation in-flight state
             progressTranslation.visibility = View.VISIBLE
