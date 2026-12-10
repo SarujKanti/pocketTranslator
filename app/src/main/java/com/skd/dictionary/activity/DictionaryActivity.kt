@@ -1,15 +1,16 @@
 package com.skd.dictionary.activity
 
+import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.text.Editable
 import android.text.InputFilter
+import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
-import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
@@ -20,6 +21,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -29,106 +31,304 @@ import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
 import com.skd.dictionary.dataModel.WordDetailItem
 import com.skd.dictionary.utils.LanguageConstants
+import com.skd.dictionary.utils.SavedTranslation
 import com.skd.dictionary.utils.TextRules
+import com.skd.dictionary.utils.TranslationLanguage
 import com.skd.dictionary.utils.TranslationLanguages
 import com.skd.dictionary.utils.TranslatorHelper
-
-
 import com.skd.dictionary.viewModel.DictionaryViewModel
-import java.util.Locale
 
 class DictionaryActivity : AppCompatActivity() {
     private lateinit var translatorHelper: TranslatorHelper
-    private lateinit var etInput: EditText
-    private lateinit var tvResult: TextView
-    private lateinit var btnTranslate: Button
-    private lateinit var spinnerLanguage: Spinner
+    private lateinit var dictionaryViewModel: DictionaryViewModel
     private lateinit var tts: TextToSpeech
     private var isTtsReady = false
-    private lateinit var btnSpeak: ImageButton
-    private lateinit var btnClear: ImageButton
+
+    private lateinit var etInput: EditText
+    private lateinit var btnClearInput: ImageButton
+    private lateinit var btnSpeakInput: ImageButton
+    private lateinit var spinnerSource: Spinner
+    private lateinit var spinnerTarget: Spinner
+    private lateinit var btnTranslate: View
+    private lateinit var tvChipSource: TextView
+    private lateinit var tvChipTarget: TextView
+    private lateinit var tvResult: TextView
+    private lateinit var tvPronunciation: TextView
     private lateinit var progressWordDetails: ProgressBar
-    private lateinit var dictionaryViewModel: DictionaryViewModel
     private lateinit var rvWordDetails: RecyclerView
     private lateinit var wordDetailAdapter: WordDetailAdapter
-    private lateinit var btnSpeakInput: ImageButton
-    private lateinit var btnClearInput: ImageButton
-    private lateinit var tvPronunciation: TextView
 
-    private lateinit var progressTranslation: ProgressBar
+    private var source = TranslationLanguages.english
+    private var target = TranslationLanguages.named("Hindi")
+
+    /** The translation on screen, if any. */
+    private var current: SavedTranslation? = null
+
+    // Only the newest request may update the screen.
+    private var requestId = 0
+    private var isTranslating = false
+    private var requestedText = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        translatorHelper = TranslatorHelper()
-        toolbar()
-        initViews()
-        setupBottomTabs()
-        dictionaryViewModel = ViewModelProvider(this)[DictionaryViewModel::class.java]
-        observeDictionaryData()
-        setupLanguageSpinner()
-        setupTranslateAction()
-        preloadLanguages()
-
-        val englishFilter = InputFilter { text, start, end, _, _, _ ->
-            val typed = text.subSequence(start, end)
-            val kept = TextRules.keepEnglish(typed)
-            if (kept.length == typed.length) null else kept
+        setContentView(R.layout.activity_dictionary)
+        // The input box filters by language, so restore the languages before it gets its text.
+        savedInstanceState?.let {
+            source = TranslationLanguages.named(it.getString(KEY_SOURCE))
+            target = TranslationLanguages.named(it.getString(KEY_TARGET))
         }
-        etInput.filters = arrayOf(englishFilter)
+
+        translatorHelper = TranslatorHelper()
+        dictionaryViewModel = ViewModelProvider(this)[DictionaryViewModel::class.java]
+
+        setupWindow()
+        initViews()
+        setupHeader()
+        setupLanguages()
+        setupInput()
+        setupResultActions()
+        setupBottomTabs()
+        observeDictionaryData()
+        initTextToSpeech()
+        preloadLanguages()
     }
 
-    private fun toolbar() {
-        setContentView(R.layout.activity_dictionary)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_SOURCE, source.name)
+        outState.putString(KEY_TARGET, target.name)
+    }
 
-        // Dark status and navigation bar icons on the white title bar.
+    private fun setupWindow() {
+        // Dark status and navigation bar icons on the white screen.
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
         }
 
-        // The title bar's white runs up behind the status bar.
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.viewHeader)) { view, insets ->
-            val statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            // Push the logo and title below the status bar
-            view.setPadding(view.paddingLeft, statusBarHeight, view.paddingRight, 0)
-            // Expand the header height to include the status bar area
-            val visualHeight = resources.getDimensionPixelSize(R.dimen.header_height)
-            view.layoutParams.height = statusBarHeight + visualHeight
-            view.requestLayout()
-            insets
+        val header = findViewById<View>(R.id.viewHeader)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { root, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            // The title bar's white runs up behind the status bar.
+            header.setPadding(header.paddingLeft, bars.top, header.paddingRight, 0)
+            header.updateLayoutParams {
+                height = bars.top + resources.getDimensionPixelSize(R.dimen.header_height)
+            }
+            root.setPadding(bars.left, 0, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
         }
     }
 
-    private fun setupBottomTabs() {
-        findViewById<BottomNavigationView>(R.id.bottomNav).apply {
-            // The pill drawn by itemBackground marks the selected tab instead.
-            isItemActiveIndicatorEnabled = false
-            setOnItemSelectedListener { item ->
-                showTab(item.itemId)
-                true
+    private fun initViews() {
+        etInput = findViewById(R.id.etInput)
+        btnClearInput = findViewById(R.id.btnClearInput)
+        btnSpeakInput = findViewById(R.id.btnSpeakInput)
+        spinnerSource = findViewById(R.id.spinnerSource)
+        spinnerTarget = findViewById(R.id.spinnerTarget)
+        btnTranslate = findViewById(R.id.btnTranslate)
+        tvChipSource = findViewById(R.id.tvChipSource)
+        tvChipTarget = findViewById(R.id.tvChipTarget)
+        tvResult = findViewById(R.id.tvResult)
+        tvPronunciation = findViewById(R.id.tvPronunciation)
+        progressWordDetails = findViewById(R.id.progressWordDetails)
+        rvWordDetails = findViewById(R.id.rvWordDetails)
+
+        wordDetailAdapter = WordDetailAdapter(mutableListOf())
+        rvWordDetails.layoutManager = LinearLayoutManager(this)
+        rvWordDetails.adapter = wordDetailAdapter
+    }
+
+    private fun setupHeader() {
+        findViewById<View>(R.id.tvTagline).isVisible =
+            resources.getBoolean(R.bool.show_header_subtitle)
+        findViewById<View>(R.id.ivInfoLogo).setOnClickListener { showAppInfoDialog() }
+    }
+
+    // ── Languages ───────────────────────────────────────────────────────────
+
+    private fun setupLanguages() {
+        listOf(spinnerSource to true, spinnerTarget to false).forEach { (spinner, isSource) ->
+            val items = TranslationLanguages.all.map {
+                LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName)
+            }
+            spinner.adapter = LanguageSpinnerAdapter(this, items)
+            spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                    onLanguagePicked(TranslationLanguages.all[position], isSource)
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>) = Unit
             }
         }
+        showLanguages()
     }
 
-    // Both tabs stay alive and are only hidden, so typed text and drawings survive a switch.
-    private fun showTab(tabId: Int) {
-        val learning = tabId == R.id.tabLearn
-        if (learning) hideKeyboard()
-        findViewById<View>(R.id.scrollContent).visibility = if (learning) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.learnContainer).visibility = if (learning) View.VISIBLE else View.GONE
+    private fun onLanguagePicked(picked: TranslationLanguage, isSource: Boolean) {
+        // Also called when showLanguages() moves a spinner, which changes nothing.
+        if (picked == if (isSource) source else target) return
+        val (newSource, newTarget) = TranslationLanguages.choose(source, target, picked, isSource)
+        source = newSource
+        target = newTarget
+        clearResult()
+        showLanguages()
     }
 
-    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
-        super.onRestoreInstanceState(savedInstanceState)
-        // The nav bar restores its selection without notifying the listener.
-        showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
+    private fun showLanguages() {
+        spinnerSource.setSelection(TranslationLanguages.all.indexOf(source))
+        spinnerTarget.setSelection(TranslationLanguages.all.indexOf(target))
+        tvChipSource.text = source.name
+        tvChipTarget.text = target.name
+        etInput.hint = getString(R.string.enter_text_hint, source.name)
+    }
+
+    // ── Input ───────────────────────────────────────────────────────────────
+
+    private fun setupInput() {
+        val englishFilter = InputFilter { text, start, end, _, _, _ ->
+            if (source != TranslationLanguages.english) return@InputFilter null
+            val typed = text.subSequence(start, end)
+            val kept = TextRules.keepEnglish(typed)
+            if (kept.length == typed.length) null else kept
+        }
+        etInput.filters = arrayOf(englishFilter)
+
+        etInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (isTranslating && s.toString().trim() != requestedText) cancelTranslation()
+            }
+        })
+
+        btnTranslate.setOnClickListener { translate() }
+        btnClearInput.setOnClickListener {
+            etInput.text.clear()
+            clearResult()
+        }
+        btnSpeakInput.setOnClickListener {
+            speak(etInput.text.toString().trim(), source, R.string.nothing_to_speak)
+        }
+    }
+
+    private fun setInput(text: String) {
+        etInput.setText(text)
+        etInput.setSelection(etInput.text.length)
+    }
+
+    // ── Translation ─────────────────────────────────────────────────────────
+
+    private fun translate() {
+        hideKeyboard()
+        val text = etInput.text.toString().trim()
+        if (text.isEmpty()) {
+            toast(R.string.please_enter_word)
+            return
+        }
+
+        val from = source
+        val to = target
+        val request = ++requestId
+        requestedText = text
+        showTranslating(true)
+        // The dictionary is English only. With another source, wait for the English result.
+        if (from == TranslationLanguages.english) lookUp(text) else clearDetails()
+
+        translatorHelper.translate(
+            text = text,
+            sourceLanguage = from.code,
+            targetLanguage = to.code,
+            onSuccess = { translation ->
+                if (request == requestId) {
+                    showTranslating(false)
+                    showTranslation(SavedTranslation(from.name, to.name, text, translation))
+                    if (to == TranslationLanguages.english) lookUp(translation)
+                }
+            },
+            onError = {
+                if (request == requestId) {
+                    showTranslating(false)
+                    toast(R.string.failed_translating)
+                }
+            }
+        )
+    }
+
+    private fun cancelTranslation() {
+        requestId++
+        showTranslating(false)
+    }
+
+    private fun showTranslating(translating: Boolean) {
+        isTranslating = translating
+        btnTranslate.isEnabled = !translating
+    }
+
+    private fun showTranslation(translation: SavedTranslation) {
+        current = translation
+        tvResult.text = translation.translation
+        val latin = if (TranslationLanguages.named(translation.target) == TranslationLanguages.english) {
+            ""
+        } else {
+            romanize(translation.translation)
+        }
+        tvPronunciation.text = latin
+        tvPronunciation.isVisible = latin.isNotBlank() && latin != translation.translation
+    }
+
+    private fun clearResult() {
+        cancelTranslation()
+        current = null
+        tvResult.text = ""
+        tvPronunciation.text = ""
+        tvPronunciation.isVisible = false
+        clearDetails()
+    }
+
+    private fun romanize(text: String): String {
+        // Android 10 and later can transliterate; older versions show the translation alone.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return ""
+        return try {
+            // Any-Latin converts any Unicode script → Latin; NFD+Mark removal strips diacritics
+            android.icu.text.Transliterator
+                .getInstance("Any-Latin; NFD; [:Nonspacing Mark:] Remove; NFC")
+                .transliterate(text)
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    private fun setupResultActions() {
+        findViewById<View>(R.id.btnSpeak).setOnClickListener {
+            speak(
+                current?.translation.orEmpty(),
+                TranslationLanguages.named(current?.target),
+                R.string.nothing_to_pronounce
+            )
+        }
+    }
+
+    // ── Dictionary details ──────────────────────────────────────────────────
+
+    private fun lookUp(english: String) {
+        val word = TextRules.dictionaryWord(english)
+        clearDetails()
+        if (word != null) {
+            progressWordDetails.isVisible = true
+            dictionaryViewModel.getWordDetails(word.lowercase())
+        }
+    }
+
+    private fun clearDetails() {
+        dictionaryViewModel.clear()
+        progressWordDetails.isVisible = false
+        rvWordDetails.isVisible = false
     }
 
     private fun observeDictionaryData() {
         dictionaryViewModel.wordDetails.observe(this) { responseList ->
-            progressWordDetails.visibility = View.GONE
-            rvWordDetails.visibility = View.VISIBLE
             val items = mutableListOf<WordDetailItem>()
 
             responseList.forEach { response ->
@@ -162,123 +362,21 @@ class DictionaryActivity : AppCompatActivity() {
             }
 
             wordDetailAdapter.updateList(items)
+            if (items.isNotEmpty()) progressWordDetails.isVisible = false
+            rvWordDetails.isVisible = items.isNotEmpty()
         }
 
         dictionaryViewModel.error.observe(this) { errorMsg ->
             if (errorMsg == null) return@observe
-            progressWordDetails.visibility = View.GONE
-            rvWordDetails.visibility = View.GONE
+            progressWordDetails.isVisible = false
+            rvWordDetails.isVisible = false
             Toast.makeText(this, errorMsg, Toast.LENGTH_SHORT).show()
             dictionaryViewModel.errorShown()
         }
     }
 
-    private fun preloadLanguages() {
-        // Download all 8 language models in the background at startup so
-        // every language translates instantly when the user picks it.
-        LanguageConstants.indianLanguages.values.forEach { langCode ->
-            translatorHelper.downloadModel(langCode)
-        }
-    }
+    // ── Header actions ──────────────────────────────────────────────────────
 
-    private fun initViews() {
-        etInput = findViewById(R.id.etInput)
-        tvResult = findViewById(R.id.tvResult)
-        btnTranslate = findViewById(R.id.btnTranslate)
-        spinnerLanguage = findViewById(R.id.spinnerLanguage)
-        btnSpeak = findViewById(R.id.btnSpeak)
-        btnClear = findViewById(R.id.btnClear)
-        progressWordDetails = findViewById(R.id.progressWordDetails)
-        rvWordDetails = findViewById(R.id.rvWordDetails)
-        btnSpeakInput = findViewById(R.id.btnSpeakInput)
-        btnClearInput = findViewById(R.id.btnClearInput)
-        tvPronunciation = findViewById(R.id.tvPronunciation)
-        progressTranslation = findViewById(R.id.progressTranslation)
-        rvWordDetails.layoutManager = LinearLayoutManager(this)
-
-
-
-        val ivInfoLogo: ImageView = findViewById(R.id.ivInfoLogo)
-
-        findViewById<View>(R.id.tvTagline).isVisible =
-            resources.getBoolean(R.bool.show_header_subtitle)
-
-        wordDetailAdapter = WordDetailAdapter(mutableListOf())
-        rvWordDetails.adapter = wordDetailAdapter
-
-        initTextToSpeech()
-        btnClear.setOnClickListener {
-            tvResult.text = ""
-            tvPronunciation.text = ""
-            tvPronunciation.visibility = View.GONE
-        }
-
-        ivInfoLogo.setOnClickListener {
-            showAppInfoDialog()
-        }
-
-        btnClearInput.setOnClickListener {
-            etInput.text.clear()
-            tvResult.text = ""
-            tvPronunciation.text = ""
-            tvPronunciation.visibility = View.GONE
-            dictionaryViewModel.clear()
-            progressWordDetails.visibility = View.GONE
-            wordDetailAdapter.updateList(emptyList())
-            rvWordDetails.visibility = View.GONE
-        }
-
-
-        btnSpeakInput.setOnClickListener {
-            val textToSpeak = etInput.text.toString().trim()
-
-            if (textToSpeak.isEmpty()) {
-                Toast.makeText(this, getString(R.string.nothing_to_speak), Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-
-
-            if (!isTtsReady) {
-                Toast.makeText(this, "Speech engine is not ready yet", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // Input is always English — use English locale
-            tts.setLanguage(Locale.US)
-            tts.speak(textToSpeak, TextToSpeech.QUEUE_FLUSH, null, "INPUT_SPEAK")
-        }
-
-
-        btnSpeak.setOnClickListener {
-            val textToSpeak = tvResult.text.toString().trim()
-
-            if (textToSpeak.isEmpty()) {
-                Toast.makeText(this, getString(R.string.nothing_to_pronounce), Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (!isTtsReady) {
-                Toast.makeText(this, "Speech engine is not ready yet", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            val selectedLanguage =
-                (spinnerLanguage.selectedItem as? LanguageSpinnerAdapter.LanguageItem)?.name
-                    ?: return@setOnClickListener
-
-
-            
-            val locale = TranslationLanguages.named(selectedLanguage).locale
-            val result = tts.setLanguage(locale)
-
-            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                Toast.makeText(this, "Voice not supported for $selectedLanguage", Toast.LENGTH_SHORT).show()
-            } else {
-                tts.speak(textToSpeak, TextToSpeech.QUEUE_FLUSH, null, null)
-            }
-        }
-    }
     private fun showAppInfoDialog() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(R.layout.dialog_app_info)
@@ -299,88 +397,66 @@ class DictionaryActivity : AppCompatActivity() {
         window.attributes = params
     }
 
+    // ── Tabs ────────────────────────────────────────────────────────────────
+
+    private fun setupBottomTabs() {
+        findViewById<BottomNavigationView>(R.id.bottomNav).apply {
+            // The pill drawn by itemBackground marks the selected tab instead.
+            isItemActiveIndicatorEnabled = false
+            setOnItemSelectedListener { item ->
+                showTab(item.itemId)
+                true
+            }
+        }
+    }
+
+    // Both tabs stay alive and are only hidden, so typed text and drawings survive a switch.
+    private fun showTab(tabId: Int) {
+        val learning = tabId == R.id.tabLearn
+        if (learning) hideKeyboard()
+        findViewById<View>(R.id.scrollContent).isVisible = !learning
+        findViewById<View>(R.id.learnContainer).isVisible = learning
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        // The nav bar restores its selection without notifying the listener.
+        showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
+    }
+
+    // ── Speech and helpers ──────────────────────────────────────────────────
+
+    private fun preloadLanguages() {
+        // Download all 8 language models in the background at startup so
+        // every language translates instantly when the user picks it.
+        LanguageConstants.indianLanguages.values.forEach { translatorHelper.downloadModel(it) }
+    }
+
     private fun initTextToSpeech() {
         tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts.language = Locale.US // default (English)
-                isTtsReady = true
-            }
+            if (status == TextToSpeech.SUCCESS) isTtsReady = true
         }
     }
 
-
-    private fun setupLanguageSpinner() {
-        val languageItems = TranslationLanguages.all
-            .filter { it != TranslationLanguages.english }
-            .map { LanguageSpinnerAdapter.LanguageItem(it.name, "🇮🇳", it.nativeName) }
-
-        spinnerLanguage.adapter = LanguageSpinnerAdapter(this, languageItems)
-
-        spinnerLanguage.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {}
-            override fun onNothingSelected(parent: AdapterView<*>) {}
+    private fun speak(text: String, language: TranslationLanguage, emptyMessage: Int) {
+        if (text.isEmpty()) {
+            toast(emptyMessage)
+            return
         }
+        if (!isTtsReady) {
+            toast(R.string.speech_not_ready)
+            return
+        }
+        if (tts.setLanguage(language.locale) < TextToSpeech.LANG_AVAILABLE) {
+            val message = getString(R.string.voice_missing, language.name)
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            return
+        }
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "HOME_SPEAK")
     }
 
-    private fun setupTranslateAction() {
-        btnTranslate.setOnClickListener {
-            hideKeyboard()
-
-            val word = etInput.text.toString().trim()
-            if (word.isEmpty()) {
-                Toast.makeText(this, getString(R.string.please_enter_word), Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // Dictionary lookup, which only knows single words
-            val dictionaryWord = TextRules.dictionaryWord(word)
-            if (dictionaryWord != null) {
-                progressWordDetails.visibility = View.VISIBLE
-                rvWordDetails.visibility = View.INVISIBLE
-                dictionaryViewModel.getWordDetails(dictionaryWord.lowercase())
-            } else {
-                dictionaryViewModel.clear()
-                progressWordDetails.visibility = View.GONE
-                rvWordDetails.visibility = View.GONE
-            }
-
-            // Show translation in-flight state
-            progressTranslation.visibility = View.VISIBLE
-            btnTranslate.isEnabled = false
-
-            val selectedLanguage =
-                (spinnerLanguage.selectedItem as? LanguageSpinnerAdapter.LanguageItem)?.name ?: ""
-            val targetLanguage =
-                LanguageConstants.indianLanguages[selectedLanguage]
-                    ?: run {
-                        progressTranslation.visibility = View.GONE
-                        btnTranslate.isEnabled = true
-                        return@setOnClickListener
-                    }
-
-            translatorHelper.translate(
-                text = word,
-                sourceLanguage = TranslationLanguages.english.code,
-                targetLanguage = targetLanguage,
-                onSuccess = { translatedText ->
-                    progressTranslation.visibility = View.GONE
-                    btnTranslate.isEnabled = true
-                    tvResult.text = translatedText
-                    val pronunciation = romanize(translatedText)
-                    if (pronunciation.isNotBlank() && pronunciation != translatedText) {
-                        tvPronunciation.text = pronunciation
-                        tvPronunciation.visibility = View.VISIBLE
-                    } else {
-                        tvPronunciation.visibility = View.GONE
-                    }
-                },
-                onError = {
-                    progressTranslation.visibility = View.GONE
-                    btnTranslate.isEnabled = true
-                    Toast.makeText(this, getString(R.string.failed_translating), Toast.LENGTH_SHORT).show()
-                }
-            )
-        }
+    private fun toast(message: Int) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun hideKeyboard() {
@@ -388,20 +464,9 @@ class DictionaryActivity : AppCompatActivity() {
         imm.hideSoftInputFromWindow(etInput.windowToken, 0)
     }
 
-    private fun romanize(text: String): String {
-        return try {
-            // Any-Latin converts any Unicode script → Latin; NFD+Mark removal strips diacritics
-            val transliterator = android.icu.text.Transliterator
-                .getInstance("Any-Latin; NFD; [:Nonspacing Mark:] Remove; NFC")
-            transliterator.transliterate(text)
-        } catch (e: Exception) {
-            ""
-        }
-    }
-
-
     override fun onDestroy() {
         super.onDestroy()
+        requestId++
         if (::tts.isInitialized) {
             tts.stop()
             tts.shutdown()
@@ -409,6 +474,8 @@ class DictionaryActivity : AppCompatActivity() {
         translatorHelper.closeAll()
     }
 
-
-
+    private companion object {
+        const val KEY_SOURCE = "source_language"
+        const val KEY_TARGET = "target_language"
+    }
 }

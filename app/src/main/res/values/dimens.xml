@@ -10,6 +10,8 @@
     <dimen name="nav_padding_top">10dp</dimen>
     <dimen name="nav_padding_bottom">11dp</dimen>
     <dimen name="nav_pill_inset">7dp</dimen>
+    <dimen name="input_min_height">160dp</dimen>
+    <dimen name="result_min_height">120dp</dimen>
     <!-- How far beyond the letter the user is allowed to write -->
     <dimen name="writing_area_margin">20dp</dimen>
     <!-- Strip at the top of the board kept free for the hint text -->

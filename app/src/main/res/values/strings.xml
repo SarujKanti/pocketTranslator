@@ -31,15 +31,23 @@
 
     <string name="app_tagline">Translate text, voice &amp; more</string>
 
+    <string name="label_from">From</string>
+    <string name="label_to">To</string>
+    <string name="source_language">Language to translate from</string>
+    <string name="target_language">Language to translate into</string>
+
+    <string name="enter_text_hint">Enter %1$s text to translate…</string>
+    <string name="clear_text">Clear text</string>
+    <string name="listen_text">Listen to the text</string>
+
     <string name="translate">Translate</string>
-    <string name="translated_text_">Translation appears here</string>
+    <string name="translated_text_">Translation appears here…</string>
+    <string name="listen_translation">Listen to the translation</string>
 
     <string name="delete_saved">Delete saved translation</string>
     <string name="language_pair">%1$s → %2$s</string>
 
     <string name="about_app">About this app</string>
-    <string name="enter_english_text">Enter English text</string>
-    <string name="translate_to">Translate To</string>
     <string name="developer_details_title">Developer Details</string>
     <string name="dev_details">Name:\t\tSaruj Kanti Das\nRole:\t\tAndroid Developer\nEmail:\t\t14skd12@gmail.com</string>
     <string name="project_description">This app is designed to translate English words into native Indian languages such as
