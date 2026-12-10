@@ -16,6 +16,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Alphabet
+import com.skd.dictionary.utils.AppSettings
 import kotlin.math.max
 import kotlin.math.min
 
@@ -58,6 +59,14 @@ class TracingView @JvmOverloads constructor(
     var showShadow: Boolean = true
         set(value) {
             field = value
+            invalidate()
+        }
+
+    /** How thick the pencil draws, as a level from the settings. */
+    var thickness: Int = AppSettings.DEFAULT_PENCIL
+        set(value) {
+            field = value
+            sizePen()
             invalidate()
         }
 
@@ -154,9 +163,15 @@ class TracingView @JvmOverloads constructor(
         )
         sharedTextSize = REFERENCE_SIZE * scale
         sharedBaseline = (height + (ascent - descent) * scale) / 2f
-        penPaint.strokeWidth = max(sharedTextSize * 0.045f, 6f * density)
+        sizePen()
 
         updateWritingArea()
+    }
+
+    /** The line is in proportion to the letters, then made finer or bolder as chosen. */
+    private fun sizePen() {
+        penPaint.strokeWidth =
+            max(sharedTextSize * 0.045f, 6f * density) * AppSettings.pencilScale(thickness)
     }
 
     /** Draws the guide lines to match the current letter size and baseline. */

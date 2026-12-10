@@ -18,6 +18,7 @@ import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
+import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.TracingView
@@ -72,6 +73,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         tracingView = view.findViewById(R.id.tracingView)
+        tracingView?.thickness = AppSettings(requireContext()).pencilThickness
         tvHint = view.findViewById(R.id.tvTracingHint)
 
         letterAdapter = LetterAdapter { selectLetter(it) }
@@ -125,6 +127,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         showAlphabet()
         selectLetter(letterIndex)
+    }
+
+    /** Applies a pencil thickness picked on the settings sheet. */
+    fun setPencilThickness(level: Int) {
+        tracingView?.thickness = level
     }
 
     private fun setupLanguagePicker(spinner: Spinner) {
