@@ -161,11 +161,11 @@ class DictionaryActivity : AppCompatActivity() {
         }
 
         dictionaryViewModel.error.observe(this) { errorMsg ->
+            if (errorMsg == null) return@observe
             progressWordDetails.visibility = View.GONE
-
             rvWordDetails.visibility = View.GONE
-
-            Toast.makeText(this, errorMsg ?: getString(R.string.details_not_found), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, errorMsg, Toast.LENGTH_SHORT).show()
+            dictionaryViewModel.errorShown()
         }
     }
 
@@ -215,6 +215,8 @@ class DictionaryActivity : AppCompatActivity() {
             tvResult.text = ""
             tvPronunciation.text = ""
             tvPronunciation.visibility = View.GONE
+            dictionaryViewModel.clear()
+            progressWordDetails.visibility = View.GONE
             wordDetailAdapter.updateList(emptyList())
             rvWordDetails.visibility = View.GONE
         }
@@ -337,6 +339,7 @@ class DictionaryActivity : AppCompatActivity() {
                 rvWordDetails.visibility = View.INVISIBLE
                 dictionaryViewModel.getWordDetails(dictionaryWord.lowercase())
             } else {
+                dictionaryViewModel.clear()
                 progressWordDetails.visibility = View.GONE
                 rvWordDetails.visibility = View.GONE
             }
