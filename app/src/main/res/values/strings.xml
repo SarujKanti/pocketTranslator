@@ -38,12 +38,15 @@
 
     <string name="enter_text_hint">Enter %1$s text to translate…</string>
     <string name="clear_text">Clear text</string>
+    <string name="speak_to_type">Speak to type</string>
     <string name="listen_text">Listen to the text</string>
     <string name="character_count">%1$d / %2$d</string>
 
     <string name="translate">Translate</string>
     <string name="translated_text_">Translation appears here…</string>
     <string name="listen_translation">Listen to the translation</string>
+
+    <string name="voice_input_unavailable">Voice typing is not available on this device</string>
 
     <string name="delete_saved">Delete saved translation</string>
     <string name="language_pair">%1$s → %2$s</string>

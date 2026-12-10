@@ -1,7 +1,10 @@
 package com.skd.dictionary.activity
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.text.Editable
 import android.text.InputFilter
@@ -19,6 +22,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -72,6 +76,14 @@ class DictionaryActivity : AppCompatActivity() {
     private var requestId = 0
     private var isTranslating = false
     private var requestedText = ""
+
+    private val voiceInput =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val spoken = result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+            if (!spoken.isNullOrBlank()) setInput(spoken)
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -226,6 +238,7 @@ class DictionaryActivity : AppCompatActivity() {
         showInputState()
 
         btnTranslate.setOnClickListener { translate() }
+        findViewById<View>(R.id.btnMic).setOnClickListener { startVoiceInput() }
         btnClearInput.setOnClickListener {
             etInput.text.clear()
             clearResult()
@@ -245,6 +258,20 @@ class DictionaryActivity : AppCompatActivity() {
         tvCounter.text = getString(R.string.character_count, length, TextRules.MAX_LENGTH)
         btnClearInput.isVisible = length > 0
         btnSpeakInput.isVisible = length > 0
+    }
+
+    private fun startVoiceInput() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, source.locale.toLanguageTag())
+        try {
+            voiceInput.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            toast(R.string.voice_input_unavailable)
+        }
     }
 
     // ── Translation ─────────────────────────────────────────────────────────

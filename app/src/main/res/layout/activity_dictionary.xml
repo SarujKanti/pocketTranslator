@@ -202,6 +202,14 @@
                     android:paddingVertical="8dp">
 
                     <ImageButton
+                        android:id="@+id/btnMic"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:background="@drawable/bg_soft_button"
+                        android:contentDescription="@string/speak_to_type"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:src="@drawable/ic_mic" />
+
+                    <ImageButton
                         android:id="@+id/btnSpeakInput"
                         style="@style/Widget.Dictionary.IconButton"
                         android:layout_marginStart="10dp"
