@@ -5,8 +5,11 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.text.Editable
 import android.text.InputFilter
+import android.text.InputType
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.EditText
@@ -196,6 +199,21 @@ class DictionaryActivity : AppCompatActivity() {
             if (kept.length == typed.length) null else kept
         }
         etInput.filters = arrayOf(englishFilter, InputFilter.LengthFilter(TextRules.MAX_LENGTH))
+
+        // Wrap long text, but still show an action key that translates.
+        etInput.imeOptions = EditorInfo.IME_ACTION_GO
+        etInput.setRawInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        etInput.setHorizontallyScrolling(false)
+        etInput.maxLines = Int.MAX_VALUE
+        etInput.setOnEditorActionListener { _, actionId, event ->
+            // A physical keyboard's Enter arrives as a key press, down then up.
+            val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER && !event.isShiftPressed
+            if (actionId != EditorInfo.IME_ACTION_GO && !isEnter) {
+                return@setOnEditorActionListener false
+            }
+            if (event == null || event.action == KeyEvent.ACTION_DOWN) translate()
+            true
+        }
 
         etInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
