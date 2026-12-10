@@ -318,7 +318,13 @@ class DictionaryActivity : AppCompatActivity() {
     private fun paste() {
         val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
         val text = clipboard.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
-        if (text.isNullOrEmpty()) toast(R.string.clipboard_empty) else setInput(text)
+        if (text.isNullOrEmpty()) {
+            toast(R.string.clipboard_empty)
+            return
+        }
+        setInput(text)
+        // The English box refuses other scripts, so say why nothing appeared.
+        if (etInput.text.isBlank()) toast(R.string.text_not_english)
     }
 
     private fun copy(text: String) {

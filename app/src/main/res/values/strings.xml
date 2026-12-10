@@ -55,6 +55,7 @@
 
     <string name="copied">Copied</string>
     <string name="clipboard_empty">There is no text to paste</string>
+    <string name="text_not_english">That text is not in English. Change the “From” language first.</string>
     <string name="nothing_to_copy">Translate something first</string>
     <string name="voice_input_unavailable">Voice typing is not available on this device</string>
     <string name="still_translating">Still downloading the language pack. Check your internet connection.</string>
