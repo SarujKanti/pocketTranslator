@@ -14,7 +14,12 @@
     <color name="text_secondary">#556070</color>
     <color name="card_border">#E1E6F0</color>
     <color name="primary_container">#E2ECFD</color>
-    <color name="letter_shadow">#D3DAF0</color>
+    <color name="letter_shadow">#D1D6E8</color>
+    <!-- Learn tab: page, writing board, guide lines and the quiet button -->
+    <color name="bg_learn">#F8F9FE</color>
+    <color name="bg_board">#F0F3FF</color>
+    <color name="guide_line">#C5CCEA</color>
+    <color name="bg_soft_button">#ECEEFB</color>
     <color name="pencil_body">#FFC83D</color>
     <color name="pencil_wood">#F1D3A5</color>
     <color name="pencil_band">#B8C0CC</color>
