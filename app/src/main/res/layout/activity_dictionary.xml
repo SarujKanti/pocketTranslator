@@ -209,6 +209,20 @@
                         android:foreground="?attr/selectableItemBackground"
                         android:src="@drawable/ic_mic" />
 
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="22dp"
+                        android:layout_marginHorizontal="10dp"
+                        android:background="@color/card_border" />
+
+                    <ImageButton
+                        android:id="@+id/btnPasteCopy"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:background="@drawable/bg_outline_button"
+                        android:contentDescription="@string/paste"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:src="@drawable/ic_copy" />
+
                     <ImageButton
                         android:id="@+id/btnSpeakInput"
                         style="@style/Widget.Dictionary.IconButton"

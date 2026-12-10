@@ -1,6 +1,8 @@
 package com.skd.dictionary.activity
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -53,6 +55,7 @@ class DictionaryActivity : AppCompatActivity() {
 
     private lateinit var etInput: EditText
     private lateinit var tvCounter: TextView
+    private lateinit var btnPasteCopy: ImageButton
     private lateinit var btnClearInput: ImageButton
     private lateinit var btnSpeakInput: ImageButton
     private lateinit var spinnerSource: Spinner
@@ -141,6 +144,7 @@ class DictionaryActivity : AppCompatActivity() {
     private fun initViews() {
         etInput = findViewById(R.id.etInput)
         tvCounter = findViewById(R.id.tvCounter)
+        btnPasteCopy = findViewById(R.id.btnPasteCopy)
         btnClearInput = findViewById(R.id.btnClearInput)
         btnSpeakInput = findViewById(R.id.btnSpeakInput)
         spinnerSource = findViewById(R.id.spinnerSource)
@@ -239,6 +243,9 @@ class DictionaryActivity : AppCompatActivity() {
 
         btnTranslate.setOnClickListener { translate() }
         findViewById<View>(R.id.btnMic).setOnClickListener { startVoiceInput() }
+        btnPasteCopy.setOnClickListener {
+            if (etInput.text.isEmpty()) paste() else copy(etInput.text.toString())
+        }
         btnClearInput.setOnClickListener {
             etInput.text.clear()
             clearResult()
@@ -258,6 +265,22 @@ class DictionaryActivity : AppCompatActivity() {
         tvCounter.text = getString(R.string.character_count, length, TextRules.MAX_LENGTH)
         btnClearInput.isVisible = length > 0
         btnSpeakInput.isVisible = length > 0
+        // One button: it pastes into an empty box and copies a filled one.
+        btnPasteCopy.contentDescription =
+            getString(if (length == 0) R.string.paste else R.string.copy_text)
+    }
+
+    private fun paste() {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        val text = clipboard.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
+        if (text.isNullOrEmpty()) toast(R.string.clipboard_empty) else setInput(text)
+    }
+
+    private fun copy(text: String) {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), text))
+        // Android 13 and later show their own confirmation.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.copied)
     }
 
     private fun startVoiceInput() {
