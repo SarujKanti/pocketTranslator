@@ -69,7 +69,7 @@
         android:layout_height="0dp"
         android:fillViewport="true"
         app:layout_constraintTop_toBottomOf="@id/viewHeader"
-        app:layout_constraintBottom_toTopOf="@id/bottomNav"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -352,25 +352,39 @@
         android:layout_height="0dp"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/viewHeader"
-        app:layout_constraintBottom_toTopOf="@id/bottomNav"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- BottomNavigationView pads itself for the system navigation bar -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
+    <!-- Floating tab bar -->
+    <FrameLayout
+        android:id="@+id/navContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:theme="@style/ThemeOverlay.Dictionary.Light"
-        android:background="@color/white"
-        app:elevation="0dp"
-        app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
-        app:itemIconTint="@color/nav_icon"
-        app:itemTextColor="@color/nav_label"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom_nav"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/home_side_padding"
+        android:paddingTop="6dp"
+        android:paddingBottom="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_nav_bar"
+            android:elevation="4dp"
+            android:minHeight="@dimen/nav_height"
+            app:itemBackground="@drawable/bg_nav_item"
+            app:itemIconTint="@color/nav_icon"
+            app:itemPaddingBottom="@dimen/nav_padding_bottom"
+            app:itemPaddingTop="@dimen/nav_padding_top"
+            app:itemRippleColor="@null"
+            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.Nav"
+            app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
+            app:itemTextColor="@color/nav_label"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/menu_bottom_nav" />
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

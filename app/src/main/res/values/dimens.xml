@@ -6,6 +6,10 @@
     <bool name="show_header_subtitle">true</bool>
     <!-- Space left and right of the home screen's content -->
     <dimen name="home_side_padding">16dp</dimen>
+    <dimen name="nav_height">72dp</dimen>
+    <dimen name="nav_padding_top">10dp</dimen>
+    <dimen name="nav_padding_bottom">11dp</dimen>
+    <dimen name="nav_pill_inset">7dp</dimen>
     <!-- How far beyond the letter the user is allowed to write -->
     <dimen name="writing_area_margin">20dp</dimen>
     <!-- Strip at the top of the board kept free for the hint text -->

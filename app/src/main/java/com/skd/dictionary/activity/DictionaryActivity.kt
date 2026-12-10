@@ -101,9 +101,13 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun setupBottomTabs() {
-        findViewById<BottomNavigationView>(R.id.bottomNav).setOnItemSelectedListener { item ->
-            showTab(item.itemId)
-            true
+        findViewById<BottomNavigationView>(R.id.bottomNav).apply {
+            // The pill drawn by itemBackground marks the selected tab instead.
+            isItemActiveIndicatorEnabled = false
+            setOnItemSelectedListener { item ->
+                showTab(item.itemId)
+                true
+            }
         }
     }
 

@@ -26,15 +26,15 @@
         <item name="strokeColor">@color/primary</item>
     </style>
 
+    <style name="TextAppearance.Dictionary.Nav" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- Square icon buttons on the home screen -->
     <style name="Widget.Dictionary.IconButton" parent="">
         <item name="android:layout_width">44dp</item>
         <item name="android:layout_height">44dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:scaleType">center</item>
-    </style>
-
-    <style name="Widget.Dictionary.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/primary</item>
     </style>
 </resources>
