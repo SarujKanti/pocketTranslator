@@ -213,11 +213,19 @@ class DictionaryActivity : AppCompatActivity() {
         showLanguages()
     }
 
-    /** Trades the From and To languages. */
+    /** Puts the translation in the box, ready to go back the other way. */
     private fun swapLanguages() {
+        val shown = current
         source = target.also { target = source }
-        clearResult()
         showLanguages()
+        if (shown == null) {
+            clearResult()
+        } else {
+            setInput(shown.translation)
+            showTranslation(
+                SavedTranslation(source.name, target.name, shown.translation, shown.text)
+            )
+        }
     }
 
     private fun showLanguages() {
