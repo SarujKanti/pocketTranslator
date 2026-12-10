@@ -13,6 +13,7 @@
     <dimen name="board_top_inset">56dp</dimen>
     <dimen name="pencil_length">120dp</dimen>
     <dimen name="hint_text">20sp</dimen>
+    <dimen name="segment_height">52dp</dimen>
     <dimen name="say_button_size">56dp</dimen>
     <dimen name="board_card_padding">18dp</dimen>
 </resources>

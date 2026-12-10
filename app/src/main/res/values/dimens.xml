@@ -19,6 +19,7 @@
     <dimen name="letter_chip_size">44dp</dimen>
     <dimen name="letter_chip_text">18sp</dimen>
     <dimen name="hint_text">16sp</dimen>
+    <dimen name="segment_height">44dp</dimen>
     <dimen name="say_button_size">44dp</dimen>
     <dimen name="board_card_padding">8dp</dimen>
 </resources>

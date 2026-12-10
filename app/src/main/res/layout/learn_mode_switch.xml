@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/toggleMode"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/segment_height"
+    android:background="@drawable/bg_segment_group"
+    android:orientation="horizontal"
+    android:padding="3dp">
+
+    <RadioButton
+        android:id="@+id/btnModeTrace"
+        style="@style/Widget.Dictionary.Segment"
+        android:text="@string/mode_trace" />
+
+    <RadioButton
+        android:id="@+id/btnModeWrite"
+        style="@style/Widget.Dictionary.Segment"
+        android:text="@string/mode_write" />
+</RadioGroup>
