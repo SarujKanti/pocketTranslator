@@ -1,6 +1,8 @@
 package com.skd.dictionary
 
 import com.skd.dictionary.utils.LanguageConstants
+import com.skd.dictionary.utils.SavedTranslation
+import com.skd.dictionary.utils.SavedTranslations
 import com.skd.dictionary.utils.TextRules
 import com.skd.dictionary.utils.TranslationLanguages
 import org.junit.Assert.assertEquals
@@ -44,5 +46,26 @@ class HomeTest {
         assertEquals("mother-in-law", TextRules.dictionaryWord("mother-in-law"))
         assertNull(TextRules.dictionaryWord("good morning"))
         assertNull(TextRules.dictionaryWord("42"))
+    }
+
+    @Test
+    fun savedTranslationsSurviveStorageNewestFirstWithoutRepeats() {
+        val water = SavedTranslation("English", "Hindi", "water", "पानी")
+        val tree = SavedTranslation("English", "Tamil", "tree", "மரம்")
+        val list = SavedTranslations.added(SavedTranslations.added(listOf(water), tree), water)
+
+        assertEquals(listOf(water, tree), list)
+        assertEquals(list, SavedTranslations.fromJson(SavedTranslations.toJson(list)))
+        assertEquals(emptyList<SavedTranslation>(), SavedTranslations.fromJson("not json"))
+    }
+
+    @Test
+    fun savedTranslationsStopAtTheLimit() {
+        var list = emptyList<SavedTranslation>()
+        repeat(SavedTranslations.LIMIT + 5) {
+            list = SavedTranslations.added(list, SavedTranslation("English", "Hindi", "$it", "$it"))
+        }
+        assertEquals(SavedTranslations.LIMIT, list.size)
+        assertEquals("${SavedTranslations.LIMIT + 4}", list.first().text)
     }
 }
