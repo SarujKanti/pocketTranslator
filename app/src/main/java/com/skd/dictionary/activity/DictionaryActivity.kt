@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.text.Editable
@@ -81,6 +83,8 @@ class DictionaryActivity : AppCompatActivity() {
     private var requestId = 0
     private var isTranslating = false
     private var requestedText = ""
+    private val handler = Handler(Looper.getMainLooper())
+    private val slowDownloadNotice = Runnable { toast(R.string.still_translating) }
 
     private val voiceInput =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -349,6 +353,8 @@ class DictionaryActivity : AppCompatActivity() {
         btnTranslate.isEnabled = !translating
         ivTranslateArrow.isVisible = !translating
         progressTranslation.isVisible = translating
+        handler.removeCallbacks(slowDownloadNotice)
+        if (translating) handler.postDelayed(slowDownloadNotice, SLOW_DOWNLOAD_MILLIS)
     }
 
     private fun showTranslation(translation: SavedTranslation) {
@@ -567,6 +573,7 @@ class DictionaryActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         requestId++
+        handler.removeCallbacks(slowDownloadNotice)
         if (::tts.isInitialized) {
             tts.stop()
             tts.shutdown()
@@ -577,5 +584,6 @@ class DictionaryActivity : AppCompatActivity() {
     private companion object {
         const val KEY_SOURCE = "source_language"
         const val KEY_TARGET = "target_language"
+        const val SLOW_DOWNLOAD_MILLIS = 10_000L
     }
 }
