@@ -143,6 +143,6 @@ class LetterGridView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val MAX_SCREEN_SHARE = 0.37f
+        const val MAX_SCREEN_SHARE = 0.33f
     }
 }
