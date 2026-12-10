@@ -353,8 +353,8 @@ class DictionaryActivity : AppCompatActivity() {
 
             translatorHelper.translate(
                 text = word,
+                sourceLanguage = TranslationLanguages.english.code,
                 targetLanguage = targetLanguage,
-                onDownloading = {},
                 onSuccess = { translatedText ->
                     progressTranslation.visibility = View.GONE
                     btnTranslate.isEnabled = true

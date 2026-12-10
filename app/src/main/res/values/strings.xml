@@ -3,7 +3,7 @@
 
     <string name="please_enter_word">Please enter some text</string>
     <string name="translating">Translating…</string>
-    <string name="failed_translating">Translation failed</string>
+    <string name="failed_translating">Translation failed. A new language needs internet the first time.</string>
     <string name="nothing_to_pronounce">Nothing to pronounce</string>
     <string name="nothing_to_speak">Nothing to speak</string>
     <string name="details_not_found">Details not found</string>
