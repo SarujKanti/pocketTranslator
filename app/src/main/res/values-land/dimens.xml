@@ -9,7 +9,6 @@
     <dimen name="nav_padding_bottom">6dp</dimen>
     <dimen name="nav_pill_inset">3dp</dimen>
     <dimen name="result_min_height">72dp</dimen>
-    <dimen name="board_top_inset">24dp</dimen>
     <dimen name="hint_text">14sp</dimen>
     <dimen name="board_card_padding">8dp</dimen>
 </resources>

@@ -63,7 +63,6 @@ class TracingView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val areaMargin = resources.getDimension(R.dimen.writing_area_margin)
-    private val topInset = resources.getDimension(R.dimen.board_top_inset)
     private val pencilLength = resources.getDimension(R.dimen.pencil_length)
 
     private val strokes = Path()
@@ -147,16 +146,15 @@ class TracingView @JvmOverloads constructor(
         val usualWidth = widths[(widths.size - 1) * 9 / 10]
         val fitWidth = min(widths.last().toFloat(), usualWidth * 1.35f)
 
-        // Letters must fit with the writing-box margin around them.
-        val usableHeight = height - topInset
+        // As large as fits with the writing-box margin around the letters.
         val scale = min(
-            (usableHeight - 2.4f * areaMargin) / (ascent + descent),
+            (height - 2.4f * areaMargin) / (ascent + descent),
             (width - 2.4f * areaMargin) / fitWidth
         )
         shadowPaint.textSize = reference * scale
         penPaint.strokeWidth = max(shadowPaint.textSize * 0.045f, 6f * density)
 
-        baseline = topInset + (usableHeight + (ascent - descent) * scale) / 2f
+        baseline = (height + (ascent - descent) * scale) / 2f
         // Guide heights are measured at the final size.
         val side = width * 0.05f
         guidePath.reset()
