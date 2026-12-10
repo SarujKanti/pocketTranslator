@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Pocket Translator</string>
 
-    <string name="please_enter_word">Please enter a word</string>
+    <string name="please_enter_word">Please enter some text</string>
     <string name="translating">Translating…</string>
     <string name="failed_translating">Translation failed</string>
     <string name="nothing_to_pronounce">Nothing to pronounce</string>

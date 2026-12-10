@@ -2,9 +2,7 @@ package com.skd.dictionary.activity
 
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import android.text.Editable
 import android.text.InputFilter
-import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
@@ -31,6 +29,7 @@ import com.skd.dictionary.adapter.WordDetailAdapter
 import com.skd.dictionary.constant.StringConstant
 import com.skd.dictionary.dataModel.WordDetailItem
 import com.skd.dictionary.utils.LanguageConstants
+import com.skd.dictionary.utils.TextRules
 import com.skd.dictionary.utils.TranslatorHelper
 
 
@@ -70,36 +69,12 @@ class DictionaryActivity : AppCompatActivity() {
         setupTranslateAction()
         preloadLanguages()
 
-        val englishOnlyFilter = InputFilter { source, start, end, _, _, _ ->
-            val filtered = StringBuilder()
-            for (i in start until end) {
-                val c = source[i]
-                if (c in 'a'..'z' || c in 'A'..'Z' || c == ' ') {
-                    filtered.append(c)
-                }
-            }
-            // Return null (accept unchanged) if all chars are valid; otherwise return filtered string
-            if (filtered.length == end - start) null else filtered
+        val englishFilter = InputFilter { text, start, end, _, _, _ ->
+            val typed = text.subSequence(start, end)
+            val kept = TextRules.keepEnglish(typed)
+            if (kept.length == typed.length) null else kept
         }
-
-        etInput.filters = arrayOf(englishOnlyFilter)
-
-        // Second-layer guard: strips any non-English characters that bypass the
-        // InputFilter (e.g. clipboard paste on some Android versions).
-        etInput.addTextChangedListener(object : TextWatcher {
-            private var isCleaning = false
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                if (isCleaning || s == null) return
-                val cleaned = s.toString().replace(Regex("[^a-zA-Z ]"), "")
-                if (cleaned != s.toString()) {
-                    isCleaning = true
-                    s.replace(0, s.length, cleaned)
-                    isCleaning = false
-                }
-            }
-        })
+        etInput.filters = arrayOf(englishFilter)
     }
 
     private fun toolbar() {
