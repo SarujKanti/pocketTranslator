@@ -61,6 +61,8 @@ class DictionaryActivity : AppCompatActivity() {
     private lateinit var spinnerSource: Spinner
     private lateinit var spinnerTarget: Spinner
     private lateinit var btnTranslate: View
+    private lateinit var ivTranslateArrow: View
+    private lateinit var progressTranslation: ProgressBar
     private lateinit var tvChipSource: TextView
     private lateinit var tvChipTarget: TextView
     private lateinit var tvResult: TextView
@@ -150,6 +152,8 @@ class DictionaryActivity : AppCompatActivity() {
         spinnerSource = findViewById(R.id.spinnerSource)
         spinnerTarget = findViewById(R.id.spinnerTarget)
         btnTranslate = findViewById(R.id.btnTranslate)
+        ivTranslateArrow = findViewById(R.id.ivTranslateArrow)
+        progressTranslation = findViewById(R.id.progressTranslation)
         tvChipSource = findViewById(R.id.tvChipSource)
         tvChipTarget = findViewById(R.id.tvChipTarget)
         tvResult = findViewById(R.id.tvResult)
@@ -343,6 +347,8 @@ class DictionaryActivity : AppCompatActivity() {
     private fun showTranslating(translating: Boolean) {
         isTranslating = translating
         btnTranslate.isEnabled = !translating
+        ivTranslateArrow.isVisible = !translating
+        progressTranslation.isVisible = translating
     }
 
     private fun showTranslation(translation: SavedTranslation) {

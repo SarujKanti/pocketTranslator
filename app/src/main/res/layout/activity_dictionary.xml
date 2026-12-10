@@ -290,6 +290,15 @@
                     android:layout_marginEnd="24dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_arrow_forward" />
+
+                <ProgressBar
+                    android:id="@+id/progressTranslation"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="24dp"
+                    android:indeterminateTint="@color/white"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <!-- ── Translation ── -->
