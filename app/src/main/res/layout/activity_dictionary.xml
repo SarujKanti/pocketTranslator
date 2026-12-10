@@ -28,11 +28,8 @@
             android:id="@+id/ivInfoLogo"
             android:layout_width="@dimen/header_logo_size"
             android:layout_height="@dimen/header_logo_size"
-            android:background="@drawable/bg_app_logo"
             android:contentDescription="@string/about_app"
-            android:padding="8dp"
-            android:src="@drawable/ic_tab_translate"
-            app:tint="@color/white" />
+            android:src="@drawable/dictionary" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -275,30 +272,15 @@
                 android:elevation="3dp"
                 android:focusable="true">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_tab_translate"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:importantForAccessibility="no"
-                        android:text="@string/translate"
-                        android:textColor="@color/white"
-                        android:textSize="19sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:importantForAccessibility="no"
+                    android:text="@string/translate"
+                    android:textColor="@color/white"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
 
                 <ImageView
                     android:id="@+id/ivTranslateArrow"

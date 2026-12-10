@@ -2,7 +2,7 @@
 <resources>
     <!-- Tablets -->
     <dimen name="header_height">80dp</dimen>
-    <dimen name="header_logo_size">48dp</dimen>
+    <dimen name="header_logo_size">56dp</dimen>
     <bool name="show_header_subtitle">true</bool>
     <dimen name="home_side_padding">48dp</dimen>
     <dimen name="nav_height">72dp</dimen>
