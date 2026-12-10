@@ -441,7 +441,7 @@
         android:name="com.skd.dictionary.fragment.AlphabetFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/bg_page"
+        android:background="@color/bg_learn"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/navContainer"
         app:layout_constraintEnd_toEndOf="parent"
