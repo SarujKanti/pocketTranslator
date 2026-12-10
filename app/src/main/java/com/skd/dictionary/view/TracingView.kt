@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Alphabet
@@ -24,7 +25,8 @@ import kotlin.math.min
  * Any script can be practised; [alphabet] sets the size and guide lines it needs.
  *
  * Ink only appears inside the writing box, which reaches 20dp beyond the letter.
- * A pencil cursor shows where the line is being drawn.
+ * A pencil cursor shows where the line is being drawn; at rest, a small pencil
+ * waits in the corner.
  */
 class TracingView @JvmOverloads constructor(
     context: Context,
@@ -108,6 +110,11 @@ class TracingView @JvmOverloads constructor(
         strokeWidth = 1.2f * density
     }
 
+    private val restingPencil =
+        AppCompatResources.getDrawable(context, R.drawable.ic_pencil)!!.mutate().apply {
+            setTint(ContextCompat.getColor(context, R.color.primary))
+        }
+
     private val pencilPart = Path()
     private val guidePath = Path()
     private val dashedGuidePath = Path()
@@ -150,7 +157,6 @@ class TracingView @JvmOverloads constructor(
         penPaint.strokeWidth = max(shadowPaint.textSize * 0.055f, 6f * density)
 
         baseline = topInset + (usableHeight + (ascent - descent) * scale) / 2f
-
         // Guide heights are measured at the final size.
         val side = width * 0.05f
         guidePath.reset()
@@ -208,18 +214,23 @@ class TracingView @JvmOverloads constructor(
     }
 
     private fun drawPencil(canvas: Canvas) {
-        val parkMargin = 12f * density
-        val tipX = if (isCursorActive) cursorX else width - pencilLength * 0.8f - parkMargin
-        val tipY = if (isCursorActive) cursorY else height - parkMargin
+        if (!isCursorActive) {
+            val size = (28 * density).toInt()
+            val right = width - (14 * density).toInt()
+            val bottom = height - (14 * density).toInt()
+            restingPencil.setBounds(right - size, bottom - size, right, bottom)
+            restingPencil.draw(canvas)
+            return
+        }
         // A faded pencil means "outside the box, nothing is being written".
-        val outside = isCursorActive && !writingArea.contains(cursorX, cursorY)
+        val outside = !writingArea.contains(cursorX, cursorY)
 
         val length = pencilLength
         val half = length * 0.09f
         val cone = length * 0.24f
 
         canvas.save()
-        canvas.translate(tipX, tipY)
+        canvas.translate(cursorX, cursorY)
         canvas.rotate(-45f) // The pencil leans up and to the right of its tip.
         if (outside) {
             canvas.saveLayerAlpha(-half, -length, length + half, length, 90)
@@ -349,4 +360,5 @@ class TracingView @JvmOverloads constructor(
         strokes.reset()
         invalidate()
     }
+}
 }
