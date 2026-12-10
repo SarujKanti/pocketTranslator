@@ -67,6 +67,12 @@
             style="@style/Widget.Dictionary.IconButton"
             android:contentDescription="@string/saved_translations"
             android:src="@drawable/ic_bookmark" />
+
+        <ImageButton
+            android:id="@+id/btnSettings"
+            style="@style/Widget.Dictionary.IconButton"
+            android:contentDescription="@string/settings"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
     <!-- ── Translate tab ── -->
@@ -491,4 +497,5 @@
             app:labelVisibilityMode="labeled"
             app:menu="@menu/menu_bottom_nav" />
     </FrameLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

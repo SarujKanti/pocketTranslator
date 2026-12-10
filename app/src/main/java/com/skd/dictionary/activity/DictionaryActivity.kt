@@ -39,6 +39,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.SavedTranslationAdapter
@@ -193,6 +194,7 @@ class DictionaryActivity : AppCompatActivity() {
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.ivInfoLogo).setOnClickListener { showAppInfoDialog() }
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
+        findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
     }
 
     // ── Languages ───────────────────────────────────────────────────────────
@@ -574,6 +576,41 @@ class DictionaryActivity : AppCompatActivity() {
         showLanguages()
         setInput(saved.text)
         showTranslation(saved)
+    }
+
+    private fun showSettings() {
+        val options = arrayOf(
+            getString(R.string.about_app),
+            getString(R.string.voice_settings),
+            getString(R.string.clear_saved)
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.settings)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showAppInfoDialog()
+                    1 -> openVoiceSettings()
+                    else -> confirmClearSaved()
+                }
+            }
+            .show()
+    }
+
+    private fun openVoiceSettings() {
+        try {
+            startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+        } catch (e: ActivityNotFoundException) {
+            toast(R.string.voice_settings_unavailable)
+        }
+    }
+
+    private fun confirmClearSaved() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.clear_saved)
+            .setMessage(R.string.clear_saved_confirm)
+            .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun showAppInfoDialog() {
