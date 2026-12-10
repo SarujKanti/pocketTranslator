@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">Pocket Translator</string>
 
-
     <string name="please_enter_word">Please enter a word</string>
     <string name="translating">Translating…</string>
     <string name="failed_translating">Translation failed</string>
@@ -31,9 +30,10 @@
     <string name="voice_missing">No %1$s voice on this device. You can add it in the text-to-speech settings.</string>
 
     <string name="translate">Translate</string>
+    <string name="translated_text_">Translation appears here</string>
+
     <string name="enter_english_text">Enter English text</string>
     <string name="translate_to">Translate To</string>
-    <string name="translated_text_">Translation appears here</string>
     <string name="developer_details_title">Developer Details</string>
     <string name="dev_details">Name:\t\tSaruj Kanti Das\nRole:\t\tAndroid Developer\nEmail:\t\t14skd12@gmail.com</string>
     <string name="project_description">This app is designed to translate English words into native Indian languages such as
