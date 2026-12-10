@@ -76,7 +76,7 @@ class TracingView @JvmOverloads constructor(
 
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.letter_shadow)
-        typeface = Typeface.SANS_SERIF
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     }
 
     private val penPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -87,7 +87,7 @@ class TracingView @JvmOverloads constructor(
     }
 
     private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.card_border)
+        color = ContextCompat.getColor(context, R.color.guide_line)
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * density
     }
@@ -98,7 +98,7 @@ class TracingView @JvmOverloads constructor(
 
     private val areaPaint = Paint(dashedGuidePaint).apply {
         color = ContextCompat.getColor(context, R.color.primary)
-        alpha = 110
+        alpha = 70
     }
 
     private val pencilFill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -154,7 +154,7 @@ class TracingView @JvmOverloads constructor(
             (width - 2.4f * areaMargin) / fitWidth
         )
         shadowPaint.textSize = reference * scale
-        penPaint.strokeWidth = max(shadowPaint.textSize * 0.055f, 6f * density)
+        penPaint.strokeWidth = max(shadowPaint.textSize * 0.045f, 6f * density)
 
         baseline = topInset + (usableHeight + (ascent - descent) * scale) / 2f
         // Guide heights are measured at the final size.
