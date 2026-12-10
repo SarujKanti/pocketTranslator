@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wide tablets: keep the home screen to a readable column -->
+    <dimen name="home_side_padding">200dp</dimen>
+    <dimen name="input_min_height">130dp</dimen>
+    <dimen name="result_min_height">100dp</dimen>
+</resources>
