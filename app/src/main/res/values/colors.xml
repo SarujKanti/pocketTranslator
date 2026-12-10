@@ -5,15 +5,16 @@
     <color name="transparent">#00FFFFFF</color>
 
     <!-- App palette -->
-    <color name="primary">#4F6EDB</color>
-    <color name="primary_dark">#3754CF</color>
+    <color name="primary">#0B57D0</color>
+    <color name="primary_dark">#0842A0</color>
+    <color name="primary_bright">#0A6CF5</color>
     <color name="accent_purple">#8B5CF6</color>
     <color name="bg_page">#F0F4FF</color>
-    <color name="bg_result_card">#EDF0FF</color>
-    <color name="text_primary">#1A1F36</color>
-    <color name="text_secondary">#6B7280</color>
-    <color name="card_border">#DDE3F5</color>
-    <color name="primary_container">#E8EEFF</color>
+    <color name="bg_result_card">#E8F1FE</color>
+    <color name="text_primary">#0F1B33</color>
+    <color name="text_secondary">#556070</color>
+    <color name="card_border">#E1E6F0</color>
+    <color name="primary_container">#E2ECFD</color>
     <color name="letter_shadow">#D3DAF0</color>
     <color name="pencil_body">#FFC83D</color>
     <color name="pencil_wood">#F1D3A5</color>
