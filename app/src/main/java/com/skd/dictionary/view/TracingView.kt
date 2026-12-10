@@ -103,7 +103,7 @@ class TracingView @JvmOverloads constructor(
     private val pencilFill = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val pencilOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.text_primary)
+        color = ContextCompat.getColor(context, R.color.pencil_outline)
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
         strokeWidth = 1.2f * density

@@ -4,7 +4,9 @@
     <color name="white">#FFFFFFFF</color>
     <color name="transparent">#00FFFFFF</color>
 
-    <!-- App palette -->
+    <!-- App palette. values-night/colors.xml holds the dark versions. -->
+    <!-- Bars, cards, sheets and boxes that sit on top of the page -->
+    <color name="surface">#FFFFFF</color>
     <color name="primary">#0B57D0</color>
     <color name="primary_dark">#0842A0</color>
     <color name="primary_bright">#0A6CF5</color>
@@ -20,6 +22,7 @@
     <color name="bg_board">#F0F3FF</color>
     <color name="guide_line">#C5CCEA</color>
     <color name="bg_soft_button">#ECEEFB</color>
+    <color name="pencil_outline">#0F1B33</color>
     <color name="pencil_body">#FFC83D</color>
     <color name="pencil_wood">#F1D3A5</color>
     <color name="pencil_band">#B8C0CC</color>
