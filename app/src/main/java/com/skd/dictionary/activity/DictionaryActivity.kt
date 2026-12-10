@@ -26,10 +26,10 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
-import com.skd.dictionary.constant.StringConstant
 import com.skd.dictionary.dataModel.WordDetailItem
 import com.skd.dictionary.utils.LanguageConstants
 import com.skd.dictionary.utils.TextRules
+import com.skd.dictionary.utils.TranslationLanguages
 import com.skd.dictionary.utils.TranslatorHelper
 
 
@@ -262,7 +262,7 @@ class DictionaryActivity : AppCompatActivity() {
 
 
             
-            val locale = getLocaleForLanguage(selectedLanguage)
+            val locale = TranslationLanguages.named(selectedLanguage).locale
             val result = tts.setLanguage(locale)
 
             if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -303,16 +303,9 @@ class DictionaryActivity : AppCompatActivity() {
 
 
     private fun setupLanguageSpinner() {
-        val languageItems = listOf(
-            LanguageSpinnerAdapter.LanguageItem("Hindi",    "🇮🇳", "हिंदी"),
-            LanguageSpinnerAdapter.LanguageItem("Tamil",    "🇮🇳", "தமிழ்"),
-            LanguageSpinnerAdapter.LanguageItem("Telugu",   "🇮🇳", "తెలుగు"),
-            LanguageSpinnerAdapter.LanguageItem("Kannada",  "🇮🇳", "ಕನ್ನಡ"),
-            LanguageSpinnerAdapter.LanguageItem("Bengali",  "🇮🇳", "বাংলা"),
-            LanguageSpinnerAdapter.LanguageItem("Marathi",  "🇮🇳", "मराठी"),
-            LanguageSpinnerAdapter.LanguageItem("Gujarati", "🇮🇳", "ગુજરાતી"),
-            LanguageSpinnerAdapter.LanguageItem("Urdu",     "🇮🇳", "اردو")
-        )
+        val languageItems = TranslationLanguages.all
+            .filter { it != TranslationLanguages.english }
+            .map { LanguageSpinnerAdapter.LanguageItem(it.name, "🇮🇳", it.nativeName) }
 
         spinnerLanguage.adapter = LanguageSpinnerAdapter(this, languageItems)
 
@@ -386,20 +379,6 @@ class DictionaryActivity : AppCompatActivity() {
     private fun hideKeyboard() {
         val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(etInput.windowToken, 0)
-    }
-
-    private fun getLocaleForLanguage(language: String): Locale {
-        return when (language) {
-            StringConstant.HINDI -> Locale(StringConstant.SHORT_HINDI, StringConstant.INDIA)
-            StringConstant.TAMIL -> Locale(StringConstant.SHORT_TAMIL, StringConstant.INDIA)
-            StringConstant.TELUGU -> Locale(StringConstant.SHORT_TELUGU, StringConstant.INDIA)
-            StringConstant.KANNADA -> Locale(StringConstant.SHORT_KANNADA, StringConstant.INDIA)
-            StringConstant.BENGALI -> Locale(StringConstant.SHORT_BENGALI, StringConstant.INDIA)
-            StringConstant.MARATHI -> Locale(StringConstant.SHORT_MARATHI, StringConstant.INDIA)
-            StringConstant.GUJARATI -> Locale(StringConstant.SHORT_GUJARATI, StringConstant.INDIA)
-            StringConstant.URDU -> Locale(StringConstant.SHORT_URDU, StringConstant.INDIA)
-            else -> Locale.US
-        }
     }
 
     private fun romanize(text: String): String {

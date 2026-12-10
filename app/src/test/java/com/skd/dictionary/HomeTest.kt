@@ -1,11 +1,26 @@
 package com.skd.dictionary
 
+import com.skd.dictionary.utils.LanguageConstants
 import com.skd.dictionary.utils.TextRules
+import com.skd.dictionary.utils.TranslationLanguages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class HomeTest {
+
+    private val english = TranslationLanguages.english
+    private val hindi = TranslationLanguages.named("Hindi")
+
+    @Test
+    fun offersEnglishAndEveryIndianLanguage() {
+        assertEquals(
+            listOf("English") + LanguageConstants.indianLanguages.keys,
+            TranslationLanguages.all.map { it.name }
+        )
+        assertEquals("hi-IN", hindi.locale.toLanguageTag())
+        assertEquals(english, TranslationLanguages.named("Klingon"))
+    }
 
     @Test
     fun englishInputKeepsPunctuationAndDropsOtherScripts() {
