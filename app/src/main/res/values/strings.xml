@@ -32,6 +32,9 @@
     <string name="translate">Translate</string>
     <string name="translated_text_">Translation appears here</string>
 
+    <string name="delete_saved">Delete saved translation</string>
+    <string name="language_pair">%1$s → %2$s</string>
+
     <string name="enter_english_text">Enter English text</string>
     <string name="translate_to">Translate To</string>
     <string name="developer_details_title">Developer Details</string>
