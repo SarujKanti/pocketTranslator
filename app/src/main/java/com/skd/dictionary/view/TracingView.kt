@@ -144,12 +144,11 @@ class TracingView @JvmOverloads constructor(
         // A few very wide letters must not make all the others small; they are shrunk alone.
         val widths = bounds.map { it.width() }.sorted()
         val usualWidth = widths[(widths.size - 1) * 9 / 10]
-        val fitWidth = min(widths.last().toFloat(), usualWidth * 1.35f)
 
         // As large as fits with the writing-box margin around the letters.
         val scale = min(
             (height - 2.4f * areaMargin) / (ascent + descent),
-            (width - 2.4f * areaMargin) / fitWidth
+            (width - 2.4f * areaMargin) / usualWidth
         )
         shadowPaint.textSize = reference * scale
         penPaint.strokeWidth = max(shadowPaint.textSize * 0.045f, 6f * density)
