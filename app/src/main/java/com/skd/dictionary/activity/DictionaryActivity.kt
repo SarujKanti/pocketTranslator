@@ -117,12 +117,19 @@ class DictionaryActivity : AppCompatActivity() {
         observeDictionaryData()
         initTextToSpeech()
         preloadLanguages()
+
+        savedInstanceState?.getStringArray(KEY_CURRENT)?.let { (from, to, text, translation) ->
+            showTranslation(SavedTranslation(from, to, text, translation))
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_SOURCE, source.name)
         outState.putString(KEY_TARGET, target.name)
+        current?.let {
+            outState.putStringArray(KEY_CURRENT, arrayOf(it.source, it.target, it.text, it.translation))
+        }
     }
 
     private fun setupWindow() {
@@ -584,6 +591,7 @@ class DictionaryActivity : AppCompatActivity() {
     private companion object {
         const val KEY_SOURCE = "source_language"
         const val KEY_TARGET = "target_language"
+        const val KEY_CURRENT = "current_translation"
         const val SLOW_DOWNLOAD_MILLIS = 10_000L
     }
 }
