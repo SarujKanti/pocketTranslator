@@ -153,6 +153,14 @@ class DictionaryActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = night != Configuration.UI_MODE_NIGHT_YES
         }
 
+        // Switching theme rebuilds the screen in the same window, and Android 15 then lays it
+        // out between the system bars again. These older flags keep it edge to edge.
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+
         val header = findViewById<View>(R.id.viewHeader)
         val navContainer = findViewById<View>(R.id.navContainer)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { root, insets ->
