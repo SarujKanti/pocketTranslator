@@ -206,7 +206,6 @@ class DictionaryActivity : AppCompatActivity() {
     private fun setupHeader() {
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
-        findViewById<View>(R.id.ivInfoLogo).setOnClickListener { showAppInfoDialog() }
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
     }
@@ -627,26 +626,6 @@ class DictionaryActivity : AppCompatActivity() {
             .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
             .setNegativeButton(R.string.cancel, null)
             .show()
-    }
-
-    private fun showAppInfoDialog() {
-        val dialog = android.app.Dialog(this)
-        dialog.setContentView(R.layout.dialog_app_info)
-        dialog.setCancelable(true)
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-        dialog.show()
-
-        val window = dialog.window ?: return
-        val params = window.attributes
-
-        val marginInDp = 20
-        val density = resources.displayMetrics.density
-        val marginInPx = (marginInDp * density).toInt()
-
-        params.width = resources.displayMetrics.widthPixels - (marginInPx * 2)
-        window.attributes = params
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────

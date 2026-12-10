@@ -25,10 +25,10 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:id="@+id/ivInfoLogo"
+            android:id="@+id/ivLogo"
             android:layout_width="@dimen/header_logo_size"
             android:layout_height="@dimen/header_logo_size"
-            android:contentDescription="@string/about_app"
+            android:importantForAccessibility="no"
             android:src="@drawable/dictionary" />
 
         <LinearLayout
