@@ -1,16 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.Dictionary" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <style name="Base.Theme.Dictionary" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
     </style>
 
     <style name="Theme.Dictionary" parent="Base.Theme.Dictionary" />
 
-    <!--
-        The screens use light backgrounds in both day and night mode, so Material
-        widgets placed on them need matching light-surface colours.
-    -->
+    <!-- Material widgets sit on light surfaces, so give them matching colours. -->
     <style name="ThemeOverlay.Dictionary.Light" parent="">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -30,7 +26,15 @@
         <item name="strokeColor">@color/primary</item>
     </style>
 
-    <style name="Widget.Dictionary.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/primary</item>
+    <style name="TextAppearance.Dictionary.Nav" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Square icon buttons on the home screen -->
+    <style name="Widget.Dictionary.IconButton" parent="">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
     </style>
 </resources>

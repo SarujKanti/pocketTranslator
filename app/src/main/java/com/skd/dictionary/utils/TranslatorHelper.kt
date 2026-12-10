@@ -5,27 +5,28 @@ import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
 
+/** On-device translation between any two languages, one translator per pair. */
 class TranslatorHelper {
 
-    private val translators = mutableMapOf<String, Translator>()
+    private val translators = mutableMapOf<Pair<String, String>, Translator>()
 
-    fun translate(
-        text: String,
-        targetLanguage: String,
-        onDownloading: () -> Unit,
-        onSuccess: (String) -> Unit,
-        onError: (Exception) -> Unit
-    ) {
-        val translator = translators.getOrPut(targetLanguage) {
+    private fun translator(source: String, target: String): Translator =
+        translators.getOrPut(source to target) {
             val options = TranslatorOptions.Builder()
-                .setSourceLanguage(TranslateLanguage.ENGLISH)
-                .setTargetLanguage(targetLanguage)
+                .setSourceLanguage(source)
+                .setTargetLanguage(target)
                 .build()
             Translation.getClient(options)
         }
 
-        onDownloading()
-
+    fun translate(
+        text: String,
+        sourceLanguage: String,
+        targetLanguage: String,
+        onSuccess: (String) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val translator = translator(sourceLanguage, targetLanguage)
         translator.downloadModelIfNeeded()
             .addOnSuccessListener {
                 translator.translate(text)
@@ -35,21 +36,9 @@ class TranslatorHelper {
             .addOnFailureListener(onError)
     }
 
-    fun downloadModel(
-        targetLanguage: String,
-        onComplete: () -> Unit = {},
-        onError: (Exception) -> Unit = {}
-    ) {
-        val translator = translators.getOrPut(targetLanguage) {
-            val options = TranslatorOptions.Builder()
-                .setSourceLanguage(TranslateLanguage.ENGLISH)
-                .setTargetLanguage(targetLanguage)
-                .build()
-            Translation.getClient(options)
-        }
-        translator.downloadModelIfNeeded()
-            .addOnSuccessListener { onComplete() }
-            .addOnFailureListener { onError(it) }
+    /** Fetches a language pack ahead of time. English is built in. */
+    fun downloadModel(language: String) {
+        translator(TranslateLanguage.ENGLISH, language).downloadModelIfNeeded()
     }
 
     fun closeAll() {
@@ -57,4 +46,3 @@ class TranslatorHelper {
         translators.clear()
     }
 }
-
