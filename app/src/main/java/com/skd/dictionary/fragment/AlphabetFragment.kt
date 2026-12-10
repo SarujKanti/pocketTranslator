@@ -79,6 +79,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
             adapter = letterAdapter
             itemAnimator = null
+            // The row's width is only known once it is laid out, and changes with the screen.
+            addOnLayoutChangeListener { row, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) row.post {
+                    letterAdapter.fitInto(right - left, resources.displayMetrics.density)
+                    rvLetters?.post { rvLetters?.let { revealAround(it, letterIndex) } }
+                }
+            }
         }
         letterGrid = view.findViewById<LetterGridView?>(R.id.letterGrid)?.apply {
             onLetterClick = { group, index ->
