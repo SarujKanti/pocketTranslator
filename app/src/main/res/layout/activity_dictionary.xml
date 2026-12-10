@@ -184,7 +184,7 @@
                         android:gravity="top|start"
                         android:importantForAutofill="no"
                         android:inputType="textMultiLine|textCapSentences"
-                        android:minHeight="@dimen/input_min_height"
+                        android:minLines="2"
                         android:paddingStart="16dp"
                         android:paddingTop="16dp"
                         android:paddingEnd="48dp"
