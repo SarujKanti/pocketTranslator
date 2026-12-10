@@ -225,6 +225,8 @@ class DictionaryActivity : AppCompatActivity() {
     private fun showInputState() {
         val length = etInput.text.length
         tvCounter.text = getString(R.string.character_count, length, TextRules.MAX_LENGTH)
+        btnClearInput.isVisible = length > 0
+        btnSpeakInput.isVisible = length > 0
     }
 
     // ── Translation ─────────────────────────────────────────────────────────
