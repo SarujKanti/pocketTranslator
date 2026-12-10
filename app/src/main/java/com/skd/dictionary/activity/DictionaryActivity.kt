@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -141,10 +142,11 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun setupWindow() {
-        // Dark status and navigation bar icons on the white screen.
+        // Dark status and navigation bar icons on the light theme, light ones on the dark.
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightStatusBars = night != Configuration.UI_MODE_NIGHT_YES
+            isAppearanceLightNavigationBars = night != Configuration.UI_MODE_NIGHT_YES
         }
 
         val header = findViewById<View>(R.id.viewHeader)

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark versions of the palette in values/colors.xml -->
+    <color name="surface">#181D27</color>
+    <color name="primary">#3D7DEB</color>
+    <color name="primary_dark">#A8C7FA</color>
+    <color name="primary_bright">#2F70E4</color>
+    <color name="button_gradient_end">#1D52B3</color>
+    <color name="bg_page">#0E121A</color>
+    <color name="bg_result_card">#1B2942</color>
+    <color name="text_primary">#E8ECF5</color>
+    <color name="text_secondary">#A9B2C3</color>
+    <color name="card_border">#2E3648</color>
+    <color name="primary_container">#1F3359</color>
+    <color name="letter_shadow">#3B4461</color>
+    <color name="bg_learn">#0E121A</color>
+    <color name="bg_board">#212739</color>
+    <color name="guide_line">#47527A</color>
+    <color name="bg_soft_button">#262D3F</color>
+</resources>

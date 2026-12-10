@@ -7,7 +7,7 @@
     android:paddingHorizontal="16dp"
     android:paddingTop="8dp"
     android:paddingBottom="8dp"
-    android:theme="@style/ThemeOverlay.Dictionary.Light">
+    android:theme="@style/ThemeOverlay.Dictionary">
 
     <LinearLayout
         android:layout_width="0dp"

@@ -10,6 +10,7 @@
     <color name="primary">#0B57D0</color>
     <color name="primary_dark">#0842A0</color>
     <color name="primary_bright">#0A6CF5</color>
+    <color name="button_gradient_end">#0842A0</color>
     <color name="bg_page">#F0F4FF</color>
     <color name="bg_result_card">#E8F1FE</color>
     <color name="text_primary">#0F1B33</color>

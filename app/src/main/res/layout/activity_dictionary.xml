@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
-    android:theme="@style/ThemeOverlay.Dictionary.Light"
+    android:theme="@style/ThemeOverlay.Dictionary"
     tools:context=".activity.DictionaryActivity">
 
     <!-- Title bar. The status bar inset is added to its height and top padding. -->

@@ -7,7 +7,7 @@
     android:paddingHorizontal="@dimen/home_side_padding"
     android:paddingTop="8dp"
     android:paddingBottom="6dp"
-    android:theme="@style/ThemeOverlay.Dictionary.Light">
+    android:theme="@style/ThemeOverlay.Dictionary">
 
     <Spinner
         android:id="@+id/spinnerAlphabet"
