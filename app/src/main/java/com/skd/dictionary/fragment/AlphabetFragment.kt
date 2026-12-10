@@ -4,14 +4,15 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.View
 import android.widget.AdapterView
-import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.LetterAdapter
@@ -37,7 +38,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
     private var letterGrid: LetterGridView? = null
-    private var toggleGroup: MaterialButtonToggleGroup? = null
+    private var toggleGroup: RadioGroup? = null
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
@@ -86,20 +87,18 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        view.findViewById<MaterialButtonToggleGroup>(R.id.toggleMode).apply {
+        view.findViewById<RadioGroup>(R.id.toggleMode).apply {
             check(if (isTracing) R.id.btnModeTrace else R.id.btnModeWrite)
-            addOnButtonCheckedListener { _, checkedId, isChecked ->
-                if (isChecked) {
-                    isTracing = checkedId == R.id.btnModeTrace
-                    showMode()
-                }
+            setOnCheckedChangeListener { _, checkedId ->
+                isTracing = checkedId == R.id.btnModeTrace
+                showMode()
             }
         }
 
-        toggleGroup = view.findViewById<MaterialButtonToggleGroup?>(R.id.toggleGroup)?.apply {
-            addOnButtonCheckedListener { _, checkedId, isChecked ->
+        toggleGroup = view.findViewById<RadioGroup?>(R.id.toggleGroup)?.apply {
+            setOnCheckedChangeListener { _, checkedId ->
                 val index = if (checkedId == R.id.btnGroupFirst) 0 else 1
-                if (isChecked && index != groupIndex) selectGroup(index)
+                if (index != groupIndex) selectGroup(index)
             }
         }
 
@@ -158,9 +157,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val groups = alphabet.groups
         toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size > 1) {
-            toggle.findViewById<Button>(R.id.btnGroupFirst).setText(groups[0].label)
-            toggle.findViewById<Button>(R.id.btnGroupSecond).setText(groups[1].label)
+            toggle.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
+            toggle.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
             toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            // "Consonants" needs more room than "abc".
+            toggle.layoutParams = (toggle.layoutParams as LinearLayout.LayoutParams).apply {
+                weight = if (alphabet.groupsMatch) 1f else 1.35f
+            }
         }
     }
 

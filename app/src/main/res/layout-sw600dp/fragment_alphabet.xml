@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tablet, portrait: every letter on screen above the writing board. -->
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="10dp"
+    android:paddingHorizontal="@dimen/home_side_padding"
+    android:paddingTop="12dp"
+    android:paddingBottom="8dp"
     android:theme="@style/ThemeOverlay.Dictionary.Light">
 
-    <!-- Language and mode (trace / write) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -20,115 +18,37 @@
         <Spinner
             android:id="@+id/spinnerAlphabet"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:background="@drawable/bg_spinner"
             android:contentDescription="@string/choose_language"
             android:popupBackground="@drawable/bg_spinner_dropdown"
             android:spinnerMode="dropdown" />
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/toggleMode"
+        <include
+            layout="@layout/learn_mode_switch"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/segment_height"
             android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <Button
-                android:id="@+id/btnModeTrace"
-                style="@style/Widget.Dictionary.SegmentTab"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/mode_trace" />
-
-            <Button
-                android:id="@+id/btnModeWrite"
-                style="@style/Widget.Dictionary.SegmentTab"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/mode_write" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+            android:layout_weight="1" />
     </LinearLayout>
 
     <com.skd.dictionary.view.LetterGridView
         android:id="@+id/letterGrid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginVertical="6dp" />
+        android:layout_marginVertical="8dp" />
 
-    <!-- Writing board -->
-    <androidx.cardview.widget.CardView
+    <include
+        layout="@layout/learn_board"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        app:cardBackgroundColor="@color/white"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="0dp">
+        android:layout_weight="1" />
 
-        <com.skd.dictionary.view.TracingView
-            android:id="@+id/tracingView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/writing_board" />
-
-        <TextView
-            android:id="@+id/tvTracingHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center"
-            android:paddingHorizontal="64dp"
-            android:textColor="@color/text_secondary"
-            android:textDirection="ltr"
-            android:textSize="@dimen/hint_text" />
-
-        <ImageButton
-            android:id="@+id/btnSayLetter"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_gravity="top|end"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/say_letter"
-            android:scaleType="centerInside"
-            android:src="@android:drawable/ic_lock_silent_mode_off"
-            app:tint="@color/primary" />
-
-    </androidx.cardview.widget.CardView>
-
-    <!-- Previous / Clear / Next -->
-    <LinearLayout
+    <include
+        layout="@layout/learn_buttons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/btnPrevLetter"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/previous" />
-
-        <Button
-            android:id="@+id/btnClearBoard"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_weight="1"
-            android:text="@string/clear" />
-
-        <Button
-            android:id="@+id/btnNextLetter"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/next" />
-    </LinearLayout>
+        android:layout_marginTop="10dp" />
 
 </LinearLayout>
