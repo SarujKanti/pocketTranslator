@@ -37,12 +37,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
+import com.skd.dictionary.adapter.SavedTranslationAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
 import com.skd.dictionary.dataModel.WordDetailItem
 import com.skd.dictionary.utils.LanguageConstants
 import com.skd.dictionary.utils.SavedTranslation
+import com.skd.dictionary.utils.SavedTranslations
 import com.skd.dictionary.utils.TextRules
 import com.skd.dictionary.utils.TranslationLanguage
 import com.skd.dictionary.utils.TranslationLanguages
@@ -52,6 +56,7 @@ import kotlin.math.max
 
 class DictionaryActivity : AppCompatActivity() {
     private lateinit var translatorHelper: TranslatorHelper
+    private lateinit var savedTranslations: SavedTranslations
     private lateinit var dictionaryViewModel: DictionaryViewModel
     private lateinit var tts: TextToSpeech
     private var isTtsReady = false
@@ -106,6 +111,7 @@ class DictionaryActivity : AppCompatActivity() {
         }
 
         translatorHelper = TranslatorHelper()
+        savedTranslations = SavedTranslations(this)
         dictionaryViewModel = ViewModelProvider(this)[DictionaryViewModel::class.java]
 
         setupWindow()
@@ -186,6 +192,7 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.ivInfoLogo).setOnClickListener { showAppInfoDialog() }
+        findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
     }
 
     // ── Languages ───────────────────────────────────────────────────────────
@@ -510,6 +517,64 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     // ── Header actions ──────────────────────────────────────────────────────
+
+    private fun showSavedSheet() {
+        hideKeyboard()
+        val sheet = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_saved, null)
+        val save = view.findViewById<TextView>(R.id.btnSaveCurrent)
+        val empty = view.findViewById<View>(R.id.tvNoSaved)
+        val list = view.findViewById<RecyclerView>(R.id.rvSaved)
+
+        lateinit var adapter: SavedTranslationAdapter
+        fun refresh() {
+            val items = savedTranslations.all()
+            adapter.submit(items)
+            empty.isVisible = items.isEmpty()
+            val shown = current
+            save.isEnabled = shown != null && shown !in items
+            save.setText(
+                when {
+                    shown == null -> R.string.nothing_to_save
+                    shown in items -> R.string.already_saved
+                    else -> R.string.save_current
+                }
+            )
+        }
+        adapter = SavedTranslationAdapter(
+            onOpen = {
+                sheet.dismiss()
+                open(it)
+            },
+            onDelete = {
+                savedTranslations.remove(it)
+                refresh()
+            }
+        )
+        list.layoutManager = LinearLayoutManager(this)
+        list.adapter = adapter
+        save.setOnClickListener {
+            current?.let { savedTranslations.add(it) }
+            refresh()
+        }
+        refresh()
+
+        sheet.setContentView(view)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
+        sheet.show()
+    }
+
+    /** Shows a saved translation on the Translate tab. */
+    private fun open(saved: SavedTranslation) {
+        findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.tabTranslate
+        clearResult()
+        source = TranslationLanguages.named(saved.source)
+        target = TranslationLanguages.named(saved.target)
+        showLanguages()
+        setInput(saved.text)
+        showTranslation(saved)
+    }
 
     private fun showAppInfoDialog() {
         val dialog = android.app.Dialog(this)

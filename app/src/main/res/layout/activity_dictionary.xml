@@ -61,6 +61,12 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnSaved"
+            style="@style/Widget.Dictionary.IconButton"
+            android:contentDescription="@string/saved_translations"
+            android:src="@drawable/ic_bookmark" />
     </LinearLayout>
 
     <!-- ── Translate tab ── -->
