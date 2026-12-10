@@ -117,9 +117,15 @@
                         android:spinnerMode="dropdown" />
                 </LinearLayout>
 
-                <Space
-                    android:layout_width="12dp"
-                    android:layout_height="1dp" />
+                <ImageButton
+                    android:id="@+id/btnSwap"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="@drawable/bg_soft_button"
+                    android:contentDescription="@string/swap_languages"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:src="@drawable/ic_swap" />
 
                 <LinearLayout
                     android:layout_width="0dp"

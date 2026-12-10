@@ -199,6 +199,7 @@ class DictionaryActivity : AppCompatActivity() {
                 override fun onNothingSelected(parent: AdapterView<*>) = Unit
             }
         }
+        findViewById<View>(R.id.btnSwap).setOnClickListener { swapLanguages() }
         showLanguages()
     }
 
@@ -208,6 +209,13 @@ class DictionaryActivity : AppCompatActivity() {
         val (newSource, newTarget) = TranslationLanguages.choose(source, target, picked, isSource)
         source = newSource
         target = newTarget
+        clearResult()
+        showLanguages()
+    }
+
+    /** Trades the From and To languages. */
+    private fun swapLanguages() {
+        source = target.also { target = source }
         clearResult()
         showLanguages()
     }

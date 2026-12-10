@@ -35,6 +35,7 @@
     <string name="label_to">To</string>
     <string name="source_language">Language to translate from</string>
     <string name="target_language">Language to translate into</string>
+    <string name="swap_languages">Swap languages</string>
 
     <string name="enter_text_hint">Enter %1$s text to translate…</string>
     <string name="clear_text">Clear text</string>
