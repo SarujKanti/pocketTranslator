@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -80,18 +81,17 @@ class DictionaryActivity : AppCompatActivity() {
     private fun toolbar() {
         setContentView(R.layout.activity_dictionary)
 
-        // White icons on the dark gradient — works API 23+ via WindowInsetsControllerCompat
+        // Dark status and navigation bar icons on the white title bar.
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false   // white clock/battery/signal icons
-            isAppearanceLightNavigationBars = true // dark nav-bar icons on the light bg_page
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
         }
 
-        // Expand viewHeader to cover the status bar so the gradient flows
-        // seamlessly behind the clock/battery row on every Android version.
+        // The title bar's white runs up behind the status bar.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.viewHeader)) { view, insets ->
             val statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            // Push tvTitle / cardInfoLogo below the status bar
-            view.setPadding(0, statusBarHeight, 0, 0)
+            // Push the logo and title below the status bar
+            view.setPadding(view.paddingLeft, statusBarHeight, view.paddingRight, 0)
             // Expand the header height to include the status bar area
             val visualHeight = resources.getDimensionPixelSize(R.dimen.header_height)
             view.layoutParams.height = statusBarHeight + visualHeight
@@ -195,6 +195,9 @@ class DictionaryActivity : AppCompatActivity() {
 
 
         val ivInfoLogo: ImageView = findViewById(R.id.ivInfoLogo)
+
+        findViewById<View>(R.id.tvTagline).isVisible =
+            resources.getBoolean(R.bool.show_header_subtitle)
 
         wordDetailAdapter = WordDetailAdapter(mutableListOf())
         rvWordDetails.adapter = wordDetailAdapter

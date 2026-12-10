@@ -9,59 +9,58 @@
     android:background="@color/bg_page"
     tools:context=".activity.DictionaryActivity">
 
-    <!--
-        viewHeader is a ConstraintLayout with the gradient background.
-        Its height is expanded programmatically by the status-bar inset,
-        and paddingTop is set to that inset so tvTitle / cardInfoLogo are
-        always positioned below the status bar on every Android version.
-    -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- Title bar. The status bar inset is added to its height and top padding. -->
+    <LinearLayout
         android:id="@+id/viewHeader"
         android:layout_width="0dp"
         android:layout_height="@dimen/header_height"
-        android:background="@drawable/bg_gradient_header"
-        app:layout_constraintTop_toTopOf="parent"
+        android:background="@color/white"
+        android:elevation="1dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/home_side_padding"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/tvTitle"
+        <ImageView
+            android:id="@+id/ivInfoLogo"
+            android:layout_width="@dimen/header_logo_size"
+            android:layout_height="@dimen/header_logo_size"
+            android:background="@drawable/bg_app_logo"
+            android:contentDescription="@string/about_app"
+            android:padding="8dp"
+            android:src="@drawable/ic_tab_translate"
+            app:tint="@color/white" />
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="18dp"
-            android:text="@string/app_name"
-            android:fontFamily="@font/robo_600"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/cardInfoLogo" />
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <androidx.cardview.widget.CardView
-            android:id="@+id/cardInfoLogo"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="16dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="#FFFFFF"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/app_name"
+                android:textColor="@color/text_primary"
+                android:textSize="21sp"
+                android:textStyle="bold" />
 
-            <ImageView
-                android:id="@+id/ivInfoLogo"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
-                android:src="@drawable/dictionary"
-                android:contentDescription="App info" />
-
-        </androidx.cardview.widget.CardView>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/tvTagline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/app_tagline"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
 
     <!-- ── Scrollable content below header ── -->
     <androidx.core.widget.NestedScrollView

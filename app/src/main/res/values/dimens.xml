@@ -2,7 +2,10 @@
 <resources>
     <!-- Height of the title bar, not counting the status bar -->
     <dimen name="header_height">80dp</dimen>
+    <dimen name="header_logo_size">44dp</dimen>
+    <bool name="show_header_subtitle">true</bool>
     <!-- Space left and right of the home screen's content -->
+    <dimen name="home_side_padding">16dp</dimen>
     <!-- How far beyond the letter the user is allowed to write -->
     <dimen name="writing_area_margin">20dp</dimen>
     <!-- Strip at the top of the board kept free for the hint text -->

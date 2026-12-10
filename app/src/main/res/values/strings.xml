@@ -29,12 +29,15 @@
     <string name="speech_not_ready">Speech engine is not ready yet</string>
     <string name="voice_missing">No %1$s voice on this device. You can add it in the text-to-speech settings.</string>
 
+    <string name="app_tagline">Translate text, voice &amp; more</string>
+
     <string name="translate">Translate</string>
     <string name="translated_text_">Translation appears here</string>
 
     <string name="delete_saved">Delete saved translation</string>
     <string name="language_pair">%1$s → %2$s</string>
 
+    <string name="about_app">About this app</string>
     <string name="enter_english_text">Enter English text</string>
     <string name="translate_to">Translate To</string>
     <string name="developer_details_title">Developer Details</string>
