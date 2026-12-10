@@ -122,6 +122,9 @@ class TracingView @JvmOverloads constructor(
     private val letterPath = Path()
     private val letterMatrix = Matrix()
     private var baseline = 0f
+    /** The size and baseline shared by the letters of scripts that are not fitted one by one. */
+    private var sharedTextSize = 0f
+    private var sharedBaseline = 0f
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -136,8 +139,7 @@ class TracingView @JvmOverloads constructor(
         if (width == 0 || height == 0) return
 
         // Measure every letter once at a reference size, then scale to fit the board.
-        val reference = 100f
-        shadowPaint.textSize = reference
+        shadowPaint.textSize = REFERENCE_SIZE
         val bounds = script.groups.flatMap { it.letters }.map { inkBounds(it.glyph) }
         val ascent = bounds.maxOf { -it.top }
         val descent = bounds.maxOf { it.bottom }
@@ -150,10 +152,15 @@ class TracingView @JvmOverloads constructor(
             (height - 2.4f * areaMargin) / (ascent + descent),
             (width - 2.4f * areaMargin) / usualWidth
         )
-        shadowPaint.textSize = reference * scale
-        penPaint.strokeWidth = max(shadowPaint.textSize * 0.045f, 6f * density)
+        sharedTextSize = REFERENCE_SIZE * scale
+        sharedBaseline = (height + (ascent - descent) * scale) / 2f
+        penPaint.strokeWidth = max(sharedTextSize * 0.045f, 6f * density)
 
-        baseline = (height + (ascent - descent) * scale) / 2f
+        updateWritingArea()
+    }
+
+    /** Draws the guide lines to match the current letter size and baseline. */
+    private fun placeGuides(script: Alphabet) {
         // Guide heights are measured at the final size.
         val side = width * 0.05f
         guidePath.reset()
@@ -168,8 +175,23 @@ class TracingView @JvmOverloads constructor(
             dashedGuidePath.moveTo(side, middle)
             dashedGuidePath.lineTo(width - side, middle)
         }
+    }
 
-        updateWritingArea()
+    /** Chooses the size and baseline for the current letter. */
+    private fun sizeLetter(script: Alphabet) {
+        shadowPaint.textSize = REFERENCE_SIZE
+        val ink = inkBounds(letter)
+        if (!script.fitEachLetter || ink.isEmpty) {
+            shadowPaint.textSize = sharedTextSize
+            baseline = sharedBaseline
+            return
+        }
+        val scale = min(
+            (height - 2.2f * areaMargin) / ink.height(),
+            (width - 2.2f * areaMargin) / ink.width()
+        )
+        shadowPaint.textSize = REFERENCE_SIZE * scale
+        baseline = (height - (ink.top + ink.bottom) * scale) / 2f
     }
 
     private fun inkBounds(text: String): Rect =
@@ -177,10 +199,13 @@ class TracingView @JvmOverloads constructor(
 
     /** Centres the current letter and fits the writing box around its ink. */
     private fun updateWritingArea() {
+        val script = alphabet ?: return
         if (width == 0 || height == 0) return
+        sizeLetter(script)
+        placeGuides(script)
         shadowPaint.getTextPath(letter, 0, letter.length, 0f, 0f, letterPath)
         letterPath.computeBounds(writingArea, true)
-        val widest = width - 2.4f * areaMargin
+        val widest = width - (if (script.fitEachLetter) 2.2f else 2.4f) * areaMargin
         if (writingArea.width() > widest) {
             val shrink = widest / writingArea.width()
             letterMatrix.setScale(shrink, shrink)
@@ -357,5 +382,8 @@ class TracingView @JvmOverloads constructor(
         strokes.reset()
         invalidate()
     }
-}
+
+    private companion object {
+        const val REFERENCE_SIZE = 100f
+    }
 }

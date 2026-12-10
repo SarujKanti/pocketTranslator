@@ -22,6 +22,8 @@ data class LetterGroup(@StringRes val label: Int, val letters: List<Letter>)
  * @param locales voices to try, best first
  * @param topSample a letter whose height gives the upper guide line
  * @param midSample a letter whose height gives the dashed middle line, if the script has one
+ * @param fitEachLetter true when each letter is sized to fill the board by itself, for scripts
+ *   whose wide letters would otherwise all be drawn small
  * @param groupsMatch true when the groups hold the same letters in the same order (ABC and abc)
  */
 data class Alphabet(
@@ -31,6 +33,7 @@ data class Alphabet(
     val groups: List<LetterGroup>,
     val topSample: String,
     val midSample: String? = null,
+    val fitEachLetter: Boolean = false,
     val groupsMatch: Boolean = false,
     val isRightToLeft: Boolean = false
 )
@@ -104,7 +107,8 @@ object Alphabets {
                 )
             )
         ),
-        topSample = "க"
+        topSample = "க",
+        fitEachLetter = true
     )
 
     private val telugu = Alphabet(
@@ -127,7 +131,8 @@ object Alphabets {
                 )
             )
         ),
-        topSample = "క"
+        topSample = "క",
+        fitEachLetter = true
     )
 
     private val kannada = Alphabet(
@@ -150,7 +155,8 @@ object Alphabets {
                 )
             )
         ),
-        topSample = "ಕ"
+        topSample = "ಕ",
+        fitEachLetter = true
     )
 
     private val bengali = Alphabet(
