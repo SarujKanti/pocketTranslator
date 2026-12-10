@@ -48,6 +48,7 @@ import com.skd.dictionary.utils.TranslationLanguage
 import com.skd.dictionary.utils.TranslationLanguages
 import com.skd.dictionary.utils.TranslatorHelper
 import com.skd.dictionary.viewModel.DictionaryViewModel
+import kotlin.math.max
 
 class DictionaryActivity : AppCompatActivity() {
     private lateinit var translatorHelper: TranslatorHelper
@@ -140,16 +141,20 @@ class DictionaryActivity : AppCompatActivity() {
         }
 
         val header = findViewById<View>(R.id.viewHeader)
+        val navContainer = findViewById<View>(R.id.navContainer)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { root, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
             // The title bar's white runs up behind the status bar.
             header.setPadding(header.paddingLeft, bars.top, header.paddingRight, 0)
             header.updateLayoutParams {
                 height = bars.top + resources.getDimensionPixelSize(R.dimen.header_height)
             }
-            root.setPadding(bars.left, 0, bars.right, bars.bottom)
+            root.setPadding(bars.left, 0, bars.right, max(bars.bottom, keyboard.bottom))
+            // Give the typing area the tab bar's room while the keyboard is up.
+            navContainer.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
             WindowInsetsCompat.CONSUMED
         }
     }

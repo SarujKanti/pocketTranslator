@@ -31,7 +31,8 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".activity.DictionaryActivity" />
+            android:name=".activity.DictionaryActivity"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
