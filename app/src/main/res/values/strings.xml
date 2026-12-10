@@ -69,6 +69,12 @@
     <string name="language_pair">%1$s → %2$s</string>
 
     <string name="about_app">About this app</string>
+    <string name="theme">Theme</string>
+    <string name="theme_default">Default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="pencil_thickness">Pencil thickness</string>
+    <string name="pencil_level">Level %1$d of %2$d</string>
     <string name="voice_settings">Voice settings</string>
     <string name="voice_settings_unavailable">Voice settings are not available on this device</string>
     <string name="clear_saved">Delete all saved translations</string>

@@ -7,6 +7,7 @@
     <!-- App palette. values-night/colors.xml holds the dark versions. -->
     <!-- Bars, cards, sheets and boxes that sit on top of the page -->
     <color name="surface">#FFFFFF</color>
+    <color name="danger">#B3261E</color>
     <color name="primary">#0B57D0</color>
     <color name="primary_dark">#0842A0</color>
     <color name="primary_bright">#0A6CF5</color>

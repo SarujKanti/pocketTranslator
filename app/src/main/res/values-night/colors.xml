@@ -2,6 +2,7 @@
 <resources>
     <!-- Dark versions of the palette in values/colors.xml -->
     <color name="surface">#181D27</color>
+    <color name="danger">#F2938C</color>
     <color name="primary">#3D7DEB</color>
     <color name="primary_dark">#A8C7FA</color>
     <color name="primary_bright">#2F70E4</color>
