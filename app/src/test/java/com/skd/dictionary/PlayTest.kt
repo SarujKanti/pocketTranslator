@@ -164,6 +164,25 @@ class ExampleWordsTest {
     }
 
     @org.junit.Test
+    fun everyEnglishLetterIsSaidThenEachOfItsWordsWithIt() {
+        val english = com.skd.dictionary.utils.Alphabets.all.first { it.name == "English" }
+        for (group in english.groups) for (letter in group.letters) {
+            val say = english.sayings(letter)
+            val capital = letter.glyph.uppercase()
+            assert(say.size == 1 + letter.examples.size) { "${letter.glyph}: $say" }
+            // The letter on its own comes first, said as a capital so it is not read as the word "a".
+            assert(say[0] == capital) { "${letter.glyph}: ${say[0]}" }
+            letter.examples.forEachIndexed { i, word ->
+                assert(say[i + 1] == "$capital for ${word.spoken}") { "${letter.glyph}: ${say[i + 1]}" }
+            }
+        }
+        val a = english.groups[0].letters[0]
+        assert(english.sayings(a) == listOf("A", "A for Apple", "A for Aeroplane")) { english.sayings(a).toString() }
+        // Touching one word says just that word.
+        assert(english.sayings(a, a.examples[1]) == listOf("A for Aeroplane"))
+    }
+
+    @org.junit.Test
     fun aWordIsSaidTheWayEachLanguageSaysIt() {
         val all = com.skd.dictionary.utils.Alphabets.all
         assert(all.first { it.name == "English" }.said("A", "Apple") == "A for Apple")
