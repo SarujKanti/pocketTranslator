@@ -59,6 +59,13 @@ data class Alphabet(
     fun said(letter: String, word: String): String =
         saying.format(letter.removeSuffix("\u0BCD"), word)
 
+    /**
+     * What is said once a letter is played, in order: the letter on its own, then each of its words
+     * with it ("A", "A for Apple", "A for Aeroplane"). With [only], just that one word with the letter.
+     */
+    fun sayings(letter: Letter, only: Example? = null): List<String> =
+        if (only != null) listOf(said(letter.spoken, only.spoken))
+        else listOf(letter.spoken) + letter.examples.map { said(letter.spoken, it.spoken) }
 }
 
 /** English and the eight Indian languages the app translates to. */
