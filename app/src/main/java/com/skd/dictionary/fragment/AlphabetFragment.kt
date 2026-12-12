@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
@@ -16,6 +17,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.LetterAdapter
@@ -23,6 +25,7 @@ import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Example
+import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.LetterMapSheet
@@ -64,6 +67,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private var tts: TextToSpeech? = null
     private val warnedNoVoice = mutableSetOf<String>()
+    private var volumeWarned = false
+    private var volumeBar: Snackbar? = null
     private var isTtsReady = false
     private var hasVoice = false
 
@@ -174,6 +179,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         kids = on
         mode = modeFor(on)
         mapSheet?.dismiss()
+        volumeWarned = false
         // Each section starts again from the beginning, the capital A, wherever the child was.
         groupIndex = 0
         letterIndex = 0
@@ -490,6 +496,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             return
         }
+        warnIfQuiet()
         tts?.speak(letters[letterIndex].spoken, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
     }
 
@@ -509,6 +516,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             return
         }
 
+        warnIfQuiet()
+
         // The letter first, then each word with it, a short pause between them.
         alphabet.sayings(letter, only).forEachIndexed { index, text ->
             if (index > 0) engine.playSilentUtterance(WORD_GAP_MS, TextToSpeech.QUEUE_ADD, "WORDS_GAP")
@@ -516,8 +525,33 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         }
     }
 
+    /**
+     * Tells the child when the phone is too quiet to hear the letter and its words. It is shown
+     * once; it comes back after the volume has been fine again, or when the kids section is
+     * opened again.
+     */
+    private fun warnIfQuiet() {
+        val audio = context?.getSystemService(AudioManager::class.java) ?: return
+        val level = VolumeLevel(
+            audio.getStreamVolume(AudioManager.STREAM_MUSIC),
+            audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        )
+        if (!level.isLow) {
+            volumeWarned = false
+            return
+        }
+        if (volumeWarned) return
+        volumeWarned = true
+        val root = view ?: return
+        val message = if (level.isMuted) R.string.volume_muted else R.string.volume_low
+        volumeBar = Snackbar.make(root, message, VOLUME_BAR_MS)
+            .also { it.show() }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        volumeBar?.dismiss()
+        volumeBar = null
         mapSheet?.dismiss()
         mapSheet = null
         tts?.shutdown()
@@ -544,6 +578,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val KEY_GROUP = "group_index"
         const val KEY_LETTER = "letter_index"
         const val WORD_GAP_MS = 350L
+        /** How long the low-volume message stays, in milliseconds. */
+        const val VOLUME_BAR_MS = 10_000
         /** A little slower than usual, so a child can follow. */
         const val SPEECH_RATE = 0.85f
     }
