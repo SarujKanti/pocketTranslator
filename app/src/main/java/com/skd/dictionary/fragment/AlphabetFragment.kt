@@ -2,8 +2,10 @@ package com.skd.dictionary.fragment
 
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import android.widget.AdapterView
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -20,6 +22,7 @@ import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.LetterMapSheet
@@ -45,6 +48,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var playView: PlayView? = null
     private var toysRow: View? = null
     private var toyButtons: List<ToyButton> = emptyList()
+    private var celebrate: View? = null
     private var mapButton: TextView? = null
     private var modeSwitch: View? = null
     private var groupGap = -1
@@ -58,6 +62,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
+    private val warnedNoVoice = mutableSetOf<String>()
     private var isTtsReady = false
     private var hasVoice = false
 
@@ -146,6 +151,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tts = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 isTtsReady = true
+                tts?.setSpeechRate(SPEECH_RATE)
                 applyVoice()
             }
         }
@@ -262,6 +268,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun selectLetter(index: Int) {
         val current = letters
         letterIndex = Math.floorMod(index, current.size)
+        hideCelebrate()
         tracingView?.alphabet = alphabet
         tracingView?.letter = current[letterIndex].glyph
         playView?.alphabet = alphabet
@@ -296,6 +303,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         playView?.visibility = if (playing) View.VISIBLE else View.GONE
         toysRow?.visibility = if (playing) View.VISIBLE else View.GONE
         clearButton?.setText(if (playing) R.string.replay else R.string.clear)
+        hideCelebrate()
 
         tracingView?.showShadow = mode == AppSettings.MODE_TRACE
         val letter = letters[letterIndex]
@@ -346,6 +354,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         showToy()
 
+        celebrate = view.findViewById(R.id.celebrate)
+        view.findViewById<View>(R.id.btnCelebrateNext).setOnClickListener { step(1) }
+        view.findViewById<View>(R.id.btnCelebrateAgain).setOnClickListener {
+            hideCelebrate()
+            playView?.restart()
+        }
+
         mapButton = view.findViewById(R.id.btnMap)
         mapButton?.setOnClickListener { openMap() }
         showStars()
@@ -376,11 +391,52 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         }.also { it.show() }
     }
 
-    /** The child has finished the letter: a star. */
+    /** The child has finished the letter: a star, and the words that start with it. */
     private fun onLetterPlayed() {
         val letter = letters[letterIndex]
         settings.finish(alphabet.name, letter.glyph)
         showStars()
+        showCelebration(letter)
+        speakWords(letter)
+    }
+
+    private fun showCelebration(letter: Letter) {
+        val overlay = celebrate ?: return
+        overlay.findViewById<TextView>(R.id.tvCelebrateLetter).apply {
+            textLocale = alphabet.locales.first()
+            text = letter.glyph
+        }
+        val examples = overlay.findViewById<LinearLayout>(R.id.llExamples)
+        examples.removeAllViews()
+        for (example in letter.examples) {
+            val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_example, examples, false)
+            card.findViewById<TextView>(R.id.tvExampleEmoji).text = example.emoji
+            card.findViewById<TextView>(R.id.tvExampleWord).apply {
+                textLocale = alphabet.locales.first()
+                text = alphabet.said(letter.glyph, example.word)
+            }
+            // Touching a word says it again.
+            card.setOnClickListener { speakWords(letter, example) }
+            examples.addView(card)
+        }
+
+        val card = overlay.findViewById<View>(R.id.celebrateCard)
+        val star = overlay.findViewById<View>(R.id.tvCelebrateStar)
+        overlay.visibility = View.VISIBLE
+        overlay.alpha = 0f
+        overlay.animate().alpha(1f).setDuration(160).start()
+        card.scaleX = 0.6f
+        card.scaleY = 0.6f
+        card.animate().scaleX(1f).scaleY(1f).setDuration(380)
+            .setInterpolator(OvershootInterpolator()).start()
+        star.rotation = -40f
+        star.animate().rotation(0f).setDuration(520).setInterpolator(OvershootInterpolator()).start()
+    }
+
+    private fun hideCelebrate() {
+        tts?.stop()
+        celebrate?.animate()?.cancel()
+        celebrate?.visibility = View.GONE
     }
 
     private fun applyVoice() {
@@ -388,6 +444,20 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         hasVoice = alphabet.locales.any {
             (tts?.setLanguage(it) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
         }
+        if (hasVoice) pickBestVoice()
+    }
+
+    /** Of the voices for the language, the best one that works without a network connection. */
+    private fun pickBestVoice() {
+        val engine = tts ?: return
+        val current = engine.voice ?: return
+        val voices = try { engine.voices } catch (e: Exception) { null } ?: return
+        val best = voices
+            .filter { it.locale.language == current.locale.language }
+            .filter { !it.isNetworkConnectionRequired }
+            .filter { it.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true }
+            .maxByOrNull { it.quality }
+        if (best != null && best.name != current.name) engine.voice = best
     }
 
     private fun sayLetter() {
@@ -405,6 +475,37 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tts?.speak(letters[letterIndex].spoken, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
     }
 
+    /**
+     * Says the letter, then each word with it, one by one: "A for Apple", "A for Aeroplane".
+     * With [only] it says just that word. Stays quiet when the phone has no voice for the language.
+     */
+    private fun speakWords(letter: Letter, only: Example? = null) {
+        val engine = tts ?: return
+        if (!isTtsReady) return
+        if (!hasVoice) applyVoice()
+        if (!hasVoice) {
+            // Said once, so a parent knows why the words stay silent.
+            if (warnedNoVoice.add(alphabet.name)) {
+                Toast.makeText(requireContext(), getString(R.string.voice_missing, alphabet.name), Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+
+        var queue = TextToSpeech.QUEUE_FLUSH
+        fun say(text: String) {
+            engine.speak(text, queue, null, "WORDS_SPEAK")
+            queue = TextToSpeech.QUEUE_ADD
+        }
+        val words = if (only != null) listOf(only) else letter.examples
+        // English says the letter inside "A for Apple"; the other scripts first say it on its own.
+        val english = alphabet.locales.first().language == "en"
+        if (only == null && (!english || words.isEmpty())) say(letter.spoken)
+        for (word in words) {
+            if (queue == TextToSpeech.QUEUE_ADD) engine.playSilentUtterance(WORD_GAP_MS, queue, "WORDS_GAP")
+            say(alphabet.said(letter.spoken, word.spoken))
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         mapSheet?.dismiss()
@@ -418,6 +519,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         playView = null
         toysRow = null
         toyButtons = emptyList()
+        celebrate = null
         mapButton = null
         clearButton = null
         tvHint = null
@@ -430,5 +532,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val KEY_LANGUAGE = "language_index"
         const val KEY_GROUP = "group_index"
         const val KEY_LETTER = "letter_index"
+        const val WORD_GAP_MS = 350L
+        /** A little slower than usual, so a child can follow. */
+        const val SPEECH_RATE = 0.85f
     }
 }
