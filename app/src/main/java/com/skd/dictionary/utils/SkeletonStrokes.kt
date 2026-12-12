@@ -36,7 +36,8 @@ object SkeletonStrokes {
         height: Int,
         cell: Float,
         rightToLeft: Boolean,
-        headline: Boolean
+        headline: Boolean,
+        order: List<Stroke>? = null
     ): Result? {
         if (ink.none { it }) return null
         val skeleton = thin(ink, width, height)
@@ -85,6 +86,15 @@ object SkeletonStrokes {
             }
         }
 
+        // How the letter is really written is known: follow it. The pieces above are only the
+        // geometry; the recipe says which comes first and which way the pen moves along it.
+        if (order != null) {
+            top?.let { lines += it }
+            val written = followOrder(lines, order, mainBox(ink, width, height, cell), thickness, cell)
+            val drawn = written.map { resample(smooth(it.points)) }.filter { it.size >= 2 }
+            if (drawn.isNotEmpty()) return Result(drawn, thickness)
+        }
+
         for (piece in lines) if (!piece.isDot) piece.isDot = piece.length() < DOT_LENGTH * thickness
         val body = lines.filter { !it.isDot }
             .sortedBy { start -> start.points.first().let { if (rightToLeft) -it.x + 0.5f * it.y else it.x + 0.5f * it.y } }
@@ -123,6 +133,116 @@ object SkeletonStrokes {
         var cells = 0
         for (y in max(0, bestRow - 1)..min(h - 1, bestRow + 1)) { sum += (y + 0.5f) * rows[y]; cells += rows[y] }
         return sum / cells
+    }
+
+    /** The box round the whole letter, dots and marks included, in board units. */
+    private fun mainBox(ink: BooleanArray, w: Int, h: Int, cell: Float): FloatArray {
+        var x0 = w; var y0 = h; var x1 = 0; var y1 = 0
+        for (i in ink.indices) if (ink[i]) {
+            x0 = min(x0, i % w); x1 = max(x1, i % w); y0 = min(y0, i / w); y1 = max(y1, i / w)
+        }
+        return floatArrayOf(x0 * cell, y0 * cell, (x1 + 1) * cell, (y1 + 1) * cell)
+    }
+
+    /** A pen path of the recipe, with the distance along it at every point. */
+    private class Pen(val stroke: Int, val pts: List<Pt>) {
+        val along = FloatArray(pts.size).also {
+            for (i in 1 until pts.size) it[i] = it[i - 1] + hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)
+        }
+    }
+
+    /** The pen path nearest a point, how far along it the point lies, and how far away it is. */
+    private class Spot(val stroke: Int, val arc: Float, val distance: Float)
+
+    private fun locate(p: Pt, pens: List<Pen>): Spot {
+        var best = Spot(-1, 0f, Float.MAX_VALUE)
+        for (pen in pens) for (i in 1 until pen.pts.size) {
+            val a = pen.pts[i - 1]
+            val b = pen.pts[i]
+            val dx = b.x - a.x
+            val dy = b.y - a.y
+            val len2 = dx * dx + dy * dy
+            val t = if (len2 == 0f) 0f else (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).coerceIn(0f, 1f)
+            val d = hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
+            if (d < best.distance) best = Spot(pen.stroke, pen.along[i - 1] + t * sqrt(len2), d)
+        }
+        return best
+    }
+
+    private class Run(val stroke: Int, val pts: List<Pt>, val arc: Float)
+
+    /**
+     * Puts the pieces of the letter in the order of the recipe. Every point of a piece is matched
+     * with the nearest pen path; a piece that changes from one path to another is cut there; each
+     * part is turned the way its pen path runs; the parts of one path are joined into one line.
+     */
+    private fun followOrder(pieces: List<Piece>, order: List<Stroke>, box: FloatArray, thickness: Float, cell: Float): List<Piece> {
+        val bw = box[2] - box[0]
+        val bh = box[3] - box[1]
+        val pens = order.mapIndexed { n, s -> Pen(n, s.map { Pt(box[0] + it.x / 100f * bw, box[1] + it.y / 100f * bh) }) }
+        val far = FAR_SHARE * max(bw, bh)
+        val runs = ArrayList<Run>()
+        for (piece in pieces) {
+            val pts = piece.points
+            if (pts.size < 2) continue
+            val spots = pts.map { locate(it, pens) }
+            // The pen path most of the nearby points belong to; a point far from all of them is -1.
+            val label = IntArray(pts.size) { i ->
+                val votes = HashMap<Int, Int>()
+                for (k in max(0, i - 2)..min(pts.lastIndex, i + 2)) {
+                    val s = if (spots[k].distance > far) -1 else spots[k].stroke
+                    votes[s] = (votes[s] ?: 0) + 1
+                }
+                votes.maxByOrNull { it.value }!!.key
+            }
+            var i = 0
+            while (i < pts.size) {
+                var j = i
+                while (j + 1 < pts.size && label[j + 1] == label[i]) j++
+                var part = pts.subList(i, j + 1).toList()
+                val s = label[i]
+                var arc = 0f
+                if (s >= 0) {
+                    val mine = (i..j).filter { spots[it].stroke == s }.map { spots[it].arc }
+                    if (mine.size >= 2) {
+                        val edge = max(1, mine.size / 4)
+                        val from = mine.take(edge).average()
+                        val to = mine.takeLast(edge).average()
+                        if (to < from) part = part.reversed()
+                    }
+                    if (mine.isNotEmpty()) arc = mine.average().toFloat()
+                }
+                if (piece.isDot || length(part, 0, part.lastIndex) >= MIN_RUN * cell) runs += Run(s, part, arc)
+                i = j + 1
+            }
+        }
+        val out = ArrayList<Piece>()
+        val byStroke = runs.groupBy { it.stroke }
+        for (s in byStroke.keys.filter { it >= 0 }.sorted()) {
+            var current: MutableList<Pt>? = null
+            var previous: List<Pt>? = null
+            for (run in byStroke.getValue(s).sortedBy { it.arc }) {
+                // The pen goes on from where it stopped: a piece is turned so that it starts at the end nearer to the last one.
+                var r = run
+                previous?.let { last ->
+                    val toStart = hypot(last.last().x - r.pts.first().x, last.last().y - r.pts.first().y)
+                    val toEnd = hypot(last.last().x - r.pts.last().x, last.last().y - r.pts.last().y)
+                    if (toEnd + thickness < toStart) r = Run(r.stroke, r.pts.reversed(), r.arc)
+                }
+                previous = r.pts
+                val c = current
+                if (c != null && hypot(c.last().x - r.pts.first().x, c.last().y - r.pts.first().y) <= JOIN * thickness) {
+                    c += r.pts
+                } else {
+                    current?.let { out += Piece(it) }
+                    current = r.pts.toMutableList()
+                }
+            }
+            current?.let { out += Piece(it) }
+        }
+        // Anything the recipe does not cover is drawn last, left to right.
+        byStroke[-1]?.sortedBy { it.pts.first().x }?.forEach { out += Piece(it.pts) }
+        return out
     }
 
     private class Cut(val pieces: List<Piece>, val headline: Piece)
@@ -616,4 +736,13 @@ object SkeletonStrokes {
 
     /** A line that crosses the top line in less than this many line widths is not cut. */
     private const val CROSSING = 2.5f
+
+    /**
+     * Following a known writing order: a point this far (a share of the letter's size) from every
+     * pen path belongs to none; a part shorter than MIN_RUN cells is dropped; parts of one pen
+     * path this near (in line widths) are joined into one line.
+     */
+    private const val FAR_SHARE = 0.3f
+    private const val MIN_RUN = 2f
+    private const val JOIN = 1.6f
 }

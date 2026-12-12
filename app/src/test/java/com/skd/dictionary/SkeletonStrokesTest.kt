@@ -137,4 +137,46 @@ class SkeletonStrokesTest {
             assertEquals(8f, gap, 0.5f)
         }
     }
+
+    // ---- a known way of writing decides the order and the direction ----
+
+    private val bar = intArrayOf(10, 8, 60, 16)
+    private val stem = intArrayOf(54, 8, 60, 52)
+    private val bowl = listOf(intArrayOf(26, 36, 14))
+
+    private fun recipe(text: String): List<Stroke> = text.split("|").map { s ->
+        s.trim().split(" ").map { val (x, y) = it.split(","); Pt(x.toFloat(), y.toFloat()) }
+    }
+
+    private fun order(g: BooleanArray, text: String) = SkeletonStrokes.trace(g, w, h, 3f, false, true, recipe(text))!!.strokes
+
+    @Test
+    fun theStemIsDrawnFromTheTopThenTheHeadlineLeftToRight() {
+        // A stem under a bar: the recipe says stem first, bar last.
+        val strokes = order(picture(bar, stem), "90,15 90,50 90,100 | 5,5 40,5 95,5")
+        assertEquals(2, strokes.size)
+        assertTrue("stem first", abs(strokes[0].first().y - strokes[0].last().y) > 20f)
+        assertTrue("stem runs down", strokes[0].first().y < strokes[0].last().y)
+        assertTrue("bar last", abs(strokes[1].first().y - strokes[1].last().y) < 12f)
+        assertTrue("bar runs right", strokes[1].first().x < strokes[1].last().x)
+    }
+
+    @Test
+    fun theRecipeCanTurnALineTheOtherWay() {
+        // A stem written from the bottom up, against the usual direction.
+        val strokes = order(picture(stem), "50,100 50,50 50,0")
+        assertEquals(1, strokes.size)
+        assertTrue(strokes[0].first().y > strokes[0].last().y)
+    }
+
+    @Test
+    fun theBodyOfALetterComesBeforeItsStemWhenTheRecipeSaysSo() {
+        val g = picture(bar, stem, discs = bowl)
+        val strokes = order(g, "10,60 30,45 50,60 30,75 10,60 | 90,15 90,50 90,100 | 5,5 40,5 95,5")
+        assertTrue(strokes.size >= 3)
+        // The first line is the bowl on the left (the stem is at 162 or more), the last one is the bar along the top.
+        assertTrue(strokes.first().all { it.x < 140f })
+        assertTrue(abs(strokes.last().first().y - strokes.last().last().y) < 12f)
+    }
+
 }
