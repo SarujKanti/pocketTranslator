@@ -41,4 +41,17 @@
 
     </LinearLayout>
 
+    <!-- Shown on a language that cannot be opened yet -->
+    <TextView
+        android:id="@+id/tvComingSoon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_coming_soon"
+        android:text="@string/coming_soon"
+        android:textColor="@color/play_on_sun"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </LinearLayout>
