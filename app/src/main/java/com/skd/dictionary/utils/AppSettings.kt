@@ -19,7 +19,44 @@ class AppSettings(context: Context) {
         get() = prefs.getInt(KEY_PENCIL, DEFAULT_PENCIL).coerceIn(1, PENCIL_LEVELS)
         set(value) = prefs.edit().putInt(KEY_PENCIL, value).apply()
 
+    /** Which way the Learn tab is used: [MODE_PLAY], [MODE_TRACE] or [MODE_WRITE]. */
+    var learnMode: Int
+        get() = prefs.getInt(KEY_MODE, MODE_PLAY).coerceIn(MODE_PLAY, MODE_WRITE)
+        set(value) = prefs.edit().putInt(KEY_MODE, value).apply()
+
+    /** True when the Learn tab shows only the kids section, which is all Play. */
+    var kidsMode: Boolean
+        get() = prefs.getBoolean(KEY_KIDS, false)
+        set(value) = prefs.edit().putBoolean(KEY_KIDS, value).apply()
+
+    /** The toy the child drives in Play mode, by name. */
+    var toyName: String
+        get() = prefs.getString(KEY_TOY, null) ?: "Car"
+        set(value) = prefs.edit().putString(KEY_TOY, value).apply()
+
+    /** The letters of [alphabet] the child has finished in Play mode. */
+    fun finishedLetters(alphabet: String): Set<String> =
+        prefs.getStringSet(KEY_DONE + alphabet, emptySet()).orEmpty()
+
+    /** One star for each finished letter, over every alphabet. */
+    fun stars(): Int = prefs.all.entries
+        .filter { it.key.startsWith(KEY_DONE) }
+        .sumOf { (it.value as? Set<*>)?.size ?: 0 }
+
+    /** Remembers a finished letter. Returns true if it is the first time. */
+    fun finish(alphabet: String, letter: String): Boolean {
+        val done = finishedLetters(alphabet)
+        if (letter in done) return false
+        // The stored set must be a new one: changes to the one read back are not saved.
+        prefs.edit().putStringSet(KEY_DONE + alphabet, done + letter).apply()
+        return true
+    }
+
     companion object {
+        const val MODE_PLAY = 0
+        const val MODE_TRACE = 1
+        const val MODE_WRITE = 2
+
         const val PENCIL_LEVELS = 5
         const val DEFAULT_PENCIL = 3
 
@@ -30,5 +67,9 @@ class AppSettings(context: Context) {
 
         private const val KEY_THEME = "theme_mode"
         private const val KEY_PENCIL = "pencil_thickness"
+        private const val KEY_KIDS = "kids_mode"
+        private const val KEY_MODE = "learn_mode"
+        private const val KEY_TOY = "toy"
+        private const val KEY_DONE = "finished_"
     }
 }
