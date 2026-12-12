@@ -112,4 +112,8 @@
     <string name="star">\u2605</string>
     <string name="teacher_face">\uD83D\uDC18</string>
     <string name="play_board">Play board</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="volume_low">Your phone\'s volume is low. Turn it up to hear the letters and words.</string>
+    <string name="volume_muted">Your phone is muted. Turn the volume up to hear the letters and words.</string>
+    <string name="turn_up">Turn up</string>
 </resources>

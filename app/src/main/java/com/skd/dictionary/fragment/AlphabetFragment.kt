@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
@@ -16,6 +17,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.LetterAdapter
@@ -23,6 +25,7 @@ import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Example
+import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.LetterMapSheet
@@ -57,12 +60,15 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var tvHint: TextView? = null
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
+    private var languageSpinner: Spinner? = null
     private var letterGrid: LetterGridView? = null
     private var toggleGroup: RadioGroup? = null
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
     private val warnedNoVoice = mutableSetOf<String>()
+    private var volumeWarned = false
+    private var volumeBar: Snackbar? = null
     private var isTtsReady = false
     private var hasVoice = false
 
@@ -80,7 +86,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         kids = settings.kidsMode
         mode = modeFor(kids)
         savedInstanceState?.let {
-            languageIndex = it.getInt(KEY_LANGUAGE)
+            languageIndex = it.getInt(KEY_LANGUAGE).takeIf { index -> index in Alphabets.all.indices && !(kids && Alphabets.all[index].kidsComingSoon) } ?: 0
             groupIndex = it.getInt(KEY_GROUP)
             letterIndex = it.getInt(KEY_LETTER)
         }
@@ -173,8 +179,16 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         kids = on
         mode = modeFor(on)
         mapSheet?.dismiss()
+        volumeWarned = false
+        // Each section starts again from the beginning, the capital A, wherever the child was.
+        groupIndex = 0
+        letterIndex = 0
+        // The kids section opens only the languages that are ready; the rest are listed as coming soon.
+        if (on && alphabet.kidsComingSoon) languageIndex = 0
         applyKids()
         if (view == null) return
+        selectLanguage(languageIndex)
+        refreshLanguages()
         showMode()
         if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
     }
@@ -198,11 +212,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun setupLanguagePicker(spinner: Spinner) {
-        val items = Alphabets.all.map {
-            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName)
-        }
-        spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
-        spinner.setSelection(languageIndex, false)
+        languageSpinner = spinner
+        refreshLanguages()
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
                 if (position != languageIndex) selectLanguage(position)
@@ -210,6 +221,19 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
             override fun onNothingSelected(parent: AdapterView<*>) = Unit
         }
+    }
+
+    /**
+     * Lists every language. In the kids section the ones that are not ready are dimmed, tagged
+     * "Coming soon" and cannot be picked; outside it every language works.
+     */
+    private fun refreshLanguages() {
+        val spinner = languageSpinner ?: return
+        val items = Alphabets.all.map {
+            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName, enabled = !(kids && it.kidsComingSoon))
+        }
+        spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
+        spinner.setSelection(languageIndex, false)
     }
 
     /** Switches language and starts again from its first letter. */
@@ -472,11 +496,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             return
         }
+        warnIfQuiet { sayLetter() }
         tts?.speak(letters[letterIndex].spoken, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
     }
 
     /**
-     * Says the letter, then each word with it, one by one: "A for Apple", "A for Aeroplane".
+     * Says the letter, then each word with it, one by one: "A", "A for Apple", "A for Aeroplane".
      * With [only] it says just that word. Stays quiet when the phone has no voice for the language.
      */
     private fun speakWords(letter: Letter, only: Example? = null) {
@@ -491,23 +516,55 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             return
         }
 
-        var queue = TextToSpeech.QUEUE_FLUSH
-        fun say(text: String) {
-            engine.speak(text, queue, null, "WORDS_SPEAK")
-            queue = TextToSpeech.QUEUE_ADD
+        warnIfQuiet { speakWords(letter, only) }
+
+        // The letter first, then each word with it, a short pause between them.
+        alphabet.sayings(letter, only).forEachIndexed { index, text ->
+            if (index > 0) engine.playSilentUtterance(WORD_GAP_MS, TextToSpeech.QUEUE_ADD, "WORDS_GAP")
+            engine.speak(text, if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "WORDS_SPEAK")
         }
-        val words = if (only != null) listOf(only) else letter.examples
-        // English says the letter inside "A for Apple"; the other scripts first say it on its own.
-        val english = alphabet.locales.first().language == "en"
-        if (only == null && (!english || words.isEmpty())) say(letter.spoken)
-        for (word in words) {
-            if (queue == TextToSpeech.QUEUE_ADD) engine.playSilentUtterance(WORD_GAP_MS, queue, "WORDS_GAP")
-            say(alphabet.said(letter.spoken, word.spoken))
+    }
+
+    /**
+     * Tells the child when the phone is too quiet to hear the letter and its words, with a button
+     * that turns it up and says them again. It is shown once; it comes back after the volume has
+     * been fine again, or when the kids section is opened again.
+     */
+    private fun warnIfQuiet(sayAgain: () -> Unit) {
+        val audio = context?.getSystemService(AudioManager::class.java) ?: return
+        val level = VolumeLevel(
+            audio.getStreamVolume(AudioManager.STREAM_MUSIC),
+            audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        )
+        if (!level.isLow) {
+            volumeWarned = false
+            return
+        }
+        if (volumeWarned) return
+        volumeWarned = true
+        val root = view ?: return
+        val message = if (level.isMuted) R.string.volume_muted else R.string.volume_low
+        volumeBar = Snackbar.make(root, message, VOLUME_BAR_MS)
+            .setAction(R.string.turn_up) {
+                turnUp(audio, level)
+                sayAgain()
+            }
+            .also { it.show() }
+    }
+
+    /** Turns the media volume up to about half. Some phones refuse; then the volume panel is shown to do it by hand. */
+    private fun turnUp(audio: AudioManager, level: VolumeLevel) {
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, level.target, AudioManager.FLAG_SHOW_UI)
+        } catch (e: SecurityException) {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        volumeBar?.dismiss()
+        volumeBar = null
         mapSheet?.dismiss()
         mapSheet = null
         tts?.shutdown()
@@ -524,6 +581,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         clearButton = null
         tvHint = null
         rvLetters = null
+        languageSpinner = null
         letterGrid = null
     }
 
@@ -533,6 +591,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val KEY_GROUP = "group_index"
         const val KEY_LETTER = "letter_index"
         const val WORD_GAP_MS = 350L
+        /** How long the low-volume message stays, in milliseconds. */
+        const val VOLUME_BAR_MS = 10_000
         /** A little slower than usual, so a child can follow. */
         const val SPEECH_RATE = 0.85f
     }

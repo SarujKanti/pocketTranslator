@@ -73,4 +73,13 @@ class AlphabetsTest {
             }
         }
     }
+
+    @Test
+    fun `only English is ready for the kids section and it is the first language`() {
+        assertEquals(false, Alphabets.all.first().kidsComingSoon)
+        assertEquals("English", Alphabets.all.first().name)
+        val waiting = Alphabets.all.filter { it.kidsComingSoon }.map { it.name }
+        assertEquals(8, waiting.size)
+        assertTrue(waiting.none { it == "English" })
+    }
 }
