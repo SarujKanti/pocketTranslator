@@ -1,0 +1,104 @@
+package com.skd.dictionary
+
+import com.skd.dictionary.utils.Pt
+import com.skd.dictionary.utils.SkeletonStrokes
+import com.skd.dictionary.utils.Stroke
+import kotlin.math.hypot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SkeletonStrokesTest {
+
+    private val w = 70
+    private val h = 60
+
+    /** A picture made of filled rectangles (x0, y0, x1, y1 inclusive) and discs. */
+    private fun picture(vararg shapes: IntArray, discs: List<IntArray> = emptyList(), holes: List<IntArray> = emptyList()): BooleanArray {
+        val g = BooleanArray(w * h)
+        for (s in shapes) for (y in s[1]..s[3]) for (x in s[0]..s[2]) g[y * w + x] = true
+        for (d in discs) for (y in 0 until h) for (x in 0 until w) if (hypot((x - d[0]).toFloat(), (y - d[1]).toFloat()) <= d[2]) g[y * w + x] = true
+        for (d in holes) for (y in 0 until h) for (x in 0 until w) if (hypot((x - d[0]).toFloat(), (y - d[1]).toFloat()) <= d[2]) g[y * w + x] = false
+        return g
+    }
+
+    private fun trace(g: BooleanArray, rtl: Boolean = false) =
+        SkeletonStrokes.trace(g, w, h, 3f, rtl)
+
+    private fun length(s: Stroke): Float = (1 until s.size).sumOf { hypot(s[it].x - s[it - 1].x, s[it].y - s[it - 1].y).toDouble() }.toFloat()
+
+    @Test
+    fun aBarIsOneLineDrawnFromTheLeft() {
+        val result = trace(picture(intArrayOf(10, 25, 60, 33)))!!
+        assertEquals(1, result.strokes.size)
+        val line = result.strokes[0]
+        assertTrue(line.first().x < line.last().x)
+        // The bar is 51 cells long; the line should cover most of it.
+        assertTrue(length(line) > 45 * 3f)
+    }
+
+    @Test
+    fun aStandingBarIsDrawnFromTheTop() {
+        val line = trace(picture(intArrayOf(30, 8, 38, 52)))!!.strokes.single()
+        assertTrue(line.first().y < line.last().y)
+    }
+
+    @Test
+    fun aWritingFromTheRightStartsOnTheRight() {
+        val line = trace(picture(intArrayOf(10, 25, 60, 33)), rtl = true)!!.strokes.single()
+        assertTrue(line.first().x > line.last().x)
+    }
+
+    private fun abs(v: Float) = kotlin.math.abs(v)
+
+    @Test
+    fun aCrossIsTwoLinesThatCarryStraightOn() {
+        val cross = picture(intArrayOf(8, 26, 62, 34), intArrayOf(31, 4, 39, 56))
+        val result = trace(cross)!!
+        assertEquals(2, result.strokes.size)
+        // Each line runs the full width or height, not just to the middle.
+        val spans = result.strokes.map { s -> maxOf(abs(s.first().x - s.last().x), abs(s.first().y - s.last().y)) }
+        assertTrue(spans.all { it > 40 * 3f })
+    }
+
+    @Test
+    fun aRingIsOneClosedLineStartingAtTheTopAndGoingAgainstTheClock() {
+        val ring = picture(discs = listOf(intArrayOf(35, 30, 20)), holes = listOf(intArrayOf(35, 30, 11)))
+        val line = trace(ring)!!.strokes.single()
+        assertTrue(hypot(line.first().x - line.last().x, line.first().y - line.last().y) < 12f)
+        val top = line.minOf { it.y }
+        assertTrue(line.first().y - top < 6f)
+        // Against the clock from the top means going to the left first.
+        assertTrue(line[2].x < line[0].x)
+    }
+
+    @Test
+    fun aDotIsDrawnAfterTheBody() {
+        val picture = picture(intArrayOf(10, 40, 60, 48), intArrayOf(33, 8, 37, 12))
+        val strokes = trace(picture)!!.strokes
+        assertEquals(2, strokes.size)
+        assertTrue("body first", length(strokes[0]) > length(strokes[1]))
+        assertTrue(strokes[1].first().y < strokes[0].first().y)
+    }
+
+    @Test
+    fun aShortStubOnABarIsNotALine() {
+        // A thick bar with a tiny nub on its end should not grow a second line.
+        val strokes = trace(picture(intArrayOf(10, 25, 60, 35), intArrayOf(60, 22, 62, 25)))!!.strokes
+        assertEquals(1, strokes.size)
+    }
+
+    @Test
+    fun nothingDrawnGivesNoLines() {
+        assertEquals(null, trace(BooleanArray(w * h)))
+    }
+
+    @Test
+    fun theLinesAreEvenlySpacedPoints() {
+        val line = trace(picture(intArrayOf(10, 25, 60, 33)))!!.strokes.single()
+        for (i in 1 until line.size - 1) {
+            val gap = hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)
+            assertEquals(8f, gap, 0.5f)
+        }
+    }
+}
