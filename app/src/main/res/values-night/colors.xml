@@ -18,4 +18,16 @@
     <color name="bg_board">#212739</color>
     <color name="guide_line">#47527A</color>
     <color name="bg_soft_button">#262D3F</color>
+
+    <color name="play_peach">#2A2F3E</color>
+    <color name="play_sky">#1B3445</color>
+    <color name="play_map_trail">#5B7F94</color>
+    <color name="play_body">#3A4460</color>
+    <color name="play_dots">#8396B2</color>
+    <color name="play_rule">#343B52</color>
+    <color name="play_base">#5A5240</color>
+    <color name="play_scrim">#CC000000</color>
+    <color name="play_blue_text">#7CC4F2</color>
+    <color name="play_tangerine_text">#FF9A62</color>
+    <color name="play_on_sun">#3B2600</color>
 </resources>

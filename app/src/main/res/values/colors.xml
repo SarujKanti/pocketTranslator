@@ -29,4 +29,26 @@
     <color name="pencil_wood">#F1D3A5</color>
     <color name="pencil_band">#B8C0CC</color>
     <color name="pencil_eraser">#F28B9B</color>
+
+    <!-- Play mode (the toy game, the map and the celebration) -->
+    <color name="play_sun">#FFBE0B</color>
+    <color name="play_on_sun">#3B2600</color>
+    <color name="play_sun_lip">#E09E00</color>
+    <color name="play_blue">#006194</color>
+    <color name="play_blue_lip">#00436A</color>
+    <color name="play_tangerine">#C2410C</color>
+    <color name="play_tangerine_lip">#8A2E08</color>
+    <color name="play_grape">#712AE2</color>
+    <color name="play_grape_lip">#4E1A9E</color>
+    <color name="play_peach">#FFF2D6</color>
+    <color name="play_sky">#E0F2FE</color>
+    <color name="play_map_trail">#6699B0</color>
+    <color name="play_body">#E6ECF2</color>
+    <color name="play_dots">#8FA3B8</color>
+    <color name="play_go">#22C55E</color>
+    <color name="play_rule">#F3E8D2</color>
+    <color name="play_base">#E8D3A8</color>
+    <color name="play_scrim">#CC0F1B33</color>
+    <color name="play_blue_text">#006194</color>
+    <color name="play_tangerine_text">#C2410C</color>
 </resources>

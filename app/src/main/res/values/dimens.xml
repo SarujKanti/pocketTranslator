@@ -20,4 +20,8 @@
     <dimen name="segment_height">44dp</dimen>
     <dimen name="say_button_size">44dp</dimen>
     <dimen name="board_card_padding">8dp</dimen>
+    <!-- Height of the row of toys under the Play board -->
+    <dimen name="toy_row_height">64dp</dimen>
+    <!-- Width of the column of toys beside the board in landscape -->
+    <dimen name="toy_column_width">84dp</dimen>
 </resources>
