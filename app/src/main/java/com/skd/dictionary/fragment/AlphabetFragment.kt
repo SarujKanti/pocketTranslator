@@ -494,7 +494,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     /**
-     * Says the letter, then each word with it, one by one: "A for Apple", "A for Aeroplane".
+     * Says the letter, then each word with it, one by one: "A", "A for Apple", "A for Aeroplane".
      * With [only] it says just that word. Stays quiet when the phone has no voice for the language.
      */
     private fun speakWords(letter: Letter, only: Example? = null) {
@@ -509,18 +509,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             return
         }
 
-        var queue = TextToSpeech.QUEUE_FLUSH
-        fun say(text: String) {
-            engine.speak(text, queue, null, "WORDS_SPEAK")
-            queue = TextToSpeech.QUEUE_ADD
-        }
-        val words = if (only != null) listOf(only) else letter.examples
-        // English says the letter inside "A for Apple"; the other scripts first say it on its own.
-        val english = alphabet.locales.first().language == "en"
-        if (only == null && (!english || words.isEmpty())) say(letter.spoken)
-        for (word in words) {
-            if (queue == TextToSpeech.QUEUE_ADD) engine.playSilentUtterance(WORD_GAP_MS, queue, "WORDS_GAP")
-            say(alphabet.said(letter.spoken, word.spoken))
+        // The letter first, then each word with it, a short pause between them.
+        alphabet.sayings(letter, only).forEachIndexed { index, text ->
+            if (index > 0) engine.playSilentUtterance(WORD_GAP_MS, TextToSpeech.QUEUE_ADD, "WORDS_GAP")
+            engine.speak(text, if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "WORDS_SPEAK")
         }
     }
 
