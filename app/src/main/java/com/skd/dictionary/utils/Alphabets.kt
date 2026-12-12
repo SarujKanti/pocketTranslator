@@ -34,6 +34,8 @@ data class LetterGroup(@StringRes val label: Int, val letters: List<Letter>)
  * @param fitEachLetter true when each letter is sized to fill the board by itself, for scripts
  *   whose wide letters would otherwise all be drawn small
  * @param groupsMatch true when the groups hold the same letters in the same order (ABC and abc)
+ * @param kidsComingSoon true when the kids section (Play) is not ready for the language yet: it is
+ *   listed there as coming soon and cannot be picked. Tracing and writing work for every language
  */
 data class Alphabet(
     val name: String,
@@ -45,6 +47,7 @@ data class Alphabet(
     val fitEachLetter: Boolean = false,
     val groupsMatch: Boolean = false,
     val isRightToLeft: Boolean = false,
+    val kidsComingSoon: Boolean = false,
     /** The script hangs its letters from a line along the top (Devanagari and Bengali), drawn last. */
     val headline: Boolean = false,
     /** How each letter is really written, as the pen moves, if that is known. */
@@ -55,6 +58,7 @@ data class Alphabet(
     /** The letter and a word said together; a Tamil consonant is said without its dot. */
     fun said(letter: String, word: String): String =
         saying.format(letter.removeSuffix("\u0BCD"), word)
+
 }
 
 /** English and the eight Indian languages the app translates to. */
@@ -110,6 +114,7 @@ object Alphabets {
 
     private val hindi = Alphabet(
         name = StringConstant.HINDI,
+        kidsComingSoon = true,
         nativeName = "हिंदी",
         locales = indian(StringConstant.SHORT_HINDI),
         groups = listOf(
@@ -127,6 +132,7 @@ object Alphabets {
 
     private val tamil = Alphabet(
         name = StringConstant.TAMIL,
+        kidsComingSoon = true,
         nativeName = "தமிழ்",
         locales = indian(StringConstant.SHORT_TAMIL),
         groups = listOf(
@@ -150,6 +156,7 @@ object Alphabets {
 
     private val telugu = Alphabet(
         name = StringConstant.TELUGU,
+        kidsComingSoon = true,
         nativeName = "తెలుగు",
         locales = indian(StringConstant.SHORT_TELUGU),
         groups = listOf(
@@ -175,6 +182,7 @@ object Alphabets {
 
     private val kannada = Alphabet(
         name = StringConstant.KANNADA,
+        kidsComingSoon = true,
         nativeName = "ಕನ್ನಡ",
         locales = indian(StringConstant.SHORT_KANNADA),
         groups = listOf(
@@ -200,6 +208,7 @@ object Alphabets {
 
     private val bengali = Alphabet(
         name = StringConstant.BENGALI,
+        kidsComingSoon = true,
         nativeName = "বাংলা",
         locales = indian(StringConstant.SHORT_BENGALI),
         groups = listOf(
@@ -230,6 +239,7 @@ object Alphabets {
 
     private val marathi = Alphabet(
         name = StringConstant.MARATHI,
+        kidsComingSoon = true,
         nativeName = "मराठी",
         locales = indian(StringConstant.SHORT_MARATHI),
         groups = listOf(
@@ -247,6 +257,7 @@ object Alphabets {
 
     private val gujarati = Alphabet(
         name = StringConstant.GUJARATI,
+        kidsComingSoon = true,
         nativeName = "ગુજરાતી",
         locales = indian(StringConstant.SHORT_GUJARATI),
         groups = listOf(
@@ -271,6 +282,7 @@ object Alphabets {
 
     private val urdu = Alphabet(
         name = StringConstant.URDU,
+        kidsComingSoon = true,
         nativeName = "اردو",
         locales = listOf(
             Locale(StringConstant.SHORT_URDU, StringConstant.INDIA),
