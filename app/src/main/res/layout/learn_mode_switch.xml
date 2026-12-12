@@ -8,6 +8,12 @@
     android:padding="3dp">
 
     <RadioButton
+        android:id="@+id/btnModePlay"
+        android:visibility="gone"
+        style="@style/Widget.Dictionary.Segment"
+        android:text="@string/mode_play" />
+
+    <RadioButton
         android:id="@+id/btnModeTrace"
         style="@style/Widget.Dictionary.Segment"
         android:text="@string/mode_trace" />

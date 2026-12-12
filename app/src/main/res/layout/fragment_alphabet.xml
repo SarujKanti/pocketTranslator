@@ -9,14 +9,28 @@
     android:paddingBottom="6dp"
     android:theme="@style/ThemeOverlay.Dictionary">
 
-    <Spinner
-        android:id="@+id/spinnerAlphabet"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@drawable/bg_spinner"
-        android:contentDescription="@string/choose_language"
-        android:popupBackground="@drawable/bg_spinner_dropdown"
-        android:spinnerMode="dropdown" />
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Spinner
+            android:id="@+id/spinnerAlphabet"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_spinner"
+            android:contentDescription="@string/choose_language"
+            android:popupBackground="@drawable/bg_spinner_dropdown"
+            android:spinnerMode="dropdown" />
+
+        <include
+            layout="@layout/learn_map_button"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

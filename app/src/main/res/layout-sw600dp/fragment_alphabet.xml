@@ -31,6 +31,12 @@
             android:layout_height="@dimen/segment_height"
             android:layout_marginStart="12dp"
             android:layout_weight="1" />
+
+        <include
+            layout="@layout/learn_map_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/segment_height"
+            android:layout_marginStart="12dp" />
     </LinearLayout>
 
     <com.skd.dictionary.view.LetterGridView
