@@ -179,6 +179,21 @@ class SkeletonStrokesTest {
         assertTrue(abs(strokes.last().first().y - strokes.last().last().y) < 12f)
     }
 
+    @Test
+    fun everyDevanagariRecipeIsMadeOfPointsInsideTheLetter() {
+        val letters = com.skd.dictionary.utils.Alphabets.all.first { it.name == com.skd.dictionary.constant.StringConstant.HINDI }
+            .groups.flatMap { g -> g.letters.map { it.glyph } }
+        var found = 0
+        for (l in letters) {
+            val r = com.skd.dictionary.utils.DevanagariOrder.of(l) ?: continue
+            found++
+            assertTrue(l, r.isNotEmpty())
+            for (s in r) { assertTrue(l, s.size >= 2); for (p in s) assertTrue(l, p.x in -5f..105f && p.y in -5f..105f) }
+        }
+        // Almost every letter of the alphabet has one; only the joined letters are left out.
+        assertTrue("found $found", found >= letters.size - 4)
+    }
+
     /** How far a point is from the segment between two points. */
     private fun gap(a: Pt, b: Pt, px: Float, py: Float): Float {
         val dx = b.x - a.x

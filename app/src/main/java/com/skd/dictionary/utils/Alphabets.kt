@@ -113,7 +113,7 @@ object Alphabets {
         nativeName = "हिंदी",
         locales = indian(StringConstant.SHORT_HINDI),
         groups = listOf(
-            vowels(devanagariVowels.withExamples(ExampleWords.hindi)),
+            vowels((devanagariVowels + letters("अँ an")).withExamples(ExampleWords.hindi)),
             consonants(
                 (devanagariConsonants + letters("क्ष ksha, त्र tra, ज्ञ gya, श्र shra"))
                     .withExamples(ExampleWords.hindi)
