@@ -22,8 +22,8 @@ class SkeletonStrokesTest {
         return g
     }
 
-    private fun trace(g: BooleanArray, rtl: Boolean = false) =
-        SkeletonStrokes.trace(g, w, h, 3f, rtl)
+    private fun trace(g: BooleanArray, rtl: Boolean = false, headline: Boolean = false) =
+        SkeletonStrokes.trace(g, w, h, 3f, rtl, headline)
 
     private fun length(s: Stroke): Float = (1 until s.size).sumOf { hypot(s[it].x - s[it - 1].x, s[it].y - s[it - 1].y).toDouble() }.toFloat()
 
@@ -49,7 +49,43 @@ class SkeletonStrokesTest {
         assertTrue(line.first().x > line.last().x)
     }
 
+    @Test
+    fun aTHasABarAndAStemAndTheHeadlineComesLastWhenTheScriptHasOne() {
+        val t = picture(intArrayOf(10, 8, 60, 16), intArrayOf(31, 8, 39, 52))
+        val plain = trace(t)!!.strokes
+        assertEquals(2, plain.size)
+        val bar = { s: Stroke -> abs(s.first().y - s.last().y) < 12f }
+        assertTrue("bar first", bar(plain[0]))
+        val hung = trace(t, headline = true)!!.strokes
+        assertEquals(2, hung.size)
+        assertTrue("stem first", !bar(hung[0]))
+        assertTrue("headline last", bar(hung[1]))
+    }
+
     private fun abs(v: Float) = kotlin.math.abs(v)
+
+    @Test
+    fun aTopBarOverTwoStemsIsCutIntoTwoStemsAndABarDrawnLast() {
+        // Like the Devanagari ग: the bar and both stems bend into one line in the skeleton.
+        val arch = picture(intArrayOf(10, 8, 60, 16), intArrayOf(10, 8, 18, 52), intArrayOf(52, 8, 60, 52))
+        val strokes = trace(arch, headline = true)!!.strokes
+        assertEquals(3, strokes.size)
+        val bar = strokes.last()
+        assertTrue("bar runs across", abs(bar.last().x - bar.first().x) > 40 * 3f)
+        assertTrue("bar is level", abs(bar.last().y - bar.first().y) < 3f)
+        assertTrue("left stem first", strokes[0].first().x < strokes[1].first().x)
+        for (stem in strokes.take(2)) {
+            assertTrue("stems go down", stem.last().y - stem.first().y > 30 * 3f)
+            // Each stem starts on the bar.
+            assertTrue(abs(stem.first().y - bar.first().y) < 6f)
+        }
+    }
+
+    @Test
+    fun withoutAHeadlineTheArchStaysOneLine() {
+        val arch = picture(intArrayOf(10, 8, 60, 16), intArrayOf(10, 8, 18, 52), intArrayOf(52, 8, 60, 52))
+        assertEquals(1, trace(arch, headline = false)!!.strokes.size)
+    }
 
     @Test
     fun aCrossIsTwoLinesThatCarryStraightOn() {

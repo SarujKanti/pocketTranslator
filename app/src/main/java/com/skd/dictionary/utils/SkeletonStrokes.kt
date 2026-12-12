@@ -14,7 +14,7 @@ import kotlin.math.sqrt
  * The picture is thinned to a one-cell-wide skeleton, the skeleton is split into lines where it
  * branches, small stubs are dropped, and lines that run straight through a branch are joined.
  * The lines are then put in a writing order: left to right (or right to left), top to bottom,
- * and dots at the very end.
+ * the line along the top of a Devanagari or Bengali letter last, and dots at the very end.
  *
  * This is pure arithmetic on a grid, so it is the same on every phone and can be tested.
  */
@@ -27,6 +27,7 @@ object SkeletonStrokes {
      * @param ink the letter, true where it is filled; [width] x [height] cells, with an empty border
      * @param cell board units to a cell
      * @param rightToLeft the script is written from the right
+     * @param headline the script hangs its letters from a line along the top
      * @return null when nothing could be found, so the caller can fall back to colouring in
      */
     fun trace(
@@ -34,7 +35,8 @@ object SkeletonStrokes {
         width: Int,
         height: Int,
         cell: Float,
-        rightToLeft: Boolean
+        rightToLeft: Boolean,
+        headline: Boolean
     ): Result? {
         if (ink.none { it }) return null
         val skeleton = thin(ink, width, height)
@@ -68,14 +70,105 @@ object SkeletonStrokes {
         }
         if (lines.isEmpty()) return null
 
+        // The line along the top of a Devanagari or Bengali letter is drawn last, as its own line,
+        // so the stems under it are drawn one by one instead of as one long bent line.
+        var top: Piece? = null
+        if (headline) {
+            val bandRow = findHeadline(skeleton, width, height)
+            val cut = bandRow?.let {
+                cutBand(lines.filter { p -> !p.isDot }, it * cell, max(1.6f, 0.9f * radius) * cell, thickness, radius * cell, rightToLeft)
+            }
+            if (cut != null) {
+                lines.removeAll { !it.isDot }
+                lines += cut.pieces
+                top = cut.headline
+            }
+        }
+
         for (piece in lines) if (!piece.isDot) piece.isDot = piece.length() < DOT_LENGTH * thickness
         val body = lines.filter { !it.isDot }
             .sortedBy { start -> start.points.first().let { if (rightToLeft) -it.x + 0.5f * it.y else it.x + 0.5f * it.y } }
-        val ordered = body +
+        val ordered = body + listOfNotNull(top) +
             lines.filter { it.isDot }.sortedBy { piece -> piece.points.first().let { if (rightToLeft) -it.x else it.x } }
 
         val strokes = ordered.map { resample(smooth(it.points)) }.filter { it.size >= 2 }
         return if (strokes.isEmpty()) null else Result(strokes, thickness)
+    }
+
+    /**
+     * The row (in cells) of the line along the top of the letter, or null when there is none: a
+     * level run of the skeleton in the upper part that is most of the letter's width.
+     */
+    private fun findHeadline(skeleton: BooleanArray, w: Int, h: Int): Float? {
+        var minX = w; var maxX = -1; var minY = h; var maxY = -1
+        val rows = IntArray(h)
+        for (i in skeleton.indices) if (skeleton[i]) {
+            val x = i % w
+            val y = i / w
+            minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+            rows[y]++
+        }
+        if (maxX < 0) return null
+        val spanX = maxX - minX + 1
+        val spanY = maxY - minY + 1
+        if (spanX < 10 || spanY < 6) return null
+        var bestRow = -1
+        var best = 0
+        for (y in minY..(minY + (HEADLINE_ZONE * spanY).toInt())) {
+            val count = rows[y] + (if (y > 0) rows[y - 1] else 0) + (if (y < h - 1) rows[y + 1] else 0)
+            if (count > best) { best = count; bestRow = y }
+        }
+        if (bestRow < 0 || best < HEADLINE_SHARE * spanX) return null
+        var sum = 0f
+        var cells = 0
+        for (y in max(0, bestRow - 1)..min(h - 1, bestRow + 1)) { sum += (y + 0.5f) * rows[y]; cells += rows[y] }
+        return sum / cells
+    }
+
+    private class Cut(val pieces: List<Piece>, val headline: Piece)
+
+    /**
+     * Takes the part of each line that runs along the top out of it. What is left above or below
+     * is drawn from the top line outwards. Returns the lines left and the top line itself.
+     */
+    private fun cutBand(pieces: List<Piece>, bandY: Float, tol: Float, thickness: Float, reach: Float, rightToLeft: Boolean): Cut? {
+        val out = ArrayList<Piece>()
+        var minX = Float.MAX_VALUE
+        var maxX = -Float.MAX_VALUE
+        for (piece in pieces) {
+            val pts = piece.points
+            val closed = pts.size > 2 && pts.first() == pts.last()
+            val inBand = BooleanArray(pts.size) { abs(pts[it].y - bandY) <= tol }
+            if (closed || inBand.none { it }) { out += piece; continue }
+
+            // A line that only crosses the top line, and goes on beyond it, stays in one piece.
+            var i = 0
+            while (i < pts.size) {
+                if (!inBand[i]) { i++; continue }
+                var j = i
+                while (j + 1 < pts.size && inBand[j + 1]) j++
+                if (i > 0 && j < pts.lastIndex && length(pts, i, j) < CROSSING * thickness) for (k in i..j) inBand[k] = false
+                i = j + 1
+            }
+
+            i = 0
+            while (i < pts.size) {
+                var j = i
+                while (j + 1 < pts.size && inBand[j + 1] == inBand[i]) j++
+                if (inBand[i]) {
+                    for (k in i..j) { minX = min(minX, pts[k].x); maxX = max(maxX, pts[k].x) }
+                } else {
+                    val part = ArrayList(pts.subList(i, j + 1))
+                    // The part meets the top line: carry it up to the line, so it starts on it.
+                    if (i > 0) part.add(0, Pt(pts[i].x, bandY))
+                    if (j < pts.lastIndex) part.add(Pt(pts[j].x, bandY))
+                    if (length(part, 0, part.lastIndex) >= 1.5f * tol) out += Piece(orient(part, rightToLeft))
+                }
+                i = j + 1
+            }
+        }
+        if (minX > maxX) return null
+        return Cut(out, Piece(listOf(Pt(minX - reach * 0.7f, bandY), Pt(maxX + reach * 0.7f, bandY))))
     }
 
     private fun length(points: List<Pt>, from: Int, to: Int): Float {
@@ -516,4 +609,11 @@ object SkeletonStrokes {
     private const val TANGENT_SPAN = 4
     private const val DOT_REACH = 4f
     private const val DOT_LENGTH = 1.6f
+
+    /** How far down the letter the top line may be, and how much of the width it must cover. */
+    private const val HEADLINE_ZONE = 0.45f
+    private const val HEADLINE_SHARE = 0.55f
+
+    /** A line that crosses the top line in less than this many line widths is not cut. */
+    private const val CROSSING = 2.5f
 }
