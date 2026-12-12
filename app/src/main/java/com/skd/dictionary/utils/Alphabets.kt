@@ -11,8 +11,17 @@ import java.util.Locale
  * @param glyph what is drawn on the board
  * @param reading how it sounds, in English letters
  * @param spoken what the speech engine says, when the glyph alone would not do
+ * @param examples words that start with the letter, shown once it has been played
  */
-data class Letter(val glyph: String, val reading: String, val spoken: String = glyph)
+data class Letter(
+    val glyph: String,
+    val reading: String,
+    val spoken: String = glyph,
+    val examples: List<Example> = emptyList()
+)
+
+/** A word that starts with a letter, with a picture (an emoji) to show it. [spoken] is how the speech engine should say it, when the spelling would be read wrongly. */
+data class Example(val word: String, val emoji: String, val spoken: String = word)
 
 /** A set of letters picked with one side of the switch, e.g. vowels. */
 data class LetterGroup(@StringRes val label: Int, val letters: List<Letter>)
@@ -35,8 +44,18 @@ data class Alphabet(
     val midSample: String? = null,
     val fitEachLetter: Boolean = false,
     val groupsMatch: Boolean = false,
-    val isRightToLeft: Boolean = false
-)
+    val isRightToLeft: Boolean = false,
+    /** The script hangs its letters from a line along the top (Devanagari and Bengali), drawn last. */
+    val headline: Boolean = false,
+    /** How each letter is really written, as the pen moves, if that is known. */
+    val order: ((String) -> List<Stroke>?)? = null,
+    /** How a letter and its word are said together: %1\$s is the letter, %2\$s the word. */
+    val saying: String = "%1\$s for %2\$s"
+) {
+    /** The letter and a word said together; a Tamil consonant is said without its dot. */
+    fun said(letter: String, word: String): String =
+        saying.format(letter.removeSuffix("\u0BCD"), word)
+}
 
 /** English and the eight Indian languages the app translates to. */
 object Alphabets {
