@@ -57,6 +57,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var tvHint: TextView? = null
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
+    private var languageSpinner: Spinner? = null
     private var letterGrid: LetterGridView? = null
     private var toggleGroup: RadioGroup? = null
     private lateinit var letterAdapter: LetterAdapter
@@ -80,7 +81,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         kids = settings.kidsMode
         mode = modeFor(kids)
         savedInstanceState?.let {
-            languageIndex = it.getInt(KEY_LANGUAGE)
+            languageIndex = it.getInt(KEY_LANGUAGE).takeIf { index -> index in Alphabets.all.indices && !(kids && Alphabets.all[index].kidsComingSoon) } ?: 0
             groupIndex = it.getInt(KEY_GROUP)
             letterIndex = it.getInt(KEY_LETTER)
         }
@@ -175,6 +176,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         mapSheet?.dismiss()
         applyKids()
         if (view == null) return
+        // The kids section opens only the languages that are ready; the rest are listed as coming soon.
+        if (on && alphabet.kidsComingSoon) selectLanguage(0)
+        refreshLanguages()
         showMode()
         if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
     }
@@ -198,11 +202,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun setupLanguagePicker(spinner: Spinner) {
-        val items = Alphabets.all.map {
-            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName)
-        }
-        spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
-        spinner.setSelection(languageIndex, false)
+        languageSpinner = spinner
+        refreshLanguages()
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
                 if (position != languageIndex) selectLanguage(position)
@@ -210,6 +211,19 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
             override fun onNothingSelected(parent: AdapterView<*>) = Unit
         }
+    }
+
+    /**
+     * Lists every language. In the kids section the ones that are not ready are dimmed, tagged
+     * "Coming soon" and cannot be picked; outside it every language works.
+     */
+    private fun refreshLanguages() {
+        val spinner = languageSpinner ?: return
+        val items = Alphabets.all.map {
+            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName, enabled = !(kids && it.kidsComingSoon))
+        }
+        spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
+        spinner.setSelection(languageIndex, false)
     }
 
     /** Switches language and starts again from its first letter. */
@@ -524,6 +538,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         clearButton = null
         tvHint = null
         rvLetters = null
+        languageSpinner = null
         letterGrid = null
     }
 
