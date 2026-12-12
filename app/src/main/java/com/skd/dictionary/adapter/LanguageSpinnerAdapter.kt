@@ -16,8 +16,15 @@ class LanguageSpinnerAdapter(
     data class LanguageItem(
         val name: String,
         val flag: String,
-        val nativeScript: String
+        val nativeScript: String,
+        /** False for a language that is listed but cannot be picked yet. */
+        val enabled: Boolean = true
     )
+
+    /** A language that is not ready yet is listed but cannot be picked. */
+    override fun areAllItemsEnabled() = items.all { it.enabled }
+
+    override fun isEnabled(position: Int) = items[position].enabled
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view = convertView ?: LayoutInflater.from(context)
@@ -35,6 +42,11 @@ class LanguageSpinnerAdapter(
         view.findViewById<TextView>(R.id.tvFlag).text = item.flag
         view.findViewById<TextView>(R.id.tvLanguageName).text = item.name
         view.findViewById<TextView>(R.id.tvNativeScript).text = item.nativeScript
+        // A disabled row is dimmed, with a tag on the right. Rows are reused, so both are always set.
+        val dim = if (item.enabled) 1f else 0.45f
+        view.findViewById<TextView>(R.id.tvLanguageName).alpha = dim
+        view.findViewById<TextView>(R.id.tvNativeScript).alpha = dim
+        view.findViewById<TextView>(R.id.tvComingSoon).visibility = if (item.enabled) View.GONE else View.VISIBLE
         return view
     }
 }
