@@ -2,7 +2,10 @@ package com.skd.dictionary.fragment
 
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import android.widget.AdapterView
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -19,22 +22,38 @@ import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.LetterGridView
+import com.skd.dictionary.view.LetterMapSheet
+import com.skd.dictionary.view.PlayView
+import com.skd.dictionary.view.Toy
+import com.skd.dictionary.view.ToyButton
 import com.skd.dictionary.view.TracingView
 
 /**
- * "Learn ABC" tab. The user picks a language and a letter, hears it, then either
- * traces over its shadow or writes it on a blank board.
+ * "Learn ABC" tab. The user picks a language and a letter, hears it, then plays a toy over it,
+ * traces over its shadow or writes it on a blank board. Finished letters earn stars.
  */
 class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private var languageIndex = 0
     private var groupIndex = 0
     private var letterIndex = 0
-    private var isTracing = true
+    private var kids = false
+    private var mode = AppSettings.MODE_PLAY
+    private lateinit var settings: AppSettings
 
     private var tracingView: TracingView? = null
+    private var playView: PlayView? = null
+    private var toysRow: View? = null
+    private var toyButtons: List<ToyButton> = emptyList()
+    private var celebrate: View? = null
+    private var mapButton: TextView? = null
+    private var modeSwitch: View? = null
+    private var groupGap = -1
+    private var clearButton: TextView? = null
+    private var mapSheet: LetterMapSheet? = null
     private var tvHint: TextView? = null
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
@@ -43,8 +62,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
+    private val warnedNoVoice = mutableSetOf<String>()
     private var isTtsReady = false
     private var hasVoice = false
+
+    private val modeButtons = listOf(R.id.btnModePlay, R.id.btnModeTrace, R.id.btnModeWrite)
 
     private val alphabet: Alphabet
         get() = Alphabets.all[languageIndex]
@@ -54,11 +76,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        settings = AppSettings(requireContext())
+        kids = settings.kidsMode
+        mode = modeFor(kids)
         savedInstanceState?.let {
             languageIndex = it.getInt(KEY_LANGUAGE)
             groupIndex = it.getInt(KEY_GROUP)
             letterIndex = it.getInt(KEY_LETTER)
-            isTracing = it.getBoolean(KEY_TRACING)
         }
     }
 
@@ -67,13 +91,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         outState.putInt(KEY_LANGUAGE, languageIndex)
         outState.putInt(KEY_GROUP, groupIndex)
         outState.putInt(KEY_LETTER, letterIndex)
-        outState.putBoolean(KEY_TRACING, isTracing)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         tracingView = view.findViewById(R.id.tracingView)
-        tracingView?.thickness = AppSettings(requireContext()).pencilThickness
+        tracingView?.thickness = settings.pencilThickness
+        setUpPlay(view)
         tvHint = view.findViewById(R.id.tvTracingHint)
 
         letterAdapter = LetterAdapter { selectLetter(it) }
@@ -96,11 +120,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        view.findViewById<RadioGroup>(R.id.toggleMode).apply {
-            check(if (isTracing) R.id.btnModeTrace else R.id.btnModeWrite)
+        modeSwitch = view.findViewById<RadioGroup>(R.id.toggleMode).apply {
+            check(modeButtons[mode])
             setOnCheckedChangeListener { _, checkedId ->
-                isTracing = checkedId == R.id.btnModeTrace
+                mode = modeButtons.indexOf(checkedId)
+                settings.learnMode = mode
                 showMode()
+                if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
             }
         }
 
@@ -111,22 +137,59 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
+        applyKids()
         setupLanguagePicker(view.findViewById(R.id.spinnerAlphabet))
 
         view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }
         view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { step(1) }
-        view.findViewById<View>(R.id.btnClearBoard).setOnClickListener { tracingView?.clear() }
+        clearButton = view.findViewById(R.id.btnClearBoard)
+        clearButton?.setOnClickListener {
+            if (mode == AppSettings.MODE_PLAY) playView?.restart() else tracingView?.clear()
+        }
         view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
 
         tts = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 isTtsReady = true
+                tts?.setSpeechRate(SPEECH_RATE)
                 applyVoice()
             }
         }
 
         showAlphabet()
         selectLetter(letterIndex)
+    }
+
+    /** The kids section is all Play; outside it the child traces or writes. */
+    private fun modeFor(kids: Boolean) = when {
+        kids -> AppSettings.MODE_PLAY
+        settings.learnMode == AppSettings.MODE_PLAY -> AppSettings.MODE_TRACE
+        else -> settings.learnMode
+    }
+
+    /** Switches the kids section on or off, from the switch in the title bar. */
+    fun setKidsMode(on: Boolean) {
+        if (kids == on) return
+        kids = on
+        mode = modeFor(on)
+        mapSheet?.dismiss()
+        applyKids()
+        if (view == null) return
+        showMode()
+        if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
+    }
+
+    /** Shows what belongs to the current section: Play and its map, or the tracing and writing modes. */
+    private fun applyKids() {
+        modeSwitch?.visibility = if (kids) View.GONE else View.VISIBLE
+        mapButton?.visibility = if (kids) View.VISIBLE else View.GONE
+        // Alone in its row, the ABC / abc switch has no neighbour to leave a gap for.
+        (toggleGroup?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+            if (groupGap < 0) groupGap = params.marginStart
+            params.marginStart = if (kids) 0 else groupGap
+            toggleGroup?.layoutParams = params
+        }
+        if (!kids) (modeSwitch as? RadioGroup)?.check(modeButtons[mode])
     }
 
     /** Applies a pencil thickness picked on the settings sheet. */
@@ -205,8 +268,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun selectLetter(index: Int) {
         val current = letters
         letterIndex = Math.floorMod(index, current.size)
+        hideCelebrate()
         tracingView?.alphabet = alphabet
         tracingView?.letter = current[letterIndex].glyph
+        playView?.alphabet = alphabet
+        playView?.letter = current[letterIndex].glyph
         letterGrid?.show(alphabet, groupIndex, letterIndex)
         letterAdapter.submit(current, letterIndex, alphabet.locales.first())
         rvLetters?.let { row -> row.post { revealAround(row, letterIndex) } }
@@ -232,17 +298,145 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun showMode() {
-        tracingView?.showShadow = isTracing
+        val playing = mode == AppSettings.MODE_PLAY
+        tracingView?.visibility = if (playing) View.GONE else View.VISIBLE
+        playView?.visibility = if (playing) View.VISIBLE else View.GONE
+        toysRow?.visibility = if (playing) View.VISIBLE else View.GONE
+        clearButton?.setText(if (playing) R.string.replay else R.string.clear)
+        hideCelebrate()
+
+        tracingView?.showShadow = mode == AppSettings.MODE_TRACE
         val letter = letters[letterIndex]
         // English letters are their own reading; other scripts also show how to say them.
         val showReading = letter.reading != letter.glyph
         tvHint?.text = when {
-            isTracing && showReading ->
+            playing -> playHint(letter, showReading)
+            mode == AppSettings.MODE_TRACE && showReading ->
                 getString(R.string.hint_trace_reading, letter.glyph, letter.reading)
-            isTracing -> getString(R.string.hint_trace)
+            mode == AppSettings.MODE_TRACE -> getString(R.string.hint_trace)
             showReading -> getString(R.string.hint_write_reading, letter.glyph, letter.reading)
             else -> getString(R.string.hint_write, letter.glyph)
         }
+    }
+
+    /** What the teacher says in Play mode, to match the toy. */
+    private fun playHint(letter: Letter, showReading: Boolean): String {
+        val toy = playView?.toy ?: Toy.Car
+        if (showReading) {
+            val action = when (toy) {
+                Toy.Car -> R.string.play_car_it
+                Toy.Rocket -> R.string.play_rocket_it
+                Toy.Pencil -> R.string.play_pencil_it
+            }
+            return getString(R.string.hint_play_reading, letter.glyph, letter.reading, getString(action))
+        }
+        val hint = when (toy) {
+            Toy.Car -> R.string.hint_play_car
+            Toy.Rocket -> R.string.hint_play_rocket
+            Toy.Pencil -> R.string.hint_play_pencil
+        }
+        return getString(hint, letter.glyph)
+    }
+
+    /** The toys, the celebration card and the map button. */
+    private fun setUpPlay(view: View) {
+        playView = view.findViewById<PlayView>(R.id.playView).apply {
+            toy = Toy.entries.firstOrNull { it.name == settings.toyName } ?: Toy.Car
+            onComplete = { onLetterPlayed() }
+        }
+        toysRow = view.findViewById(R.id.llToys)
+        toyButtons = listOf(R.id.btnToyCar to Toy.Car, R.id.btnToyRocket to Toy.Rocket, R.id.btnToyPencil to Toy.Pencil)
+            .map { (id, toy) ->
+                view.findViewById<ToyButton>(id).also { button ->
+                    button.toy = toy
+                    button.setOnClickListener { pickToy(toy) }
+                }
+            }
+        showToy()
+
+        celebrate = view.findViewById(R.id.celebrate)
+        view.findViewById<View>(R.id.btnCelebrateNext).setOnClickListener { step(1) }
+        view.findViewById<View>(R.id.btnCelebrateAgain).setOnClickListener {
+            hideCelebrate()
+            playView?.restart()
+        }
+
+        mapButton = view.findViewById(R.id.btnMap)
+        mapButton?.setOnClickListener { openMap() }
+        showStars()
+    }
+
+    private fun pickToy(toy: Toy) {
+        settings.toyName = toy.name
+        playView?.toy = toy
+        showToy()
+        showMode()
+    }
+
+    private fun showToy() {
+        val chosen = playView?.toy
+        toyButtons.forEach { it.isSelected = it.toy == chosen }
+    }
+
+    private fun showStars() {
+        mapButton?.text = getString(R.string.map_button, settings.stars())
+    }
+
+    private fun openMap() {
+        mapSheet?.dismiss()
+        mapSheet = LetterMapSheet(requireContext(), alphabet, groupIndex, letterIndex, settings) { group, index ->
+            groupIndex = group
+            toggleGroup?.check(if (group == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            selectLetter(index)
+        }.also { it.show() }
+    }
+
+    /** The child has finished the letter: a star, and the words that start with it. */
+    private fun onLetterPlayed() {
+        val letter = letters[letterIndex]
+        settings.finish(alphabet.name, letter.glyph)
+        showStars()
+        showCelebration(letter)
+        speakWords(letter)
+    }
+
+    private fun showCelebration(letter: Letter) {
+        val overlay = celebrate ?: return
+        overlay.findViewById<TextView>(R.id.tvCelebrateLetter).apply {
+            textLocale = alphabet.locales.first()
+            text = letter.glyph
+        }
+        val examples = overlay.findViewById<LinearLayout>(R.id.llExamples)
+        examples.removeAllViews()
+        for (example in letter.examples) {
+            val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_example, examples, false)
+            card.findViewById<TextView>(R.id.tvExampleEmoji).text = example.emoji
+            card.findViewById<TextView>(R.id.tvExampleWord).apply {
+                textLocale = alphabet.locales.first()
+                text = alphabet.said(letter.glyph, example.word)
+            }
+            // Touching a word says it again.
+            card.setOnClickListener { speakWords(letter, example) }
+            examples.addView(card)
+        }
+
+        val card = overlay.findViewById<View>(R.id.celebrateCard)
+        val star = overlay.findViewById<View>(R.id.tvCelebrateStar)
+        overlay.visibility = View.VISIBLE
+        overlay.alpha = 0f
+        overlay.animate().alpha(1f).setDuration(160).start()
+        card.scaleX = 0.6f
+        card.scaleY = 0.6f
+        card.animate().scaleX(1f).scaleY(1f).setDuration(380)
+            .setInterpolator(OvershootInterpolator()).start()
+        star.rotation = -40f
+        star.animate().rotation(0f).setDuration(520).setInterpolator(OvershootInterpolator()).start()
+    }
+
+    private fun hideCelebrate() {
+        tts?.stop()
+        celebrate?.animate()?.cancel()
+        celebrate?.visibility = View.GONE
     }
 
     private fun applyVoice() {
@@ -250,6 +444,20 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         hasVoice = alphabet.locales.any {
             (tts?.setLanguage(it) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
         }
+        if (hasVoice) pickBestVoice()
+    }
+
+    /** Of the voices for the language, the best one that works without a network connection. */
+    private fun pickBestVoice() {
+        val engine = tts ?: return
+        val current = engine.voice ?: return
+        val voices = try { engine.voices } catch (e: Exception) { null } ?: return
+        val best = voices
+            .filter { it.locale.language == current.locale.language }
+            .filter { !it.isNetworkConnectionRequired }
+            .filter { it.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true }
+            .maxByOrNull { it.quality }
+        if (best != null && best.name != current.name) engine.voice = best
     }
 
     private fun sayLetter() {
@@ -267,14 +475,53 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tts?.speak(letters[letterIndex].spoken, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
     }
 
+    /**
+     * Says the letter, then each word with it, one by one: "A for Apple", "A for Aeroplane".
+     * With [only] it says just that word. Stays quiet when the phone has no voice for the language.
+     */
+    private fun speakWords(letter: Letter, only: Example? = null) {
+        val engine = tts ?: return
+        if (!isTtsReady) return
+        if (!hasVoice) applyVoice()
+        if (!hasVoice) {
+            // Said once, so a parent knows why the words stay silent.
+            if (warnedNoVoice.add(alphabet.name)) {
+                Toast.makeText(requireContext(), getString(R.string.voice_missing, alphabet.name), Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+
+        var queue = TextToSpeech.QUEUE_FLUSH
+        fun say(text: String) {
+            engine.speak(text, queue, null, "WORDS_SPEAK")
+            queue = TextToSpeech.QUEUE_ADD
+        }
+        val words = if (only != null) listOf(only) else letter.examples
+        // English says the letter inside "A for Apple"; the other scripts first say it on its own.
+        val english = alphabet.locales.first().language == "en"
+        if (only == null && (!english || words.isEmpty())) say(letter.spoken)
+        for (word in words) {
+            if (queue == TextToSpeech.QUEUE_ADD) engine.playSilentUtterance(WORD_GAP_MS, queue, "WORDS_GAP")
+            say(alphabet.said(letter.spoken, word.spoken))
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        mapSheet?.dismiss()
+        mapSheet = null
         tts?.shutdown()
         tts = null
         isTtsReady = false
         hasVoice = false
         toggleGroup = null
         tracingView = null
+        playView = null
+        toysRow = null
+        toyButtons = emptyList()
+        celebrate = null
+        mapButton = null
+        clearButton = null
         tvHint = null
         rvLetters = null
         letterGrid = null
@@ -285,6 +532,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val KEY_LANGUAGE = "language_index"
         const val KEY_GROUP = "group_index"
         const val KEY_LETTER = "letter_index"
-        const val KEY_TRACING = "is_tracing"
+        const val WORD_GAP_MS = 350L
+        /** A little slower than usual, so a child can follow. */
+        const val SPEECH_RATE = 0.85f
     }
 }

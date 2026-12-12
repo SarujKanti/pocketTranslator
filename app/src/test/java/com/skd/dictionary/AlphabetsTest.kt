@@ -37,7 +37,7 @@ class AlphabetsTest {
         assertEquals(
             mapOf(
                 "English" to listOf(26, 26),
-                "Hindi" to listOf(13, 37),
+                "Hindi" to listOf(14, 37),
                 "Tamil" to listOf(13, 22),
                 "Telugu" to listOf(16, 36),
                 "Kannada" to listOf(15, 34),

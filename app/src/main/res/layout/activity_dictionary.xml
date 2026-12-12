@@ -39,13 +39,16 @@
             android:orientation="vertical">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/app_name"
                 android:textColor="@color/text_primary"
-                android:textSize="21sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="15sp"
+                android:autoSizeMaxTextSize="21sp"
+                android:autoSizeStepGranularity="1sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -58,6 +61,18 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>
+
+        <!-- Learn tab only: turns on the kids section, which is all Play -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchKids"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:contentDescription="@string/kids_section"
+            android:text="@string/kids"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/btnSaved"

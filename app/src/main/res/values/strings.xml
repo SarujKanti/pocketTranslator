@@ -10,6 +10,7 @@
     <string name="details_not_found">Details not found</string>
 
     <string name="tab_learn">Learn ABC</string>
+    <string name="mode_play">Play</string>
     <string name="mode_trace">Trace</string>
     <string name="mode_write">Write</string>
     <string name="case_upper">ABC</string>
@@ -80,4 +81,35 @@
     <string name="clear_saved_confirm">This removes every saved translation from this device.</string>
     <string name="delete_all">Delete all</string>
     <string name="cancel">Cancel</string>
+
+    <!-- Learn tab: Play mode -->
+    <string name="toy_car">Car</string>
+    <string name="toy_rocket">Rocket</string>
+    <string name="toy_pencil">Pencil</string>
+    <string name="hint_play_car">Drive the car over the %1$s</string>
+    <string name="hint_play_rocket">Fly the rocket over the %1$s</string>
+    <string name="hint_play_pencil">Write the %1$s with the pencil</string>
+    <string name="hint_play_reading">%1$s = %2$s · %3$s</string>
+    <string name="replay">Replay</string>
+    <string name="map_button">Map \u2605 %1$d</string>
+    <string name="play_car_it">drive the car over it</string>
+    <string name="play_rocket_it">fly the rocket over it</string>
+    <string name="play_pencil_it">write it with the pencil</string>
+    <string name="stars_count">\u2605 %1$d</string>
+    <string name="open_map">Letter map</string>
+    <string name="map_title">Letter map</string>
+    <string name="map_hint">Tap a stepping stone to play</string>
+    <string name="stone_play">Play \u25B6</string>
+    <string name="star_done">\u2605 Done</string>
+    <string name="star_progress">\u2605 %1$d of %2$d</string>
+    <string name="close">Close</string>
+    <string name="kids">Kids</string>
+    <string name="kids_section">Kids section</string>
+    <string name="next_letter">Next letter</string>
+    <string name="try_again">Play again</string>
+    <string name="all_done">You finished every letter!</string>
+    <string name="letter_for_word">%1$s for %2$s</string>
+    <string name="star">\u2605</string>
+    <string name="teacher_face">\uD83D\uDC18</string>
+    <string name="play_board">Play board</string>
 </resources>
