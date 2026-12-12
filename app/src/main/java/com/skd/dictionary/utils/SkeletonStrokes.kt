@@ -92,7 +92,7 @@ object SkeletonStrokes {
             top?.let { lines += it }
             val written = followOrder(lines, order, mainBox(ink, width, height, cell), thickness, cell)
             val drawn = written.map { resample(smooth(it.points)) }.filter { it.size >= 2 }
-            if (drawn.isNotEmpty()) return Result(drawn, thickness)
+            if (drawn.isNotEmpty()) return Result(cover(drawn, ink, width, height, cell, thickness), thickness)
         }
 
         for (piece in lines) if (!piece.isDot) piece.isDot = piece.length() < DOT_LENGTH * thickness
@@ -102,7 +102,7 @@ object SkeletonStrokes {
             lines.filter { it.isDot }.sortedBy { piece -> piece.points.first().let { if (rightToLeft) -it.x else it.x } }
 
         val strokes = ordered.map { resample(smooth(it.points)) }.filter { it.size >= 2 }
-        return if (strokes.isEmpty()) null else Result(strokes, thickness)
+        return if (strokes.isEmpty()) null else Result(cover(strokes, ink, width, height, cell, thickness), thickness)
     }
 
     /**
@@ -133,6 +133,119 @@ object SkeletonStrokes {
         var cells = 0
         for (y in max(0, bestRow - 1)..min(h - 1, bestRow + 1)) { sum += (y + 0.5f) * rows[y]; cells += rows[y] }
         return sum / cells
+    }
+
+    /**
+     * Makes sure the lines reach every part of the letter. A short stub, such as the foot of a
+     * stem below a bowl, can be lost when the lines are found; the child would then colour the
+     * whole letter and still leave a grey patch. Each such patch gets a line to its far end:
+     * the line it hangs from is continued, or, when it hangs from the middle of one, a short
+     * line of its own follows it.
+     */
+    private fun cover(lines: List<Stroke>, ink: BooleanArray, w: Int, h: Int, cell: Float, thickness: Float): List<Stroke> {
+        val reach = 0.45f * max(TRAIL_MIN, 1.25f * thickness) / cell
+        val minArea = REPAIR_AREA * (thickness / cell) * (thickness / cell)
+        val result = lines.map { it.toList() }.toMutableList()
+        repeat(MAX_REPAIRS) {
+            val covered = BooleanArray(w * h)
+            val r = ceil(reach).toInt()
+            for (line in result) for (p in line) {
+                val cx = (p.x / cell).toInt()
+                val cy = (p.y / cell).toInt()
+                for (y in max(0, cy - r)..min(h - 1, cy + r)) for (x in max(0, cx - r)..min(w - 1, cx + r)) {
+                    val dx = x + 0.5f - p.x / cell
+                    val dy = y + 0.5f - p.y / cell
+                    if (dx * dx + dy * dy <= reach * reach) covered[y * w + x] = true
+                }
+            }
+            // Distance, in steps through the letter, from the covered part; the left-over patches are what stays unreached.
+            val dist = IntArray(w * h) { -1 }
+            val parent = IntArray(w * h) { -1 }
+            val queue = ArrayDeque<Int>()
+            for (i in ink.indices) if (ink[i] && covered[i]) { dist[i] = 0; queue += i }
+            while (queue.isNotEmpty()) {
+                val c = queue.removeFirst()
+                val x = c % w
+                val y = c / w
+                for (dy in -1..1) for (dx in -1..1) {
+                    val nx = x + dx
+                    val ny = y + dy
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+                    val j = ny * w + nx
+                    if (ink[j] && dist[j] < 0) { dist[j] = dist[c] + 1; parent[j] = c; queue += j }
+                }
+            }
+            // The patches: left-over cells joined to each other.
+            val label = IntArray(w * h)
+            var best = -1
+            var bestArea = 0
+            var bestTip = -1
+            var next = 0
+            for (start in ink.indices) {
+                if (!ink[start] || covered[start] || label[start] != 0) continue
+                next++
+                var area = 0
+                var tip = start
+                label[start] = next
+                queue += start
+                while (queue.isNotEmpty()) {
+                    val c = queue.removeFirst()
+                    area++
+                    if (dist[c] > dist[tip]) tip = c
+                    val x = c % w
+                    val y = c / w
+                    for (dy in -1..1) for (dx in -1..1) {
+                        val nx = x + dx
+                        val ny = y + dy
+                        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+                        val j = ny * w + nx
+                        if (ink[j] && !covered[j] && label[j] == 0) { label[j] = next; queue += j }
+                    }
+                }
+                if (area > bestArea) { bestArea = area; best = next; bestTip = tip }
+            }
+            if (best < 0 || bestArea < minArea || dist[bestTip] <= 0) return result
+
+            // From the tip back to the covered part, then pulled to the middle of the stroke.
+            val cells = ArrayList<Int>()
+            var c = bestTip
+            while (c >= 0 && dist[c] > 0) { cells += c; c = parent[c] }
+            cells.reverse()
+            val spread = max(2f, 0.5f * thickness / cell)
+            var path = cells.map { Pt(((it % w) + 0.5f) * cell, ((it / w) + 0.5f) * cell) }
+            repeat(3) {
+                path = path.map { p ->
+                    var sx = 0f; var sy = 0f; var n = 0
+                    val cx = (p.x / cell).toInt()
+                    val cy = (p.y / cell).toInt()
+                    val rr = ceil(spread).toInt()
+                    for (y in max(0, cy - rr)..min(h - 1, cy + rr)) for (x in max(0, cx - rr)..min(w - 1, cx + rr)) {
+                        if (!ink[y * w + x]) continue
+                        val dx = x + 0.5f - p.x / cell
+                        val dy = y + 0.5f - p.y / cell
+                        if (dx * dx + dy * dy <= spread * spread) { sx += x + 0.5f; sy += y + 0.5f; n++ }
+                    }
+                    if (n == 0) p else Pt(sx / n * cell, sy / n * cell)
+                }
+            }
+
+            // Where the patch hangs from: the nearest point of the nearest line.
+            var line = 0
+            var at = 0
+            var nearest = Float.MAX_VALUE
+            for ((n, l) in result.withIndex()) for ((i, p) in l.withIndex()) {
+                val d = hypot(p.x - path.first().x, p.y - path.first().y)
+                if (d < nearest) { nearest = d; line = n; at = i }
+            }
+            val old = result[line]
+            val end = EXTEND_NEAR
+            when {
+                at >= old.size - end -> result[line] = resample(smooth(old + path))
+                at < end -> result[line] = resample(smooth(path.reversed() + old))
+                else -> result.add(line + 1, resample(smooth(listOf(old[at]) + path)))
+            }
+        }
+        return result
     }
 
     /** The box round the whole letter, dots and marks included, in board units. */
@@ -745,4 +858,10 @@ object SkeletonStrokes {
     private const val FAR_SHARE = 0.3f
     private const val MIN_RUN = 2f
     private const val JOIN = 1.6f
+
+    /** Covering the letter: the narrowest trail, how often a gap is filled, and how near an end counts. */
+    private const val TRAIL_MIN = 46f
+    private const val MAX_REPAIRS = 8
+    private const val REPAIR_AREA = 0.5f
+    private const val EXTEND_NEAR = 3
 }

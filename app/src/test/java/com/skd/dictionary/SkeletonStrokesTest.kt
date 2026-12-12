@@ -179,4 +179,30 @@ class SkeletonStrokesTest {
         assertTrue(abs(strokes.last().first().y - strokes.last().last().y) < 12f)
     }
 
+    /** How far a point is from the segment between two points. */
+    private fun gap(a: Pt, b: Pt, px: Float, py: Float): Float {
+        val dx = b.x - a.x
+        val dy = b.y - a.y
+        val along = if (dx == 0f && dy == 0f) 0f else (((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
+        return hypot(a.x + along * dx - px, a.y + along * dy - py)
+    }
+
+    @Test
+    fun everyPartOfALetterIsWithinReachOfALine() {
+        // A bowl hung from a bar with a stem that runs on below it: the foot of the stem is short, and
+        // must still get a line, or the child would colour the letter and leave it grey.
+        val g = picture(intArrayOf(8, 6, 62, 14), intArrayOf(48, 6, 56, 56), discs = listOf(intArrayOf(28, 32, 12)), holes = listOf(intArrayOf(28, 32, 5)))
+        val result = SkeletonStrokes.trace(g, w, h, 3f, false, true)!!
+        // The trail is half its width either side of the line; a cell of 3 units counts as reached when any part of it is, so its centre may be half a diagonal further.
+        val reach = 0.5f * maxOf(46f, 1.25f * result.thickness) + 0.71f * 3f
+        var worst = 0f
+        for (y in 0 until h) for (x in 0 until w) if (g[y * w + x]) {
+            val px = (x + 0.5f) * 3f
+            val py = (y + 0.5f) * 3f
+            // The trail is a continuous line, so it is the distance to the line between points that counts.
+            val d = result.strokes.minOf { s -> (1 until s.size).minOfOrNull { gap(s[it - 1], s[it], px, py) } ?: hypot(s[0].x - px, s[0].y - py) }
+            if (d > worst) worst = d
+        }
+        assertTrue("worst $worst reach $reach", worst <= reach)
+    }
 }
