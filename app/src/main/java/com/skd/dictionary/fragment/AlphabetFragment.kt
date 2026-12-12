@@ -174,10 +174,14 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         kids = on
         mode = modeFor(on)
         mapSheet?.dismiss()
+        // Each section starts again from the beginning, the capital A, wherever the child was.
+        groupIndex = 0
+        letterIndex = 0
+        // The kids section opens only the languages that are ready; the rest are listed as coming soon.
+        if (on && alphabet.kidsComingSoon) languageIndex = 0
         applyKids()
         if (view == null) return
-        // The kids section opens only the languages that are ready; the rest are listed as coming soon.
-        if (on && alphabet.kidsComingSoon) selectLanguage(0)
+        selectLanguage(languageIndex)
         refreshLanguages()
         showMode()
         if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
