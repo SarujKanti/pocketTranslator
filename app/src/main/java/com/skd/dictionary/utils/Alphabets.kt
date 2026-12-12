@@ -66,6 +66,10 @@ object Alphabets {
         Letter(entry.substringBefore(' '), entry.substringAfter(' ').trim())
     }
 
+    /** Gives each letter the example words listed for it, if any. */
+    private fun List<Letter>.withExamples(words: Map<String, List<Example>>) =
+        map { letter -> words[letter.glyph.uppercase()]?.let { letter.copy(examples = it) } ?: letter }
+
     private fun vowels(list: List<Letter>) = LetterGroup(R.string.group_vowels, list)
 
     private fun consonants(list: List<Letter>) = LetterGroup(R.string.group_consonants, list)
@@ -77,9 +81,16 @@ object Alphabets {
         nativeName = "ABC",
         locales = listOf(Locale.US),
         groups = listOf(
-            LetterGroup(R.string.case_upper, ('A'..'Z').map { Letter("$it", "$it", "$it") }),
+            LetterGroup(
+                R.string.case_upper,
+                ('A'..'Z').map { Letter("$it", "$it", "$it") }.withExamples(ExampleWords.english)
+            ),
             // Speaking the capital avoids the engine reading "a" as the article.
-            LetterGroup(R.string.case_lower, ('a'..'z').map { Letter("$it", "$it", "${it.uppercaseChar()}") })
+            LetterGroup(
+                R.string.case_lower,
+                ('a'..'z').map { Letter("$it", "$it", "${it.uppercaseChar()}") }
+                    .withExamples(ExampleWords.english)
+            )
         ),
         topSample = "H",
         midSample = "x",
@@ -102,10 +113,16 @@ object Alphabets {
         nativeName = "हिंदी",
         locales = indian(StringConstant.SHORT_HINDI),
         groups = listOf(
-            vowels(devanagariVowels),
-            consonants(devanagariConsonants + letters("क्ष ksha, त्र tra, ज्ञ gya, श्र shra"))
+            vowels(devanagariVowels.withExamples(ExampleWords.hindi)),
+            consonants(
+                (devanagariConsonants + letters("क्ष ksha, त्र tra, ज्ञ gya, श्र shra"))
+                    .withExamples(ExampleWords.hindi)
+            )
         ),
-        topSample = "क"
+        topSample = "क",
+        headline = true,
+        order = DevanagariOrder::of,
+        saying = "%1\$s से %2\$s"
     )
 
     private val tamil = Alphabet(
@@ -117,17 +134,18 @@ object Alphabets {
                 letters(
                     """அ a, ஆ aa, இ i, ஈ ee, உ u, ஊ oo, எ e, ஏ ae, ஐ ai, ஒ o, ஓ oa, ஔ au,
                     ஃ akh"""
-                )
+                ).withExamples(ExampleWords.tamil)
             ),
             consonants(
                 letters(
                     """க் k, ங் ng, ச் ch, ஞ் nj, ட் t, ண் N, த் th, ந் n, ப் p, ம் m,
                     ய் y, ர் r, ல் l, வ் v, ழ் zh, ள் L, ற் R, ன் n, ஜ ja, ஷ sha, ஸ sa, ஹ ha"""
-                )
+                ).withExamples(ExampleWords.tamil)
             )
         ),
         topSample = "க",
-        fitEachLetter = true
+        fitEachLetter = true,
+        saying = "%1\$s, %2\$s"
     )
 
     private val telugu = Alphabet(
@@ -139,7 +157,7 @@ object Alphabets {
                 letters(
                     """అ a, ఆ aa, ఇ i, ఈ ee, ఉ u, ఊ oo, ఋ ru, ౠ roo, ఎ e, ఏ ae, ఐ ai,
                     ఒ o, ఓ oa, ఔ au, అం am, అః aha"""
-                )
+                ).withExamples(ExampleWords.telugu)
             ),
             consonants(
                 letters(
@@ -147,11 +165,12 @@ object Alphabets {
                     ట Ta, ఠ Tha, డ Da, ఢ Dha, ణ Na, త ta, థ tha, ద da, ధ dha, న na,
                     ప pa, ఫ pha, బ ba, భ bha, మ ma, య ya, ర ra, ల la, వ va, శ sha,
                     ష Sha, స sa, హ ha, ళ La, క్ష ksha, ఱ Ra"""
-                )
+                ).withExamples(ExampleWords.telugu)
             )
         ),
         topSample = "క",
-        fitEachLetter = true
+        fitEachLetter = true,
+        saying = "%1\$s, %2\$s"
     )
 
     private val kannada = Alphabet(
@@ -163,7 +182,7 @@ object Alphabets {
                 letters(
                     """ಅ a, ಆ aa, ಇ i, ಈ ee, ಉ u, ಊ oo, ಋ ru, ಎ e, ಏ ae, ಐ ai, ಒ o, ಓ oa,
                     ಔ au, ಅಂ am, ಅಃ aha"""
-                )
+                ).withExamples(ExampleWords.kannada)
             ),
             consonants(
                 letters(
@@ -171,11 +190,12 @@ object Alphabets {
                     ಟ Ta, ಠ Tha, ಡ Da, ಢ Dha, ಣ Na, ತ ta, ಥ tha, ದ da, ಧ dha, ನ na,
                     ಪ pa, ಫ pha, ಬ ba, ಭ bha, ಮ ma, ಯ ya, ರ ra, ಲ la, ವ va, ಶ sha,
                     ಷ Sha, ಸ sa, ಹ ha, ಳ La"""
-                )
+                ).withExamples(ExampleWords.kannada)
             )
         ),
         topSample = "ಕ",
-        fitEachLetter = true
+        fitEachLetter = true,
+        saying = "%1\$s, %2\$s"
     )
 
     private val bengali = Alphabet(
@@ -186,7 +206,7 @@ object Alphabets {
             vowels(
                 letters(
                     """অ o, আ aa, ই i, ঈ ee, উ u, ঊ oo, ঋ ri, এ e, ঐ oi, ও o, ঔ ou"""
-                )
+                ).withExamples(ExampleWords.bengali)
             ),
             consonants(
                 letters(
@@ -194,7 +214,7 @@ object Alphabets {
                     ট To, ঠ Tho, ড Do, ঢ Dho, ণ No, ত to, থ tho, দ do, ধ dho, ন no,
                     প po, ফ pho, ব bo, ভ bho, ম mo, য jo, র ro, ল lo, শ sho, ষ sho,
                     স so, হ ho, ড় Ro, ঢ় Rho, য় yo, ৎ t"""
-                ) + listOf(
+                ).withExamples(ExampleWords.bengali) + listOf(
                     // Marks that never stand alone sit on a non-breaking space,
                     // which stops a dotted circle being drawn under them.
                     Letter(" ং", "ng", "অনুস্বার"),
@@ -203,7 +223,9 @@ object Alphabets {
                 )
             )
         ),
-        topSample = "ক"
+        topSample = "ক",
+        headline = true,
+        saying = "%1\$s-তে %2\$s"
     )
 
     private val marathi = Alphabet(
@@ -211,10 +233,16 @@ object Alphabets {
         nativeName = "मराठी",
         locales = indian(StringConstant.SHORT_MARATHI),
         groups = listOf(
-            vowels(devanagariVowels + letters("ॲ a, ऑ aw")),
-            consonants(devanagariConsonants + letters("ळ La, क्ष ksha, ज्ञ dnya"))
+            vowels((devanagariVowels + letters("ॲ a, ऑ aw")).withExamples(ExampleWords.marathi)),
+            consonants(
+                (devanagariConsonants + letters("ळ La, क्ष ksha, ज्ञ dnya"))
+                    .withExamples(ExampleWords.marathi)
+            )
         ),
-        topSample = "क"
+        topSample = "क",
+        headline = true,
+        order = DevanagariOrder::of,
+        saying = "%1\$s, %2\$s"
     )
 
     private val gujarati = Alphabet(
@@ -226,7 +254,7 @@ object Alphabets {
                 letters(
                     """અ a, આ aa, ઇ i, ઈ ee, ઉ u, ઊ oo, ઋ ri, એ e, ઐ ai, ઓ o, ઔ au, અં an,
                     અઃ ah"""
-                )
+                ).withExamples(ExampleWords.gujarati)
             ),
             consonants(
                 letters(
@@ -234,10 +262,11 @@ object Alphabets {
                     ડ Da, ઢ Dha, ણ Na, ત ta, થ tha, દ da, ધ dha, ન na, પ pa, ફ pha,
                     બ ba, ભ bha, મ ma, ય ya, ર ra, લ la, વ va, શ sha, ષ Sha, સ sa,
                     હ ha, ળ La, ક્ષ ksha, જ્ઞ gya"""
-                )
+                ).withExamples(ExampleWords.gujarati)
             )
         ),
-        topSample = "ક"
+        topSample = "ક",
+        saying = "%1\$s થી %2\$s"
     )
 
     private val urdu = Alphabet(
@@ -290,11 +319,12 @@ object Alphabets {
                     Letter("ء", "hamza", "ہمزہ"),
                     Letter("ی", "choti ye", "چھوٹی یے"),
                     Letter("ے", "baRi ye", "بڑی یے")
-                )
+                ).withExamples(ExampleWords.urdu)
             )
         ),
         topSample = "ا",
-        isRightToLeft = true
+        isRightToLeft = true,
+        saying = "%1\$s سے %2\$s"
     )
 
     /** In the order of the language list: English first, then as on the Translate tab. */

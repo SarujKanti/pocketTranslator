@@ -108,3 +108,67 @@ class PlayTest {
         assertTrue(mask.progress > 0f)
     }
 }
+
+class ExampleWordsTest {
+
+    private val first = { word: String -> word.lowercase().codePointAt(0) }
+
+    @org.junit.Test
+    fun everyEnglishLetterHasAWordThatStartsWithIt() {
+        val english = com.skd.dictionary.utils.Alphabets.all.first { it.name == "English" }
+        for (letter in english.groups.flatMap { it.letters }) {
+            assert(letter.examples.isNotEmpty()) { "no word for ${letter.glyph}" }
+            for (example in letter.examples) {
+                assert(example.word.startsWith(letter.glyph, ignoreCase = true)) {
+                    "${example.word} does not start with ${letter.glyph}"
+                }
+            }
+        }
+    }
+
+    @org.junit.Test
+    fun everyWordInEveryLanguageStartsWithItsLetter() {
+        for (alphabet in com.skd.dictionary.utils.Alphabets.all) {
+            val letters = alphabet.groups.flatMap { it.letters }
+            for (letter in letters) {
+                for (example in letter.examples) {
+                    assert(first(example.word) == first(letter.glyph.trim())) {
+                        "${alphabet.name}: ${example.word} does not start with ${letter.glyph}"
+                    }
+                    assert(example.emoji.isNotBlank()) { "${alphabet.name}: ${example.word} has no picture" }
+                }
+            }
+            // A word listed for a letter that does not exist would be silently dropped.
+            assert(letters.any { it.examples.isNotEmpty() }) { "${alphabet.name} has no words at all" }
+        }
+    }
+
+    @org.junit.Test
+    fun everyListedWordIsUsed() {
+        val lists = mapOf(
+            "Hindi" to com.skd.dictionary.utils.ExampleWords.hindi,
+            "Marathi" to com.skd.dictionary.utils.ExampleWords.marathi,
+            "Tamil" to com.skd.dictionary.utils.ExampleWords.tamil,
+            "Telugu" to com.skd.dictionary.utils.ExampleWords.telugu,
+            "Kannada" to com.skd.dictionary.utils.ExampleWords.kannada,
+            "Bengali" to com.skd.dictionary.utils.ExampleWords.bengali,
+            "Gujarati" to com.skd.dictionary.utils.ExampleWords.gujarati,
+            "Urdu" to com.skd.dictionary.utils.ExampleWords.urdu
+        )
+        for ((name, words) in lists) {
+            val alphabet = com.skd.dictionary.utils.Alphabets.all.first { it.nativeName.isNotEmpty() && it.name.contains(name, true) || it.name == name }
+            val used = alphabet.groups.flatMap { it.letters }.filter { it.examples.isNotEmpty() }.map { it.glyph }.toSet()
+            val unused = words.keys - used
+            assert(unused.isEmpty()) { "$name: words for $unused match no letter" }
+        }
+    }
+
+    @org.junit.Test
+    fun aWordIsSaidTheWayEachLanguageSaysIt() {
+        val all = com.skd.dictionary.utils.Alphabets.all
+        assert(all.first { it.name == "English" }.said("A", "Apple") == "A for Apple")
+        assert(all.first { it.name.contains("Hindi", true) }.said("अ", "अनार") == "अ से अनार")
+        // The dot on a Tamil consonant is left off, so it is said as ka and not as k.
+        assert(all.first { it.name.contains("Tamil", true) }.said("க்", "கிளி") == "க, கிளி")
+    }
+}
