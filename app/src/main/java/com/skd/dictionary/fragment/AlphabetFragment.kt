@@ -496,7 +496,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             return
         }
-        warnIfQuiet()
+        warnIfQuiet { sayLetter() }
         tts?.speak(letters[letterIndex].spoken, TextToSpeech.QUEUE_FLUSH, null, "LETTER_SPEAK")
     }
 
@@ -516,7 +516,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             return
         }
 
-        warnIfQuiet()
+        warnIfQuiet { speakWords(letter, only) }
 
         // The letter first, then each word with it, a short pause between them.
         alphabet.sayings(letter, only).forEachIndexed { index, text ->
@@ -526,11 +526,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     /**
-     * Tells the child when the phone is too quiet to hear the letter and its words. It is shown
-     * once; it comes back after the volume has been fine again, or when the kids section is
-     * opened again.
+     * Tells the child when the phone is too quiet to hear the letter and its words, with a button
+     * that turns it up and says them again. It is shown once; it comes back after the volume has
+     * been fine again, or when the kids section is opened again.
      */
-    private fun warnIfQuiet() {
+    private fun warnIfQuiet(sayAgain: () -> Unit) {
         val audio = context?.getSystemService(AudioManager::class.java) ?: return
         val level = VolumeLevel(
             audio.getStreamVolume(AudioManager.STREAM_MUSIC),
@@ -545,7 +545,20 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val root = view ?: return
         val message = if (level.isMuted) R.string.volume_muted else R.string.volume_low
         volumeBar = Snackbar.make(root, message, VOLUME_BAR_MS)
+            .setAction(R.string.turn_up) {
+                turnUp(audio, level)
+                sayAgain()
+            }
             .also { it.show() }
+    }
+
+    /** Turns the media volume up to about half. Some phones refuse; then the volume panel is shown to do it by hand. */
+    private fun turnUp(audio: AudioManager, level: VolumeLevel) {
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, level.target, AudioManager.FLAG_SHOW_UI)
+        } catch (e: SecurityException) {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+        }
     }
 
     override fun onDestroyView() {
