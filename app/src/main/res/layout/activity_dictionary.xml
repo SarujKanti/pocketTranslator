@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:theme="@style/ThemeOverlay.Dictionary"
+    tools:context=".activity.DictionaryActivity">
+
+    <!-- Title bar. The status bar inset is added to its height and top padding. -->
+    <LinearLayout
+        android:id="@+id/viewHeader"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/header_height"
+        android:background="@color/surface"
+        android:elevation="1dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/home_side_padding"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/app_name"
+                android:textColor="@color/brand_word"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="15sp"
+                android:autoSizeMaxTextSize="21sp"
+                android:autoSizeStepGranularity="1sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTagline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="@string/app_tagline"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Learn and Read: adds the Translate tab to the bottom bar -->
+        <FrameLayout
+            android:id="@+id/translateToggle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="7dp"
+                android:importantForAccessibility="no"
+                android:letterSpacing="0.04"
+                android:text="@string/translate"
+                android:textAllCaps="true"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <!-- As tall as the row, so a tap on the word turns it too -->
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchTranslate"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
+                android:contentDescription="@string/translate_switch"
+                android:gravity="bottom"
+                android:minWidth="56dp"
+                android:paddingBottom="6dp"
+                android:thumb="@drawable/switch_translate_thumb"
+                app:switchMinWidth="38dp"
+                app:thumbTint="@null"
+                app:track="@drawable/switch_translate_track"
+                app:trackTint="@null" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/btnSaved"
+            style="@style/Widget.Dictionary.IconButton"
+            android:contentDescription="@string/saved_translations"
+            android:src="@drawable/ic_bookmark" />
+    </LinearLayout>
+
+    <!-- ── Translate tab ── -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollContent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewHeader">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/home_side_padding"
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
+
+            <!-- From / swap / To -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/label_from"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/spinnerSource"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_spinner"
+                        android:contentDescription="@string/source_language"
+                        android:popupBackground="@drawable/bg_spinner_dropdown"
+                        android:saveEnabled="false"
+                        android:spinnerMode="dropdown" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnSwap"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="@drawable/bg_soft_button"
+                    android:contentDescription="@string/swap_languages"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:src="@drawable/ic_swap" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/label_to"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/spinnerTarget"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_spinner"
+                        android:contentDescription="@string/target_language"
+                        android:popupBackground="@drawable/bg_spinner_dropdown"
+                        android:saveEnabled="false"
+                        android:spinnerMode="dropdown" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ── Text to translate ── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <EditText
+                        android:id="@+id/etInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:gravity="top|start"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="2"
+                        android:paddingStart="16dp"
+                        android:paddingTop="16dp"
+                        android:paddingEnd="48dp"
+                        android:paddingBottom="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textSize="18sp" />
+
+                    <ImageButton
+                        android:id="@+id/btnClearInput"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:layout_gravity="top|end"
+                        android:layout_margin="4dp"
+                        android:contentDescription="@string/clear_text"
+                        android:src="@drawable/ic_close"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/card_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
+
+                    <ImageButton
+                        android:id="@+id/btnMic"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:background="@drawable/bg_soft_button"
+                        android:contentDescription="@string/speak_to_type"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:src="@drawable/ic_mic" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="22dp"
+                        android:layout_marginHorizontal="10dp"
+                        android:background="@color/card_border" />
+
+                    <ImageButton
+                        android:id="@+id/btnPasteCopy"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:background="@drawable/bg_outline_button"
+                        android:contentDescription="@string/paste"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:src="@drawable/ic_copy" />
+
+                    <ImageButton
+                        android:id="@+id/btnSpeakInput"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_outline_button"
+                        android:contentDescription="@string/listen_text"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:src="@drawable/ic_speaker"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvCounter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:paddingEnd="4dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ── Translate button ── -->
+            <FrameLayout
+                android:id="@+id/btnTranslate"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_translate_button"
+                android:clickable="true"
+                android:contentDescription="@string/translate"
+                android:elevation="3dp"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="@string/translate"
+                    android:textColor="@color/white"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/ivTranslateArrow"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_arrow_forward" />
+
+                <ProgressBar
+                    android:id="@+id/progressTranslation"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="24dp"
+                    android:indeterminateTint="@color/white"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <!-- ── Translation ── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="4dp">
+
+                        <TextView
+                            android:id="@+id/tvChipSource"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_chip"
+                            android:maxLines="1"
+                            android:paddingHorizontal="11dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginHorizontal="6dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_arrow_forward"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:id="@+id/tvChipTarget"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_chip"
+                            android:maxLines="1"
+                            android:paddingHorizontal="11dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btnSpeak"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:layout_width="40dp"
+                        android:contentDescription="@string/listen_translation"
+                        android:src="@drawable/ic_speaker" />
+
+                    <ImageButton
+                        android:id="@+id/btnCopy"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:layout_width="40dp"
+                        android:contentDescription="@string/copy_translation"
+                        android:src="@drawable/ic_copy" />
+
+                    <ImageButton
+                        android:id="@+id/btnShare"
+                        style="@style/Widget.Dictionary.IconButton"
+                        android:layout_width="40dp"
+                        android:contentDescription="@string/share_translation"
+                        android:src="@drawable/ic_share" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_result_panel"
+                    android:minHeight="@dimen/result_min_height"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/tvResult"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/translated_text_"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textDirection="locale"
+                        android:textIsSelectable="true"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/tvPronunciation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        android:textStyle="italic"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ── Dictionary details for a single word ── -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvWordDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false" />
+
+                <ProgressBar
+                    android:id="@+id/progressWordDetails"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:indeterminateDrawable="@drawable/progressbar_custome"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- ── "Learn ABC" tab, shown in place of the translate content ── -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/learnContainer"
+        android:name="com.skd.dictionary.fragment.AlphabetFragment"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/bg_learn"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewHeader" />
+
+    <!-- ── "Read" tab ── -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/readContainer"
+        android:name="com.skd.dictionary.fragment.ReadFragment"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/bg_learn"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewHeader" />
+
+    <!-- Tab bar: full width, with a hairline above it -->
+    <LinearLayout
+        android:id="@+id/navContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/card_border" />
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface"
+            android:minHeight="@dimen/nav_height"
+            app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
+            app:itemIconSize="@dimen/nav_icon_size"
+            app:itemIconTint="@color/nav_icon"
+            app:itemPaddingBottom="@dimen/nav_padding_bottom"
+            app:itemPaddingTop="@dimen/nav_padding_top"
+            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
+            app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
+            app:itemTextColor="@color/nav_icon"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/menu_bottom_nav" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

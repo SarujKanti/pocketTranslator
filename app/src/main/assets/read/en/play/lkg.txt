@@ -1,0 +1,12 @@
+# Word games for LKG: words that look alike, so each letter matters.
+# game | word | picture | other words or pictures
+pop | cat | 🐱 | hat, bat, mat
+build | hen | 🐔 |
+read | pen | 🖊️ | 🐔, 🔟
+pop | pig | 🐷 | big, dig, wig
+build | box | 📦 |
+read | bed | 🛏️ | 🐔, 📦
+pop | sun | ☀️ | bun, run, fun
+build | frog | 🐸 |
+read | dog | 🐶 | 🐸, 📦
+pop | ten | 🔟 | hen, pen, men

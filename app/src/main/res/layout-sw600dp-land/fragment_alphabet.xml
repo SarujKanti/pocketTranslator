@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet, landscape: every letter on the left, writing board on the right with about 70%. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="8dp"
+    android:theme="@style/ThemeOverlay.Dictionary">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="28"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+    
+            <Spinner
+                android:id="@+id/spinnerAlphabet"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_spinner"
+                android:contentDescription="@string/choose_language"
+                android:popupBackground="@drawable/bg_spinner_dropdown"
+                android:spinnerMode="dropdown" />
+    
+            <include
+                layout="@layout/learn_map_button"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/segment_height"
+                android:layout_marginStart="12dp" />
+        </LinearLayout>
+
+        <include
+            layout="@layout/learn_mode_switch"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/segment_height"
+            android:layout_marginTop="8dp" />
+
+        <com.skd.dictionary.view.LetterGridView
+            android:id="@+id/letterGrid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginVertical="8dp"
+            android:layout_weight="1" />
+
+        <include
+            layout="@layout/learn_buttons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
+
+    <include
+        layout="@layout/learn_board"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="72" />
+
+</LinearLayout>

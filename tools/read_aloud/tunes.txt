@@ -1,0 +1,6 @@
+# Old tunes that are free to use, for poems that are always sung to them. Every other poem
+# gets a simple tune made for it by make_songs.py.
+# poem: the line patterns in order | pattern = notes; pattern = notes ...
+# A note is a step of the major scale (0 is the key note, -1 the one below, 7 the one above),
+# with "-" after it to hold it for two beats. One note to a syllable.
+twinkle_twinkle_little_star: A B C C A B A B C C A B | A = 0 0 4 4 5 5 4-; B = 3 3 2 2 1 1 0-; C = 4 4 3 3 2 2 1-

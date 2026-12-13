@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ABC / abc for English, Vowels / Consonants for the other scripts -->
+<RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/toggleGroup"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/segment_height"
+    android:background="@drawable/bg_segment_group"
+    android:orientation="horizontal"
+    android:padding="3dp">
+
+    <RadioButton
+        android:id="@+id/btnGroupFirst"
+        style="@style/Widget.Dictionary.Segment"
+        android:text="@string/case_upper" />
+
+    <RadioButton
+        android:id="@+id/btnGroupSecond"
+        style="@style/Widget.Dictionary.Segment"
+        android:text="@string/case_lower" />
+</RadioGroup>

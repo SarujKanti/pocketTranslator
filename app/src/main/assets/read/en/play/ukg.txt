@@ -1,0 +1,12 @@
+# Word games for UKG: longer words, little words that are in every book, and short phrases.
+# game | word | picture | other words or pictures
+pop | the | | and, is, can
+build | star | ⭐ |
+read | a red apple | 🍎 | 🍏, 🍌
+pop | look | 👀 | book, took, cook
+build | duck | 🦆 |
+read | a big tree | 🌳 | 🌱, 🌷
+pop | play | | stay, day, pray
+build | cake | 🎂 |
+read | two fish | 🐟🐟 | 🐟, 🐟🐟🐟
+pop | green | 💚 | queen, seen, tree

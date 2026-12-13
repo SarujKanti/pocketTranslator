@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The teacher's line, the speaker button, the board (play or write) and the toys, on one card -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_learn_card"
+    android:padding="@dimen/board_card_padding">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvTeacher"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_teacher"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="@string/teacher_face"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvTracingHint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:textColor="@color/text_primary"
+                android:textDirection="ltr"
+                android:textSize="@dimen/hint_text" />
+
+            <ImageButton
+                android:id="@+id/btnSayLetter"
+                android:layout_width="@dimen/say_button_size"
+                android:layout_height="@dimen/say_button_size"
+                android:background="@drawable/bg_round_button"
+                android:contentDescription="@string/say_letter"
+                android:src="@drawable/ic_speaker"
+                app:tint="@color/primary" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/board_card_padding"
+            android:layout_weight="1">
+
+            <com.skd.dictionary.view.TracingView
+                android:id="@+id/tracingView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_board"
+                android:contentDescription="@string/writing_board" />
+
+            <com.skd.dictionary.view.PlayView
+                android:id="@+id/playView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_board"
+                android:contentDescription="@string/play_board"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/llToys"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/toy_row_height"
+            android:layout_marginTop="@dimen/board_card_padding"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.skd.dictionary.view.ToyButton
+                android:id="@+id/btnToyCar"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <com.skd.dictionary.view.ToyButton
+                android:id="@+id/btnToyRocket"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1" />
+
+            <com.skd.dictionary.view.ToyButton
+                android:id="@+id/btnToyPencil"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <include layout="@layout/celebrate_overlay" />
+</FrameLayout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tabLearn"
+        android:icon="@drawable/ic_tab_learn"
+        android:title="@string/tab_learn" />
+    <item
+        android:id="@+id/tabRead"
+        android:icon="@drawable/ic_tab_read"
+        android:title="@string/tab_read" />
+    <!-- Hidden unless switched on from the title bar -->
+    <item
+        android:id="@+id/tabTranslate"
+        android:icon="@drawable/ic_tab_translate"
+        android:title="@string/translate" />
+    <!-- Always last. It opens the settings sheet and is never selected -->
+    <item
+        android:id="@+id/tabSettings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings" />
+</menu>

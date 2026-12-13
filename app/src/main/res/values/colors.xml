@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00FFFFFF</color>
+
+    <!-- App palette. values-night/colors.xml holds the dark versions. -->
+    <!-- Bars, cards, sheets and boxes that sit on top of the page -->
+    <!-- The logo's blue is "primary"; this is its yellow, and the ink that reads on it -->
+    <color name="brand_yellow">#FFC203</color>
+    <color name="on_brand_yellow">#00276E</color>
+    <!-- The two halves of the name in the title bar -->
+    <color name="brand_word">#0048D0</color>
+    <color name="brand_bloom">#E59B00</color>
+    <!-- The splash screen and the app icon are light in both themes, like the logo -->
+    <color name="splash_background">#FAF8FF</color>
+    <color name="splash_footer">#434655</color>
+    <color name="splash_footer_border">#C4C5D7</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The track of the Translate switch when it is off -->
+    <color name="switch_off">#C9D1E3</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="danger">#B3261E</color>
+    <color name="primary">#0048D0</color>
+    <color name="primary_dark">#00339A</color>
+    <color name="primary_bright">#0A5CF0</color>
+    <color name="button_gradient_end">#00339A</color>
+    <color name="bg_page">#F2F6FF</color>
+    <color name="bg_result_card">#E8EFFF</color>
+    <color name="text_primary">#0B1B3F</color>
+    <color name="text_secondary">#556070</color>
+    <color name="card_border">#E1E6F0</color>
+    <color name="nav_indicator">#DCE7FF</color>
+    <color name="primary_container">#E1EAFF</color>
+    <color name="letter_shadow">#D1D6E8</color>
+    <!-- Learn tab: page, writing board, guide lines and the quiet button -->
+    <color name="bg_learn">#F8F9FE</color>
+    <color name="bg_board">#F0F3FF</color>
+    <color name="guide_line">#C5CCEA</color>
+    <color name="bg_soft_button">#ECEEFB</color>
+    <color name="pencil_outline">#0F1B33</color>
+    <color name="pencil_body">#FFC203</color>
+    <color name="pencil_wood">#F1D3A5</color>
+    <color name="pencil_band">#B8C0CC</color>
+    <color name="pencil_eraser">#F28B9B</color>
+
+    <!-- Play mode (the toy game, the map and the celebration) -->
+    <color name="play_sun">#FFC203</color>
+    <color name="play_on_sun">#3B2600</color>
+    <color name="play_sun_lip">#DB9F00</color>
+    <color name="play_blue">#006194</color>
+    <color name="play_blue_lip">#00436A</color>
+    <color name="play_tangerine">#C2410C</color>
+    <color name="play_tangerine_lip">#8A2E08</color>
+    <color name="play_grape">#712AE2</color>
+    <color name="play_grape_lip">#4E1A9E</color>
+    <color name="play_peach">#FFF2D6</color>
+    <color name="play_sky">#E0F2FE</color>
+    <color name="play_map_trail">#6699B0</color>
+    <color name="play_body">#E6ECF2</color>
+    <color name="play_dots">#8FA3B8</color>
+    <color name="play_go">#22C55E</color>
+    <color name="play_rule">#F3E8D2</color>
+    <color name="play_base">#E8D3A8</color>
+    <color name="play_scrim">#CC0F1B33</color>
+    <color name="play_blue_text">#006194</color>
+    <color name="play_tangerine_text">#C2410C</color>
+    <!-- The sentence or line being read aloud on the Read tab -->
+    <color name="read_highlight">#FFE49A</color>
+    <color name="quiz_right">#2EC27E</color>
+    <color name="quiz_wrong">#F2B8B5</color>
+</resources>

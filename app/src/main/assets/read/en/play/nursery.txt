@@ -1,0 +1,14 @@
+# Word games for Nursery. One round a line: game | word | picture | other words or pictures
+# pop: the word is said and its picture shown; pop the balloon with the word on it.
+# build: put the letters of the word in order, under its picture.
+# read: read the word, then tap its picture among the others.
+pop | cat | 🐱 | dog, sun, cup
+build | dog | 🐶 |
+read | sun | ☀️ | 🐱, 🚌
+pop | hat | 🎩 | pig, bus, egg
+build | cup | ☕ | 
+read | fish | 🐟 | 🐶, 🎩
+pop | bus | 🚌 | cat, hat, sun
+build | pig | 🐷 |
+read | egg | 🥚 | 🐟, ☀️
+pop | ball | ⚽ | cup, dog, pig

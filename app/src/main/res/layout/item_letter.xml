@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/letter_chip_size"
+    android:layout_marginHorizontal="3dp"
+    android:minWidth="40dp"
+    android:paddingHorizontal="6dp"
+    android:maxLines="1"
+    android:background="@drawable/bg_letter_chip"
+    android:fontFamily="sans-serif"
+    android:textStyle="bold"
+    android:gravity="center"
+    android:textColor="@color/letter_chip_text"
+    android:textSize="@dimen/letter_chip_text" />

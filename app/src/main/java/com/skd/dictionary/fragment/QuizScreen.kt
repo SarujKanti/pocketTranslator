@@ -1,0 +1,207 @@
+package com.skd.dictionary.fragment
+
+import android.animation.ObjectAnimator
+import android.content.res.ColorStateList
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import com.skd.dictionary.R
+import com.skd.dictionary.utils.ClipPlayer
+import com.skd.dictionary.utils.QuizAnswer
+import com.skd.dictionary.utils.QuizQuestion
+import kotlin.random.Random
+
+/**
+ * The picture quiz of the Read tab. Each question is read aloud, then each answer is read as it
+ * lights up. A right answer glows green, bursts into stars and earns a star if it was the first
+ * try; a wrong one shakes, and the child tries again. At the end a trophy shows the stars.
+ */
+class QuizScreen(
+    private val root: View,
+    private val clips: ClipPlayer,
+    private val cheers: Map<String, List<String>>,
+    private val onClose: () -> Unit,
+) {
+    private val context = root.context
+    private val stars: LinearLayout = root.findViewById(R.id.quizStars)
+    private val picture: TextView = root.findViewById(R.id.tvQuizPicture)
+    private val prompt: TextView = root.findViewById(R.id.tvQuizPrompt)
+    private val answersBox: LinearLayout = root.findViewById(R.id.quizAnswers)
+    private val board: View = root.findViewById(R.id.quizBoard)
+    private val done: View = root.findViewById(R.id.quizDone)
+    private val doneText: TextView = root.findViewById(R.id.tvQuizDone)
+    private val burst: FrameLayout = root.findViewById(R.id.quizBurst)
+
+    private var questions: List<QuizQuestion> = emptyList()
+    private var index = 0
+    private var score = 0
+    private var firstTry = true
+    private var locked = false
+    private var cards: List<View> = emptyList()
+    private var shown: List<QuizAnswer> = emptyList()
+
+    init {
+        root.findViewById<View>(R.id.btnQuizBack).setOnClickListener { onClose() }
+        root.findViewById<View>(R.id.btnQuizHear).setOnClickListener { readQuestion() }
+        root.findViewById<View>(R.id.btnQuizAgain).setOnClickListener { start(questions) }
+        root.findViewById<View>(R.id.btnQuizDoneBack).setOnClickListener { onClose() }
+    }
+
+    val isOpen get() = root.isVisible
+
+    fun start(list: List<QuizQuestion>) {
+        questions = list
+        index = 0
+        score = 0
+        root.isVisible = true
+        done.isVisible = false
+        board.isVisible = true
+        stars.removeAllViews()
+        repeat(list.size) {
+            stars.addView(TextView(context).apply {
+                text = "☆"
+                textSize = 20f
+                setTextColor(ContextCompat.getColor(context, R.color.play_sun_lip))
+            })
+        }
+        show()
+    }
+
+    fun close() {
+        clips.stopSpeaking()
+        root.isVisible = false
+    }
+
+    private fun show() {
+        val q = questions[index]
+        firstTry = true
+        locked = false
+        picture.text = q.picture
+        picture.isVisible = q.picture.isNotEmpty()
+        prompt.text = q.prompt
+        shown = q.answers.shuffled()
+        answersBox.removeAllViews()
+        val inflater = LayoutInflater.from(context)
+        cards = shown.mapIndexed { i, answer ->
+            inflater.inflate(R.layout.item_quiz_answer, answersBox, false).apply {
+                findViewById<TextView>(R.id.tvAnswerSymbol).text = answer.symbol
+                findViewById<TextView>(R.id.tvAnswerLabel).apply {
+                    text = answer.label
+                    isVisible = answer.label.isNotEmpty()
+                }
+                contentDescription = answer.say
+                setOnClickListener { pick(this, answer) }
+                alpha = 0f
+                translationY = 40f
+                animate().alpha(1f).translationY(0f).setStartDelay(80L * i).setDuration(320)
+                    .setInterpolator(DecelerateInterpolator()).start()
+                answersBox.addView(this)
+            }
+        }
+        picture.scaleX = 0.4f
+        picture.scaleY = 0.4f
+        picture.animate().scaleX(1f).scaleY(1f).setDuration(420).setInterpolator(OvershootInterpolator(2.5f)).start()
+        readQuestion()
+    }
+
+    /** Reads the question, then each answer as it lights up. */
+    private fun readQuestion() {
+        val q = questions.getOrNull(index) ?: return
+        clips.say(q.prompt) { readAnswer(0) }
+    }
+
+    private fun readAnswer(i: Int) {
+        if (locked || i >= shown.size || !root.isVisible) return
+        val card = cards.getOrNull(i) ?: return
+        card.animate().scaleX(1.08f).scaleY(1.08f).setDuration(160).withEndAction {
+            card.animate().scaleX(1f).scaleY(1f).setDuration(200).start()
+        }.start()
+        clips.say(shown[i].say) { root.postDelayed({ readAnswer(i + 1) }, 150) }
+    }
+
+    private fun pick(card: View, answer: QuizAnswer) {
+        if (locked) return
+        val q = questions[index]
+        if (answer == q.right) {
+            locked = true
+            clips.sound(ClipPlayer.CHIME)
+            card.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.quiz_right))
+            card.animate().scaleX(1.15f).scaleY(1.15f).setDuration(200)
+                .setInterpolator(OvershootInterpolator(3f)).start()
+            cards.filter { it !== card }.forEach { it.animate().alpha(0.35f).setDuration(200).start() }
+            celebrate(card)
+            if (firstTry) {
+                score++
+                (stars.getChildAt(index) as? TextView)?.apply {
+                    text = "⭐"
+                    scaleX = 0f; scaleY = 0f
+                    animate().scaleX(1f).scaleY(1f).setDuration(400).setInterpolator(OvershootInterpolator(3f)).start()
+                }
+            }
+            clips.say(cheers["right"].orEmpty().randomOrNull() ?: "Well done!") {
+                root.postDelayed({ next() }, 500)
+            }
+        } else {
+            firstTry = false
+            clips.sound(ClipPlayer.BOOP)
+            card.isEnabled = false
+            card.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.quiz_wrong))
+            ObjectAnimator.ofFloat(card, View.TRANSLATION_X, 0f, -18f, 16f, -10f, 6f, 0f).setDuration(420).start()
+            card.animate().alpha(0.5f).setDuration(300).start()
+            clips.say(cheers["again"].orEmpty().randomOrNull() ?: "Try again!")
+        }
+    }
+
+    private fun next() {
+        if (!root.isVisible) return
+        index++
+        if (index < questions.size) show() else finish()
+    }
+
+    private fun finish() {
+        board.isVisible = false
+        done.isVisible = true
+        doneText.text = context.getString(R.string.quiz_done, score, questions.size)
+        val trophy = root.findViewById<View>(R.id.tvQuizTrophy)
+        trophy.scaleX = 0f; trophy.scaleY = 0f
+        trophy.animate().scaleX(1f).scaleY(1f).setDuration(600).setInterpolator(OvershootInterpolator(2f)).start()
+        celebrate(trophy)
+        clips.say(cheers["quiz_done"].orEmpty().firstOrNull() ?: "Great work!")
+    }
+
+    /** Stars and sparkles fly out from [from]. */
+    private fun celebrate(from: View) {
+        val loc = IntArray(2).also { from.getLocationInWindow(it) }
+        val base = IntArray(2).also { burst.getLocationInWindow(it) }
+        val cx = loc[0] - base[0] + from.width / 2f
+        val cy = loc[1] - base[1] + from.height / 2f
+        val density = context.resources.displayMetrics.density
+        repeat(12) {
+            val bit = TextView(context).apply {
+                text = listOf("⭐", "✨", "🎉", "💛").random()
+                textSize = 22f
+            }
+            burst.addView(bit, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            bit.x = cx
+            bit.y = cy
+            val angle = Random.nextDouble(0.0, Math.PI * 2)
+            val reach = (60 + Random.nextInt(80)) * density
+            bit.animate()
+                .translationXBy((Math.cos(angle) * reach).toFloat())
+                .translationYBy((Math.sin(angle) * reach).toFloat())
+                .rotation(Random.nextInt(-180, 180).toFloat())
+                .alpha(0f)
+                .setDuration(900)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction { burst.removeView(bit) }
+                .start()
+        }
+    }
+}

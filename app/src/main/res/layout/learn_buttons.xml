@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Previous / Clear / Next -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <Button
+        android:id="@+id/btnPrevLetter"
+        style="@style/Widget.Dictionary.LearnButton.Outlined"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_weight="1"
+        android:text="@string/previous"
+        app:icon="@drawable/ic_arrow_back" />
+
+    <Button
+        android:id="@+id/btnClearBoard"
+        style="@style/Widget.Dictionary.LearnButton.Soft"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_weight="1"
+        android:text="@string/clear"
+        app:icon="@drawable/ic_refresh" />
+
+    <Button
+        android:id="@+id/btnNextLetter"
+        style="@style/Widget.Dictionary.LearnButton"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_weight="1"
+        android:text="@string/next"
+        app:icon="@drawable/ic_arrow_forward"
+        app:iconGravity="textEnd" />
+</LinearLayout>

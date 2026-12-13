@@ -1,0 +1,27 @@
+# Builds a debug APK of the app on every push to a feature branch, to try on a phone.
+# The APK is kept with the run, under "Artifacts".
+name: Debug APK
+
+on:
+  push:
+    branches: ["feature/**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WordBloom-debug-apk
+          path: app/build/outputs/apk/debug/*.apk

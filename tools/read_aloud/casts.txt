@@ -1,0 +1,31 @@
+# Who speaks in each story, and in which voice. narrator=voice picks the storyteller; each story has its own.
+# story: name[/other words for them]=voice pitch(semitones) gender(m, f or p for a group); ...
+# #n=name gives the n-th quote of the story to that speaker (#n=narrator reads it as the story).
+king_midas_and_the_golden_touch: narrator=af_heart; fairy=af_nicole +1 f; king midas/midas/king=bm_george 0 m; daughter=af_sky +3 f
+little_red_riding_hood: narrator=bf_emma; mother=af_sarah 0 f; little red riding hood/red riding hood=af_kore +3 f; wolf=am_fenrir -2 m; grandma=bf_isabella +1 f; woodcutter=am_michael 0 m
+the_ant_and_the_dove: narrator=am_michael; ant=bf_alice +4 f; dove=af_nicole +2 f; man=am_eric 0 m
+the_ant_and_the_grasshopper: narrator=af_bella; grasshopper=am_puck +1 m; ant=af_kore +2 f
+the_boy_and_the_nut: narrator=bm_george; mother=bf_emma 0 f; boy=am_echo +3 m
+the_boy_who_cried_wolf: narrator=af_nicole; boy=am_eric +3 m; people/villagers=bm_lewis 0 p
+the_bundle_of_sticks: narrator=am_puck; farmer/father=bm_fable 0 m; sons/brothers=am_echo +1 p
+the_cap_seller_and_the_monkeys: narrator=bf_isabella; cap seller/man=am_echo 0 m; monkeys=am_puck +4 p
+the_clever_fox: narrator=af_aoede; fox=bm_lewis 0 m; goat=af_bella 0 f
+the_clever_rabbit: narrator=bm_fable; rabbit=am_puck +2 m; crocodiles/crocodile=am_onyx -2 p
+the_elves_and_the_shoemaker: narrator=af_sarah; shoemaker=am_michael 0 m; wife=bf_emma 0 f
+the_emperors_new_clothes: narrator=af_heart; tricky men/men=am_echo -1 p; emperor=bm_lewis 0 m; helpers=bm_george 0 p; everyone/everybody=am_eric 0 p; child=af_aoede +3 f; #5=helpers; #6=narrator
+the_fox_and_the_crow: narrator=bf_emma; fox=am_michael 0 m; crow=af_bella +1 f
+the_fox_and_the_grapes: narrator=am_michael; fox=bm_george 0 m
+the_gingerbread_man: narrator=af_bella; gingerbread man=am_echo +3 m; fox=am_eric 0 m
+the_golden_egg: narrator=bm_george; farmer=am_michael 0 m; wife=af_aoede 0 f
+the_goose_that_laid_the_golden_eggs: narrator=am_puck; man=am_eric 0 m; wife=af_nicole 0 f; #5=wife; #6=wife
+the_greedy_dog: narrator=af_nicole; dog=am_eric 0 m
+the_hare_and_the_tortoise: narrator=bf_isabella; tortoise=bm_fable -1 m; hare=am_puck +2 m
+the_lion_and_the_mouse: narrator=af_aoede; mouse=af_sky +4 f; lion=am_onyx -2 m
+the_little_rabbit: narrator=bm_fable; mother=bf_isabella 0 f; rabbit=am_puck +3 m
+the_little_red_hen: narrator=af_sarah; little red hen/hen=af_kore +1 f; cat=af_nicole +1 f; dog=bm_lewis 0 m; pig=am_echo -1 m; all=am_echo 0 p; #7=all; #8=little red hen
+the_magic_porridge_pot: narrator=am_eric; old woman=bf_isabella -1 f; girl=af_kore +3 f; mother=af_sarah 0 f; #5=girl
+the_monkey_and_the_crocodile: narrator=af_heart; crocodile=am_onyx -2 m; monkey=am_eric +2 m
+the_shepherd_boy: narrator=bf_emma; boy=am_puck +3 m; people/villagers=am_echo 0 p
+the_three_billy_goats_gruff: narrator=am_michael; little billy goat gruff/little=bf_alice +3 m; middle billy goat gruff/middle=am_puck +1 m; big billy goat gruff/big=am_onyx -1 m; troll=am_fenrir -3 m
+the_town_mouse_and_the_country_mouse: narrator=bm_george; town mouse=af_bella +3 f; country mouse=af_aoede +3 f
+the_ugly_duckling: narrator=af_bella; other ducks/ducks=af_nicole +2 p; duckling=af_sky +3 m; swans=bf_emma 0 p

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hindi "अ" and English "A", the same pair as the app logo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- अ -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M2,3.5 H13.5 M11,3.5 V15.5 M4.8,9.2 H11 M2.6,6.4 C3.8,5.2 7,5.2 7,7.2 C7,8.5 5.9,9.2 4.8,9.2 C6.6,9.2 7.6,10.3 7.6,11.8 C7.6,14.5 3.8,15.3 1.8,13.2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.7" />
+    <!-- A -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M13.2,21.5 L17.7,10.8 L22.2,21.5 M14.9,17.8 H20.5"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
+</vector>
