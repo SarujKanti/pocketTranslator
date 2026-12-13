@@ -6,6 +6,8 @@
 
     <!-- App palette. values-night/colors.xml holds the dark versions. -->
     <!-- Bars, cards, sheets and boxes that sit on top of the page -->
+    <!-- The splash screen and the app icon are white in both themes, like the logo -->
+    <color name="ic_launcher_background">#FFFFFF</color>
     <color name="surface">#FFFFFF</color>
     <color name="danger">#B3261E</color>
     <color name="primary">#0B57D0</color>
