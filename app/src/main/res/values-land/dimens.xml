@@ -2,7 +2,6 @@
 <resources>
     <!-- Phones are short in landscape: slimmer title bar and hint strip -->
     <dimen name="header_height">52dp</dimen>
-    <dimen name="header_logo_size">42dp</dimen>
     <bool name="show_header_subtitle">false</bool>
     <dimen name="nav_height">56dp</dimen>
     <dimen name="nav_padding_top">6dp</dimen>
