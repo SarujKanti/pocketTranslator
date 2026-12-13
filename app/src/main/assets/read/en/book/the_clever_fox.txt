@@ -1,5 +1,5 @@
 look: an orange fox and a white goat with little horns, an old stone well in the countryside
-sound: birds
+sound: calm
 page 1-2: the fox stuck at the bottom of a deep stone well
 page 3-4: the goat looking down into the well
 pick: Should the goat jump in? | No, look first | Yes, jump in | Splash in

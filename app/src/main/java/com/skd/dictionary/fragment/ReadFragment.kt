@@ -466,7 +466,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** Gets the open text ready to read, with music or voice only as the child chose. */
     private fun loadReading() {
         val title = openTitle ?: return
-        player?.load(folderName(), ReadingCatalogue.slug(title), title, openWords, settings.readMusic)
+        player?.load(folderName(), ReadingCatalogue.slug(title), title, openWords, settings.readMusic && section == SECTION_POEM)
     }
 
     /** Shows the two ways to listen, Music or Plain voice, with the chosen one lit. */
@@ -474,7 +474,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val view = view ?: return
         val modes = view.findViewById<RadioGroup>(R.id.readMode)
         val title = openTitle
-        modes.isVisible = title != null && player?.hasMusic(folderName(), ReadingCatalogue.slug(title)) == true
+        modes.isVisible = title != null && section == SECTION_POEM && player?.hasMusic(folderName(), ReadingCatalogue.slug(title)) == true
         view.findViewById<RadioButton>(R.id.btnModeMusic).setText(
             if (section == SECTION_POEM) R.string.read_mode_music_poem else R.string.read_mode_music
         )
@@ -559,7 +559,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     private fun showPlaying(playing: Boolean) {
         val view = view ?: return
-        stage?.setPlaying(playing, withNotes = section == SECTION_POEM || settings.readMusic)
+        stage?.setPlaying(playing, withNotes = section == SECTION_POEM)
+        book?.underVoice(playing)
         view.findViewById<ImageView>(R.id.ivReadPlay)
             .setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
         view.findViewById<TextView>(R.id.tvReadPlay)

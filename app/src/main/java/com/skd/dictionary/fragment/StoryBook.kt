@@ -418,7 +418,7 @@ class StoryBook(
         stopAmbient()
         ambientWanted = true
         ambient = try {
-            context.assets.openFd("read/en/audio/ambient/${sound.ifEmpty { "birds" }}.ogg").use { file ->
+            context.assets.openFd("read/en/audio/ambient/${sound.ifEmpty { "calm" }}.ogg").use { file ->
                 MediaPlayer().apply {
                     setAudioAttributes(
                         AudioAttributes.Builder()
@@ -456,6 +456,16 @@ class StoryBook(
         }
     }
 
+    /** The voice leads: the background goes quieter while the story is being read. */
+    fun underVoice(speaking: Boolean) {
+        val level = if (speaking) AMBIENT_UNDER_VOICE else AMBIENT_VOLUME
+        try {
+            ambient?.setVolume(level, level)
+        } catch (e: IllegalStateException) {
+            // already gone
+        }
+    }
+
     private fun stopAmbient() {
         ambientWanted = false
         ambient?.release()
@@ -472,7 +482,9 @@ class StoryBook(
     private companion object {
         /** Height over width of the pictures (768 x 448). */
         const val PICTURE_SHAPE = 448f / 768f
-        const val AMBIENT_VOLUME = 0.22f
+        /** The background stays well under the voice, and drops lower still while it speaks. */
+        const val AMBIENT_VOLUME = 0.10f
+        const val AMBIENT_UNDER_VOICE = 0.04f
         const val AFTER_DONE_MS = 1300L
         val NUMBERS = listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
     }

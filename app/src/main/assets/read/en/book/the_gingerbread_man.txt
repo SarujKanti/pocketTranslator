@@ -1,5 +1,5 @@
 look: a smiling gingerbread man with white icing buttons, a little old woman and old man, a sly fox, a river
-sound: birds
+sound: calm
 page 1-2: the gingerbread man jumping out of the oven and running away
 act: Run on the spot as fast as you can! | 🏃
 page 3: the old woman and old man running after him along a country road

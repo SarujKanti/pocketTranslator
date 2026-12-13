@@ -1,5 +1,5 @@
 look: a fast brown hare and a slow green tortoise, a race path through a meadow, a finish line with a ribbon
-sound: birds
+sound: calm
 page 1-2: the hare laughing at the tortoise
 page 3: the race starting, the hare running far ahead
 act: Walk slowly like the tortoise, step by step! | 🐢

@@ -1,5 +1,5 @@
 look: a little girl and her mother, a kind old woman, a magic black pot, a small village
-sound: birds
+sound: calm
 page 1-2: the girl meeting a kind old woman in the forest who gives her a pot
 page 3-4: the girl at home and the pot making porridge
 act: Say the magic words: Cook, little pot, cook! | 🍲

@@ -352,7 +352,9 @@ class StoryStageView @JvmOverloads constructor(
         if (playing && withNotes) post(noteMaker)
     }
 
-    private fun show(named: List<Pair<String, String>>) {
+    private fun show(who: List<Pair<String, String>>) {
+        // Nothing is pasted over a painting: the picture itself shows who is there
+        val named = if (art.isNotEmpty()) emptyList() else who
         val pictures = named.map { it.first }
         names = named.toMap()
         cast = pictures

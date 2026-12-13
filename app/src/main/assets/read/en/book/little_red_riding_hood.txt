@@ -1,8 +1,8 @@
 look: a little girl with a red hooded cape and a basket, a grey wolf, a kind grandma with round glasses, a woodcutter in a green shirt, a green forest
-sound: birds
+sound: calm
 page 1-2: the little girl in her red cape with a basket, waving goodbye to her mother at a cottage door
 page 3: the grey wolf talking to the girl on a forest path with flowers
-find: Find the wolf in the forest! | 🐺 | 🐰 🦊 🐦
+find: Find the wolf in the forest! | 🐺 | 🐰 🦊 🦋
 page 4: the grey wolf knocking on the door of grandma's little cottage in the woods
 page 5-6: the wolf in grandma's bed wearing a frilly nightcap, with big ears
 act: Show me your big ears! Cup your hands behind your ears. | 👂

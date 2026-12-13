@@ -1,5 +1,5 @@
 look: a hungry orange fox, a vine with bunches of purple grapes high up, a vineyard
-sound: birds
+sound: calm
 page 1-2: the fox looking up at purple grapes hanging high
 count: Count the grapes! | 🍇 | 4
 page 3-4: the fox jumping high and missing the grapes

@@ -1,7 +1,8 @@
 """
 Makes the soft background sounds of the story pages and the little page and sparkle sounds,
 from plain waves and noise (nothing recorded, so nothing to license):
-  app/src/main/assets/read/en/audio/ambient/{birds,stream,wind,home}.ogg  20 s loops
+  app/src/main/assets/read/en/audio/ambient/{calm,stream,wind,home}.ogg  20 s loops
+No birdsong anywhere: a story page never plays a bird that isn't in its picture.
   app/src/main/assets/read/en/audio/clips/{page,sparkle,clap}.ogg
   python3 tools/sounds/make_ambient.py
 """
@@ -43,6 +44,8 @@ def chirp(f0, f1, length, vol):
 
 def add(track, clip, at):
     i = int(at * RATE)
+    if i >= track.size:
+        return
     j = min(track.size, i + clip.size)
     track[i:j] += clip[: j - i]
 
@@ -56,25 +59,27 @@ def loop(x, fade=1.5):
     return body
 
 
-def birds(seconds=21.5):
+def calm(seconds=21.5):
+    """Soft background music for a story: slow warm chords and a few quiet music box notes."""
     n = int(seconds * RATE)
-    x = 0.05 * smooth_noise(seconds, 0.97) * swell(n, 9, 0.5)
-    t = 0.3
-    while t < seconds - 1:
-        base = rng.uniform(2200, 4200)
-        for k in range(rng.integers(2, 5)):
-            add(x, chirp(base, base * rng.uniform(1.1, 1.5), rng.uniform(0.06, 0.12), 0.16), t + k * 0.13)
-        t += rng.uniform(0.9, 2.6)
+    x = np.zeros(n)
+    t = np.arange(int(6.5 * RATE)) / RATE
+    env = np.minimum(1, t / 1.5) * np.exp(-np.maximum(0, t - 4.0) / 1.2)
+    chords = [(196.0, 246.9, 293.7), (174.6, 220.0, 261.6), (164.8, 196.0, 246.9), (174.6, 220.0, 293.7)]
+    bell_t = np.arange(int(1.6 * RATE)) / RATE
+    for c in range(6):
+        for f in chords[c % 4]:
+            add(x, 0.10 * (np.sin(2 * np.pi * f * t) + 0.15 * np.sin(4 * np.pi * f * t)) * env, c * 4.0)
+        for k in range(2):
+            f = chords[c % 4][rng.integers(0, 3)] * 4
+            add(x, 0.035 * np.sin(2 * np.pi * f * bell_t) * np.exp(-bell_t * 3), c * 4.0 + 1.0 + k * 1.6)
     return loop(x)
 
 
 def stream(seconds=21.5):
+    """Gently running water, nothing else."""
     n = int(seconds * RATE)
-    x = 0.22 * smooth_noise(seconds, 0.6) * swell(n, 3.1, 0.35)
-    for _ in range(int(seconds * 6)):
-        f = rng.uniform(500, 1400)
-        add(x, chirp(f, f * 1.6, rng.uniform(0.02, 0.05), 0.07), rng.uniform(0, seconds - 0.2))
-    return loop(x)
+    return loop(0.22 * smooth_noise(seconds, 0.6) * swell(n, 3.1, 0.35))
 
 
 def wind(seconds=21.5):
@@ -130,7 +135,7 @@ def save(x, path):
 
 
 def main():
-    for name, make in [("birds", birds), ("stream", stream), ("wind", wind), ("home", home)]:
+    for name, make in [("calm", calm), ("stream", stream), ("wind", wind), ("home", home)]:
         save(make(), os.path.join(ROOT, "ambient", f"{name}.ogg"))
     save(page(), os.path.join(ROOT, "clips", "page.ogg"))
     save(sparkle(), os.path.join(ROOT, "clips", "sparkle.ogg"))

@@ -1,5 +1,5 @@
 look: King Midas, a kind round-faced king with a golden crown and a red robe, his little daughter Marygold with curly brown hair and a blue dress, a glowing kind fairy, a sunny palace garden
-sound: birds
+sound: calm
 page 1: the king in his palace counting tall piles of shiny gold coins
 page 2-4: a glowing kind fairy floating in the palace garden in front of the surprised king
 pick: What do you think the king will wish for? | More gold | A pet dog | A big cake
