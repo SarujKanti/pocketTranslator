@@ -14,3 +14,23 @@ pop | look | 👀 | book, took, cook
 rhyme | moon | spoon | star, cup, fish
 build | cake | 🎂 |
 read | two fish | 🐟🐟 | 🐟, 🐟🐟🐟
+pop | is | | it, in, if
+rhyme | cake | lake | bike, cup, ball
+build | fish | 🐟 |
+read | a big cat | 🐱 | 🐶, 🐭
+pop | you | | yes, yet, toy
+rhyme | bee | tree | bat, cup, ship
+build | duck | 🦆 |
+read | three ducks | 🦆🦆🦆 | 🦆, 🦆🦆
+pop | was | | saw, way, wax
+rhyme | ball | wall | bell, fish, door
+build | ship | 🚢 |
+read | a hot sun | ☀️ | 🌙, ⭐
+pop | said | | sad, sail, sand
+rhyme | bed | red | bad, sun, cup
+build | milk | 🥛 |
+read | a blue car | 🚙 | 🚗, 🚌
+pop | they | | then, the, them
+rhyme | goat | boat | cake, bike, dog
+build | bell | 🔔 |
+read | a little bird | 🐦 | 🦅, 🐔

@@ -13,3 +13,23 @@ letter | dog | 🐶 | g, p
 build | box | 📦 |
 read | bus | 🚌 | 🛏️, 📦
 letter | red | 🔴 | b, n
+letter | fish | 🐟 | s, m
+build | cat | 🐱 |
+read | hat | 🎩 | 🐶, 🛏️
+letter | pig | 🐷 | d, h
+build | sun | ☀️ |
+read | cup | 🥤 | 🐷, 🚌
+letter | map | 🗺️ | t, b
+build | bus | 🚌 |
+read | fox | 🦊 | 🐱, 🐮
+letter | net | 🥅 | p, c
+build | hat | 🎩 |
+read | bag | 🎒 | 🥚, 🍌
+letter | van | 🚐 | r, g
+build | dog | 🐶 |
+read | web | 🕸️ | ☀️, 🌙
+letter | kite | 🪁 | f, s
+build | pen | 🖊️ |
+read | sun | ☀️ | 🌙, ⭐
+letter | log | 🪵 | n, h
+build | cup | 🥤 |

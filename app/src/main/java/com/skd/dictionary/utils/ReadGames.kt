@@ -96,6 +96,27 @@ object ReadGames {
         WordRound(row[0], row[1], row.getOrNull(2).orEmpty(), others)
     }
 
+    /**
+     * [count] rounds for one game: a fresh mix each time, taking the kinds of game in turn (so the
+     * same kind never comes twice in a row while others are left) and never the same word twice.
+     */
+    fun mix(rounds: List<WordRound>, count: Int, random: kotlin.random.Random = kotlin.random.Random): List<WordRound> {
+        val byGame = rounds.shuffled(random).groupBy { it.game }.mapValues { it.value.toMutableList() }
+        val order = byGame.keys.shuffled(random)
+        val out = mutableListOf<WordRound>()
+        val used = mutableSetOf<String>()
+        var turn = 0
+        while (out.size < count && byGame.values.any { it.isNotEmpty() }) {
+            val list = byGame.getValue(order[turn % order.size])
+            turn++
+            val next = list.firstOrNull { it.word !in used } ?: list.firstOrNull() ?: continue
+            list.remove(next)
+            out += next
+            used += next.word
+        }
+        return out
+    }
+
     /** Everything the word games say: each prompt, each word alone, each letter, each other balloon. */
     fun playLines(rounds: List<WordRound>): List<String> = rounds.flatMap { it.lines }.distinct()
 

@@ -313,7 +313,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val text = requireContext().assets.open(file).bufferedReader().use { it.readText() }
         warnIfQuiet()
         if (section == SECTION_QUIZ) quiz?.start(ReadGames.parseQuiz(text).shuffled().take(GAME_ROUNDS))
-        else play?.start(ReadGames.parsePlay(text).take(GAME_ROUNDS))
+        else play?.start(ReadGames.mix(ReadGames.parsePlay(text), GAME_ROUNDS))
         updateBack()
     }
 

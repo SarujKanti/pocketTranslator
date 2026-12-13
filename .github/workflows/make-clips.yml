@@ -5,7 +5,7 @@ name: Make clips
 on:
   push:
     branches: ["feature/**"]
-    paths: ["tools/read_aloud/make_clips.py", "app/src/main/assets/read/en/book/**"]
+    paths: ["tools/read_aloud/make_clips.py", "app/src/main/assets/read/en/book/**", "app/src/main/assets/read/en/play/**", "app/src/main/assets/read/en/quiz/**"]
   workflow_dispatch:
 
 permissions:

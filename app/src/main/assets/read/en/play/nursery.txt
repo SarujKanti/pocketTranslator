@@ -12,3 +12,23 @@ find | car | 🚗 | 🚌 ~ bus, 🚂 ~ train
 picpop | egg | 🥚 | 🍌 ~ banana, ⚽ ~ ball
 find | hat | 🎩 | 👟 ~ shoe, 👕 ~ shirt
 picpop | cow | 🐮 | 🐱 ~ cat, 🐟 ~ fish
+find | dog | 🐶 | 🐱 ~ cat, 🐰 ~ rabbit
+picpop | banana | 🍌 | 🍎 ~ apple, 🍇 ~ grapes
+find | bus | 🚌 | 🚗 ~ car, 🚲 ~ bike
+picpop | star | ⭐ | ☀️ ~ sun, 🌙 ~ moon
+find | tree | 🌳 | 🌸 ~ flower, 🍄 ~ mushroom
+picpop | bird | 🐦 | 🐟 ~ fish, 🦋 ~ butterfly
+find | cup | 🥤 | 🍽️ ~ plate, 🥄 ~ spoon
+picpop | frog | 🐸 | 🐢 ~ turtle, 🐰 ~ rabbit
+find | moon | 🌙 | ⭐ ~ star, ☁️ ~ cloud
+picpop | shoe | 👟 | 🧦 ~ sock, 🎩 ~ hat
+find | pig | 🐷 | 🐮 ~ cow, 🐑 ~ sheep
+picpop | cake | 🎂 | 🍪 ~ cookie, 🍦 ~ ice cream
+find | bed | 🛏️ | 🪑 ~ chair, 🚪 ~ door
+picpop | boat | ⛵ | 🚗 ~ car, ✈️ ~ plane
+find | hen | 🐔 | 🦆 ~ duck, 🐦 ~ bird
+picpop | milk | 🥛 | 🍞 ~ bread, 🥚 ~ egg
+find | lion | 🦁 | 🐯 ~ tiger, 🐘 ~ elephant
+picpop | key | 🔑 | 🔒 ~ lock, 🔔 ~ bell
+find | rain | 🌧️ | ☀️ ~ sun, ⛄ ~ snowman
+picpop | book | 📖 | ✏️ ~ pencil, 🎒 ~ bag

@@ -118,4 +118,18 @@ class ReadGamesTest {
         assertTrue(StageCast.castFor("The fox looked up at the crow.").size >= 2)
         assertFalse(StageCast.castFor("It was a fine day.").size > 3)
     }
+
+    @Test
+    fun eachGameIsAFreshMixOfKindsAndWords() {
+        listOf("nursery", "lkg", "ukg").forEach { level ->
+            val rounds = ReadGames.parsePlay(File("src/main/assets/read/en/play/$level.txt").readText())
+            assertTrue("$level needs plenty of rounds", rounds.size >= 25)
+            val a = ReadGames.mix(rounds, 10, kotlin.random.Random(1))
+            val b = ReadGames.mix(rounds, 10, kotlin.random.Random(2))
+            assertEquals(10, a.size)
+            assertEquals("no word twice in $level", a.size, a.map { it.word }.distinct().size)
+            assertTrue("$level games differ each time", a.map { it.word } != b.map { it.word })
+            a.zipWithNext().forEach { (x, y) -> assertTrue("$level: two ${x.game} rounds in a row", x.game != y.game) }
+        }
+    }
 }
