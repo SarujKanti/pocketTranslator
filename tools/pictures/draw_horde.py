@@ -6,12 +6,16 @@ description well: the right characters, the right number of each, and no letters
 Same pictures, file names and descriptions as draw_free.py. Pictures already in OUT_DIR are kept,
 so a run that stops can carry on later.
 
-  python tools/pictures/draw_horde.py OUT_DIR [ONLY_FILE] [--save CMD]
+  python tools/pictures/draw_horde.py OUT_DIR SHARD COUNT [ONLY_FILE] [--save CMD]
+
+A story's own beginning, middle and end pictures (story/name_0..2) are not drawn: the app shows
+each page's picture (story/name_pN) and only falls back to those.
 """
 import base64
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -27,7 +31,7 @@ API = "https://aihorde.net/api/v2"
 HEADERS = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon",
            "User-Agent": "wordbloom-build/1.0", "Content-Type": "application/json"}
 MODEL = "Flux.1-Schnell fp8 (Compact)"
-IN_FLIGHT = 6           # pictures asked for at once
+IN_FLIGHT = 15          # pictures asked for at once
 GIVE_UP = 40 * 60       # seconds to wait for one picture before asking again
 SAVE_EVERY = 10 * 60    # seconds between saving what is drawn so far
 
@@ -60,8 +64,8 @@ def fetch(job):
 
 
 def main():
-    out = sys.argv[1]
-    args = sys.argv[2:]
+    out, shard, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+    args = sys.argv[4:]
     save = None
     if "--save" in args:
         i = args.index("--save")
@@ -72,10 +76,12 @@ def main():
         wanted = [l.strip() for l in open(args[0], encoding="utf-8") if l.strip() and not l.startswith("#")]
         if wanted != ["all"]:
             only = set(wanted)
-    todo = [p for p in df.prompts() if (only is None or p[0] in only) and not os.path.exists(os.path.join(out, p[0]))]
+    every = [p for p in df.prompts() if not re.match(r"story/.*_\d+\.webp$", p[0])]
     # Create my story first, then stories, then poems
     order = {"create": 0, "story": 1, "poem": 2}
-    todo.sort(key=lambda p: order.get(p[0].split("/")[0], 3))
+    every.sort(key=lambda p: (order.get(p[0].split("/")[0], 3), p[0]))
+    todo = [p for p in every[shard::count]
+            if (only is None or p[0] in only) and not os.path.exists(os.path.join(out, p[0]))]
     print(f"{len(todo)} pictures to draw", flush=True)
     waiting = {}   # job id -> (file, prompt, seed, asked at, tries)
     tries = {}

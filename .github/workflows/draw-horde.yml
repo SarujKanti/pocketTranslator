@@ -19,6 +19,10 @@ jobs:
   draw:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,8 +48,12 @@ jobs:
         run: |
           cat > /tmp/save.sh <<'SH'
           cd /tmp/out && git add pictures && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "AI Horde pictures" \
-            && git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-horde || true
+            && for i in 1 2 3 4 5; do
+                 git pull -q --rebase "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" pictures-horde 2>/dev/null
+                 git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-horde && break
+                 sleep $((RANDOM % 20 + 5))
+               done || true
           SH
-          PYTHONPATH=stub python tools/pictures/draw_horde.py /tmp/out/pictures tools/pictures/horde_list.txt --save "bash /tmp/save.sh"
+          PYTHONPATH=stub python tools/pictures/draw_horde.py /tmp/out/pictures ${{ matrix.shard }} 3 tools/pictures/horde_list.txt --save "bash /tmp/save.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

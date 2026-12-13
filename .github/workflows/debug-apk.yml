@@ -6,7 +6,7 @@ on:
   push:
     branches: ["feature/**"]
     # Not for pushes that only change the picture or probe tools
-    paths-ignore: [".github/workflows/probe-*.yml", "tools/pictures/**", ".github/workflows/draw-free.yml", ".github/workflows/make-pictures.yml"]
+    paths-ignore: [".github/workflows/probe-*.yml", "tools/pictures/**", ".github/workflows/draw-free.yml", ".github/workflows/make-pictures.yml", ".github/workflows/draw-horde.yml"]
   workflow_dispatch:
 
 permissions:
