@@ -55,6 +55,44 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- Learn and Read: adds the Translate tab to the bottom bar -->
+        <FrameLayout
+            android:id="@+id/translateToggle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="7dp"
+                android:importantForAccessibility="no"
+                android:letterSpacing="0.04"
+                android:text="@string/translate"
+                android:textAllCaps="true"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <!-- As tall as the row, so a tap on the word turns it too -->
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchTranslate"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
+                android:contentDescription="@string/translate_switch"
+                android:gravity="bottom"
+                android:minWidth="56dp"
+                android:paddingBottom="6dp"
+                android:thumb="@drawable/switch_translate_thumb"
+                app:switchMinWidth="38dp"
+                app:thumbTint="@null"
+                app:track="@drawable/switch_translate_track"
+                app:trackTint="@null" />
+        </FrameLayout>
+
         <ImageButton
             android:id="@+id/btnSaved"
             style="@style/Widget.Dictionary.IconButton"

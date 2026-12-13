@@ -30,6 +30,11 @@ class AppSettings(context: Context) {
      */
     val kidsMode = true
 
+    /** True when the Translate tab has been switched on from the title bar. */
+    var translateTab: Boolean
+        get() = prefs.getBoolean(KEY_TRANSLATE, false)
+        set(value) = prefs.edit().putBoolean(KEY_TRANSLATE, value).apply()
+
     /** The toy the child drives in Play mode, by name. */
     var toyName: String
         get() = prefs.getString(KEY_TOY, null) ?: "Car"
@@ -68,6 +73,7 @@ class AppSettings(context: Context) {
 
         private const val KEY_THEME = "theme_mode"
         private const val KEY_PENCIL = "pencil_thickness"
+        private const val KEY_TRANSLATE = "translate_tab"
         private const val KEY_MODE = "learn_mode"
         private const val KEY_TOY = "toy"
         private const val KEY_DONE = "finished_"
