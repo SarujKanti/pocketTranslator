@@ -134,7 +134,7 @@
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="20dp"
-            android:text="@string/all_done"
+            android:text="@string/read_all_done"
             android:textColor="@color/primary"
             android:textSize="17sp"
             android:textStyle="bold" />

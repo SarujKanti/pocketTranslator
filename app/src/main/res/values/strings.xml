@@ -139,9 +139,7 @@
     <string name="play_score">📖 %1$d / %2$d</string>
     <string name="play_done">You read %1$d words!</string>
     <string name="play_again">Play again</string>
-    <string name="play_build_hint">Build the word</string>
-    <string name="play_read_hint">Read, then tap</string>
-    <string name="all_done">All done</string>
+    <string name="read_all_done">All done</string>
     <string name="game_quiz_title">Picture quiz</string>
     <string name="game_quiz_about">Listen, look, and tap the right picture. Ten questions, a star for each.</string>
     <string name="game_play_title">Word games</string>
