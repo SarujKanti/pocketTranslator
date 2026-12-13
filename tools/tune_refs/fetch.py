@@ -57,7 +57,7 @@ for name in GUTENBERG:
         print("missing", name); continue
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            xml = [n for n in z.namelist() if not n.startswith("META-INF") and not n.endswith("/")]
+            xml = [n for n in z.namelist() if n.endswith((".musicxml", ".xml")) and not n.startswith("META-INF")]
             print("gutenberg", name, z.namelist())
             if xml:
                 (g / f"{name}.xml").write_bytes(z.read(xml[0]))

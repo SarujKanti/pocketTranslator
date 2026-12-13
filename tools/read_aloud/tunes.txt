@@ -11,13 +11,13 @@
 
 twinkle_twinkle_little_star 4/4 100: A B C C A B A B C C A B | A = 0 0 4 4 5 5 4-; B = 3 3 2 2 1 1 0-; C = 4 4 3 3 2 2 1-
 
-baa_baa_black_sheep 4/4 100: A B C D E F G H | A = 0 0 4 4; B = 5_ 5_ 5_ 5_ 4-; C = 3 3 2 2; D = 1 1 0-; E = 4 4_ 4_ 3 3; F = 2_ 2_ 2_ 2_ 1-; G = 4_ 4_ 4_ 4_ 3_ 3_ 3; H = 2_ 2_ 1_ 1_ 0-
+baa_baa_black_sheep 4/4 100: A B C D E F G H | A = 0 0 4 4; B = 5_ 6_ 7_ 5_ 4-; C = 3 3 2 2; D = 1 1 0-; E = 4 4_ 4_ 3 3_ 3_; F = 3_ 2 2_ 2_ 1.; G = 1_ 4 4_ 4_ 3_ 4_ 5_; H = 3_ 2_ 1_ 1_ 0-
 
 mary_had_a_little_lamb 4/4 104: A B C B C B C B | A = 2. 1_ 0 1 2 2 2-; B = 2 1 1 2 1 0--; C = 2_ 2_ 1 0 1 2 2 2-
 
 london_bridge_is_falling_down 4/4 108: A B A D | A = 4. 5_ 4 3 2 3 4-; B = 1 2 3- 2 3 4-; D = 1- 4- 2 0-
 
-here_we_go_round_the_mulberry_bush 6/8 200: A B A D C E C D C E C D | A = 0 0 0 2- 4 4 2 0 0--; B = 1 1 -1 -3 -3 r 0 0 2 4 4-; C = 0 0 0 2- 4 4 2 0---; D = 1- -3 -3- 0 0 0 0-- r; E = 1- -1 -3-- 0- 2 4--
+here_we_go_round_the_mulberry_bush 6/8 200: A B A D | A = 0 0 0 0- 2 4- 2 0--; B = 0 1- 1 1- 0 -1- -2 -3-; D = 0 1- 1 -3- -3 0-- 0-
 
 row_row_row_your_boat 6/8 190: A B C D A B E F A B E F | A = 0-- 0-- 0- 1 2--; B = 2- 1 2- 3 4-----; C = 7 7 7 4 4 4 2 2 2 0 0 0; D = 4- 3 2- 1 0-----; E = 7- 7 4- 4 2- 2 0--; F = 4 4 3 2- 1 0-----
 
@@ -32,3 +32,11 @@ incy_wincy_spider 6/8 180: A B C D E F G H | A = 0- 0 0- 1 2- 2---; B = 2- 1 0- 
 the_wheels_on_the_bus 4/4 116: A B A K A R A E A R A E | A = -3 0_ 0_ 0 2 4 2 0-; B = 1 -1 -3-; K = 1 -3 0-; R = 1 -1 -3- 0 2 4-; E = 1 -3_ -3_ -3 0-
 
 ring_a_ring_o_roses 6/8 190: A B C D B E C D | A = 4- 4 2- 5 4-- 2--; B = 4 4- 2 5- 4 2- 2--; C = 4 4- 2-- 4 4- 2--; D = 4- 4 4-- 0-----; E = 4- 4 2- 5 4-----
+
+humpty_dumpty 6/8 170: A B C D E | A = 2- 4 3- 5 4 5 6 7--; B = 2- 4 3- 5 4 2 0 1--; C = 2 2 4 3 3; D = 5 4 5 6 7--; E = 2 2 0 3 3 2 1 0 -1 0--
+
+hickory_dickory_dock 6/8 180: A B C D E | A = 2 3 4 4 5 6 7-----; B = 4 2- 4 5 6 7-----; C = 4 7- 7 6-; D = 6 5- 5 4--; E = 4 5 4 3 2 1 0-----
+
+five_little_ducks 4/4 120: A B C D | A = 2 1_ 1_ 0 7 6 5 4-; B = 4 0_ 0_ 3 2 2 1 1-; C = 2_ 2_ 1 0 7 6 5 4.; D = 4_ 4 0 3 2_ 2_ 1 1 0-
+
+one_two_three_four_five 4/4 100: A B C D | A = 2 2 1_ 0_ 0; B = -3_ 0_ 2_ 4_ 4_ 3_ 3; C = 3 3_ 3_ 2_ 1_ 1; D = 0_ -1_ -2_ -1_ 1_ 0_ 0
