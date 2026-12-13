@@ -158,6 +158,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val chipWidth = chipWidth()
         ReadingCatalogue.groups.forEachIndexed { index, age ->
             val chip = layoutInflater.inflate(R.layout.item_age_group, ages, false) as RadioButton
+            chip.tag = index
             chip.id = View.generateViewId()
             chip.isSaveEnabled = false
             // The name, with the ages in smaller type under it
@@ -184,6 +185,40 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                 ageIndex = index
                 showSection()
             }
+        }
+        if (inRow) fitChips(view, ages, chipWidth, gap)
+    }
+
+    /**
+     * Sizes the chips so a whole number of them fills the row exactly, and makes the row settle on
+     * a chip's edge after a scroll, so no chip is ever left half cut at the side.
+     */
+    private fun fitChips(view: View, ages: RadioGroup, least: Int, gap: Int) {
+        val scroll = view.findViewById<android.widget.HorizontalScrollView>(R.id.ageScroll) ?: return
+        scroll.post {
+            val room = scroll.width - scroll.paddingLeft - scroll.paddingRight
+            if (room <= 0) return@post
+            val fit = ((room + gap) / (least + gap)).coerceIn(1, ages.childCount)
+            val width = (room - gap * (fit - 1)) / fit
+            for (i in 0 until ages.childCount) {
+                val chip = ages.getChildAt(i)
+                chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                    this.width = width
+                    marginEnd = if (i == ages.childCount - 1) 0 else gap
+                }
+            }
+            val step = width + gap
+            val settle = Runnable {
+                val to = ((scroll.scrollX + step / 2) / step) * step
+                if (to != scroll.scrollX) scroll.smoothScrollTo(to, 0)
+            }
+            scroll.setOnScrollChangeListener { _, _, _, _, _ ->
+                scroll.removeCallbacks(settle)
+                scroll.postDelayed(settle, 160)
+            }
+            // Start on the chosen group's page of chips
+            val page = (ageIndex / fit) * fit
+            scroll.scrollTo(minOf(page * step, (ages.childCount - fit) * step), 0)
         }
     }
 

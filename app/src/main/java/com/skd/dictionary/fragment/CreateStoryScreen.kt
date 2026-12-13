@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.BackgroundColorSpan
@@ -173,7 +174,7 @@ class CreateStoryScreen(
 
     /** A picked tile stands out: bigger, and in the sunny card colour. */
     private fun mark(view: View, on: Boolean) {
-        view.setBackgroundResource(if (on) R.drawable.bg_game_card else R.drawable.bg_quiz_answer)
+        view.setBackgroundResource(if (on) R.drawable.bg_word_card else R.drawable.bg_game_choice)
         view.animate().scaleX(if (on) 1.06f else 1f).scaleY(if (on) 1.06f else 1f).setDuration(150).start()
     }
 
@@ -218,8 +219,10 @@ class CreateStoryScreen(
             val checked = written?.let { StoryMaker.check(it) }
             main.post {
                 if (mine != ask || !isOpen) return@post
+                // The child's own name must be in the story from its first page
+                val named = checked?.let { StoryMaker.named(it, name) }?.takeIf { name in it.first() }
                 val made = when {
-                    checked != null -> StoryMaker.named(checked, name)
+                    named != null -> named
                     else -> templates["${k.id} ${c.id}"]?.let { StoryMaker.fromBook(it, name, g) }.orEmpty()
                 }
                 if (made.isEmpty()) {
@@ -335,12 +338,28 @@ class CreateStoryScreen(
     private fun setUpVoice(voice: TextToSpeech) {
         val india = Locale("en", "IN")
         voice.language = if (voice.isLanguageAvailable(india) >= TextToSpeech.LANG_AVAILABLE) india else Locale.US
-        voice.setSpeechRate(0.85f)
-        voice.setPitch(1.1f)
+        // The clearest English voice on the phone itself: the story, with the child's name, never
+        // goes out to a voice on the internet
+        try {
+            voice.voices?.filter { v ->
+                v.locale.language == "en" && !v.isNetworkConnectionRequired &&
+                    v.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true
+            }?.sortedWith(
+                compareByDescending<Voice> { it.quality }
+                    .thenBy { when (it.locale.country) { "IN" -> 0; "US" -> 1; "GB" -> 2; else -> 3 } }
+                    .thenBy { if ("female" in it.name.lowercase(Locale.ROOT) || "-f" in it.name) 0 else 1 }
+            )?.firstOrNull()?.let { voice.voice = it }
+        } catch (e: Exception) {
+            // keep the language's own voice
+        }
+        // Slow and warm, like a grown-up reading at bedtime
+        voice.setSpeechRate(0.78f)
+        voice.setPitch(1.0f)
         voice.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) {}
             override fun onDone(id: String?) {
-                main.post { if (telling && id == "s$sentence") { sentence++; speakNext() } }
+                // A little breath between sentences
+                main.post { if (telling && id == "s$sentence") { sentence++; main.postDelayed({ speakNext() }, 380) } }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(id: String?) {

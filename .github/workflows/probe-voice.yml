@@ -1,0 +1,21 @@
+# Looks up what sherpa-onnx offers for Android and how big its storyteller voices are.
+name: Look up on-phone voices
+on:
+  push:
+    branches: ["feature/**"]
+    paths: [".github/workflows/probe-voice.yml"]
+  workflow_dispatch:
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq '.tag_name, (.assets[] | select(.name|test("android|aar";"i")) | "\(.name) \(.size)")'
+          echo ---
+          gh api repos/k2-fsa/sherpa-onnx/releases/tags/tts-models --paginate --jq '.assets[] | select(.name|test("kokoro|en_US-(amy|lessac|hfc|libritts|kristin|ljspeech)|en_GB";"i")) | "\(.name) \(.size)"'
+          echo ---
+          gh api "repos/k2-fsa/sherpa-onnx/contents/sherpa-onnx/kotlin-api" --jq '.[].name' || true
+          gh api "repos/k2-fsa/sherpa-onnx/contents/android/SherpaOnnxTts/app/src/main/java/com/k2fsa/sherpa/onnx" --jq '.[].name' || true

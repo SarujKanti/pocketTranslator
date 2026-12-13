@@ -39,6 +39,8 @@ class QuizScreen(
     private val doneText: TextView = root.findViewById(R.id.tvQuizDone)
     private val burst: FrameLayout = root.findViewById(R.id.quizBurst)
     private val confetti: com.skd.dictionary.view.ConfettiView = root.findViewById(R.id.quizConfetti)
+    private val friend: TextView = root.findViewById(R.id.tvQuizFriend)
+    private val tiles = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
 
     private var questions: List<QuizQuestion> = emptyList()
     private var index = 0
@@ -62,6 +64,8 @@ class QuizScreen(
         index = 0
         score = 0
         root.isVisible = true
+        // Slow and gentle, so small children can follow every word
+        clips.pace = QUIZ_PACE
         done.isVisible = false
         board.isVisible = true
         stars.removeAllViews()
@@ -78,6 +82,7 @@ class QuizScreen(
     fun close() {
         confetti.clear()
         clips.stopSpeaking()
+        clips.pace = 1f
         root.isVisible = false
     }
 
@@ -91,22 +96,39 @@ class QuizScreen(
         shown = q.answers.shuffled()
         answersBox.removeAllViews()
         val inflater = LayoutInflater.from(context)
-        cards = shown.mapIndexed { i, answer ->
-            inflater.inflate(R.layout.item_quiz_answer, answersBox, false).apply {
-                findViewById<TextView>(R.id.tvAnswerSymbol).text = answer.symbol
-                findViewById<TextView>(R.id.tvAnswerLabel).apply {
-                    text = answer.label
-                    isVisible = answer.label.isNotEmpty()
+        // Two big tiles to a row, each its own bright colour
+        val rows = shown.chunked(2).map { pair ->
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER
+                weightSum = 2f
+                answersBox.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            } to pair
+        }
+        var n = 0
+        cards = rows.flatMap { (row, pair) ->
+            pair.map { answer ->
+                val i = n++
+                inflater.inflate(R.layout.item_quiz_answer, row, false).apply {
+                    setBackgroundResource(tiles[i % tiles.size])
+                    findViewById<TextView>(R.id.tvAnswerSymbol).text = answer.symbol
+                    findViewById<TextView>(R.id.tvAnswerLabel).apply {
+                        text = answer.label
+                        isVisible = answer.label.isNotEmpty()
+                    }
+                    contentDescription = answer.say
+                    setOnClickListener { pick(this, answer) }
+                    alpha = 0f
+                    translationY = 40f
+                    animate().alpha(1f).translationY(0f).setStartDelay(120L * i).setDuration(360)
+                        .setInterpolator(DecelerateInterpolator()).start()
+                    row.addView(this)
                 }
-                contentDescription = answer.say
-                setOnClickListener { pick(this, answer) }
-                alpha = 0f
-                translationY = 40f
-                animate().alpha(1f).translationY(0f).setStartDelay(80L * i).setDuration(320)
-                    .setInterpolator(DecelerateInterpolator()).start()
-                answersBox.addView(this)
             }
         }
+        friend.animate().translationY(-14f).setDuration(220).withEndAction {
+            friend.animate().translationY(0f).setDuration(260).setInterpolator(OvershootInterpolator(3f)).start()
+        }.start()
         picture.scaleX = 0.4f
         picture.scaleY = 0.4f
         picture.animate().scaleX(1f).scaleY(1f).setDuration(420).setInterpolator(OvershootInterpolator(2.5f)).start()
@@ -116,7 +138,7 @@ class QuizScreen(
     /** Reads the question, then each answer as it lights up. */
     private fun readQuestion() {
         val q = questions.getOrNull(index) ?: return
-        clips.say(q.prompt) { readAnswer(0) }
+        clips.say(q.prompt) { root.postDelayed({ readAnswer(0) }, PAUSE_AFTER_QUESTION) }
     }
 
     private fun readAnswer(i: Int) {
@@ -125,7 +147,7 @@ class QuizScreen(
         card.animate().scaleX(1.08f).scaleY(1.08f).setDuration(160).withEndAction {
             card.animate().scaleX(1f).scaleY(1f).setDuration(200).start()
         }.start()
-        clips.say(shown[i].say) { root.postDelayed({ readAnswer(i + 1) }, 150) }
+        clips.say(shown[i].say) { root.postDelayed({ readAnswer(i + 1) }, PAUSE_BETWEEN_ANSWERS) }
     }
 
     private fun pick(card: View, answer: QuizAnswer) {
@@ -139,6 +161,9 @@ class QuizScreen(
                 .setInterpolator(OvershootInterpolator(3f)).start()
             cards.filter { it !== card }.forEach { it.animate().alpha(0.35f).setDuration(200).start() }
             celebrate(card)
+            friend.animate().rotationBy(360f).scaleX(1.25f).scaleY(1.25f).setDuration(500).withEndAction {
+                friend.animate().scaleX(1f).scaleY(1f).setDuration(250).start()
+            }.start()
             if (firstTry) {
                 score++
                 (stars.getChildAt(index) as? TextView)?.apply {
@@ -156,6 +181,7 @@ class QuizScreen(
             card.isEnabled = false
             card.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.quiz_wrong))
             ObjectAnimator.ofFloat(card, View.TRANSLATION_X, 0f, -18f, 16f, -10f, 6f, 0f).setDuration(420).start()
+            ObjectAnimator.ofFloat(friend, View.ROTATION, 0f, -12f, 12f, -8f, 0f).setDuration(500).start()
             card.animate().alpha(0.5f).setDuration(300).start()
             clips.say(cheers["again"].orEmpty().randomOrNull() ?: "Try again!")
         }
@@ -207,5 +233,11 @@ class QuizScreen(
                 .withEndAction { burst.removeView(bit) }
                 .start()
         }
+    }
+
+    private companion object {
+        const val QUIZ_PACE = 0.85f
+        const val PAUSE_AFTER_QUESTION = 800L
+        const val PAUSE_BETWEEN_ANSWERS = 650L
     }
 }

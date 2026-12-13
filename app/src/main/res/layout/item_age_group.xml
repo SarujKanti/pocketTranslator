@@ -8,8 +8,8 @@
     android:background="@drawable/bg_age_chip"
     android:button="@null"
     android:gravity="center"
-    android:minWidth="84dp"
-    android:paddingHorizontal="14dp"
+    android:minWidth="72dp"
+    android:paddingHorizontal="6dp"
     android:textColor="@color/segment_text"
     android:textSize="15sp"
     android:textStyle="bold" />

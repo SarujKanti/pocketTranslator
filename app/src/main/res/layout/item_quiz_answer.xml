@@ -5,11 +5,11 @@
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
     android:layout_weight="1"
-    android:background="@drawable/bg_quiz_answer"
+    android:background="@drawable/bg_quiz_tile_1"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center"
-    android:minHeight="118dp"
+    android:minHeight="128dp"
     android:orientation="vertical"
     android:paddingHorizontal="6dp"
     android:paddingTop="10dp"
@@ -20,8 +20,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:textColor="@color/text_primary"
-        android:textSize="44sp"
+        android:textColor="#1A2433"
+        android:textSize="48sp"
         android:textStyle="bold" />
 
     <TextView
@@ -31,7 +31,7 @@
         android:layout_marginTop="4dp"
         android:gravity="center"
         android:maxLines="2"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
+        android:textColor="#1A2433"
+        android:textSize="18sp"
         android:textStyle="bold" />
 </LinearLayout>

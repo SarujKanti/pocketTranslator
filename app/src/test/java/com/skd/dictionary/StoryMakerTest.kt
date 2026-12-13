@@ -50,9 +50,10 @@ class StoryMakerTest {
         val prompt = StoryMaker.prompt(kind, kind.choices.first(), girl = false, level = "lkg")
         val url = StoryMaker.url(prompt, 7)
         assertTrue(url.startsWith("https://text.pollinations.ai/"))
-        assertTrue("HERO" in prompt)
+        assertTrue(StoryMaker.PLACEHOLDER in prompt)
         assertFalse("Raju" in url)
         assertEquals(listOf("Raju went home."), StoryMaker.named(listOf("HERO went home."), "Raju"))
+        assertEquals(listOf("Raju and Raju's dog. Raju!"), StoryMaker.named(listOf("Tiko and TIKO's dog. tiko!"), "Raju"))
     }
 
     @Test

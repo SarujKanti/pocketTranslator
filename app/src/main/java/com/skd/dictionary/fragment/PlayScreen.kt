@@ -288,7 +288,7 @@ class PlayScreen(
                 layoutParams = LinearLayout.LayoutParams(0, ((if (find) 140 else 118) * density).toInt(), 1f).apply {
                     setMargins(gap() * 2, 0, gap() * 2, 0)
                 }
-                background = ContextCompat.getDrawable(context, R.drawable.bg_quiz_answer)
+                background = ContextCompat.getDrawable(context, R.drawable.bg_game_choice)
                 gravity = Gravity.CENTER
                 // In find each picture has its word under it, small
                 text = if (word.isEmpty()) picture else android.text.SpannableString("$picture\n$word").apply {
@@ -369,7 +369,7 @@ class PlayScreen(
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                         setMargins(gap() * 2, 0, gap() * 2, 0)
                     }
-                    background = ContextCompat.getDrawable(context, if (letters) R.drawable.bg_letter_tile else R.drawable.bg_quiz_answer)
+                    background = ContextCompat.getDrawable(context, if (letters) R.drawable.bg_letter_tile else R.drawable.bg_game_choice)
                     gravity = Gravity.CENTER
                     text = choice
                     textSize = when {

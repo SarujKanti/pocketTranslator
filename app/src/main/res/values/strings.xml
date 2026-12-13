@@ -181,12 +181,12 @@
     <string name="create_open">✨ Create my story</string>
     <string name="create_open_about">Your name, your hero, your own story</string>
     <string name="create_title">Create my story</string>
-    <string name="create_name">What is your name?</string>
+    <string name="create_name">1️⃣ What is your name?</string>
     <string name="create_name_hint">Your name</string>
     <string name="create_boy">👦 Boy</string>
     <string name="create_girl">👧 Girl</string>
-    <string name="create_kind">What kind of story?</string>
-    <string name="create_pick">Pick one</string>
+    <string name="create_kind">2️⃣ What kind of story?</string>
+    <string name="create_pick">3️⃣ What is it about?</string>
     <string name="create_make">✨ Make my story</string>
     <string name="create_making">Writing your story…</string>
     <string name="create_tell">🔊 Tell my story</string>

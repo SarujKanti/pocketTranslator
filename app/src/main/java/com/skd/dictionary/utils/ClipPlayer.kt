@@ -3,6 +3,7 @@ package com.skd.dictionary.utils
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +24,13 @@ class ClipPlayer(context: Context) {
     private var ttsReady = false
     private var waiting: String? = null
     private val main = Handler(Looper.getMainLooper())
+
+    /** How fast lines are said: 1 is as recorded, lower is slower and calmer (the quiz uses 0.85). */
+    var pace = 1f
+        set(value) {
+            field = value
+            tts?.setSpeechRate(0.9f * value)
+        }
 
     /** What runs when the phone's voice has said the line, so a game goes on only after it. */
     private var afterSpeech: (() -> Unit)? = null
@@ -80,6 +88,13 @@ class ClipPlayer(context: Context) {
                 then?.invoke()
             }
         }
+        if (pace != 1f) {
+            try {
+                player.playbackParams = PlaybackParams().setSpeed(pace).setPitch(1f)
+            } catch (e: Exception) {
+                // this phone can't change the speed: say it as recorded
+            }
+        }
         player.start()
     }
 
@@ -100,7 +115,7 @@ class ClipPlayer(context: Context) {
             }
             if (ttsReady) {
                 tts?.language = Locale.US
-                tts?.setSpeechRate(0.9f)
+                tts?.setSpeechRate(0.9f * pace)
                 waiting?.let { speak(it) }
                 waiting = null
             }

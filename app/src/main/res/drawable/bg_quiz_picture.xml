@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The quiz picture: a round sunny frame, the same by day and by night -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FFFFF8E1" />
+    <stroke android:width="5dp" android:color="#FFFFC94D" />
+</shape>

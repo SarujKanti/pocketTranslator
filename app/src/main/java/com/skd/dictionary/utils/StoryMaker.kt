@@ -16,13 +16,17 @@ data class MadeStory(val pages: List<String>, val written: Boolean)
  * Makes "Create my story" stories, safely, for children under 10.
  *
  * The child only types a name; everything else is picked from fixed lists. The name never leaves
- * the phone: the story writer is asked for a story about "HERO", and the name is put in after.
+ * the phone: the story writer is asked for a story about "Tiko", and the name is put in after.
  * What comes back is checked ([check]) and, if anything looks wrong, a story from the book
  * (templates.txt) is used instead.
  */
 object StoryMaker {
 
-    const val PLACEHOLDER = "HERO"
+    /** The made-up name the story writer uses; a plain name, so the writer keeps it the same every time. */
+    const val PLACEHOLDER = "Tiko"
+
+    /** The stand-in name, however the writer spelt its case, or the older "HERO". */
+    private val STAND_IN = Regex("\\b(?i:tiko)\\b|\\bHERO\\b")
     const val PAGES = 3
 
     fun parseKinds(text: String): List<StoryKind> {
@@ -116,7 +120,7 @@ object StoryMaker {
         val words = Regex("[A-Za-z’'-]+").findAll(text).map { it.value }.toList()
         if (words.size !in 25..220) return null
         if (words.any { it.lowercase(Locale.ROOT).trim('\'', '’', '-') in BLOCKED }) return null
-        if (PLACEHOLDER !in text) return null
+        if (!STAND_IN.containsMatchIn(text)) return null
         fun split(by: Regex) = text.split(by).map { it.replace(Regex("\\s+"), " ").trim() }.filter { it.isNotEmpty() }
         var pages = split(Regex("\\n\\s*\\n"))
         // Some answers put each paragraph on its own line, with no empty line between
@@ -135,7 +139,7 @@ object StoryMaker {
 
     /** Puts the child's [name] into a checked story. */
     fun named(pages: List<String>, name: String): List<String> =
-        pages.map { it.replace(PLACEHOLDER, name) }
+        pages.map { STAND_IN.replace(it, Regex.escapeReplacement(name)) }
 
     /** A story from the book, for when the writer can't be reached or its story was not right. */
     fun fromBook(template: List<String>, name: String, girl: Boolean): List<String> {
