@@ -1,0 +1,19 @@
+# Times one picture from the free FLUX service, to see whether it answers runners at all.
+name: Probe picture service
+
+on:
+  push:
+    branches: ["feature/**"]
+    paths: [".github/workflows/probe-image.yml"]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask for one small picture
+        run: |
+          for i in 1 2; do
+            curl -s -o /tmp/p.jpg -w "status %{http_code} bytes %{size_download} seconds %{time_total}\n" --max-time 300 \
+              -A "wordbloom-build" "https://image.pollinations.ai/prompt/a%20red%20apple%20on%20a%20table?width=512&height=384&seed=$i&model=flux&nologo=true&safe=true" || echo "curl failed $?"
+            file /tmp/p.jpg || true
+          done
