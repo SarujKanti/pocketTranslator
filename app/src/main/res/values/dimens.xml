@@ -25,4 +25,8 @@
     <dimen name="toy_column_width">84dp</dimen>
     <!-- Height of one toy in that column -->
     <dimen name="toy_button_height">48dp</dimen>
+
+    <!-- Splash screen -->
+    <dimen name="splash_logo_max_width">520dp</dimen>
+    <dimen name="splash_footer_margin">56dp</dimen>
 </resources>

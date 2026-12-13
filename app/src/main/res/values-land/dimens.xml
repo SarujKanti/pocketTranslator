@@ -12,4 +12,8 @@
     <dimen name="board_card_padding">8dp</dimen>
     <dimen name="segment_height">36dp</dimen>
     <dimen name="toy_column_width">64dp</dimen>
+
+    <!-- Splash screen -->
+    <dimen name="splash_logo_max_width">420dp</dimen>
+    <dimen name="splash_footer_margin">20dp</dimen>
 </resources>
