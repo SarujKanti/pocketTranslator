@@ -1,84 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Landscape: controls on the left, writing board on the right. Same ids as the portrait layout. -->
+<!--
+    Landscape: controls on the left, writing board on the right with about 70% of the screen.
+    Same ids as the portrait layout.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
+    android:paddingHorizontal="8dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
     android:theme="@style/ThemeOverlay.Dictionary">
 
-    <LinearLayout
+    <!-- Scrolls only on a screen too short to hold every control -->
+    <ScrollView
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
+        android:layout_weight="28"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Spinner
+                    android:id="@+id/spinnerAlphabet"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/segment_height"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_spinner"
+                    android:contentDescription="@string/choose_language"
+                    android:popupBackground="@drawable/bg_spinner_dropdown"
+                    android:spinnerMode="dropdown" />
+
+            </LinearLayout>
+
+            <include
+                layout="@layout/learn_group_switch"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/segment_height"
+                android:layout_marginTop="4dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvLetters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="-3dp"
+                android:layout_marginVertical="2dp" />
+
+            <include
+                layout="@layout/learn_buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="72">
+
+        <include
+            layout="@layout/learn_board"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!--
+            The column has no height to spare, so these lie over the board's bottom corner, which the
+            letter leaves empty: Trace/Write, or the map in the kids section. Only one of them shows.
+        -->
+        <LinearLayout
+            android:id="@+id/llBoardCorner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="14dp"
             android:orientation="horizontal">
 
-            <Spinner
-                android:id="@+id/spinnerAlphabet"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_spinner"
-                android:contentDescription="@string/choose_language"
-                android:popupBackground="@drawable/bg_spinner_dropdown"
-                android:spinnerMode="dropdown" />
+            <include
+                layout="@layout/learn_mode_switch"
+                android:layout_width="150dp"
+                android:layout_height="@dimen/segment_height" />
 
             <include
                 layout="@layout/learn_map_button"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginStart="8dp" />
+                android:layout_height="@dimen/segment_height" />
         </LinearLayout>
-    
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-    
-            <include
-                layout="@layout/learn_mode_switch"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/segment_height"
-                android:layout_weight="1" />
-    
-            <include
-                layout="@layout/learn_group_switch"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/segment_height"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1" />
-        </LinearLayout>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvLetters"
-            android:layout_marginHorizontal="-3dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="6dp" />
-
-        <include
-            layout="@layout/learn_buttons"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-    </LinearLayout>
-
-    <include
-        layout="@layout/learn_board"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1" />
+    </FrameLayout>
 
 </LinearLayout>

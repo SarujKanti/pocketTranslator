@@ -53,6 +53,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var toyButtons: List<ToyButton> = emptyList()
     private var celebrate: View? = null
     private var mapButton: TextView? = null
+    /** Phones held sideways: the controls that lie over the corner of the board. */
+    private var boardCorner: View? = null
     private var modeSwitch: View? = null
     private var groupGap = -1
     private var clearButton: TextView? = null
@@ -385,6 +387,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         showToy()
 
         celebrate = view.findViewById(R.id.celebrate)
+        boardCorner = view.findViewById(R.id.llBoardCorner)
         view.findViewById<View>(R.id.btnCelebrateNext).setOnClickListener { step(1) }
         view.findViewById<View>(R.id.btnCelebrateAgain).setOnClickListener {
             hideCelebrate()
@@ -432,6 +435,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private fun showCelebration(letter: Letter) {
         val overlay = celebrate ?: return
+        boardCorner?.visibility = View.INVISIBLE
         overlay.findViewById<TextView>(R.id.tvCelebrateLetter).apply {
             textLocale = alphabet.locales.first()
             text = letter.glyph
@@ -467,6 +471,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tts?.stop()
         celebrate?.animate()?.cancel()
         celebrate?.visibility = View.GONE
+        boardCorner?.visibility = View.VISIBLE
     }
 
     private fun applyVoice() {
@@ -583,6 +588,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         toysRow = null
         toyButtons = emptyList()
         celebrate = null
+        boardCorner = null
         mapButton = null
         clearButton = null
         tvHint = null
