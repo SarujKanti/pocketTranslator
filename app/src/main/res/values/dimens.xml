@@ -23,4 +23,6 @@
     <dimen name="toy_row_height">44dp</dimen>
     <!-- Width of the column of toys beside the board in landscape -->
     <dimen name="toy_column_width">84dp</dimen>
+    <!-- Height of one toy in that column -->
+    <dimen name="toy_button_height">48dp</dimen>
 </resources>

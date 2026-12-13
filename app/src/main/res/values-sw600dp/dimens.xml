@@ -15,4 +15,5 @@
     <dimen name="say_button_size">56dp</dimen>
     <dimen name="board_card_padding">18dp</dimen>
     <dimen name="toy_row_height">56dp</dimen>
+    <dimen name="toy_button_height">76dp</dimen>
 </resources>
