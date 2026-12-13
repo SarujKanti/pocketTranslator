@@ -1,0 +1,11 @@
+look: a tiny red ant and a white dove, a round pond under a leafy tree
+sound: stream
+page 1: a tiny ant splashing in the pond water
+page 2-3: the dove dropping a green leaf and the ant floating on it to the side of the pond
+act: Flap your arms like a dove! | 🕊️
+page 4: a man with a net creeping towards the dove in the tree
+page 5: the little ant biting the man's foot and the man jumping up
+count: Count the leaves on the water! | 🍃 | 3
+page 6: the dove flying away free and the ant waving
+quiz: Who saved the ant? | The dove | The fish | The man
+quiz: How did the ant help the dove? | She bit the man's foot | She sang a song | She brought food

@@ -1,0 +1,8 @@
+look: a man and his wife, a white goose, a small cottage farm
+sound: birds
+page 1-2: the man and his wife holding a shiny golden egg beside the white goose
+act: Waddle like a goose! | 🦢
+page 3-4: the man looking into an empty basket, surprised
+page 5-7: the man and his wife sitting sadly by an empty nest
+pick: What is better? | Be happy with what we have | Want more and more | Be greedy
+quiz: What did the goose lay? | Golden eggs | Silver spoons | Apples

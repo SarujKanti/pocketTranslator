@@ -45,6 +45,32 @@ class StoryStageView @JvmOverloads constructor(
     private var names: Map<String, String> = emptyMap()
     private var art: List<Bitmap> = emptyList()
     private var artShown = -1
+    /** True in a story book: the picture follows the page, not the sentence being read. */
+    private var paged = false
+    private val targets = mutableListOf<TextView>()
+    /** What falls gently over a poem's picture (rain, snow, stars, leaves), or null. */
+    private var weather: String? = null
+    private val weatherMaker = object : Runnable {
+        override fun run() {
+            val drop = weather ?: return
+            if (!isAttachedToWindow) return
+            fall(drop)
+            postDelayed(this, if (drop == "💧") 260L else 620L)
+        }
+    }
+    private val clap = TextView(context).apply {
+        text = "👏"
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
+        gravity = Gravity.CENTER
+        val pad = (8 * density).toInt()
+        setPadding(pad, pad, pad, pad)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(0xE6FFFFFF.toInt())
+        }
+        visibility = View.GONE
+        elevation = 4 * density
+    }
     private val artView = ImageView(context).apply {
         scaleType = ImageView.ScaleType.CENTER_CROP
         visibility = View.GONE
@@ -87,6 +113,10 @@ class StoryStageView @JvmOverloads constructor(
             gravity = Gravity.TOP or Gravity.START
             setMargins((12 * density).toInt(), (10 * density).toInt(), 0, 0)
         })
+        addView(clap, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.TOP or Gravity.END
+            setMargins(0, (8 * density).toInt(), (8 * density).toInt(), 0)
+        })
         contentDescription = null
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
@@ -101,6 +131,10 @@ class StoryStageView @JvmOverloads constructor(
         cast = emptyList()
         actors.forEach { removeView(it) }
         actors.clear()
+        paged = false
+        clearTargets()
+        setWeather(null)
+        clap.visibility = View.GONE
         loadArt(kind, name)
         showArt(0)
         show(StageCast.namedCastFor(title).ifEmpty { StageCast.namedCastFor(words) })
@@ -134,9 +168,164 @@ class StoryStageView @JvmOverloads constructor(
         }
     }
 
-    /** A tap on the picture: everyone jumps. */
-    private fun cheer() {
+    /** A tap on the picture: everyone jumps, and the picture twinkles. */
+    fun cheer() {
         actors.forEachIndexed { i, actor -> actor.postDelayed({ hop(actor) }, i * 90L) }
+        sparkle(5)
+    }
+
+    /**
+     * Makes the stage a story book of [pages] pages: page i shows "<name>_p<i+1>.webp", or, while
+     * a page has no picture of its own, the story's beginning, middle or end picture.
+     */
+    fun usePages(name: String, pages: Int) {
+        val whole = art
+        art = (0 until pages).mapNotNull { i ->
+            try {
+                context.assets.open("read/en/pictures/story/${name}_p${i + 1}.webp").use { BitmapFactory.decodeStream(it) }
+            } catch (e: Exception) {
+                whole.getOrNull(i * whole.size / pages.coerceAtLeast(1))
+            }
+        }
+        paged = true
+        counter.visibility = View.GONE
+        artShown = -1
+        artView.visibility = if (art.isEmpty()) View.GONE else View.VISIBLE
+        showArt(0)
+    }
+
+    /** Turns to page [index], sliding the new picture in from the side it comes from. */
+    fun showPage(index: Int, forward: Boolean) {
+        clearTargets()
+        val picture = art.getOrNull(index.coerceAtMost(art.size - 1)) ?: return
+        artShown = index
+        artView.setImageBitmap(picture)
+        artView.translationX = (if (forward) 1 else -1) * width * 0.35f
+        artView.alpha = 0f
+        artView.animate().translationX(0f).alpha(1f).setDuration(420)
+            .setInterpolator(DecelerateInterpolator()).start()
+        sparkle(6)
+    }
+
+    /** Little stars and sparkles that float up over the picture and fade. */
+    fun sparkle(howMany: Int = 10) {
+        if (width == 0) return
+        repeat(howMany) { i ->
+            val star = TextView(context).apply {
+                text = SPARKLES[Random.nextInt(SPARKLES.size)]
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, Random.nextInt(14, 26).toFloat())
+                alpha = 0f
+                scaleX = 0.3f
+                scaleY = 0.3f
+                isClickable = false
+            }
+            addView(star, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+            star.x = width * (0.05f + Random.nextFloat() * 0.85f)
+            star.y = height * (0.15f + Random.nextFloat() * 0.7f)
+            star.animate().alpha(1f).scaleX(1f).scaleY(1f).translationYBy(-30 * density)
+                .rotation(Random.nextInt(-40, 40).toFloat())
+                .setStartDelay(i * 70L).setDuration(600).setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    star.animate().alpha(0f).translationYBy(-12 * density).setDuration(380)
+                        .withEndAction { removeView(star) }.start()
+                }.start()
+        }
+    }
+
+    /**
+     * Puts [pictures] over the picture, spread out, each one a tap: [onTap] gets its place in
+     * [pictures] and its view.
+     */
+    fun showTargets(pictures: List<String>, onTap: (Int, View) -> Unit) {
+        clearTargets()
+        if (pictures.isEmpty()) return
+        val columns = if (pictures.size > 4) 4 else pictures.size
+        val rows = (pictures.size + columns - 1) / columns
+        val cells = (0 until columns * rows).shuffled().take(pictures.size)
+        pictures.forEachIndexed { i, picture ->
+            val target = TextView(context).apply {
+                text = picture
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
+                includeFontPadding = false
+                gravity = Gravity.CENTER
+                val pad = (6 * density).toInt()
+                setPadding(pad, pad, pad, pad)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(0x8CFFFFFF.toInt())
+                }
+                scaleX = 0f
+                scaleY = 0f
+                setOnClickListener { onTap(i, this) }
+            }
+            addView(target, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+            targets += target
+            target.post {
+                val cell = cells[i]
+                val cellW = width / columns.toFloat()
+                val cellH = height / rows.toFloat()
+                val spare = 0.25f
+                target.x = (cell % columns) * cellW + (cellW - target.width) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
+                target.y = (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
+            }
+            target.animate().scaleX(1f).scaleY(1f).setStartDelay(100L + i * 80L).setDuration(360)
+                .setInterpolator(OvershootInterpolator(2.4f)).start()
+        }
+    }
+
+    /** A tapped target: it jumps, and with [gone] it shrinks away. */
+    fun popTarget(target: View, gone: Boolean) {
+        if (gone) {
+            target.isClickable = false
+            target.animate().scaleX(1.4f).scaleY(1.4f).alpha(0f).setDuration(320).start()
+        } else {
+            wiggle(target)
+        }
+    }
+
+    /** Shows a clap button on the picture for a poem; [onClap] runs on each tap. */
+    fun showClap(show: Boolean, onClap: () -> Unit = {}) {
+        clap.visibility = if (show) View.VISIBLE else View.GONE
+        clap.setOnClickListener {
+            onClap()
+            clap.animate().scaleX(0.8f).scaleY(0.8f).setDuration(80).withEndAction {
+                clap.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
+            }.start()
+            cheer()
+        }
+        clap.bringToFront()
+    }
+
+    /** Lets [drop] (an emoji) fall softly over the picture, or nothing with null. */
+    fun setWeather(drop: String?) {
+        weather = drop
+        removeCallbacks(weatherMaker)
+        if (drop != null) post(weatherMaker)
+    }
+
+    private fun fall(drop: String) {
+        if (width == 0) return
+        val rain = drop == "💧"
+        val piece = TextView(context).apply {
+            text = drop
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (rain) 11f else Random.nextInt(13, 20).toFloat())
+            alpha = 0f
+            isClickable = false
+        }
+        addView(piece, 1, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        piece.x = width * Random.nextFloat()
+        piece.y = -24 * density
+        val drift = if (rain) -height * 0.12f else Random.nextInt(-40, 40) * density
+        piece.animate().alpha(if (rain) 0.7f else 0.85f).translationY(height + 24 * density).translationXBy(drift)
+            .rotation(if (rain) 0f else Random.nextInt(-180, 180).toFloat())
+            .setDuration(if (rain) 1100L else 4200L + Random.nextLong(1500))
+            .setInterpolator(android.view.animation.LinearInterpolator())
+            .withEndAction { removeView(piece) }.start()
+    }
+
+    fun clearTargets() {
+        targets.forEach { removeView(it) }
+        targets.clear()
     }
 
     /** Shows the characters of the part being read, part [index] of [count]. */
@@ -147,11 +336,11 @@ class StoryStageView @JvmOverloads constructor(
             invalidate()
         }
         // The story's beginning, middle and end pictures follow the reading
-        if (art.size > 1 && count > 0) showArt((index * art.size / count).coerceIn(0, art.size - 1))
+        if (!paged && art.size > 1 && count > 0) showArt((index * art.size / count).coerceIn(0, art.size - 1))
         val next = StageCast.namedCastFor(words)
         if (next.isNotEmpty() && next.map { it.first } != cast) show(next) else actors.firstOrNull()?.let { hop(it) }
         counter.text = "${index + 1} / $count"
-        counter.visibility = View.VISIBLE
+        counter.visibility = if (paged) View.GONE else View.VISIBLE
     }
 
     /** While playing, the characters bob along, and with [withNotes] notes float up. */
@@ -339,11 +528,18 @@ class StoryStageView @JvmOverloads constructor(
     }
 
     private companion object {
+        val SPARKLES = listOf("✨", "⭐", "🌟", "💫")
         const val MOST_PICTURES = 3
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (weather != null) post(weatherMaker)
     }
 
     override fun onDetachedFromWindow() {
         removeCallbacks(noteMaker)
+        removeCallbacks(weatherMaker)
         bobs.forEach { it.cancel() }
         super.onDetachedFromWindow()
     }

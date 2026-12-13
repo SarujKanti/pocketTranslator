@@ -10,6 +10,8 @@ import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.BackgroundColorSpan
 import android.text.style.ClickableSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.UnderlineSpan
 import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.view.ViewGroup
@@ -37,6 +39,8 @@ import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.ReadAloudPlayer
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.SpokenPart
+import com.skd.dictionary.utils.StoryBookPlan
+import com.skd.dictionary.utils.StoryBooks
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.view.StoryStageView
 
@@ -53,6 +57,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var section = SECTION_POEM
     /** The story or poem being read, or null while the list shows. */
     private var openTitle: String? = null
+    /** The whole text of the open story or poem. */
+    private var openWords = ""
+    /** The line being sung, and the marks on the word being sung in it. */
+    private var sungPart: SpokenPart? = null
+    private var nowSung: List<Any> = emptyList()
+    private var nowSungAt = -1
     private var onScreen = false
 
     private val sectionButtons = listOf(
@@ -75,6 +85,9 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var clips: ClipPlayer? = null
     private var quiz: QuizScreen? = null
     private var play: PlayScreen? = null
+    private var create: CreateStoryScreen? = null
+    /** A story open as a picture book, page by page. */
+    private var book: StoryBook? = null
     private lateinit var settings: AppSettings
 
     private val back = object : OnBackPressedCallback(false) {
@@ -121,6 +134,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         }
         view.findViewById<View>(R.id.btnReadBack).setOnClickListener { close() }
         setUpReadAloud(view)
+        book = StoryBook(view.findViewById(R.id.readReader), stage!!, clips!!, { player }, ::tappableWords)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
 
         showSection()
@@ -204,6 +218,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
         soon?.isVisible = titles.isEmpty() && game == null
         gameCard?.isVisible = game != null
+        view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY
         if (game != null) showGameCard()
     }
 
@@ -242,7 +257,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val cheers = readCheers()
         quiz = QuizScreen(view.findViewById(R.id.readQuiz), clips, cheers) { closeGame() }
         play = PlayScreen(view.findViewById(R.id.readPlay), clips, cheers) { closeGame() }
+        create = CreateStoryScreen(view.findViewById(R.id.readCreate), clips) { closeGame() }
         view.findViewById<View>(R.id.btnGameStart).setOnClickListener { startGame() }
+        view.findViewById<View>(R.id.readCreateCard).setOnClickListener {
+            player?.pause()
+            create?.open(ReadGames.level(group))
+            updateBack()
+        }
     }
 
     /** What is said for a right answer, a wrong one, and at the end. */
@@ -264,6 +285,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun closeGame() {
         quiz?.close()
         play?.close()
+        create?.close()
         updateBack()
     }
 
@@ -284,9 +306,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .open("${folder()}/${fileName(title)}")
             .bufferedReader()
             .use { it.readText().trim() }
+        openWords = words
         // Spannable, so the part being read can be lit up, and every word says itself when tapped
         view.findViewById<TextView>(R.id.tvReadText).apply {
-            setText(tappableWords(words), TextView.BufferType.SPANNABLE)
+            setText(if (section == SECTION_POEM) singAlong(words) else tappableWords(words), TextView.BufferType.SPANNABLE)
             movementMethod = LinkMovementMethod.getInstance()
             highlightColor = android.graphics.Color.TRANSPARENT
         }
@@ -294,11 +317,29 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         view.findViewById<ScrollView>(R.id.readScroll).scrollTo(0, 0)
         reader?.isVisible = true
         stage?.setStory(title, words, folderName(), ReadingCatalogue.slug(title))
+        nowSung = emptyList()
+        sungPart = null
+        if (section == SECTION_POEM) {
+            stage?.setWeather(weatherFor(words))
+            stage?.showClap(true) {
+                clips?.sound(ClipPlayer.CLAP)
+            }
+        }
         loadReading()
         showMusic()
+        // A story with a book plan opens as a picture book, page by page
+        val plan = if (section == SECTION_STORY) bookPlan(ReadingCatalogue.slug(title)) else null
+        if (plan != null && plan.pages.isNotEmpty()) book?.open(ReadingCatalogue.slug(title), words, plan) else book?.close()
         view.findViewById<View>(R.id.btnReadNext).visibility =
             if (nextTitle() != null) View.VISIBLE else View.INVISIBLE
         updateBack()
+    }
+
+    /** How story [name] is laid out as a picture book, when it has a plan. */
+    private fun bookPlan(name: String): StoryBookPlan? = try {
+        StoryBooks.parse(requireContext().assets.open("read/en/book/$name.txt").bufferedReader().use { it.readText() })
+    } catch (e: Exception) {
+        null
     }
 
     /** [words] with each word a tap that says it aloud, so a child can hear any word again. */
@@ -313,6 +354,97 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             }, match.range.first, match.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return text
+    }
+
+    /**
+     * A poem to sing along with: tapping a line sings that line again, and the lines that come
+     * back (the chorus) are in their own colour.
+     */
+    private fun singAlong(words: String): SpannableString {
+        val text = SpannableString(words)
+        val lines = mutableListOf<IntRange>()
+        var start = 0
+        for (i in 0..words.length) {
+            if (i == words.length || words[i] == '\n') {
+                if (words.substring(start, i).isNotBlank()) lines += start until i
+                start = i + 1
+            }
+        }
+        val counts = lines.groupingBy { words.substring(it.first, it.last + 1).trim().lowercase() }.eachCount()
+        val hook = ContextCompat.getColor(requireContext(), R.color.read_hook)
+        for (line in lines) {
+            val from = line.first + words.substring(line.first, line.last + 1).indexOfFirst { !it.isWhitespace() }
+            val to = line.last + 1
+            text.setSpan(object : ClickableSpan() {
+                override fun onClick(widget: View) = singLine(from)
+                override fun updateDrawState(ds: TextPaint) {
+                    ds.isUnderlineText = false
+                }
+            }, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if ((counts[words.substring(line.first, line.last + 1).trim().lowercase()] ?: 0) > 1) {
+                text.setSpan(ForegroundColorSpan(hook), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        return text
+    }
+
+    /** Sings the line of the open poem that starts at [offset], then stops. */
+    private fun singLine(offset: Int) {
+        val parts = player?.spokenParts.orEmpty()
+        val index = parts.indexOfFirst { !it.isTitle && offset >= it.from && offset < it.to }
+            .takeIf { it >= 0 } ?: parts.indexOfFirst { !it.isTitle && it.from >= offset }
+        if (index < 0) return
+        warnIfQuiet()
+        clips?.stopSpeaking()
+        player?.playPart(index)
+    }
+
+    /** What falls over a poem's picture: rain, snow, stars or leaves, from what it is about. */
+    private fun weatherFor(words: String): String? {
+        val w = words.lowercase()
+        fun has(vararg keys: String) = keys.any { Regex("\\b$it").containsMatchIn(w) }
+        return when {
+            has("rain", "shower", "drizzl") -> "💧"
+            has("snow", "winter", "frost") -> "❄️"
+            has("star", "twinkl", "moon", "night", "sleep", "bed") -> "✨"
+            has("tree", "leaf", "leaves", "garden", "flower", "bush") -> "🍃"
+            has("sea", "sail", "fish", "boat", "swim") -> "💦"
+            else -> "✨"
+        }
+    }
+
+    /** Lights up the word being sung in the line being sung: it grows and turns bright. */
+    private fun showSungWord(positionMs: Int) {
+        if (section != SECTION_POEM) return
+        val part = sungPart ?: return
+        val spannable = textView()?.text as? Spannable ?: return
+        if (part.to > spannable.length || part.endMs <= part.startMs) return
+        val line = spannable.substring(part.from, part.to)
+        val words = WORD.findAll(line).toList()
+        if (words.isEmpty()) return
+        val fraction = ((positionMs - part.startMs).toFloat() / (part.endMs - part.startMs)).coerceIn(0f, 0.999f)
+        val weights = words.map { it.value.length + 2 }
+        var reach = fraction * weights.sum()
+        var index = 0
+        while (index < words.lastIndex && reach >= weights[index]) {
+            reach -= weights[index]
+            index++
+        }
+        val from = part.from + words[index].range.first
+        val to = part.from + words[index].range.last + 1
+        if (nowSungAt == from) return
+        nowSung.forEach { spannable.removeSpan(it) }
+        nowSungAt = from
+        val bright = ContextCompat.getColor(requireContext(), R.color.read_now)
+        nowSung = listOf(ForegroundColorSpan(bright), UnderlineSpan(), RelativeSizeSpan(1.12f))
+        nowSung.forEach { spannable.setSpan(it, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+    }
+
+    private fun clearSungWord() {
+        val spannable = textView()?.text as? Spannable
+        nowSung.forEach { spannable?.removeSpan(it) }
+        nowSung = emptyList()
+        nowSungAt = -1
     }
 
     /** Says the word from [from] to [to] of [text], lighting it up while it is said. */
@@ -334,7 +466,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** Gets the open text ready to read, with music or voice only as the child chose. */
     private fun loadReading() {
         val title = openTitle ?: return
-        player?.load(folderName(), ReadingCatalogue.slug(title), title, textView()?.text.toString(), settings.readMusic)
+        player?.load(folderName(), ReadingCatalogue.slug(title), title, openWords, settings.readMusic)
     }
 
     /** Shows the two ways to listen, Music or Plain voice, with the chosen one lit. */
@@ -361,8 +493,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun close() {
-        if (quiz?.isOpen == true || play?.isOpen == true) return closeGame()
+        if (quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true) return closeGame()
         player?.stop()
+        book?.close()
+        stage?.setWeather(null)
         openTitle = null
         reader?.isVisible = false
         updateBack()
@@ -375,6 +509,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             player?.pause()
             clips?.stopSpeaking()
             play?.pause()
+            create?.stopTelling()
+            book?.pauseSound()
+        } else {
+            book?.resumeSound()
         }
         updateBack()
     }
@@ -394,7 +532,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         player = ReadAloudPlayer(requireContext(), object : ReadAloudPlayer.Listener {
             override fun onPart(part: SpokenPart?) = showPart(part)
             override fun onPlayingChanged(playing: Boolean) = showPlaying(playing)
-            override fun onFinished() = showPlaying(false)
+            override fun onFinished() {
+                showPlaying(false)
+                clearSungWord()
+                book?.onFinished()
+            }
+
+            override fun onTick(positionMs: Int) = showSungWord(positionMs)
         })
         view.findViewById<View>(R.id.btnReadPlay).setOnClickListener {
             if (player?.isPlaying != true) warnIfQuiet()
@@ -424,8 +568,18 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     /** Lights up the part being read, and scrolls so the child can follow it. */
     private fun showPart(part: SpokenPart?) {
+        book?.takeIf { it.isOpen }?.let { pages ->
+            if (part != null && !part.isTitle && part.to <= openWords.length) {
+                val parts = player?.spokenParts.orEmpty().filter { !it.isTitle }
+                stage?.showPart(openWords.substring(part.from, part.to), parts.indexOf(part).coerceAtLeast(0), parts.size)
+            }
+            pages.onPart(part)
+            return
+        }
         val text = textView() ?: return
         val spannable = text.text as? Spannable ?: return
+        if (part != sungPart) clearSungWord()
+        sungPart = part?.takeIf { !it.isTitle }
         highlight?.let { spannable.removeSpan(it) }
         highlight = null
         if (part == null || part.isTitle || part.to > spannable.length) return
@@ -458,10 +612,17 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         player?.pause()
         clips?.stopSpeaking()
         play?.pause()
+        create?.stopTelling()
+        book?.pauseSound()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (onScreen) book?.resumeSound()
     }
 
     private fun updateBack() {
-        back.isEnabled = onScreen && (openTitle != null || quiz?.isOpen == true || play?.isOpen == true)
+        back.isEnabled = onScreen && (openTitle != null || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
     }
 
     override fun onDestroyView() {
@@ -472,8 +633,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         clips = null
         wordVoice?.release()
         wordVoice = null
+        book?.release()
+        book = null
         quiz = null
         play = null
+        create?.release()
+        create = null
         stage = null
         gameCard = null
         highlight = null

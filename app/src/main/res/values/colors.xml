@@ -68,6 +68,8 @@
     <!-- The sentence or line being read aloud on the Read tab -->
     <color name="read_highlight">#FFE49A</color>
     <color name="read_word_tap">#BFE4FF</color>
+    <color name="read_hook">#B3471F</color>
+    <color name="read_now">#A6311D</color>
     <color name="quiz_right">#2EC27E</color>
     <color name="quiz_wrong">#F2B8B5</color>
 </resources>

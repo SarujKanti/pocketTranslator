@@ -1,0 +1,16 @@
+# Asks the free story writer for a few sample stories, so their answers can be read in the log.
+name: Try story writer
+
+on:
+  push:
+    branches: ["feature/**"]
+    paths: ["tools/story_writer/**"]
+  workflow_dispatch:
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/story_writer/try.py

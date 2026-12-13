@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Create my story: the child's name, boy or girl, a kind of story, then their own picture book -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/readCreate"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_learn"
+    android:clickable="true"
+    android:visibility="gone">
+
+    <ScrollView
+        android:id="@+id/createScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/home_side_padding"
+            android:paddingTop="6dp"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnCreateBack"
+                    style="@style/Widget.Dictionary.IconButton"
+                    android:contentDescription="@string/back"
+                    android:src="@drawable/ic_arrow_back"
+                    app:tint="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/tvCreateTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/create_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Step 1: the choices -->
+            <LinearLayout
+                android:id="@+id/createForm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/CreateLabel"
+                    android:text="@string/create_name" />
+
+                <EditText
+                    android:id="@+id/etCreateName"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_quiz_answer"
+                    android:hint="@string/create_name_hint"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPersonName|textCapWords|textNoSuggestions"
+                    android:maxLength="20"
+                    android:paddingHorizontal="18dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnCreateBoy"
+                        style="@style/CreateTile"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="@string/create_boy" />
+
+                    <TextView
+                        android:id="@+id/btnCreateGirl"
+                        style="@style/CreateTile"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/create_girl" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/CreateLabel"
+                    android:text="@string/create_kind" />
+
+                <GridLayout
+                    android:id="@+id/createKinds"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2" />
+
+                <TextView
+                    android:id="@+id/tvCreatePick"
+                    style="@style/CreateLabel"
+                    android:text="@string/create_pick"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/createChoices"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/tvCreateNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:textColor="@color/read_now"
+                    android:textSize="16sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btnCreateMake"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_play_button"
+                    android:text="@string/create_make"
+                    android:textAllCaps="false"
+                    android:textColor="@color/play_on_sun"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Step 2: while the story is written -->
+            <LinearLayout
+                android:id="@+id/createMaking"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="80dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvCreateMagic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✨"
+                    android:textSize="80sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/create_making"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Step 3: the child's own picture book -->
+            <LinearLayout
+                android:id="@+id/createStory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:id="@+id/createPictureFrame"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_game_card"
+                    android:clipChildren="true"
+                    android:clipToOutline="true">
+
+                    <ImageView
+                        android:id="@+id/ivCreatePicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/tvCreateEmoji"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:textSize="96sp"
+                        android:visibility="gone" />
+
+                    <FrameLayout
+                        android:id="@+id/createSparkles"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvCreatePage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:lineSpacingMultiplier="1.25"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnCreatePrev"
+                        style="@style/CreateTile"
+                        android:layout_width="64dp"
+                        android:text="◀" />
+
+                    <TextView
+                        android:id="@+id/tvCreateCount"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnCreateNext"
+                        style="@style/CreateTile"
+                        android:layout_width="64dp"
+                        android:text="▶" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnCreateTell"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_play_button"
+                    android:text="@string/create_tell"
+                    android:textAllCaps="false"
+                    android:textColor="@color/play_on_sun"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnCreateNew"
+                    style="@style/CreateTile"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/create_new" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

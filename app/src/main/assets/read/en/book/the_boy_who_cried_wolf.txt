@@ -1,0 +1,11 @@
+look: a shepherd boy with a wooden stick, fluffy white sheep on a green hill, a little village below
+sound: wind
+page 1: the boy sitting with his sheep on a green hill
+count: Count the sheep! | 🐑 | 5
+page 2: the boy shouting with hands round his mouth and villagers running up the hill
+page 3: the villagers running up the hill again, frowning
+act: Put your hands round your mouth and say softly: Wolf! | 📣
+page 4-5: a grey wolf near the sheep, the boy calling, nobody coming
+page 6: the boy sitting sadly on the hill
+quiz: Was there a wolf the first time? | No | Yes | Two wolves
+quiz: What should we always tell? | The truth | Jokes | Tricks

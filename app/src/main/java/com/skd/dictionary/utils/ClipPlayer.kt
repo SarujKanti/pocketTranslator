@@ -39,7 +39,7 @@ class ClipPlayer(context: Context) {
     private val soundIds = mutableMapOf<String, Int>()
 
     init {
-        for (name in listOf(POP, CHIME, BOOP)) {
+        for (name in listOf(POP, CHIME, BOOP, PAGE, SPARKLE, CLAP)) {
             try {
                 context.assets.openFd("$CLIPS/$name.ogg").use { soundIds[name] = sounds.load(it, 1) }
             } catch (e: Exception) {
@@ -83,7 +83,7 @@ class ClipPlayer(context: Context) {
         player.start()
     }
 
-    /** Plays one of the little sounds: [POP], [CHIME] or [BOOP]. */
+    /** Plays one of the little sounds: [POP], [CHIME], [BOOP], [PAGE] or [SPARKLE]. */
     fun sound(name: String) {
         soundIds[name]?.let { sounds.play(it, 0.9f, 0.9f, 1, 0, 1f) }
     }
@@ -157,6 +157,9 @@ class ClipPlayer(context: Context) {
         const val POP = "pop"
         const val CHIME = "chime"
         const val BOOP = "boop"
+        const val PAGE = "page"
+        const val SPARKLE = "sparkle"
+        const val CLAP = "clap"
 
         /** The file name of the recording of [words], as make_clips.py names it. */
         fun slug(words: String): String = words.lowercase()

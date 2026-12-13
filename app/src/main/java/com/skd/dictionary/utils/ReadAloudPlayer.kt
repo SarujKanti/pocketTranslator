@@ -28,6 +28,8 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
         fun onPart(part: SpokenPart?)
         fun onPlayingChanged(playing: Boolean)
         fun onFinished()
+        /** Where a recording is, every little while it plays; for lighting up the word sung. */
+        fun onTick(positionMs: Int) {}
     }
 
     private val context = context.applicationContext
@@ -50,13 +52,26 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
     private var ttsTexts: List<String> = emptyList()
     private var startWhenReady = false
 
+    /** Where to stop when only one part is played, or -1. */
+    private var stopAtMs = -1
+
     private val tick = object : Runnable {
         override fun run() {
             val player = media ?: return
-            show(ReadAloudTiming.partAt(parts, player.currentPosition))
+            val position = player.currentPosition
+            if (stopAtMs in 0..position) {
+                stopAtMs = -1
+                pause()
+                return
+            }
+            show(ReadAloudTiming.partAt(parts, position))
+            listener.onTick(position)
             if (isPlaying) main.postDelayed(this, TICK_MS)
         }
     }
+
+    /** True while one part is spoken by the phone's voice, to stop after it. */
+    private var onlyOne = false
 
     /**
      * Gets [text] ready to read, stopping anything being read. [folder] is "story" or "poem" and
@@ -124,6 +139,8 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
 
     fun play() {
         if (isPlaying) return
+        stopAtMs = -1
+        onlyOne = false
         media?.let { player ->
             if (mediaEnded) {
                 player.seekTo(0)
@@ -149,6 +166,44 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
         media?.pause()
         tts?.stop()
         setPlaying(false)
+    }
+
+    /**
+     * Moves to part [index] of [spokenParts], playing on from there if it was playing; used to
+     * turn the pages of a story book.
+     */
+    fun seekToPart(index: Int) {
+        val part = parts.getOrNull(index) ?: return
+        media?.let { player ->
+            player.seekTo(part.startMs)
+            mediaEnded = false
+            show(index)
+            return
+        }
+        show(index)
+        if (isPlaying && ttsReady) speakFrom(index)
+    }
+
+    /** Plays part [index] alone, then stops: a child taps a line of a poem to sing it again. */
+    fun playPart(index: Int) {
+        val part = parts.getOrNull(index) ?: return
+        media?.let { player ->
+            main.removeCallbacks(tick)
+            player.seekTo(part.startMs)
+            mediaEnded = false
+            show(index)
+            player.start()
+            setPlaying(true)
+            stopAtMs = part.endMs
+            main.post(tick)
+            return
+        }
+        val engine = tts ?: return
+        if (!ttsReady) return
+        onlyOne = true
+        setPlaying(true)
+        show(index)
+        engine.speak(ttsTexts.getOrElse(index) { "" }, TextToSpeech.QUEUE_FLUSH, null, "$PART$index")
     }
 
     /** From the beginning, playing at once. */
@@ -255,6 +310,10 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
         }
 
         override fun onDone(utteranceId: String?) {
+            if (onlyOne && utteranceId?.startsWith(PART) == true) main.post {
+                onlyOne = false
+                setPlaying(false)
+            }
             if (utteranceId == "$GAP${ttsTexts.lastIndex}") main.post {
                 if (isPlaying) {
                     current = -1

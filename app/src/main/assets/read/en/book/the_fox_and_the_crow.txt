@@ -1,0 +1,9 @@
+look: a black crow with a piece of yellow cheese, a sly orange fox, a tree in the forest
+sound: birds
+page 1-2: the crow on a branch with cheese in her beak and the fox below
+page 3-5: the fox smiling up at the proud crow
+act: Say Caw! Caw! like the crow! | 🐦
+page 6-7: the cheese falling and the fox catching it
+page 8-10: the fox running away and the crow sad on the branch
+quiz: What did the crow have? | Cheese | An apple | A worm
+quiz: Why did the cheese fall? | The crow opened her beak to sing | It was windy | The fox shook the tree

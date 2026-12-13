@@ -2,7 +2,7 @@
 Makes the short spoken clips and sounds of the quiz and the balloon game.
 
 Every question, answer, balloon round and cheer in app/src/main/assets/read/en/{quiz,play}/*.txt
-and cheers.txt is said once in Kokoro's "af_bella" voice and saved as
+and cheers.txt, and what the story books (book/*.txt) ask the child, is said once in Kokoro's "af_bella" voice and saved as
 app/src/main/assets/read/en/audio/clips/<slug>.ogg, where <slug> is made from the words just as
 ClipPlayer.slug() makes it in the app. It also makes three small sounds from plain waves:
 pop.ogg (a balloon pops), chime.ogg (a right answer) and boop.ogg (not that one).
@@ -79,6 +79,14 @@ def texts():
             if game in ("pop", "picpop", "letter", "rhyme", "find"):
                 out += [o.split("~")[-1].strip() for o in others]
     out += [row[1] for row in rows(f"{ASSETS}/cheers.txt")]
+    # The story books: what each page asks the child to do, the questions at the end, the
+    # numbers said while counting, and the award
+    for path in sorted(glob.glob(f"{ASSETS}/book/*.txt")):
+        for row in rows(path):
+            key, _, first = row[0].partition(":")
+            if key.strip() in ("act", "find", "count", "pick", "quiz"):
+                out.append(first.strip())
+    out += ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "Well done, reader!"]
     return list(dict.fromkeys(out))
 
 

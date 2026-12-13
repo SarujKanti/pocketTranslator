@@ -71,6 +71,9 @@
             android:layout_height="@dimen/read_stage_height"
             android:layout_marginTop="6dp" />
 
+        <!-- A story book: its page bar -->
+        <include layout="@layout/read_book_bar" />
+
         <ScrollView
             android:id="@+id/readScroll"
             android:layout_width="match_parent"
@@ -80,14 +83,23 @@
             android:background="@drawable/bg_card"
             android:fillViewport="true">
 
-            <TextView
-                android:id="@+id/tvReadText"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingExtra="7dp"
-                android:padding="20dp"
-                android:textColor="@color/text_primary"
-                android:textSize="19sp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvReadText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="7dp"
+                    android:padding="20dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="19sp" />
+
+                <!-- A story book: something to do on this page -->
+                <include layout="@layout/read_activity" />
+            </LinearLayout>
         </ScrollView>
 
         <!-- Read aloud: start again, play or pause, next title -->
@@ -160,4 +172,6 @@
     <include layout="@layout/read_quiz" />
 
     <include layout="@layout/read_play" />
+
+    <include layout="@layout/read_create" />
 </FrameLayout>

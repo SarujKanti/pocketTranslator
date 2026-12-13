@@ -155,4 +155,42 @@
     <string name="read_mode_music">🎵 Music</string>
     <string name="read_mode_plain">🗣️ Plain voice</string>
     <string name="read_mode_music_poem">🎵 Sung with music</string>
+
+    <!-- Story books: pages, things to do, and the end -->
+    <string name="book_page_back">Back a page</string>
+    <string name="book_page_next">Next page</string>
+    <string name="book_hear_again">Hear it again</string>
+    <string name="book_page_count">Page %1$d of %2$d</string>
+    <string name="book_quiz_count">Question %1$d of %2$d</string>
+    <string name="book_stars">⭐ %1$d</string>
+    <string name="book_did_it">I did it! 🎉</string>
+    <string name="book_great">Great job! ⭐</string>
+    <string name="book_try_again">Try again!</string>
+    <string name="book_counted">%1$d! Well counted! ⭐</string>
+    <string name="book_found">You found it! ⭐</string>
+    <string name="book_quiz_time">🎉 Quiz time!</string>
+    <string name="book_award_title">🏆 Well done, reader!</string>
+    <string name="book_award_stars">You earned %1$d stars in this story.</string>
+    <string name="book_read_again">Read it again</string>
+
+    <!-- Create my story -->
+    <string name="create_open">✨ Create my story</string>
+    <string name="create_open_about">Your name, your hero, your own story</string>
+    <string name="create_title">Create my story</string>
+    <string name="create_name">What is your name?</string>
+    <string name="create_name_hint">Your name</string>
+    <string name="create_boy">👦 Boy</string>
+    <string name="create_girl">👧 Girl</string>
+    <string name="create_kind">What kind of story?</string>
+    <string name="create_pick">Pick one</string>
+    <string name="create_make">✨ Make my story</string>
+    <string name="create_making">Writing your story…</string>
+    <string name="create_tell">🔊 Tell my story</string>
+    <string name="create_stop">⏸ Stop</string>
+    <string name="create_new">Make a new story</string>
+    <string name="create_need_name">Type your name first</string>
+    <string name="create_need_boy_girl">Are you a boy or a girl?</string>
+    <string name="create_need_kind">Pick a kind of story</string>
+    <string name="create_need_choice">Pick what your story is about</string>
+    <string name="create_ready_offline">Here is your story!</string>
 </resources>

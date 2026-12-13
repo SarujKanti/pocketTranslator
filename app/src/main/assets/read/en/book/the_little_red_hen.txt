@@ -1,0 +1,8 @@
+look: a little red hen, a lazy cat, a dog and a duck, a farmyard and a golden wheat field
+sound: birds
+page 1-3: the hen holding wheat seeds and the cat, dog and duck saying no
+act: Say Not I! like the lazy animals! | 🙅
+page 4-5: the hen cutting wheat and baking bread
+count: Count the loaves of bread! | 🍞 | 3
+page 6-7: the hen eating bread with her chicks while the others watch
+quiz: Who did all the work? | The little red hen | The cat | The dog

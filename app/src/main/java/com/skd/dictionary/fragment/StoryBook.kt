@@ -1,0 +1,479 @@
+package com.skd.dictionary.fragment
+
+import android.animation.ObjectAnimator
+import android.graphics.Typeface
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import com.skd.dictionary.R
+import com.skd.dictionary.utils.BookActivity
+import com.skd.dictionary.utils.ClipPlayer
+import com.skd.dictionary.utils.ReadAloudPlayer
+import com.skd.dictionary.utils.SpokenPart
+import com.skd.dictionary.utils.StoryBookPlan
+import com.skd.dictionary.utils.StoryBooks
+import com.skd.dictionary.view.StoryStageView
+
+/**
+ * A story read as a picture book: one page at a time, each with its own big picture that slides
+ * in as the page turns, a soft sound of the place behind it, and things to do (act it out, find
+ * or count something in the picture, guess what happens). Stars are earned for each, and the
+ * book ends with two questions and an award. While the story is read aloud the pages turn by
+ * themselves; on a page with something to do, the reading waits until it is done (or Next is
+ * tapped), then goes on.
+ */
+class StoryBook(
+    private val reader: View,
+    private val stage: StoryStageView,
+    private val clips: ClipPlayer,
+    private val player: () -> ReadAloudPlayer?,
+    private val tappable: (String) -> SpannableString,
+) {
+    private val context = reader.context
+    private val bar: View = reader.findViewById(R.id.readBookBar)
+    private val counter: TextView = reader.findViewById(R.id.tvPageCount)
+    private val starsView: TextView = reader.findViewById(R.id.tvBookStars)
+    private val text: TextView = reader.findViewById(R.id.tvReadText)
+    private val card: View = reader.findViewById(R.id.readActivity)
+    private val picture: TextView = reader.findViewById(R.id.tvActPicture)
+    private val prompt: TextView = reader.findViewById(R.id.tvActPrompt)
+    private val answers: LinearLayout = reader.findViewById(R.id.actAnswers)
+    private val feedback: TextView = reader.findViewById(R.id.tvActFeedback)
+
+    private var plan: StoryBookPlan? = null
+    private var words = ""
+    private var ranges: List<IntRange> = emptyList()
+    private var page = 0
+    /** The end question being asked, or -1 while on the pages. */
+    private var question = -1
+    private var award = false
+    private var stars = 0
+    private val done = mutableSetOf<String>()
+    /** True when the reading stopped at a page with something to do, to go on after it. */
+    private var waiting = false
+    private var highlight: BackgroundColorSpan? = null
+    private var ambient: MediaPlayer? = null
+    private var ambientWanted = false
+
+    val isOpen: Boolean get() = plan != null
+
+    init {
+        reader.findViewById<View>(R.id.btnPageNext).setOnClickListener { next() }
+        reader.findViewById<View>(R.id.btnPagePrev).setOnClickListener { back() }
+        reader.findViewById<View>(R.id.btnActHear).setOnClickListener { sayPrompt() }
+    }
+
+    /** Opens [words], the story [name], as the book [plan] lays it out. */
+    fun open(name: String, words: String, plan: StoryBookPlan) {
+        this.plan = plan
+        this.words = words
+        ranges = StoryBooks.pageRanges(plan, words)
+        page = 0
+        question = -1
+        award = false
+        stars = 0
+        done.clear()
+        waiting = false
+        bar.isVisible = true
+        stage.usePages(name, plan.pages.size)
+        growStage(true)
+        showPage(0, forward = true, turn = false)
+        startAmbient(plan.sound)
+    }
+
+    fun close() {
+        if (plan == null) return
+        plan = null
+        waiting = false
+        bar.isVisible = false
+        card.isVisible = false
+        stage.clearTargets()
+        growStage(false)
+        stopAmbient()
+    }
+
+    /** The picture is the heart of a book page, so the stage grows to show it whole. */
+    private fun growStage(book: Boolean) {
+        stage.post {
+            val params = stage.layoutParams
+            params.height = if (book) {
+                val fit = (stage.width * PICTURE_SHAPE).toInt()
+                val most = (reader.height * 0.42f).toInt()
+                if (most > 0) minOf(fit, most) else fit
+            } else {
+                context.resources.getDimensionPixelSize(R.dimen.read_stage_height)
+            }
+            stage.layoutParams = params
+        }
+    }
+
+    private fun showPage(index: Int, forward: Boolean, turn: Boolean = true, fromReading: Boolean = false) {
+        val plan = plan ?: return
+        page = index.coerceIn(plan.pages.indices)
+        question = -1
+        award = false
+        val range = ranges[page]
+        text.setText(tappable(words.substring(range.first, range.last + 1)), TextView.BufferType.SPANNABLE)
+        highlight = null
+        stage.showPage(page, forward)
+        if (turn) {
+            clips.sound(ClipPlayer.PAGE)
+            text.alpha = 0f
+            text.translationX = (if (forward) 1 else -1) * 40 * density()
+            text.animate().alpha(1f).translationX(0f).setDuration(320).start()
+        }
+        counter.text = context.getString(R.string.book_page_count, page + 1, plan.pages.size)
+        showStars()
+        showActivity()
+        if (!fromReading) seekToPage()
+    }
+
+    /** Moves the reading to the first sentence of this page. */
+    private fun seekToPage() {
+        val reading = player() ?: return
+        val parts = reading.spokenParts
+        val first = parts.indexOfFirst { !it.isTitle && it.from >= ranges[page].first }
+        if (first >= 0 && (page > 0 || reading.isPlaying)) reading.seekToPart(first)
+    }
+
+    fun next() {
+        val plan = plan ?: return
+        if (waiting) {
+            waiting = false
+            showPage(page + 1, forward = true)
+            player()?.play()
+            return
+        }
+        when {
+            award -> Unit
+            question == -1 && page < plan.pages.lastIndex -> showPage(page + 1, forward = true)
+            question < plan.quiz.lastIndex -> showQuestion(question + 1)
+            else -> showAward()
+        }
+    }
+
+    fun back() {
+        val plan = plan ?: return
+        waiting = false
+        when {
+            award && plan.quiz.isNotEmpty() -> showQuestion(plan.quiz.lastIndex)
+            award || question == 0 -> showPage(plan.pages.lastIndex, forward = false)
+            question > 0 -> showQuestion(question - 1)
+            page > 0 -> showPage(page - 1, forward = false)
+        }
+    }
+
+    /** The reading moved on to [part]: turn the page with it, and light up the part. */
+    fun onPart(part: SpokenPart?) {
+        if (plan == null || question != -1 || award) return
+        val spannable = text.text as? Spannable
+        highlight?.let { spannable?.removeSpan(it) }
+        highlight = null
+        if (part == null || part.isTitle || waiting) return
+        val at = StoryBooks.pageAt(ranges, part.from)
+        if (at != page) {
+            val reading = player()
+            if (at == page + 1 && reading?.isPlaying == true && undone().isNotEmpty()) {
+                // Something to do here first: the reading waits for it
+                waiting = true
+                reading.pause()
+                reading.seekToPart(reading.spokenParts.indexOf(part))
+                nudge()
+                return
+            }
+            showPage(at, forward = at > page, fromReading = true)
+        }
+        val range = ranges[page]
+        val from = (part.from - range.first).coerceAtLeast(0)
+        val to = (part.to - range.first).coerceAtMost(range.last - range.first + 1)
+        val shown = text.text as? Spannable ?: return
+        if (from >= to || to > shown.length) return
+        highlight = BackgroundColorSpan(ContextCompat.getColor(context, R.color.read_highlight)).also {
+            shown.setSpan(it, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    /** The reading reached the end: on to the questions, once this page is done. */
+    fun onFinished() {
+        val plan = plan ?: return
+        if (question != -1 || award) return
+        if (page == plan.pages.lastIndex && undone().isEmpty()) {
+            text.postDelayed({ if (this.plan != null && question == -1 && !award) next() }, 900)
+        }
+    }
+
+    private fun key(index: Int) = if (question >= 0) "q$question" else "p$page-$index"
+
+    /** The things to do on this page that are not done yet, by their place on the page. */
+    private fun undone(): List<Int> {
+        val plan = plan ?: return emptyList()
+        if (question >= 0) return if ("q$question" in done) emptyList() else listOf(0)
+        return plan.pages[page].activities.indices.filter { "p$page-$it" !in done }
+    }
+
+    private fun showActivity() {
+        val plan = plan ?: return
+        stage.clearTargets()
+        val list = if (question >= 0) listOf(plan.quiz[question]) else plan.pages[page].activities
+        if (list.isEmpty()) {
+            card.isVisible = false
+            return
+        }
+        val index = undone().firstOrNull() ?: list.lastIndex
+        val activity = list[index]
+        card.isVisible = true
+        picture.text = activity.picture.ifEmpty { if (question >= 0) "❓" else "💡" }
+        picture.isVisible = activity.kind != BookActivity.PICK || question >= 0
+        prompt.text = activity.prompt
+        answers.removeAllViews()
+        feedback.isVisible = false
+        val key = key(index)
+        if (key in done) {
+            showFeedback(context.getString(R.string.book_great))
+            return
+        }
+        when (activity.kind) {
+            BookActivity.ACT -> addAnswer(context.getString(R.string.book_did_it), primary = true) {
+                complete(key, context.getString(R.string.book_great))
+            }
+            BookActivity.PICK -> {
+                val right = activity.answers.firstOrNull() ?: return
+                activity.answers.shuffled().forEach { answer ->
+                    addAnswer(answer) { view ->
+                        if (answer == right) complete(key, context.getString(R.string.book_great))
+                        else wrong(view)
+                    }
+                }
+            }
+            BookActivity.FIND -> {
+                val all = (activity.answers + activity.picture).shuffled()
+                stage.showTargets(all) { i, view ->
+                    if (all[i] == activity.picture) {
+                        stage.popTarget(view, gone = true)
+                        complete(key, context.getString(R.string.book_found))
+                    } else {
+                        stage.popTarget(view, gone = false)
+                        wrong(null)
+                    }
+                }
+            }
+            BookActivity.COUNT -> {
+                var counted = 0
+                stage.showTargets(List(activity.count) { activity.picture }) { _, view ->
+                    if (!view.isClickable) return@showTargets
+                    counted++
+                    stage.popTarget(view, gone = true)
+                    clips.sound(ClipPlayer.POP)
+                    showFeedback(counted.toString())
+                    clips.say(NUMBERS.getOrElse(counted - 1) { counted.toString() })
+                    if (counted == activity.count) {
+                        complete(key, context.getString(R.string.book_counted, counted))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showQuestion(index: Int) {
+        val plan = plan ?: return
+        if (index !in plan.quiz.indices) return showAward()
+        question = index
+        award = false
+        highlight = null
+        player()?.pause()
+        stage.clearTargets()
+        stage.showPage(plan.pages.lastIndex, forward = true)
+        clips.sound(ClipPlayer.PAGE)
+        text.text = context.getString(R.string.book_quiz_time)
+        counter.text = context.getString(R.string.book_quiz_count, index + 1, plan.quiz.size)
+        showActivity()
+        sayPrompt()
+    }
+
+    private fun showAward() {
+        if (plan == null) return
+        award = true
+        question = -1
+        player()?.pause()
+        stage.clearTargets()
+        stage.sparkle(24)
+        stage.cheer()
+        clips.sound(ClipPlayer.SPARKLE)
+        counter.text = "🏆"
+        text.text = context.getString(R.string.book_award_title) + "\n" +
+            context.getString(R.string.book_award_stars, stars)
+        text.scaleX = 0.6f
+        text.scaleY = 0.6f
+        text.animate().scaleX(1f).scaleY(1f).setDuration(500)
+            .setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
+        card.isVisible = true
+        picture.isVisible = true
+        picture.text = "🏆"
+        prompt.text = context.getString(R.string.book_award_stars, stars)
+        feedback.isVisible = false
+        answers.removeAllViews()
+        addAnswer(context.getString(R.string.book_read_again), primary = true) {
+            stars = 0
+            done.clear()
+            player()?.pause()
+            player()?.seekToPart(0)
+            showPage(0, forward = false)
+        }
+        clips.say(context.getString(R.string.book_award_title).removePrefix("🏆").trim())
+    }
+
+    private fun complete(key: String, message: String) {
+        if (key in done) return
+        done += key
+        stars++
+        clips.sound(ClipPlayer.CHIME)
+        stage.sparkle(14)
+        showStars(bounce = true)
+        answers.removeAllViews()
+        showFeedback(message)
+        card.animate().scaleX(1.04f).scaleY(1.04f).setDuration(140).withEndAction {
+            card.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
+        }.start()
+        card.postDelayed({
+            if (plan == null) return@postDelayed
+            when {
+                question >= 0 -> next()
+                undone().isNotEmpty() -> showActivity()
+                waiting -> next()
+            }
+        }, AFTER_DONE_MS)
+    }
+
+    private fun wrong(view: View?) {
+        clips.sound(ClipPlayer.BOOP)
+        showFeedback(context.getString(R.string.book_try_again))
+        view?.let { ObjectAnimator.ofFloat(it, View.TRANSLATION_X, 0f, -14f, 12f, -8f, 5f, 0f).setDuration(420).start() }
+    }
+
+    private fun showFeedback(message: String) {
+        feedback.text = message
+        feedback.isVisible = true
+    }
+
+    private fun showStars(bounce: Boolean = false) {
+        starsView.text = context.getString(R.string.book_stars, stars)
+        if (bounce) {
+            starsView.animate().scaleX(1.5f).scaleY(1.5f).setDuration(160).withEndAction {
+                starsView.animate().scaleX(1f).scaleY(1f).setDuration(220).start()
+            }.start()
+        }
+    }
+
+    /** The reading waits here: the card bounces and says what to do. */
+    private fun nudge() {
+        card.animate().translationY(-10 * density()).setDuration(160).withEndAction {
+            card.animate().translationY(0f).setDuration(220).start()
+        }.start()
+        sayPrompt()
+    }
+
+    private fun sayPrompt() {
+        if (!card.isVisible) return
+        if (player()?.isPlaying == true) player()?.pause()
+        clips.say(prompt.text.toString())
+    }
+
+    private fun addAnswer(label: String, primary: Boolean = false, onTap: (View) -> Unit) {
+        val gap = (8 * density()).toInt()
+        val button = TextView(context).apply {
+            text = label
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTypeface(typeface, Typeface.BOLD)
+            minHeight = (52 * density()).toInt()
+            setPadding(gap * 2, gap, gap * 2, gap + (4 * density()).toInt())
+            if (primary) {
+                setBackgroundResource(R.drawable.bg_play_button)
+                setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
+            } else {
+                setBackgroundResource(R.drawable.bg_quiz_answer)
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onTap(it) }
+        }
+        answers.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = gap
+        })
+    }
+
+    private fun startAmbient(sound: String) {
+        stopAmbient()
+        ambientWanted = true
+        ambient = try {
+            context.assets.openFd("read/en/audio/ambient/${sound.ifEmpty { "birds" }}.ogg").use { file ->
+                MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    setDataSource(file.fileDescriptor, file.startOffset, file.length)
+                    isLooping = true
+                    setVolume(AMBIENT_VOLUME, AMBIENT_VOLUME)
+                    prepare()
+                    start()
+                }
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Quiet while the screen is away; on again when it is back. */
+    fun pauseSound() {
+        try {
+            ambient?.takeIf { it.isPlaying }?.pause()
+        } catch (e: IllegalStateException) {
+            // already gone
+        }
+    }
+
+    fun resumeSound() {
+        if (plan == null || !ambientWanted) return
+        try {
+            ambient?.start()
+        } catch (e: IllegalStateException) {
+            // already gone
+        }
+    }
+
+    private fun stopAmbient() {
+        ambientWanted = false
+        ambient?.release()
+        ambient = null
+    }
+
+    fun release() {
+        close()
+        stopAmbient()
+    }
+
+    private fun density() = context.resources.displayMetrics.density
+
+    private companion object {
+        /** Height over width of the pictures (768 x 448). */
+        const val PICTURE_SHAPE = 448f / 768f
+        const val AMBIENT_VOLUME = 0.22f
+        const val AFTER_DONE_MS = 1300L
+        val NUMBERS = listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+    }
+}

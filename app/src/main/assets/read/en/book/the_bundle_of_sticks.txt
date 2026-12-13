@@ -1,0 +1,10 @@
+look: an old farmer with a white beard and his three sons, a farmyard with a red barn
+sound: birds
+page 1-2: three brothers arguing in a farmyard
+page 3-4: the old farmer holding a bundle of sticks tied with string
+page 5: the sons pushing and pulling the bundle and it will not break
+act: Push and pull like the sons! | 💪
+page 6-7: each son snapping one single stick
+count: Count the sticks! | 🌿 | 3
+page 8-10: the three brothers hugging and the father smiling
+quiz: Could the sons break the bundle? | No | Yes | Only one son

@@ -55,10 +55,16 @@ for name in GUTENBERG:
     data = get(f"https://www.gutenberg.org/cache/epub/61009/music/{name}.mxl")
     if not data:
         print("missing", name); continue
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
-        xml = [n for n in z.namelist() if n.endswith(".xml") and not n.startswith("META-INF")]
-        (g / f"{name}.xml").write_bytes(z.read(xml[0]))
-    print("gutenberg", name)
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            xml = [n for n in z.namelist() if not n.startswith("META-INF") and not n.endswith("/")]
+            print("gutenberg", name, z.namelist())
+            if xml:
+                (g / f"{name}.xml").write_bytes(z.read(xml[0]))
+    except zipfile.BadZipFile:
+        # Not a zip: keep it as it came (it may be plain MusicXML, or an error page to look at)
+        (g / f"{name}.raw").write_bytes(data[:200000])
+        print("gutenberg", name, "not a zip", data[:80])
     time.sleep(1)
 
 w = OUT / "wikipedia"; w.mkdir(parents=True, exist_ok=True)
@@ -68,7 +74,10 @@ for key, title in WIKIPEDIA.items():
     data = get("https://en.wikipedia.org/w/api.php?" + q)
     if not data:
         print("missing", key); continue
-    pages = json.loads(data)["query"]["pages"]
+    try:
+        pages = json.loads(data)["query"]["pages"]
+    except Exception as e:
+        print("bad answer", key, e); continue
     text = next(iter(pages.values())).get("revisions", [{}])[0].get("slots", {}).get("main", {}).get("*", "")
     scores = re.findall(r"<score[^>]*>(.*?)</score>", text, re.S)
     if scores:

@@ -1,0 +1,9 @@
+look: a fast brown hare and a slow green tortoise, a race path through a meadow, a finish line with a ribbon
+sound: birds
+page 1-2: the hare laughing at the tortoise
+page 3: the race starting, the hare running far ahead
+act: Walk slowly like the tortoise, step by step! | 🐢
+page 4: the hare sleeping under a tree
+page 5-6: the tortoise crossing the finish line and the hare waking up surprised
+quiz: Who won the race? | The tortoise | The hare | The fox
+quiz: Why did the hare lose? | He went to sleep | He fell down | He was too slow

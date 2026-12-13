@@ -1,0 +1,8 @@
+look: a clever brown monkey, a green crocodile, a tall tree with red fruit by a river
+sound: stream
+page 1-2: the monkey throwing red fruit to the crocodile
+count: Count the fruits! | 🍎 | 4
+page 3-4: the monkey riding on the crocodile's back in the river
+page 5-7: the monkey safe up the tree and the crocodile below
+act: Climb up like a monkey! | 🐒
+quiz: How did the monkey stay safe? | He thought fast | He swam away | He slept
