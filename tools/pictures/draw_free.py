@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -60,6 +61,20 @@ def who_is_in(scene, look):
     return named
 
 
+# How the child in Create my story looks, so a boy is always clearly a boy and a girl a girl
+CHILD = {
+    "boy": "cheerful little Indian boy about six years old, with short neat black hair",
+    "girl": "cheerful little Indian girl about six years old, with long black hair in two pigtails",
+}
+# What the child wears in each kind of story, on every page
+OUTFIT = {
+    "hero": "dressed as a child superhero in a bright red superhero costume with a flowing red cape, a small blue eye mask and a gold star on the chest",
+    "space": "wearing a white and orange child's space suit with a round clear helmet",
+    "animal": "wearing a yellow t-shirt and blue shorts" ,
+    "magic": "wearing a light green outfit and a little crown of flowers",
+}
+
+
 def prompts():
     looks = {}
     books = os.path.join(mp.ASSETS, "book")
@@ -81,6 +96,16 @@ def prompts():
             if cast:
                 text += " Who is in it (each one drawn only once, looking the same on every page): " + "; ".join(cast) + "."
             yield file, f"{text} {STYLE}. {RULES}", seed
+        elif file.startswith("create/"):
+            # create/<kind>_<choice>_<boy|girl>_<n>: one clearly drawn child, dressed for the story kind
+            kind, rest = file[7:-5].split("_", 1)
+            child = "girl" if "_girl_" in file else "boy"
+            scene = re.split(r", (children's|soft watercolor)", prompt)[0]
+            scene = re.sub(r"(a )?(cheerful )?little (Indian )?(boy|girl)", f"the {child}", scene)
+            scene = scene.replace("the the ", "the ").replace("The the ", "The ")
+            scene = scene.replace(" in a cape", "").replace(" in a bright cape", "").replace(" in a small space suit", "")
+            hero = f"The main character is ONE {CHILD[child]}, {OUTFIT.get(kind, '')}, drawn the same on every page"
+            yield file, f"{hero}. Scene: {scene}. {STYLE}. {RULES}", seed
         else:
             scene = re.split(r", (children's|soft watercolor)", prompt)[0]
             yield file, f"{scene}. {STYLE}. {RULES}", seed
@@ -97,9 +122,19 @@ def draw(prompt, seed):
             if image.size != (WIDTH, HEIGHT):
                 image = image.resize((WIDTH, HEIGHT), Image.LANCZOS)
             return image
+        except urllib.error.HTTPError as e:  # the free service allows one picture every 45 seconds
+            wait = 46
+            try:
+                m = re.search(r"Retry after (\d+)s", e.read().decode("utf-8", "replace"))
+                if m:
+                    wait = int(m.group(1)) + 2
+            except Exception:
+                pass
+            print(f"  try {attempt + 1}: {e.code}, waiting {wait}s", flush=True)
+            time.sleep(wait)
         except Exception as e:  # busy or slow: wait and try again
             print(f"  try {attempt + 1}: {e}", flush=True)
-            time.sleep(20 + 20 * attempt)
+            time.sleep(46)
     return None
 
 
@@ -121,7 +156,7 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         image.save(path, "WEBP", quality=82, method=6)
         print(f"{file}: {os.path.getsize(path) // 1024} KB | {prompt[:160]}", flush=True)
-        time.sleep(6)
+        time.sleep(46)  # one picture every 45 seconds is free
 
 
 if __name__ == "__main__":

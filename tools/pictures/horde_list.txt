@@ -1,0 +1,2 @@
+# Pictures to draw (again) on the AI Horde; "all" draws every picture not yet drawn.
+all

@@ -3,9 +3,7 @@
 name: Draw pictures (FLUX)
 
 on:
-  push:
-    branches: ["feature/**"]
-    paths: ["tools/pictures/draw_free.py", "tools/pictures/draw_list.txt", "tools/pictures/fixes.txt"]
+  # Only by hand now: the free online service adds its logo and mixes animals up; see draw-horde.yml.
   workflow_dispatch:
 
 permissions:
@@ -17,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,7 +28,7 @@ jobs:
           echo "" > stub/torch/__init__.py
           echo "DiffusionPipeline = None" > stub/diffusers/__init__.py
       - name: Draw
-        run: PYTHONPATH=stub python tools/pictures/draw_free.py out ${{ matrix.shard }} 8 tools/pictures/draw_list.txt
+        run: PYTHONPATH=stub python tools/pictures/draw_free.py out ${{ matrix.shard }} 12 tools/pictures/draw_list.txt
       - uses: actions/upload-artifact@v4
         with:
           name: flux-${{ matrix.shard }}
