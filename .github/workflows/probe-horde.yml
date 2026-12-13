@@ -1,0 +1,66 @@
+# Looks at the free AI Horde (anonymous key, no sign-up): which open models are being served now,
+# and how long one picture takes. Saves the picture on the probe-horde branch.
+name: Probe AI Horde
+
+on:
+  push:
+    branches: ["feature/**"]
+    paths: [".github/workflows/probe-horde.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Models served now
+        run: |
+          curl -s "https://aihorde.net/api/v2/status/models?type=image" -H "Client-Agent: wordbloom-build:1:anon" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);d.sort(key=lambda m:-m['count']);[print(m['name'],'workers',m['count'],'queued',m.get('queued'),'eta',m.get('eta')) for m in d[:40]]"
+      - name: Ask for one picture
+        run: |
+          mkdir -p out
+          cat > ask.py <<'PY'
+          import json, time, urllib.request, base64, sys
+          H = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon", "Content-Type": "application/json"}
+          def call(method, url, body=None):
+              req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers=H, method=method)
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read())
+          prompt = ("A children's picture book watercolor painting. Exactly two animals: ONE black crow sitting on a tree branch "
+                    "holding a piece of yellow cheese in its beak, and ONE orange fox standing on the grass below looking up at the crow. "
+                    "Warm soft colors, simple background")
+          for model in sys.argv[1:]:
+              t = time.time()
+              try:
+                  job = call("POST", "https://aihorde.net/api/v2/generate/async", {
+                      "prompt": prompt + " ### text, letters, words, watermark, extra animals, deformed",
+                      "params": {"width": 640, "height": 448, "steps": 4 if "chnell" in model else 20, "cfg_scale": 1 if "chnell" in model else 6,
+                                 "sampler_name": "k_euler", "n": 1},
+                      "models": [model], "nsfw": False, "censor_nsfw": True, "r2": False, "shared": False})
+              except Exception as e:
+                  print(model, "refused:", getattr(e, "read", lambda: b"")().decode()[:300]); continue
+              jid = job["id"]; print(model, "job", jid, job.get("kudos"), flush=True)
+              while True:
+                  time.sleep(10)
+                  s = call("GET", f"https://aihorde.net/api/v2/generate/check/{jid}")
+                  if s.get("done") or time.time() - t > 1500:
+                      break
+                  print("  wait", s.get("queue_position"), s.get("wait_time"), flush=True)
+              s = call("GET", f"https://aihorde.net/api/v2/generate/status/{jid}")
+              for i, g in enumerate(s.get("generations", [])):
+                  img = g["img"]
+                  data = urllib.request.urlopen(img).read() if img.startswith("http") else base64.b64decode(img)
+                  name = "out/" + model.replace(" ", "_").replace("/", "_").replace("(", "").replace(")", "") + ".webp"
+                  open(name, "wb").write(data)
+                  print(model, "done in", int(time.time() - t), "s by", g.get("worker_name"), len(data), "bytes", flush=True)
+          PY
+          python3 ask.py "Flux.1-Schnell fp8 (Compact)" "AlbedoBase XL (SDXL)" || true
+          ls -la out
+      - name: Save
+        if: always()
+        run: |
+          mkdir -p /tmp/o && cp -r out/. /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && touch .keep && git init -q -b probe-horde && git add -A && git -c user.name=gha -c user.email=gha@users.noreply.github.com commit -qm probe && \
+            git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" HEAD:probe-horde
