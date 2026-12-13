@@ -9,6 +9,9 @@
     <!-- The logo's blue is "primary"; this is its yellow, and the ink that reads on it -->
     <color name="brand_yellow">#FFC203</color>
     <color name="on_brand_yellow">#00276E</color>
+    <!-- The two halves of the name in the title bar -->
+    <color name="brand_word">#0048D0</color>
+    <color name="brand_bloom">#E59B00</color>
     <!-- The splash screen and the app icon are white in both themes, like the logo -->
     <color name="ic_launcher_background">#FFFFFF</color>
     <color name="surface">#FFFFFF</color>
