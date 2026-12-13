@@ -209,7 +209,12 @@ class CreateStoryScreen(
         val mine = ++ask
         val prompt = StoryMaker.prompt(k!!, c!!, g!!, level)
         Thread {
-            val written = try { fetch(StoryMaker.url(prompt, Random.nextInt(1, 1_000_000))) } catch (e: Exception) { null }
+            // One more try if the writer is busy, then the app's own story
+            val written = (1..2).firstNotNullOfOrNull { attempt ->
+                if (attempt > 1) Thread.sleep(2500)
+                if (mine != ask) return@firstNotNullOfOrNull null
+                try { fetch(StoryMaker.url(prompt, Random.nextInt(1, 1_000_000))) } catch (e: Exception) { null }
+            }
             val checked = written?.let { StoryMaker.check(it) }
             main.post {
                 if (mine != ask || !isOpen) return@post

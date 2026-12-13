@@ -68,6 +68,10 @@ class StoryMakerTest {
         assertNotNull(pages)
         assertEquals(3, pages!!.size)
         assertTrue(pages[0].startsWith("HERO had"))
+        // Paragraphs on lines of their own, with no empty line between, are pages too
+        val lines = StoryMaker.check(good.replace("\n\n", "\n"))!!
+        assertEquals(3, lines.size)
+        assertTrue(lines[1].startsWith("One day"))
         // One long paragraph is shared out over three pages
         assertEquals(3, StoryMaker.check(good.replace("\n\n", " "))!!.size)
     }

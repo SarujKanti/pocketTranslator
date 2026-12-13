@@ -117,7 +117,10 @@ object StoryMaker {
         if (words.size !in 25..220) return null
         if (words.any { it.lowercase(Locale.ROOT).trim('\'', '’', '-') in BLOCKED }) return null
         if (PLACEHOLDER !in text) return null
-        var pages = text.split(Regex("\\n\\s*\\n")).map { it.replace(Regex("\\s+"), " ").trim() }.filter { it.isNotEmpty() }
+        fun split(by: Regex) = text.split(by).map { it.replace(Regex("\\s+"), " ").trim() }.filter { it.isNotEmpty() }
+        var pages = split(Regex("\\n\\s*\\n"))
+        // Some answers put each paragraph on its own line, with no empty line between
+        if (pages.size < PAGES) split(Regex("\\n")).takeIf { it.size == PAGES }?.let { pages = it }
         if (pages.size < PAGES) {
             // One long paragraph: share its sentences out over the pages
             val sentences = Regex("[^.!?]+[.!?]+[\"”’]?").findAll(text.replace(Regex("\\s+"), " ")).map { it.value.trim() }.toList()
