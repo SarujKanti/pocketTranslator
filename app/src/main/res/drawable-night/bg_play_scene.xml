@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play at night: a soft dusk sky over a dark green hill -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="270" android:startColor="#FF232A63" android:centerColor="#FF3C3A86" android:endColor="#FF5E4E9E" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="150dp" android:left="-80dp" android:right="120dp" android:bottom="-60dp">
+        <shape android:shape="oval">
+            <solid android:color="#FF2F6E45" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="130dp" android:left="90dp" android:right="-90dp" android:bottom="-50dp">
+        <shape android:shape="oval">
+            <solid android:color="#FF275E3B" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="56dp">
+        <shape>
+            <solid android:color="#FF214F33" />
+        </shape>
+    </item>
+</layer-list>

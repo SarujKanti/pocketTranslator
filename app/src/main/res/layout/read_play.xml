@@ -5,7 +5,7 @@
     android:id="@+id/readPlay"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_learn"
+    android:background="@drawable/bg_play_scene"
     android:clickable="true"
     android:visibility="gone">
 
