@@ -9,26 +9,12 @@ jobs:
   look:
     runs-on: ubuntu-latest
     steps:
-      - name: Releases and code
+      - name: Versions
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq .tag_name); echo "TAG $tag"
-          gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq '.assets[].name' | grep -i "android" | head -20
-          echo "--- Tts.kt"
-          for p in sherpa-onnx/kotlin-api/Tts.kt android/SherpaOnnxTts/app/src/main/java/com/k2fsa/sherpa/onnx/Tts.kt; do
-            curl -sfL "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/$tag/$p" -o /tmp/Tts.kt && { echo "PATH $p"; break; }
+          gh api "repos/k2-fsa/sherpa-onnx/releases?per_page=40" --jq '.[] | "\(.tag_name) \(.published_at) " + ([.assets[].name | select(test("android";"i"))] | join(","))' | grep -i "android" | head -12
+          for t in $(gh api "repos/k2-fsa/sherpa-onnx/releases?per_page=40" --jq '.[].tag_name' | grep -E "^v1\.[0-9]+\.[0-9]+$" | head -8); do
+            curl -sfL "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/$t/sherpa-onnx/kotlin-api/Tts.kt" -o /tmp/t.kt || continue
+            echo "$t: $(grep -c 'deprecated, ignored' /tmp/t.kt) deprecated; $(grep -m1 'var dataDir' /tmp/t.kt)"
           done
-          cat /tmp/Tts.kt
-      - name: Android libraries
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=$(gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq .tag_name)
-          a=$(gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq '.assets[].name' | grep -E "^sherpa-onnx-v?[0-9.]+-android\.tar\.bz2$" | head -1)
-          echo "ASSET $a"
-          curl -sfL "https://github.com/k2-fsa/sherpa-onnx/releases/download/$tag/$a" -o /tmp/a.tar.bz2 && tar tjvf /tmp/a.tar.bz2 | head -30
-      - name: Voice
-        run: |
-          curl -sfL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_female-medium-int8.tar.bz2 -o /tmp/v.tar.bz2
-          tar tjvf /tmp/v.tar.bz2 | awk '{print $3, $6}' | grep -v espeak-ng-data/ | head; mkdir -p /tmp/v && tar xjf /tmp/v.tar.bz2 -C /tmp/v && du -sh /tmp/v/*/* | head
