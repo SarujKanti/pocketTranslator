@@ -3,6 +3,7 @@
     <!-- Dark versions of the palette in values/colors.xml -->
     <color name="brand_word">#7FA8FF</color>
     <color name="brand_bloom">#FFC203</color>
+    <color name="switch_off">#4A5573</color>
     <color name="surface">#181D27</color>
     <color name="danger">#F2938C</color>
     <color name="primary">#4D86F7</color>

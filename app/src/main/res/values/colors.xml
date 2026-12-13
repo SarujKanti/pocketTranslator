@@ -17,6 +17,8 @@
     <color name="splash_footer">#434655</color>
     <color name="splash_footer_border">#C4C5D7</color>
     <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The track of the Translate switch when it is off -->
+    <color name="switch_off">#C9D1E3</color>
     <color name="surface">#FFFFFF</color>
     <color name="danger">#B3261E</color>
     <color name="primary">#0048D0</color>
