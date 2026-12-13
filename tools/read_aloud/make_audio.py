@@ -69,6 +69,7 @@ SAID_AS = [
     (r"\bIncy Wincy\b", "Insy Winsy"),
     (r"\bPat-a-cake\b", "Pat a cake"), (r"\bpat-a-cake\b", "pat a cake"),
     (r"\bMacDonald\b", "McDonald"),
+    (r"\bwhey\b", "way"),
 ]
 
 

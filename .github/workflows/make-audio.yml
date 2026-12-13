@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: [clips, 0, 1, 2, 3, 4, 5]
+        part: [clips, stories, 0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,8 +39,16 @@ jobs:
         run: |
           python tools/read_aloud/make_clips.py model
           mkdir -p /tmp/out/clips && cp app/src/main/assets/read/en/audio/clips/*.ogg /tmp/out/clips/
+      - name: Tell the stories that changed
+        if: matrix.part == 'stories'
+        run: |
+          names="king_midas_and_the_golden_touch little_red_riding_hood the_three_billy_goats_gruff the_three_little_pigs the_goose_that_laid_the_golden_eggs"
+          python tools/read_aloud/make_audio.py model $names
+          python tools/read_aloud/make_story_music.py $names
+          mkdir -p /tmp/out/story
+          for n in $names; do cp app/src/main/assets/read/en/audio/story/$n.* app/src/main/assets/read/en/audio/story/${n}_music.* /tmp/out/story/; done
       - name: Say and sing a sixth of the rhymes
-        if: matrix.part != 'clips'
+        if: matrix.part != 'clips' && matrix.part != 'stories'
         run: |
           names=$(ls app/src/main/assets/read/en/poem | sed 's/\.txt$//' | awk "NR % 6 == ${{ matrix.part }}")
           echo $names

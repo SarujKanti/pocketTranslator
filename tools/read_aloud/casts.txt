@@ -2,7 +2,7 @@
 # story: name[/other words for them]=voice pitch(semitones) gender(m, f or p for a group); ...
 # #n=name gives the n-th quote of the story to that speaker (#n=narrator reads it as the story).
 king_midas_and_the_golden_touch: narrator=af_heart; fairy=af_nicole +1 f; king midas/midas/king=bm_george 0 m; daughter=af_sky +3 f
-little_red_riding_hood: narrator=bf_emma; mother=af_sarah 0 f; little red riding hood/red riding hood=af_kore +3 f; wolf=am_fenrir -2 m; grandma=bf_isabella +1 f; woodcutter=am_michael 0 m
+little_red_riding_hood: narrator=bf_emma; mother=af_sarah 0 f; little red riding hood/red riding hood=af_kore +3 f; wolf=am_fenrir -2 m; grandma=bf_isabella +1 f; woodcutter=am_michael 0 m; #5=little red riding hood; #7=little red riding hood
 the_ant_and_the_dove: narrator=am_michael; ant=bf_alice +4 f; dove=af_nicole +2 f; man=am_eric 0 m
 the_ant_and_the_grasshopper: narrator=af_bella; grasshopper=am_puck +1 m; ant=af_kore +2 f
 the_boy_and_the_nut: narrator=bm_george; mother=bf_emma 0 f; boy=am_echo +3 m
@@ -17,7 +17,7 @@ the_fox_and_the_crow: narrator=bf_emma; fox=am_michael 0 m; crow=af_bella +1 f
 the_fox_and_the_grapes: narrator=am_michael; fox=bm_george 0 m
 the_gingerbread_man: narrator=af_bella; gingerbread man=am_echo +3 m; fox=am_eric 0 m
 the_golden_egg: narrator=bm_george; farmer=am_michael 0 m; wife=af_aoede 0 f
-the_goose_that_laid_the_golden_eggs: narrator=am_puck; man=am_eric 0 m; wife=af_nicole 0 f; #5=wife; #6=wife
+the_goose_that_laid_the_golden_eggs: narrator=am_puck; man=am_eric 0 m; wife=af_nicole 0 f
 the_greedy_dog: narrator=af_nicole; dog=am_eric 0 m
 the_hare_and_the_tortoise: narrator=bf_isabella; tortoise=bm_fable -1 m; hare=am_puck +2 m
 the_lion_and_the_mouse: narrator=af_aoede; mouse=af_sky +4 f; lion=am_onyx -2 m
@@ -29,3 +29,4 @@ the_shepherd_boy: narrator=bf_emma; boy=am_puck +3 m; people/villagers=am_echo 0
 the_three_billy_goats_gruff: narrator=am_michael; little billy goat gruff/little=bf_alice +3 m; middle billy goat gruff/middle=am_puck +1 m; big billy goat gruff/big=am_onyx -1 m; troll=am_fenrir -3 m
 the_town_mouse_and_the_country_mouse: narrator=bm_george; town mouse=af_bella +3 f; country mouse=af_aoede +3 f
 the_ugly_duckling: narrator=af_bella; other ducks/ducks=af_nicole +2 p; duckling=af_sky +3 m; swans=bf_emma 0 p
+the_three_little_pigs: narrator=af_bella; wolf=am_fenrir -2 m; first pig/first=am_puck +3 m; two pigs=am_puck +2 p; three pigs=am_puck +2 p; #1=wolf; #3=wolf; #4=wolf; #8=wolf
