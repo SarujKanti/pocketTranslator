@@ -39,3 +39,10 @@ jobs:
           git add Wordbloom.apk
           git commit -qm "Debug APK from ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" apk-output
+      # Put the APK on a release page, so it can be downloaded from a phone.
+      - name: Publish the APK on a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="wordbloom-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" /tmp/out/Wordbloom.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Wordbloom APK ${GITHUB_RUN_NUMBER}" --notes "Debug build of the Read tab (Nursery, LKG, UKG). Tap Wordbloom.apk below to download."
