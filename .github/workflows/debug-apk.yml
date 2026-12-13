@@ -7,6 +7,9 @@ on:
     branches: ["feature/**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,3 +28,14 @@ jobs:
         with:
           name: WordBloom-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+      # Also keep the APK on a branch of its own, so it can be fetched with git.
+      - name: Save APK to the apk-output branch
+        run: |
+          mkdir /tmp/out && cp app/build/outputs/apk/debug/*.apk /tmp/out/Wordbloom.apk
+          cd /tmp/out
+          git init -q -b apk-output
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add Wordbloom.apk
+          git commit -qm "Debug APK from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" apk-output
