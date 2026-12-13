@@ -653,8 +653,6 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun setupBottomTabs() {
         val tabBar = findViewById<BottomNavigationView>(R.id.bottomNav)
-        // The pill drawn by itemBackground marks the selected tab instead.
-        tabBar.isItemActiveIndicatorEnabled = false
         tabBar.setOnItemSelectedListener { item ->
             // Settings is a sheet, not a page: returning false leaves the current tab selected.
             if (item.itemId == R.id.tabSettings) {

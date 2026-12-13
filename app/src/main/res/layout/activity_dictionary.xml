@@ -489,36 +489,38 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/viewHeader" />
 
-    <!-- Floating tab bar -->
-    <FrameLayout
+    <!-- Tab bar: full width, with a hairline above it -->
+    <LinearLayout
         android:id="@+id/navContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:clipToPadding="false"
-        android:paddingHorizontal="@dimen/home_side_padding"
-        android:paddingTop="6dp"
-        android:paddingBottom="8dp"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/card_border" />
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_nav_bar"
-            android:elevation="4dp"
+            android:background="@color/surface"
             android:minHeight="@dimen/nav_height"
-            app:itemBackground="@drawable/bg_nav_item"
+            app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
+            app:itemIconSize="@dimen/nav_icon_size"
             app:itemIconTint="@color/nav_icon"
             app:itemPaddingBottom="@dimen/nav_padding_bottom"
             app:itemPaddingTop="@dimen/nav_padding_top"
-            app:itemRippleColor="@null"
-            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.Nav"
+            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
             app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
-            app:itemTextColor="@color/nav_label"
+            app:itemTextColor="@color/nav_icon"
             app:labelVisibilityMode="labeled"
             app:menu="@menu/menu_bottom_nav" />
-    </FrameLayout>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
