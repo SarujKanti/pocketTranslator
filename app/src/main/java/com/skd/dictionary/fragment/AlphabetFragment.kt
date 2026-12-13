@@ -264,9 +264,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             toggle.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
             toggle.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
             toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
-            // "Consonants" needs more room than "abc".
-            toggle.layoutParams = (toggle.layoutParams as LinearLayout.LayoutParams).apply {
-                weight = if (alphabet.groupsMatch) 1f else 1.35f
+            // "Consonants" needs more room than "abc". Only in a row: sideways on a phone the
+            // switch is under Trace/Write, where a weight would stretch its height instead.
+            if ((toggle.parent as? LinearLayout)?.orientation == LinearLayout.HORIZONTAL) {
+                toggle.layoutParams = (toggle.layoutParams as LinearLayout.LayoutParams).apply {
+                    weight = if (alphabet.groupsMatch) 1f else 1.35f
+                }
             }
         }
     }
