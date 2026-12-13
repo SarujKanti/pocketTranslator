@@ -147,4 +147,9 @@
         android:layout_height="match_parent"
         android:clickable="false"
         android:focusable="false" />
+
+    <com.skd.dictionary.view.ConfettiView
+        android:id="@+id/quizConfetti"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 </FrameLayout>

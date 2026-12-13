@@ -1,6 +1,6 @@
 # Word games for LKG (age 4-5): letters and three-letter words.
 # One round a line: game | word | picture | other letters or pictures
-# letter: the word is said and its picture shown; pop the balloon with the letter it starts with.
+# letter: the word is said and its picture shown; feed the hungry monkey the letter it starts with.
 # build: put the letters of the word in order, under its picture.
 # read: read the word (it is not said), then tap its picture.
 letter | cat | 🐱 | b, d

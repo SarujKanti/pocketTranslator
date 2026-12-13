@@ -83,7 +83,7 @@ class ReadGamesTest {
         val r = ReadGames.parsePlay("pop | cat | 🐱 | hat, bat\nbuild | dog | 🐶 |\nfly | x | |").let {
             assertEquals(2, it.size); it.first()
         }
-        assertEquals("Pop the word cat!", r.prompt)
+        assertEquals("Feed the frog the word cat!", r.prompt)
         assertEquals(listOf("hat", "bat"), r.others)
         assertEquals(listOf("d", "o", "g"), ReadGames.parsePlay("build | dog | 🐶 |").single().letters)
     }
@@ -95,14 +95,14 @@ class ReadGamesTest {
                 "find | sun | ☀️ | 🌙 ~ moon, ⭐ ~ star\nrhyme | hat | cat | dog, sun"
         )
         assertEquals("c", letter.target)
-        assertEquals("Which letter does cat start with?", letter.prompt)
+        assertEquals("Feed the monkey the letter that cat starts with!", letter.prompt)
         assertTrue("c" in ReadGames.playLines(listOf(letter)))
         assertEquals("🐮 ~ cow", pic.target)
         assertEquals("fish", pic.said("🐟 ~ fish"))
         assertEquals("Pop the cow!", pic.prompt)
         assertEquals("Find the sun!", find.prompt)
         assertTrue("moon" in find.lines)
-        assertEquals("Pop the word that rhymes with cat!", rhyme.prompt)
+        assertEquals("Feed the bear a word that rhymes with cat!", rhyme.prompt)
         assertEquals("hat", rhyme.target)
         assertTrue("cat" in rhyme.lines && "dog" in rhyme.lines)
     }

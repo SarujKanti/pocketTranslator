@@ -38,6 +38,7 @@ class QuizScreen(
     private val done: View = root.findViewById(R.id.quizDone)
     private val doneText: TextView = root.findViewById(R.id.tvQuizDone)
     private val burst: FrameLayout = root.findViewById(R.id.quizBurst)
+    private val confetti: com.skd.dictionary.view.ConfettiView = root.findViewById(R.id.quizConfetti)
 
     private var questions: List<QuizQuestion> = emptyList()
     private var index = 0
@@ -75,6 +76,7 @@ class QuizScreen(
     }
 
     fun close() {
+        confetti.clear()
         clips.stopSpeaking()
         root.isVisible = false
     }
@@ -173,6 +175,7 @@ class QuizScreen(
         trophy.scaleX = 0f; trophy.scaleY = 0f
         trophy.animate().scaleX(1f).scaleY(1f).setDuration(600).setInterpolator(OvershootInterpolator(2f)).start()
         celebrate(trophy)
+        confetti.rain()
         clips.say(cheers["quiz_done"].orEmpty().firstOrNull() ?: "Great work!")
     }
 
@@ -182,6 +185,7 @@ class QuizScreen(
         val base = IntArray(2).also { burst.getLocationInWindow(it) }
         val cx = loc[0] - base[0] + from.width / 2f
         val cy = loc[1] - base[1] + from.height / 2f
+        confetti.burst(cx, cy, 20)
         val density = context.resources.displayMetrics.density
         repeat(12) {
             val bit = TextView(context).apply {

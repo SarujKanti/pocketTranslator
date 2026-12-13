@@ -62,11 +62,11 @@ def texts():
             picture = row[2] if len(row) > 2 else ""
             others = [w.strip() for w in (row[3] if len(row) > 3 else "").split(",") if w.strip()]
             out.append({
-                "pop": f"Pop the word {word}!",
+                "pop": f"Feed the frog the word {word}!",
                 "picpop": f"Pop the {word}!",
                 "find": f"Find the {word}!",
-                "letter": f"Which letter does {word} start with?",
-                "rhyme": f"Pop the word that rhymes with {picture}!",
+                "letter": f"Feed the monkey the letter that {word} starts with!",
+                "rhyme": f"Feed the bear a word that rhymes with {picture}!",
                 "build": f"Build the word {word}.",
             }.get(game, "Read the word, and tap its picture."))
             out.append(word)
@@ -86,7 +86,7 @@ def texts():
             key, _, first = row[0].partition(":")
             if key.strip() in ("act", "find", "count", "pick", "quiz"):
                 out.append(first.strip())
-    out += ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "Well done, reader!"]
+    out += ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "Well done, reader!", "Yum yum!"]
     return list(dict.fromkeys(out))
 
 

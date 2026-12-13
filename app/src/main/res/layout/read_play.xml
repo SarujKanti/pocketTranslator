@@ -137,6 +137,60 @@
             android:orientation="horizontal" />
     </LinearLayout>
 
+    <!-- Feed the friend: a hungry friend asks for a word (or letter); the child taps the right
+         treat and it flies into the friend's mouth -->
+    <LinearLayout
+        android:id="@+id/playFeed"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="104dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvFeedFriend"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/play_feed_friend"
+            android:text="🐸"
+            android:textSize="104sp" />
+
+        <TextView
+            android:id="@+id/tvFeedAsk"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_word_card"
+            android:gravity="center"
+            android:minWidth="120dp"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="14dp"
+            android:textColor="#1A2433"
+            android:textSize="40sp" />
+
+        <LinearLayout
+            android:id="@+id/feedTreats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:gravity="center"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <!-- The reading buddy: hops when the child is right, shakes its head when not -->
+    <TextView
+        android:id="@+id/tvPlayBuddy"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="14dp"
+        android:importantForAccessibility="no"
+        android:text="🦉"
+        android:textSize="58sp" />
+
     <LinearLayout
         android:id="@+id/playDone"
         android:layout_width="match_parent"
@@ -154,6 +208,14 @@
             android:layout_height="wrap_content"
             android:text="🌟"
             android:textSize="110sp" />
+
+        <!-- One, two or three stars, by how many tries it took -->
+        <LinearLayout
+            android:id="@+id/playStars"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal" />
 
         <TextView
             android:id="@+id/tvPlayDone"
@@ -195,4 +257,9 @@
             android:textSize="17sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <com.skd.dictionary.view.ConfettiView
+        android:id="@+id/playConfetti"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 </FrameLayout>

@@ -110,6 +110,10 @@
     <string name="play_find_hint">Listen, then tap</string>
     <string name="play_letter_hint">First letter?</string>
     <string name="play_rhyme_hint">Rhymes with</string>
+    <string name="play_feed_hint">Feed me the word!</string>
+    <string name="play_feed_letter_hint">Feed me the first letter!</string>
+    <string name="play_feed_rhyme_hint">Feed me a rhyme!</string>
+    <string name="play_feed_friend">Hungry friend</string>
     <string name="all_done">You finished every letter!</string>
     <string name="letter_for_word">%1$s for %2$s</string>
     <string name="star">\u2605</string>

@@ -23,11 +23,11 @@ data class WordRound(val game: String, val word: String, val picture: String, va
     /** What the voice says to start the round. */
     val prompt: String
         get() = when (game) {
-            ReadGames.POP -> "Pop the word $word!"
+            ReadGames.POP -> "Feed the frog the word $word!"
             ReadGames.PICTURE_POP -> "Pop the $word!"
             ReadGames.FIND -> "Find the $word!"
-            ReadGames.LETTER -> "Which letter does $word start with?"
-            ReadGames.RHYME -> "Pop the word that rhymes with $picture!"
+            ReadGames.LETTER -> "Feed the monkey the letter that $word starts with!"
+            ReadGames.RHYME -> "Feed the bear a word that rhymes with $picture!"
             ReadGames.BUILD -> "Build the word $word."
             else -> ReadGames.READ_PROMPT
         }
@@ -52,7 +52,7 @@ data class WordRound(val game: String, val word: String, val picture: String, va
             (if (game == ReadGames.BUILD) letters else emptyList()) +
             (if (game == ReadGames.LETTER) listOf(target) else emptyList()) +
             (if (game == ReadGames.RHYME) listOf(picture) else emptyList()) +
-            (if (game in ReadGames.BALLOONS || game == ReadGames.FIND) others.map { said(it) } else emptyList())
+            (if (game in ReadGames.BALLOONS || game in ReadGames.FEED || game == ReadGames.FIND) others.map { said(it) } else emptyList())
 }
 
 /**
@@ -82,8 +82,12 @@ object ReadGames {
     const val RHYME = "rhyme"
     val GAMES = listOf(POP, BUILD, READ, PICTURE_POP, FIND, LETTER, RHYME)
 
-    /** The games played with balloons. */
-    val BALLOONS = listOf(POP, PICTURE_POP, LETTER, RHYME)
+    /** The games played with balloons: only Nursery's, whose balloons are big and slow. */
+    val BALLOONS = listOf(PICTURE_POP)
+
+    /** The games where a hungry friend is fed the right word or letter: tapping a still treat is
+     *  easier for small fingers than catching a moving balloon. */
+    val FEED = listOf(POP, LETTER, RHYME)
     const val READ_PROMPT = "Read the word, and tap its picture."
 
     fun parsePlay(text: String): List<WordRound> = rows(text).mapNotNull { row ->
