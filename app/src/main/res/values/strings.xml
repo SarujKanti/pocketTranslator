@@ -103,8 +103,6 @@
     <string name="star_done">\u2605 Done</string>
     <string name="star_progress">\u2605 %1$d of %2$d</string>
     <string name="close">Close</string>
-    <string name="kids">Kids</string>
-    <string name="kids_section">Kids section</string>
     <string name="next_letter">Next letter</string>
     <string name="try_again">Play again</string>
     <string name="all_done">You finished every letter!</string>
