@@ -118,4 +118,14 @@
     <string name="turn_up">Turn up</string>
     <string name="splash_logo">WordBloom. Explore Words. Discover Worlds.</string>
     <string name="powered_by">Powered by SKD</string>
+
+    <!-- Read tab -->
+    <string name="tab_read">Read</string>
+    <string name="read_poem">Poem</string>
+    <string name="read_story">Story</string>
+    <string name="read_play">Play</string>
+    <string name="read_quiz">Quiz</string>
+    <string name="read_ages">Age %1$s</string>
+    <string name="read_numbered">%1$d. %2$s</string>
+    <string name="back">Back</string>
 </resources>

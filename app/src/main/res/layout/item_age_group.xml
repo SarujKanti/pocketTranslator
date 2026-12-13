@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RadioButton xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="52dp"
+    android:background="@drawable/bg_age_chip"
+    android:button="@null"
+    android:gravity="center"
+    android:minWidth="84dp"
+    android:paddingHorizontal="14dp"
+    android:textColor="@color/segment_text"
+    android:textSize="15sp"
+    android:textStyle="bold" />
