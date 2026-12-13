@@ -30,6 +30,7 @@
     <color name="text_primary">#0B1B3F</color>
     <color name="text_secondary">#556070</color>
     <color name="card_border">#E1E6F0</color>
+    <color name="nav_indicator">#DCE7FF</color>
     <color name="primary_container">#E1EAFF</color>
     <color name="letter_shadow">#D1D6E8</color>
     <!-- Learn tab: page, writing board, guide lines and the quiet button -->

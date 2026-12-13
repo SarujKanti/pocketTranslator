@@ -80,8 +80,20 @@
         <item name="iconTint">@color/text_secondary</item>
     </style>
 
-    <style name="TextAppearance.Dictionary.Nav" parent="TextAppearance.Material3.LabelLarge">
+    <!-- The bottom tab bar: labels, and the soft pill behind the selected icon.
+         The label size is in dp so large system fonts cannot clip the names. -->
+    <style name="TextAppearance.Dictionary.Nav" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12dp</item>
+    </style>
+
+    <style name="TextAppearance.Dictionary.NavActive" parent="TextAppearance.Dictionary.Nav">
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.Dictionary.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">56dp</item>
+        <item name="android:height">@dimen/nav_indicator_height</item>
+        <item name="android:color">@color/nav_indicator</item>
     </style>
 
     <!-- Square icon buttons on the home screen -->

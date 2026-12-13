@@ -20,4 +20,5 @@
     <!-- Splash screen; these also win over the sideways phone values on a sideways tablet -->
     <dimen name="splash_logo_max_width">560dp</dimen>
     <dimen name="splash_footer_margin">56dp</dimen>
+    <dimen name="nav_indicator_height">32dp</dimen>
 </resources>

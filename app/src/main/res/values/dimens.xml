@@ -29,4 +29,5 @@
     <!-- Splash screen -->
     <dimen name="splash_logo_max_width">520dp</dimen>
     <dimen name="splash_footer_margin">56dp</dimen>
+    <dimen name="nav_indicator_height">30dp</dimen>
 </resources>
