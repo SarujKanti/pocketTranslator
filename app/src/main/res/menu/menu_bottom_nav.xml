@@ -13,4 +13,9 @@
         android:id="@+id/tabTranslate"
         android:icon="@drawable/ic_tab_translate"
         android:title="@string/translate" />
+    <!-- Always last. It opens the settings sheet and is never selected -->
+    <item
+        android:id="@+id/tabSettings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings" />
 </menu>

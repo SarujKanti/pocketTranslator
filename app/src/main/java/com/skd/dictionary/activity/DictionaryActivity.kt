@@ -219,7 +219,6 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
-        findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
 
         // Adds the Translate tab to the bottom bar, or takes it away
         val settings = AppSettings(this)
@@ -657,8 +656,14 @@ class DictionaryActivity : AppCompatActivity() {
         // The pill drawn by itemBackground marks the selected tab instead.
         tabBar.isItemActiveIndicatorEnabled = false
         tabBar.setOnItemSelectedListener { item ->
-            showTab(item.itemId)
-            true
+            // Settings is a sheet, not a page: returning false leaves the current tab selected.
+            if (item.itemId == R.id.tabSettings) {
+                showSettings()
+                false
+            } else {
+                showTab(item.itemId)
+                true
+            }
         }
         showTranslateTab(AppSettings(this).translateTab)
         showTab(tabBar.selectedItemId)
