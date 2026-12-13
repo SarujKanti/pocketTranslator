@@ -3,11 +3,14 @@ package com.skd.dictionary.activity
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.SplashTimeline
 import com.skd.dictionary.view.SplashLogoView
@@ -22,21 +25,26 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Edge-to-edge: the white page fills the screen, behind the system bars too
+        // Edge-to-edge: the picture fills the screen, behind the system bars too
         enableEdgeToEdge()
 
-        // The page is white in both themes, like the logo, so the system icons must be dark
+        // The page is light in both themes, like the logo, so the system icons must be dark
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
         }
 
         setContentView(R.layout.activity_splash)
-        // Prevent the footer from being hidden behind the navigation bar on
-        // devices with a gesture bar or on-screen buttons.
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.splashRoot)) { view, insets ->
+        // Keep the footer above the gesture bar or on-screen buttons. Only the footer moves, so
+        // the picture still reaches the bottom of the screen.
+        val footer = findViewById<View>(R.id.tvFooter)
+        val margin = resources.getDimensionPixelSize(R.dimen.splash_footer_margin)
+        ViewCompat.setOnApplyWindowInsetsListener(footer) { view, insets ->
             val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            view.setPadding(0, 0, 0, navBar.bottom)
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                // the bar is usually shorter than the margin that is already there
+                bottomMargin = maxOf(margin, navBar.bottom + margin / 3)
+            }
             insets
         }
 
