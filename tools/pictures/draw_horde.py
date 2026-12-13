@@ -31,7 +31,7 @@ API = "https://aihorde.net/api/v2"
 HEADERS = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon",
            "User-Agent": "wordbloom-build/1.0", "Content-Type": "application/json"}
 MODEL = "Flux.1-Schnell fp8 (Compact)"
-IN_FLIGHT = 15          # pictures asked for at once
+IN_FLIGHT = 8           # pictures asked for at once on each machine
 GIVE_UP = 40 * 60       # seconds to wait for one picture before asking again
 SAVE_EVERY = 10 * 60    # seconds between saving what is drawn so far
 
@@ -46,9 +46,10 @@ def call(method, path, body=None):
 def ask(prompt, seed):
     return call("POST", "/generate/async", {
         "prompt": prompt,
-        "params": {"width": df.WIDTH, "height": df.HEIGHT, "steps": 4, "cfg_scale": 1, "sampler_name": "k_euler",
+        "params": {"width": 640, "height": 384, "steps": 4, "cfg_scale": 1, "sampler_name": "k_euler",
                    "seed": str(seed), "n": 1},
         "models": [MODEL], "nsfw": False, "censor_nsfw": True, "r2": False, "shared": False,
+        "slow_workers": True, "extra_slow_workers": True,
     })["id"]
 
 
@@ -107,6 +108,14 @@ def main():
         for job, (file, prompt, seed, at) in list(waiting.items()):
             try:
                 s = call("GET", f"/generate/check/{job}")
+            except urllib.error.HTTPError as e:
+                if e.code == 404:   # the service dropped the request: ask again
+                    del waiting[job]
+                    todo.append((file, prompt, seed))
+                    print(f"  {file}: dropped by the service, asking again", flush=True)
+                else:
+                    print(f"  check {file}: {e}", flush=True)
+                continue
             except Exception as e:
                 print(f"  check {file}: {e}", flush=True)
                 continue
