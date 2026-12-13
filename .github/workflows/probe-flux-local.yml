@@ -1,0 +1,50 @@
+# Tries the open FLUX.1-schnell model (Apache 2.0) on the runner's own CPU with stable-diffusion.cpp:
+# how long one picture takes, and what it looks like. Saves the result on the probe-output branch.
+name: Probe local FLUX
+
+on:
+  push:
+    branches: ["feature/**"]
+    paths: [".github/workflows/probe-flux-local.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Machine
+        run: nproc; free -g; df -h / | tail -1; grep -m1 -o 'avx512[a-z]*\|avx2' /proc/cpuinfo | head -3
+      - name: Get stable-diffusion.cpp
+        run: |
+          curl -s https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest > rel.json
+          python3 -c "import json;d=json.load(open('rel.json'));print(d['tag_name']);[print(a['name'],a['browser_download_url']) for a in d['assets']]"
+          URL=$(python3 -c "import json;d=json.load(open('rel.json'));c=[a['browser_download_url'] for a in d['assets'] if 'Linux' in a['name'] and 'avx2' in a['name'].lower()] or [a['browser_download_url'] for a in d['assets'] if 'Linux' in a['name']];print(c[0])")
+          echo "$URL"; mkdir sd && cd sd && curl -sL "$URL" -o sd.zip && unzip -q sd.zip && ls -la && find . -name "sd*" -type f
+      - name: Get the model
+        run: |
+          curl -s https://huggingface.co/api/models/second-state/FLUX.1-schnell-GGUF | python3 -c "import json,sys;[print(s['rfilename']) for s in json.load(sys.stdin)['siblings']]"
+          mkdir m && cd m
+          B=https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main
+          for f in flux1-schnell-Q4_0.gguf ae.safetensors clip_l.safetensors t5xxl-Q4_0.gguf; do
+            curl -sL -o $f "$B/$f"; ls -la $f
+          done
+      - name: Draw one picture
+        run: |
+          SD=$(find sd -type f -name "sd" -o -type f -name "sd-cli" | head -1); chmod +x $SD; echo $SD
+          export LD_LIBRARY_PATH=$(dirname $SD):$LD_LIBRARY_PATH
+          mkdir -p out
+          P="A children's picture book painting. Exactly two animals: ONE black crow sitting on a tree branch holding a piece of yellow cheese in its beak, and ONE orange fox standing on the grass below looking up at the crow. Soft watercolor, warm colors, simple background, no text, no letters, no words."
+          /usr/bin/time -v $SD --diffusion-model m/flux1-schnell-Q4_0.gguf --vae m/ae.safetensors --clip_l m/clip_l.safetensors --t5xxl m/t5xxl-Q4_0.gguf \
+            -p "$P" --cfg-scale 1.0 --sampling-method euler --steps 4 -W 640 -H 448 --seed 7 -t $(nproc) -o out/crow_fox.png 2>&1 | tail -25
+          P2="A children's picture book painting. Exactly two animals racing on a country path: ONE brown hare with long ears running fast, and ONE green tortoise with a round shell walking slowly behind. They are two different animals. Soft watercolor, warm colors, no text, no letters, no words."
+          time $SD --diffusion-model m/flux1-schnell-Q4_0.gguf --vae m/ae.safetensors --clip_l m/clip_l.safetensors --t5xxl m/t5xxl-Q4_0.gguf \
+            -p "$P2" --cfg-scale 1.0 --sampling-method euler --steps 4 -W 640 -H 448 --seed 8 -t $(nproc) -o out/hare_tortoise.png 2>&1 | tail -5
+          ls -la out
+      - name: Save
+        if: always()
+        run: |
+          mkdir -p /tmp/o && cp -r out/. /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q -b probe-output && git add -A && git -c user.name=gha -c user.email=gha@users.noreply.github.com commit -qm probe && \
+            git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" HEAD:probe-output
