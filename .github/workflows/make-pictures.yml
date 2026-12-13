@@ -3,9 +3,7 @@
 name: Make pictures
 
 on:
-  push:
-    branches: ["feature/**"]
-    paths: ["tools/pictures/**", "app/src/main/assets/read/en/book/**", "app/src/main/assets/read/en/create/choices.txt"]
+  # Only by hand now: the pictures are drawn with FLUX (draw-free.yml).
   workflow_dispatch:
 
 permissions:

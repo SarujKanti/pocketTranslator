@@ -32,7 +32,7 @@ class ReadGamesTest {
     }
 
     @Test
-    fun nurseryLkgAndUkgEachHaveTenQuestionsAndTenRounds() {
+    fun nurseryLkgAndUkgEachHaveTenQuestionsAndThirtyRounds() {
         for (level in listOf("nursery", "lkg", "ukg")) {
             assertTrue(ReadingCatalogue.groups.any { ReadGames.level(it) == level })
             val quiz = ReadGames.parseQuiz(File("$assets/quiz/$level.txt").readText())
@@ -42,7 +42,7 @@ class ReadGamesTest {
                 assertEquals(q.prompt, 3, q.answers.map { it.symbol }.toSet().size)
             }
             val play = ReadGames.parsePlay(File("$assets/play/$level.txt").readText())
-            assertEquals(level, 10, play.size)
+            assertEquals(level, 30, play.size)
             // Each age group plays its own games, all about words
             val games = mapOf(
                 "nursery" to setOf(ReadGames.FIND, ReadGames.PICTURE_POP),
