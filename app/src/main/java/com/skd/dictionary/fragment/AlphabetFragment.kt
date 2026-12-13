@@ -129,6 +129,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         modeSwitch = view.findViewById<RadioGroup>(R.id.toggleMode).apply {
             check(modeButtons[mode])
             setOnCheckedChangeListener { _, checkedId ->
+                // The kids section has no choice to make, yet after a rotation the hidden switch
+                // gets its old check back. That must not turn the game into tracing.
+                if (kids) return@setOnCheckedChangeListener
                 mode = modeButtons.indexOf(checkedId)
                 settings.learnMode = mode
                 showMode()
