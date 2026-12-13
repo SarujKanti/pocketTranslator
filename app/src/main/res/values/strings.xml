@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Pocket Translator</string>
+    <string name="app_name">WordBloom</string>
 
 
     <string name="please_enter_word">Please enter some text</string>
@@ -31,7 +31,7 @@
     <string name="speech_not_ready">Speech engine is not ready yet</string>
     <string name="voice_missing">No %1$s voice on this device. You can add it in the text-to-speech settings.</string>
 
-    <string name="app_tagline">Translate text, voice &amp; more</string>
+    <string name="app_tagline">Explore&#160;Words. Discover&#160;Worlds.</string>
     <string name="saved_translations">Saved translations</string>
     <string name="settings">Settings</string>
 
@@ -116,4 +116,6 @@
     <string name="volume_low">Your phone\'s volume is low. Turn it up to hear the letters and words.</string>
     <string name="volume_muted">Your phone is muted. Turn the volume up to hear the letters and words.</string>
     <string name="turn_up">Turn up</string>
+    <string name="splash_logo">WordBloom. Explore Words. Discover Worlds.</string>
+    <string name="powered_by">Powered by SKD</string>
 </resources>

@@ -14,7 +14,10 @@ import android.speech.tts.TextToSpeech
 import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextWatcher
+import android.text.style.ForegroundColorSpan
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -29,6 +32,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -205,6 +209,12 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun setupHeader() {
+        // The name in the logo's two colours: "Word" in blue, "Bloom" in yellow
+        val name = getString(R.string.app_name)
+        findViewById<TextView>(R.id.tvTitle).text = SpannableString(name).apply {
+            val bloom = ForegroundColorSpan(ContextCompat.getColor(this@DictionaryActivity, R.color.brand_bloom))
+            setSpan(bloom, name.indexOf("Bloom").coerceAtLeast(0), length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }

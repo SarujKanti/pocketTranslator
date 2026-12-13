@@ -53,6 +53,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var toyButtons: List<ToyButton> = emptyList()
     private var celebrate: View? = null
     private var mapButton: TextView? = null
+    /** Phones held sideways: the controls that lie over the corner of the board. */
+    private var boardCorner: View? = null
     private var modeSwitch: View? = null
     private var groupGap = -1
     private var clearButton: TextView? = null
@@ -129,6 +131,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         modeSwitch = view.findViewById<RadioGroup>(R.id.toggleMode).apply {
             check(modeButtons[mode])
             setOnCheckedChangeListener { _, checkedId ->
+                // The kids section has no choice to make, yet after a rotation the hidden switch
+                // gets its old check back. That must not turn the game into tracing.
+                if (kids) return@setOnCheckedChangeListener
                 mode = modeButtons.indexOf(checkedId)
                 settings.learnMode = mode
                 showMode()
@@ -261,9 +266,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             toggle.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
             toggle.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
             toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
-            // "Consonants" needs more room than "abc".
-            toggle.layoutParams = (toggle.layoutParams as LinearLayout.LayoutParams).apply {
-                weight = if (alphabet.groupsMatch) 1f else 1.35f
+            // "Consonants" needs more room than "abc". Only in a row: sideways on a phone the
+            // switch is under Trace/Write, where a weight would stretch its height instead.
+            if ((toggle.parent as? LinearLayout)?.orientation == LinearLayout.HORIZONTAL) {
+                toggle.layoutParams = (toggle.layoutParams as LinearLayout.LayoutParams).apply {
+                    weight = if (alphabet.groupsMatch) 1f else 1.35f
+                }
             }
         }
     }
@@ -379,6 +387,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         showToy()
 
         celebrate = view.findViewById(R.id.celebrate)
+        boardCorner = view.findViewById(R.id.llBoardCorner)
         view.findViewById<View>(R.id.btnCelebrateNext).setOnClickListener { step(1) }
         view.findViewById<View>(R.id.btnCelebrateAgain).setOnClickListener {
             hideCelebrate()
@@ -426,6 +435,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private fun showCelebration(letter: Letter) {
         val overlay = celebrate ?: return
+        boardCorner?.visibility = View.INVISIBLE
         overlay.findViewById<TextView>(R.id.tvCelebrateLetter).apply {
             textLocale = alphabet.locales.first()
             text = letter.glyph
@@ -461,6 +471,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tts?.stop()
         celebrate?.animate()?.cancel()
         celebrate?.visibility = View.GONE
+        boardCorner?.visibility = View.VISIBLE
     }
 
     private fun applyVoice() {
@@ -577,6 +588,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         toysRow = null
         toyButtons = emptyList()
         celebrate = null
+        boardCorner = null
         mapButton = null
         clearButton = null
         tvHint = null
