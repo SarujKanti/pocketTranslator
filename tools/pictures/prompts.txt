@@ -1,0 +1,122 @@
+# Pictures for the Read tab: one for each poem, three for each story (beginning, middle, end).
+# kind/name/scene: what the picture shows. make_pictures.py adds the shared picture-book style.
+poem/a_sailor_went_to_sea/0: a cheerful little sailor on a small wooden boat on the deep blue sea, looking out with a spyglass, a smiling whale and a crab in the waves
+poem/baa_baa_black_sheep/0: a fluffy black sheep on a green farm with three bags of wool beside it, a small farmhouse and a little lane
+poem/cobbler_cobbler/0: a kind old cobbler in a cosy little shoe shop mending a child's red shoe, shelves of shoes
+poem/five_little_ducks/0: a mother duck and five little yellow ducklings walking over the hills to a pond
+poem/good_morning_sun/0: a big smiling sun rising over green hills and flowers, birds flying, a bright morning sky
+poem/head_shoulders_knees_and_toes/0: happy children doing an action song, touching their heads and toes in a sunny playroom
+poem/here_we_go_round_the_mulberry_bush/0: children holding hands dancing in a ring around a mulberry bush on a frosty sunny morning
+poem/hickory_dickory_dock/0: a tall grandfather clock with a little grey mouse running up it, the clock striking one
+poem/humpty_dumpty/0: a round egg character with a smiling face sitting on a brick wall, king's horses in the background
+poem/if_youre_happy_and_you_know_it/0: happy children clapping their hands and smiling in a sunny park
+poem/incy_wincy_spider/0: a friendly little spider climbing up a water spout in the rain, then the sun coming out
+poem/jack_and_jill/0: a boy and a girl walking up a grassy hill carrying a wooden pail of water
+poem/johnny_johnny_yes_papa/0: a little boy in a kitchen with a jar of sugar and a smiling papa looking at him
+poem/little_miss_muffet/0: a little girl sitting on a tuffet eating curds and whey, a small friendly spider coming down beside her
+poem/london_bridge_is_falling_down/0: an old stone bridge over a river with children playing a bridge game in front
+poem/mary_had_a_little_lamb/0: a little girl walking to a village school with a white fluffy lamb following her
+poem/old_macdonald_had_a_farm/0: a happy old farmer on his farm with a cow, a pig, a duck and a hen, a red barn
+poem/one_two_buckle_my_shoe/0: a child buckling a shoe, sticks, a door and a hen nearby, numbers floating as toys
+poem/one_two_three_four_five/0: a child by a river holding a little fish that is jumping back into the water
+poem/pat_a_cake/0: a baker in a little bakery patting a round cake, flour and buns on the table
+poem/rain_rain_go_away/0: a child at a window watching the rain, toys ready to play outside, raindrops on the glass
+poem/ring_a_ring_o_roses/0: children holding hands in a circle in a garden of roses, about to fall down laughing
+poem/row_row_row_your_boat/0: a child rowing a small boat gently down a calm stream, trees and ducks along the bank
+poem/see_saw_margery_daw/0: two children playing on a wooden see-saw in a sunny playground
+poem/teddy_bear_teddy_bear/0: a brown teddy bear turning around and touching the ground on a soft rug in a child's room
+poem/ten_little_fingers/0: two small hands with ten wiggling fingers, colourful toys around
+poem/the_grand_old_duke_of_york/0: a grand old duke leading a line of toy soldiers up a green hill
+poem/the_wheels_on_the_bus/0: a bright yellow bus driving through a happy town, children waving from the windows
+poem/twinkle_twinkle_little_star/0: a twinkling star smiling in a deep blue night sky over a sleepy village
+poem/two_little_dicky_birds/0: two little birds sitting on a wall, one named Peter and one named Paul, waving wings
+story/king_midas_and_the_golden_touch/0: a rich king in a palace garden looking at his gold coins
+story/king_midas_and_the_golden_touch/1: the king touching a rose that turns to shining gold, golden food on a table
+story/king_midas_and_the_golden_touch/2: the king hugging his daughter happily in a garden of real flowers
+story/little_red_riding_hood/0: a little girl in a red hood walking through a forest with a basket of food
+story/little_red_riding_hood/1: a big grey wolf talking to the girl in the forest path
+story/little_red_riding_hood/2: the girl and her grandmother safe and smiling in a cosy cottage
+story/the_ant_and_the_dove/0: a little ant fallen in a stream and a dove dropping a leaf to save it
+story/the_ant_and_the_dove/1: a hunter with a net sneaking near a tree where the dove sits
+story/the_ant_and_the_dove/2: the dove flying away safe while the ant waves from the grass
+story/the_ant_and_the_grasshopper/0: a busy ant carrying grain in summer while a grasshopper plays a fiddle in the grass
+story/the_ant_and_the_grasshopper/1: snow falling in winter, a cold grasshopper knocking at the ant's door
+story/the_ant_and_the_grasshopper/2: the ant sharing food with the grasshopper in a warm little home
+story/the_boy_and_the_nut/0: a little boy looking at a glass jar full of nuts on a kitchen table
+story/the_boy_and_the_nut/1: the boy with his hand stuck in the neck of the jar, his mother coming in
+story/the_boy_and_the_nut/2: the boy happily eating a few nuts with his mother smiling
+story/the_boy_who_cried_wolf/0: a shepherd boy sitting on a hill with his sheep, a village below
+story/the_boy_who_cried_wolf/1: villagers running up the hill to help, but there is no wolf
+story/the_boy_who_cried_wolf/2: a wolf near the sheep in the evening and the boy calling out for help
+story/the_bundle_of_sticks/0: an old father with his three sons arguing in a farmyard
+story/the_bundle_of_sticks/1: a son trying to break a bundle of sticks tied together
+story/the_bundle_of_sticks/2: the three brothers standing together hand in hand, smiling
+story/the_cap_seller_and_the_monkeys/0: a cap seller with a basket of colourful caps sleeping under a big tree
+story/the_cap_seller_and_the_monkeys/1: monkeys up in the tree wearing the colourful caps
+story/the_cap_seller_and_the_monkeys/2: the monkeys throwing the caps down and the cap seller collecting them
+story/the_clever_fox/0: a fox at the bottom of a deep stone well in the forest
+story/the_clever_fox/1: a goat looking down into the well at the fox
+story/the_clever_fox/2: the fox jumping out of the well and running away into the forest
+story/the_clever_rabbit/0: a rabbit by a river looking at sweet carrots on the other side
+story/the_clever_rabbit/1: a long line of crocodiles across the river and the rabbit hopping on their backs
+story/the_clever_rabbit/2: the rabbit happily eating carrots on the other side of the river
+story/the_elves_and_the_shoemaker/0: a poor shoemaker cutting leather in his little shop at night
+story/the_elves_and_the_shoemaker/1: two tiny elves making beautiful shoes on the workbench by candlelight
+story/the_elves_and_the_shoemaker/2: the elves dancing happily in tiny new clothes
+story/the_emperors_new_clothes/0: an emperor in a palace with two tricky weavers at an empty loom
+story/the_emperors_new_clothes/1: a royal parade in the street with crowds watching
+story/the_emperors_new_clothes/2: a little child in the crowd pointing and laughing, people surprised
+story/the_fox_and_the_crow/0: a black crow sitting on a branch with a piece of cheese in its beak
+story/the_fox_and_the_crow/1: a fox below the tree smiling up at the crow
+story/the_fox_and_the_crow/2: the cheese falling and the fox catching it, the crow looking surprised
+story/the_fox_and_the_grapes/0: a fox in a vineyard looking up at bunches of purple grapes
+story/the_fox_and_the_grapes/1: the fox jumping high trying to reach the grapes
+story/the_fox_and_the_grapes/2: the fox walking away with its nose in the air
+story/the_gingerbread_man/0: a little old woman taking a gingerbread man out of the oven in a cottage kitchen
+story/the_gingerbread_man/1: the gingerbread man running down a country road with animals chasing him
+story/the_gingerbread_man/2: the gingerbread man at a river bank with a fox offering him a ride
+story/the_golden_egg/0: a poor farmer finding a shiny golden egg in a brown hen's nest
+story/the_golden_egg/1: the farmer and his wife happy with a basket of golden eggs
+story/the_golden_egg/2: the hen flying far away over the hills and the farmer looking sad
+story/the_goose_that_laid_the_golden_eggs/0: a white goose sitting on a nest with a golden egg in a farmyard
+story/the_goose_that_laid_the_golden_eggs/1: a farmer holding up a golden egg, dreaming of riches
+story/the_goose_that_laid_the_golden_eggs/2: the farmer sitting sadly in an empty farmyard
+story/the_greedy_dog/0: a dog trotting home with a big bone in its mouth
+story/the_greedy_dog/1: the dog on a little bridge looking at its reflection in the water
+story/the_greedy_dog/2: the bone splashing into the river and the dog looking surprised
+story/the_hare_and_the_tortoise/0: a hare and a tortoise at the start of a race in a meadow
+story/the_hare_and_the_tortoise/1: the hare asleep under a tree while the tortoise walks slowly past
+story/the_hare_and_the_tortoise/2: the tortoise crossing the finish line with animals cheering
+story/the_lion_and_the_mouse/0: a big lion asleep in the jungle with a little mouse running over his paw
+story/the_lion_and_the_mouse/1: the lion caught in a hunter's rope net
+story/the_lion_and_the_mouse/2: the little mouse chewing the ropes to free the happy lion
+story/the_little_rabbit/0: a little rabbit hopping out of its burrow to see the world
+story/the_little_rabbit/1: the rabbit chasing a yellow butterfly and a green frog in a meadow
+story/the_little_rabbit/2: the mother rabbit hugging the little rabbit at sunset
+story/the_little_red_hen/0: a little red hen finding grains of wheat in a farmyard with a cat, a dog and a duck
+story/the_little_red_hen/1: the hen cutting wheat and carrying a sack of flour to the mill
+story/the_little_red_hen/2: the little red hen with a warm loaf of bread, the other animals watching
+story/the_magic_porridge_pot/0: a little girl meeting a kind old woman in the forest who gives her a small pot
+story/the_magic_porridge_pot/1: a little pot cooking warm porridge in a cottage kitchen
+story/the_magic_porridge_pot/2: porridge flowing out of the cottage into the village street, the girl calling stop
+story/the_monkey_and_the_crocodile/0: a monkey in a jamun tree by a river giving fruit to a crocodile
+story/the_monkey_and_the_crocodile/1: the monkey riding on the crocodile's back across the river
+story/the_monkey_and_the_crocodile/2: the monkey safe back up in the tree, the crocodile in the water below
+story/the_shepherd_boy/0: a bored shepherd boy sitting on a hill with his sheep
+story/the_shepherd_boy/1: village people running up the hill to help the boy
+story/the_shepherd_boy/2: a wolf coming out of the trees in the evening and the scared boy shouting
+story/the_thirsty_crow/0: a thirsty crow flying over a dry land on a hot day
+story/the_thirsty_crow/1: the crow finding a clay pot with a little water at the bottom
+story/the_thirsty_crow/2: the crow dropping pebbles into the pot and drinking the water
+story/the_three_billy_goats_gruff/0: three billy goats, small, medium and big, by a wooden bridge over a stream
+story/the_three_billy_goats_gruff/1: a grumpy troll under the wooden bridge looking up at a little goat
+story/the_three_billy_goats_gruff/2: the three goats happily eating green grass on the hillside
+story/the_three_little_pigs/0: three little pigs building houses of straw, sticks and bricks
+story/the_three_little_pigs/1: a wolf huffing and puffing at a house of straw
+story/the_three_little_pigs/2: the three pigs safe and happy inside a brick house
+story/the_town_mouse_and_the_country_mouse/0: a country mouse in a simple field home sharing seeds with a town mouse
+story/the_town_mouse_and_the_country_mouse/1: two mice at a big dining table in a town house full of food
+story/the_town_mouse_and_the_country_mouse/2: the country mouse happily back home in the quiet field
+story/the_ugly_duckling/0: a grey duckling alone by a pond while other ducklings play
+story/the_ugly_duckling/1: the grey duckling alone in the snowy winter reeds
+story/the_ugly_duckling/2: a beautiful white swan gliding on a lake with other swans

@@ -136,6 +136,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val ages = view.findViewById<RadioGroup>(R.id.ageGroups)
         val inRow = ages.orientation == RadioGroup.HORIZONTAL
         val gap = (6 * resources.displayMetrics.density).toInt()
+        // Every chip gets the width of the widest name, so no name wraps and they line up.
+        val chipWidth = chipWidth()
         ReadingCatalogue.groups.forEachIndexed { index, age ->
             val chip = layoutInflater.inflate(R.layout.item_age_group, ages, false) as RadioButton
             chip.id = View.generateViewId()
@@ -146,7 +148,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                 setSpan(RelativeSizeSpan(0.75f), age.name.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                if (inRow) marginEnd = gap else {
+                if (inRow) {
+                    width = chipWidth
+                    marginEnd = gap
+                } else {
                     width = ViewGroup.LayoutParams.MATCH_PARENT
                     bottomMargin = gap
                 }
@@ -162,6 +167,20 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                 showSection()
             }
         }
+    }
+
+    /** The width that fits the longest group name and its ages line on one line each. */
+    private fun chipWidth(): Int {
+        val probe = layoutInflater.inflate(R.layout.item_age_group, null, false) as RadioButton
+        val paint = probe.paint
+        val widest = ReadingCatalogue.groups.maxOf { age ->
+            maxOf(
+                paint.measureText(age.name),
+                paint.measureText(getString(R.string.read_ages, age.ages)) * 0.75f,
+            )
+        }
+        return (widest + probe.paddingLeft + probe.paddingRight + 4 * resources.displayMetrics.density).toInt()
+            .coerceAtLeast(probe.minWidth)
     }
 
     /**
@@ -280,14 +299,27 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         player?.load(folderName(), ReadingCatalogue.slug(title), title, textView()?.text.toString(), settings.readMusic)
     }
 
+    /** Shows the two ways to listen, Music or Plain voice, with the chosen one lit. */
     private fun showMusic() {
         val view = view ?: return
-        val button = view.findViewById<ImageView>(R.id.btnReadMusic)
+        val modes = view.findViewById<RadioGroup>(R.id.readMode)
         val title = openTitle
-        button.isVisible = title != null && player?.hasMusic(folderName(), ReadingCatalogue.slug(title)) == true
-        button.setImageResource(if (settings.readMusic) R.drawable.ic_music_note else R.drawable.ic_music_off)
-        button.contentDescription = getString(if (settings.readMusic) R.string.read_music_on else R.string.read_music_off)
-        button.alpha = if (settings.readMusic) 1f else 0.6f
+        modes.isVisible = title != null && player?.hasMusic(folderName(), ReadingCatalogue.slug(title)) == true
+        view.findViewById<RadioButton>(R.id.btnModeMusic).setText(
+            if (section == SECTION_POEM) R.string.read_mode_music_poem else R.string.read_mode_music
+        )
+        modes.check(if (settings.readMusic) R.id.btnModeMusic else R.id.btnModePlain)
+    }
+
+    /** Switches between the version with music and the voice alone, from the start. */
+    private fun setMusic(on: Boolean) {
+        if (settings.readMusic == on) return
+        val wasPlaying = player?.isPlaying == true
+        settings.readMusic = on
+        loadReading()
+        showMusic()
+        showPlaying(false)
+        if (wasPlaying) player?.play()
     }
 
     private fun close() {
@@ -334,20 +366,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             warnIfQuiet()
             player?.restart()
         }
-        view.findViewById<View>(R.id.btnReadMusic).setOnClickListener {
-            // Switch between the version with music and the voice alone, from the start
-            val wasPlaying = player?.isPlaying == true
-            settings.readMusic = !settings.readMusic
-            loadReading()
-            showMusic()
-            showPlaying(false)
-            if (wasPlaying) player?.play()
-            Toast.makeText(
-                requireContext(),
-                if (settings.readMusic) R.string.read_music_on else R.string.read_music_off,
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        view.findViewById<View>(R.id.btnModeMusic).setOnClickListener { setMusic(true) }
+        view.findViewById<View>(R.id.btnModePlain).setOnClickListener { setMusic(false) }
         view.findViewById<View>(R.id.btnReadNext).setOnClickListener {
             val next = nextTitle() ?: return@setOnClickListener
             open(next)

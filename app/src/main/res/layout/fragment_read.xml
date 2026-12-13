@@ -42,19 +42,28 @@
                 android:textColor="@color/text_primary"
                 android:textSize="19sp"
                 android:textStyle="bold" />
-
-            <!-- Music and sounds on or off -->
-            <ImageButton
-                android:id="@+id/btnReadMusic"
-                xmlns:app="http://schemas.android.com/apk/res-auto"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_round_button"
-                android:contentDescription="@string/read_music_on"
-                android:src="@drawable/ic_music_note"
-                app:tint="@color/primary" />
         </LinearLayout>
 
+        <!-- Two ways to listen: with music (sung, for poems) or plain voice -->
+        <RadioGroup
+            android:id="@+id/readMode"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/segment_height"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_segment_group"
+            android:orientation="horizontal"
+            android:padding="3dp">
+            <RadioButton
+                android:id="@+id/btnModeMusic"
+                style="@style/Widget.Dictionary.Segment"
+                android:saveEnabled="false"
+                android:text="@string/read_mode_music" />
+            <RadioButton
+                android:id="@+id/btnModePlain"
+                style="@style/Widget.Dictionary.Segment"
+                android:saveEnabled="false"
+                android:text="@string/read_mode_plain" />
+        </RadioGroup>
         <!-- The little stage: the characters of the part being read come on and move -->
         <com.skd.dictionary.view.StoryStageView
             android:id="@+id/readStage"

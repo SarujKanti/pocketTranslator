@@ -149,4 +149,7 @@
     <string name="game_start">Let\'s play!</string>
     <string name="read_music_on">Music on</string>
     <string name="read_music_off">Music off</string>
+    <string name="read_mode_music">🎵 Music</string>
+    <string name="read_mode_plain">🗣️ Plain voice</string>
+    <string name="read_mode_music_poem">🎵 Sung with music</string>
 </resources>

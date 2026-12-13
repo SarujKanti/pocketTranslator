@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RadioButton xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
-    android:layout_height="52dp"
+    android:layout_height="wrap_content"
+    android:minHeight="52dp"
+    android:paddingVertical="6dp"
+    android:maxLines="2"
     android:background="@drawable/bg_age_chip"
     android:button="@null"
     android:gravity="center"
