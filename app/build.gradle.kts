@@ -17,6 +17,18 @@ android {
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // The on-phone storyteller voice (sherpa-onnx) ships for ARM phones only
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Keep the voice's libraries compressed inside the APK, so the download stays smaller
+            useLegacyPackaging = true
+        }
     }
 
     buildTypes {

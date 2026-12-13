@@ -28,6 +28,7 @@ import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.StoryChoice
 import com.skd.dictionary.utils.StoryKind
 import com.skd.dictionary.utils.StoryMaker
+import com.skd.dictionary.utils.StoryVoice
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
@@ -79,6 +80,8 @@ class CreateStoryScreen(
     /** Changes whenever a new story is asked for, so an old answer coming late is not shown. */
     private var ask = 0
 
+    /** The natural storyteller voice that runs on the phone; the phone's own voice is only a fallback */
+    private val storyVoice = StoryVoice(context)
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var telling = false
@@ -127,6 +130,7 @@ class CreateStoryScreen(
 
     fun release() {
         close()
+        storyVoice.release()
         tts?.shutdown()
         tts = null
     }
@@ -318,6 +322,33 @@ class CreateStoryScreen(
         if (pages.isEmpty()) return
         telling = true
         tell.setText(R.string.create_stop)
+        if (storyVoice.works) tellPage() else startPhoneVoice()
+    }
+
+    /** Reads the open page with the storyteller voice, then turns to the next page. */
+    private fun tellPage() {
+        if (!telling) return
+        sentences = StoryMaker.sentencesOf(pages[page])
+        sentence = 0
+        storyVoice.speak(
+            sentences,
+            onSentence = { if (telling) { sentence = it; lightUp(it) } },
+            onDone = {
+                if (!telling) return@speak
+                if (page < pages.lastIndex) {
+                    showPage(page + 1)
+                    main.postDelayed({ tellPage() }, 700)
+                } else {
+                    stopTelling()
+                    clips.sound(ClipPlayer.CHIME)
+                }
+            },
+            onFail = { if (telling) startPhoneVoice() },
+        )
+    }
+
+    /** The phone's own voice, only if the storyteller voice can't run on this phone. */
+    private fun startPhoneVoice() {
         sentences = StoryMaker.sentencesOf(pages[page])
         sentence = 0
         val voice = tts
@@ -402,6 +433,7 @@ class CreateStoryScreen(
         if (!telling) return
         telling = false
         main.removeCallbacksAndMessages(null)
+        storyVoice.stop()
         tts?.stop()
         tell.setText(R.string.create_tell)
         if (page in pages.indices) pageText.text = pages[page]

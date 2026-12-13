@@ -14,3 +14,7 @@
 .cxx
 local.properties
 __pycache__/
+
+# Fetched before each build by tools/voice/fetch_voice.sh
+app/src/main/jniLibs/
+app/src/main/assets/tts/
