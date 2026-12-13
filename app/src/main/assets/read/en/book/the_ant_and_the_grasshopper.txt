@@ -1,7 +1,7 @@
 look: a busy little red ant carrying grain, a green grasshopper with a tiny violin, a meadow
 sound: calm
 page 1-3: the grasshopper playing a violin in a sunny summer meadow while the ant carries a grain
-act: Pretend to play a violin like the grasshopper! | 🎻
+act: Sing and dance like the grasshopper! | 🎶
 page 4-5: the ant shaking her head and the grasshopper laughing
 page 6: the ant carrying grains into her little home under a tree
 count: Count the grains! | 🌾 | 5

@@ -37,6 +37,11 @@ class StoryMakerTest {
                 val pages = StoryMaker.fromBook(template!!, "Raju", girl)
                 assertEquals(3, pages.size)
                 pages.forEach { assertFalse(it, '{' in it || '}' in it) }
+                // The child's name is in the story, and boy or girl reads right
+                assertTrue("${kind.id} ${choice.id}", pages.first().contains("Raju"))
+                val all = " " + pages.joinToString(" ").lowercase().replace(Regex("[^a-z]+"), " ") + " "
+                if (girl) assertFalse(" he " in all || " his " in all || " him " in all)
+                else assertFalse(" she " in all || " her " in all)
                 // The book's stories pass the same checks as written ones
                 assertNotNull(StoryMaker.check(template.joinToString("\n\n").replace("{name}", "HERO")
                     .replace(Regex("\\{[A-Za-z]+\\}"), "they")))
