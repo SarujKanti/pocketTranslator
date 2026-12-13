@@ -41,13 +41,16 @@ object StageCast {
     ).map { (words, picture) -> Regex("\\b($words)\\b", RegexOption.IGNORE_CASE) to picture }
 
     /** Up to [most] pictures for [words], in the order they appear, each once. */
-    fun castFor(words: String, most: Int = 3): List<String> {
-        val found = mutableListOf<Pair<Int, String>>()
+    fun castFor(words: String, most: Int = 3): List<String> = namedCastFor(words, most).map { it.first }
+
+    /** Like [castFor], with each picture the word of [words] it stands for, to say when it is tapped. */
+    fun namedCastFor(words: String, most: Int = 3): List<Pair<String, String>> {
+        val found = mutableListOf<Triple<Int, String, String>>()
         for ((pattern, picture) in pictures) {
             val match = pattern.find(words) ?: continue
-            found += match.range.first to picture
+            found += Triple(match.range.first, picture, match.value.lowercase())
         }
-        return found.sortedBy { it.first }.map { it.second }.distinct().take(most)
+        return found.sortedBy { it.first }.distinctBy { it.second }.take(most).map { it.second to it.third }
     }
 
     /** The place a story or poem happens in, from all of its words. */

@@ -6,7 +6,10 @@ import android.os.Bundle
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextPaint
+import android.text.method.LinkMovementMethod
 import android.text.style.BackgroundColorSpan
+import android.text.style.ClickableSpan
 import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.view.ViewGroup
@@ -67,6 +70,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** Marks the sentence or line being read in the open text. */
     private var highlight: BackgroundColorSpan? = null
     private var stage: StoryStageView? = null
+    private var wordVoice: ClipPlayer? = null
     private var gameCard: View? = null
     private var clips: ClipPlayer? = null
     private var quiz: QuizScreen? = null
@@ -98,7 +102,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         settings = AppSettings(requireContext())
         soon = view.findViewById(R.id.tvReadSoon)
         reader = view.findViewById(R.id.readReader)
-        stage = view.findViewById(R.id.readStage)
+        stage = view.findViewById<StoryStageView>(R.id.readStage).also { it.onSay = { name -> say(name) } }
         gameCard = view.findViewById(R.id.readGameCard)
         setUpGames(view)
         titleAdapter = ReadTitleAdapter { open(it) }
@@ -280,17 +284,51 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .open("${folder()}/${fileName(title)}")
             .bufferedReader()
             .use { it.readText().trim() }
-        // Spannable, so the part being read can be lit up
-        view.findViewById<TextView>(R.id.tvReadText).setText(words, TextView.BufferType.SPANNABLE)
+        // Spannable, so the part being read can be lit up, and every word says itself when tapped
+        view.findViewById<TextView>(R.id.tvReadText).apply {
+            setText(tappableWords(words), TextView.BufferType.SPANNABLE)
+            movementMethod = LinkMovementMethod.getInstance()
+            highlightColor = android.graphics.Color.TRANSPARENT
+        }
         highlight = null
         view.findViewById<ScrollView>(R.id.readScroll).scrollTo(0, 0)
         reader?.isVisible = true
-        stage?.setStory(title, words)
+        stage?.setStory(title, words, folderName(), ReadingCatalogue.slug(title))
         loadReading()
         showMusic()
         view.findViewById<View>(R.id.btnReadNext).visibility =
             if (nextTitle() != null) View.VISIBLE else View.INVISIBLE
         updateBack()
+    }
+
+    /** [words] with each word a tap that says it aloud, so a child can hear any word again. */
+    private fun tappableWords(words: String): SpannableString {
+        val text = SpannableString(words)
+        for (match in WORD.findAll(words)) {
+            text.setSpan(object : ClickableSpan() {
+                override fun onClick(widget: View) = sayWord(text, match.range.first, match.range.last + 1)
+                override fun updateDrawState(ds: TextPaint) {
+                    ds.isUnderlineText = false
+                }
+            }, match.range.first, match.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return text
+    }
+
+    /** Says the word from [from] to [to] of [text], lighting it up while it is said. */
+    private fun sayWord(text: Spannable, from: Int, to: Int) {
+        val context = context ?: return
+        say(text.substring(from, to))
+        val glow = BackgroundColorSpan(ContextCompat.getColor(context, R.color.read_word_tap))
+        text.setSpan(glow, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        textView()?.postDelayed({ text.removeSpan(glow) }, WORD_GLOW_MS)
+    }
+
+    /** Says [word] aloud, pausing the reading so the two voices don't talk over each other. */
+    private fun say(word: String) {
+        if (player?.isPlaying == true) player?.pause()
+        val voice = wordVoice ?: ClipPlayer(requireContext()).also { wordVoice = it }
+        voice.say(word.trim('\'', '’'))
     }
 
     /** Gets the open text ready to read, with music or voice only as the child chose. */
@@ -432,6 +470,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         player = null
         clips?.release()
         clips = null
+        wordVoice?.release()
+        wordVoice = null
         quiz = null
         play = null
         stage = null
@@ -452,5 +492,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         const val KEY_AGE = "read_age"
         const val KEY_SECTION = "read_section"
         const val KEY_TITLE = "read_title"
+        const val WORD_GLOW_MS = 900L
+        val WORD = Regex("[A-Za-z][A-Za-z'’-]*")
     }
 }

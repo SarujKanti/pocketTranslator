@@ -3,6 +3,8 @@ package com.skd.dictionary.view
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -17,14 +19,17 @@ import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import com.skd.dictionary.utils.StageCast
 import kotlin.random.Random
 
 /**
- * A little stage above the story or poem being read: a sky, hills or water or trees, and the
- * characters of the sentence being read, who pop in, bob along while the story plays, and wiggle
- * when tapped. In a poem with music, notes float up from the stage.
+ * A little stage above the story or poem being read: its picture (one for a poem, a beginning,
+ * middle and end for a story, from assets/read/en/pictures), or a drawn sky with hills, water or
+ * trees when it has none; and the characters of the sentence being read, who pop in, bob along
+ * while the story plays, and wiggle and say their name when tapped. Tapping the picture makes
+ * them all jump. In a poem with music, notes float up from the stage.
  */
 class StoryStageView @JvmOverloads constructor(
     context: Context,
@@ -37,6 +42,17 @@ class StoryStageView @JvmOverloads constructor(
     private val actors = mutableListOf<TextView>()
     private val bobs = mutableListOf<ValueAnimator>()
     private var cast: List<String> = emptyList()
+    private var names: Map<String, String> = emptyMap()
+    private var art: List<Bitmap> = emptyList()
+    private var artShown = -1
+    private val artView = ImageView(context).apply {
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        visibility = View.GONE
+        setOnClickListener { cheer() }
+    }
+
+    /** Says a word aloud: the name of a character the child tapped. */
+    var onSay: ((String) -> Unit)? = null
     private var scene = StageCast.Scene.MEADOW
     private var night = false
     private var playing = false
@@ -65,6 +81,8 @@ class StoryStageView @JvmOverloads constructor(
     init {
         setWillNotDraw(false)
         clipChildren = true
+        addView(artView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        setOnClickListener { cheer() }
         addView(counter, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.TOP or Gravity.START
             setMargins((12 * density).toInt(), (10 * density).toInt(), 0, 0)
@@ -73,16 +91,52 @@ class StoryStageView @JvmOverloads constructor(
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
-    /** Sets the place from the whole text, and shows who the title is about. */
-    fun setStory(title: String, words: String) {
+    /**
+     * Sets the place from the whole text, shows the first picture of [kind] ("story" or "poem")
+     * [name] when it has pictures, and shows who the title is about.
+     */
+    fun setStory(title: String, words: String, kind: String = "", name: String = "") {
         scene = StageCast.sceneFor("$title $words")
         night = scene == StageCast.Scene.NIGHT
         cast = emptyList()
         actors.forEach { removeView(it) }
         actors.clear()
-        show(StageCast.castFor(title).ifEmpty { StageCast.castFor(words) })
+        loadArt(kind, name)
+        showArt(0)
+        show(StageCast.namedCastFor(title).ifEmpty { StageCast.namedCastFor(words) })
         counter.visibility = View.GONE
         invalidate()
+    }
+
+    private fun loadArt(kind: String, name: String) {
+        artView.setImageDrawable(null)
+        art = if (name.isEmpty()) emptyList() else (0 until MOST_PICTURES).mapNotNull { i ->
+            try {
+                context.assets.open("read/en/pictures/$kind/${name}_$i.webp").use { BitmapFactory.decodeStream(it) }
+            } catch (e: Exception) {
+                null
+            }
+        }
+        artShown = -1
+        artView.visibility = if (art.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** Shows picture [index], fading it in when it changes. */
+    private fun showArt(index: Int) {
+        val picture = art.getOrNull(index) ?: return
+        if (index == artShown) return
+        val first = artShown == -1
+        artShown = index
+        artView.setImageBitmap(picture)
+        if (!first) {
+            artView.alpha = 0.3f
+            artView.animate().alpha(1f).setDuration(450).start()
+        }
+    }
+
+    /** A tap on the picture: everyone jumps. */
+    private fun cheer() {
+        actors.forEachIndexed { i, actor -> actor.postDelayed({ hop(actor) }, i * 90L) }
     }
 
     /** Shows the characters of the part being read, part [index] of [count]. */
@@ -92,8 +146,10 @@ class StoryStageView @JvmOverloads constructor(
             night = wantNight
             invalidate()
         }
-        val next = StageCast.castFor(words)
-        if (next.isNotEmpty() && next != cast) show(next) else actors.firstOrNull()?.let { hop(it) }
+        // The story's beginning, middle and end pictures follow the reading
+        if (art.size > 1 && count > 0) showArt((index * art.size / count).coerceIn(0, art.size - 1))
+        val next = StageCast.namedCastFor(words)
+        if (next.isNotEmpty() && next.map { it.first } != cast) show(next) else actors.firstOrNull()?.let { hop(it) }
         counter.text = "${index + 1} / $count"
         counter.visibility = View.VISIBLE
     }
@@ -107,7 +163,9 @@ class StoryStageView @JvmOverloads constructor(
         if (playing && withNotes) post(noteMaker)
     }
 
-    private fun show(pictures: List<String>) {
+    private fun show(named: List<Pair<String, String>>) {
+        val pictures = named.map { it.first }
+        names = named.toMap()
         cast = pictures
         val leaving = actors.toList()
         actors.clear()
@@ -117,7 +175,12 @@ class StoryStageView @JvmOverloads constructor(
             old.animate().scaleX(0f).scaleY(0f).alpha(0f).setDuration(180)
                 .setInterpolator(AccelerateInterpolator()).withEndAction { removeView(old) }.start()
         }
-        val size = if (pictures.size >= 3) 50f else 60f
+        // Smaller over a picture, so the picture still shows
+        val size = when {
+            art.isNotEmpty() -> if (pictures.size >= 3) 38f else 44f
+            pictures.size >= 3 -> 50f
+            else -> 60f
+        }
         pictures.forEachIndexed { i, picture ->
             val actor = TextView(context).apply {
                 text = picture
@@ -125,7 +188,10 @@ class StoryStageView @JvmOverloads constructor(
                 includeFontPadding = false
                 scaleX = 0f
                 scaleY = 0f
-                setOnClickListener { wiggle(this) }
+                setOnClickListener {
+                    wiggle(this)
+                    names[picture]?.let { name -> onSay?.invoke(name) }
+                }
             }
             val step = width.takeIf { it > 0 }?.let { it / (pictures.size + 1) } ?: 0
             addView(actor, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
@@ -194,6 +260,7 @@ class StoryStageView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (art.isNotEmpty()) return
         val w = width.toFloat()
         val h = height.toFloat()
         canvas.save()
@@ -269,6 +336,10 @@ class StoryStageView @JvmOverloads constructor(
         canvas.drawRect(x - 3 * density, y - 18 * density, x + 3 * density, y, paint)
         paint.color = color
         canvas.drawCircle(x, y - 26 * density, 15 * density, paint)
+    }
+
+    private companion object {
+        const val MOST_PICTURES = 3
     }
 
     override fun onDetachedFromWindow() {
