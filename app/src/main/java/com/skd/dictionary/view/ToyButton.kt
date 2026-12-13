@@ -40,8 +40,8 @@ class ToyButton @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val label = context.getString(toy.label)
-        val labelHeight = 14f * density
-        val room = height - labelHeight - 10f * density
+        // A low, wide button (under the board) has the name beside the toy; otherwise it goes below.
+        val beside = width >= height * BESIDE_FROM
 
         // The pencil is tall and drawn from its tip; the others are wide and centred.
         val pencil = toy == Toy.Pencil
@@ -49,15 +49,29 @@ class ToyButton @JvmOverloads constructor(
         val boxH = if (pencil) 76f else 60f
         val centerX = if (pencil) 25f else -3f
         val centerY = if (pencil) -32f else 0f
-        val scale = min((width - 16f * density) / boxW, room / boxH)
+
+        val labelHeight = 14f * density
+        val roomW = if (beside) 34f * density else width - 16f * density
+        val roomH = if (beside) height - 12f * density else height - labelHeight - 10f * density
+        val scale = min(roomW / boxW, roomH / boxH)
+
+        // Where the middle of the toy and of the name go
+        val gap = 6f * density
+        val textWidth = labelPaint.measureText(label)
+        val left = (width - (roomW + gap + textWidth)) / 2f
+        val toyX = if (beside) left + roomW / 2f else width / 2f
+        val toyY = if (beside) height / 2f else 5f * density + roomH / 2f
+        val textX = if (beside) left + roomW + gap + textWidth / 2f else width / 2f
+        val textY = if (beside) height / 2f - (labelPaint.ascent() + labelPaint.descent()) / 2f
+        else height - 7f * density
 
         canvas.save()
-        canvas.translate(width / 2f - centerX * scale, 6f * density + room / 2f - centerY * scale)
+        canvas.translate(toyX - centerX * scale, toyY - centerY * scale)
         canvas.scale(scale, scale)
         toy.draw(canvas)
         canvas.restore()
 
-        canvas.drawText(label, width / 2f, height - 9f * density, labelPaint)
+        canvas.drawText(label, textX, textY, labelPaint)
     }
 
     override fun performClick(): Boolean {
@@ -65,4 +79,8 @@ class ToyButton @JvmOverloads constructor(
         return true
     }
 
+    private companion object {
+        /** How many times wider than tall a button is before the name moves beside the toy. */
+        const val BESIDE_FROM = 1.6f
+    }
 }
