@@ -9,7 +9,7 @@
     <string name="nothing_to_speak">Nothing to speak</string>
     <string name="details_not_found">Details not found</string>
 
-    <string name="tab_learn">Learn ABC</string>
+    <string name="tab_learn">Learn</string>
     <string name="mode_play">Play</string>
     <string name="mode_trace">Trace</string>
     <string name="mode_write">Write</string>

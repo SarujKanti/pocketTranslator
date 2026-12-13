@@ -456,6 +456,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/viewHeader" />
 
+    <!-- ── "Read" tab ── -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/readContainer"
+        android:name="com.skd.dictionary.fragment.ReadFragment"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/bg_learn"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewHeader" />
+
     <!-- Floating tab bar -->
     <FrameLayout
         android:id="@+id/navContainer"

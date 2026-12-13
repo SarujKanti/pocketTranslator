@@ -48,6 +48,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.skd.dictionary.R
 import com.skd.dictionary.fragment.AlphabetFragment
+import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.view.SettingsSheet
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
@@ -663,15 +664,20 @@ class DictionaryActivity : AppCompatActivity() {
         }
     }
 
-    // Both tabs stay alive and are only hidden, so typed text and drawings survive a switch.
+    // The tabs stay alive and are only hidden, so typed text and drawings survive a switch.
     private fun showTab(tabId: Int) {
         val learning = tabId == R.id.tabLearn
-        if (learning) hideKeyboard()
-        findViewById<View>(R.id.scrollContent).isVisible = !learning
+        val reading = tabId == R.id.tabRead
+        val translating = !learning && !reading
+        if (!translating) hideKeyboard()
+        findViewById<View>(R.id.scrollContent).isVisible = translating
         findViewById<View>(R.id.learnContainer).isVisible = learning
+        findViewById<View>(R.id.readContainer).isVisible = reading
+        (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)
+            ?.setOnScreen(reading)
         // The kids switch takes the bookmark's place on the Learn tab.
         findViewById<View>(R.id.switchKids).isVisible = learning
-        findViewById<View>(R.id.btnSaved).isVisible = !learning
+        findViewById<View>(R.id.btnSaved).isVisible = translating
     }
 
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
