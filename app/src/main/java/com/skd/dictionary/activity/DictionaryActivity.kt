@@ -45,9 +45,10 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
+import androidx.appcompat.widget.SwitchCompat
 import com.skd.dictionary.R
 import com.skd.dictionary.fragment.AlphabetFragment
+import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.view.SettingsSheet
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
@@ -218,16 +219,14 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
-        findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
 
-        // Only on the Learn tab: when on, it shows just the kids section, which is all Play.
+        // Adds the Translate tab to the bottom bar, or takes it away
         val settings = AppSettings(this)
-        findViewById<MaterialSwitch>(R.id.switchKids).apply {
-            isChecked = settings.kidsMode
+        findViewById<SwitchCompat>(R.id.switchTranslate).apply {
+            isChecked = settings.translateTab
             setOnCheckedChangeListener { _, on ->
-                settings.kidsMode = on
-                (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
-                    ?.setKidsMode(on)
+                settings.translateTab = on
+                showTranslateTab(on)
             }
         }
     }
@@ -653,25 +652,41 @@ class DictionaryActivity : AppCompatActivity() {
     // ── Tabs ────────────────────────────────────────────────────────────────
 
     private fun setupBottomTabs() {
-        findViewById<BottomNavigationView>(R.id.bottomNav).apply {
-            // The pill drawn by itemBackground marks the selected tab instead.
-            isItemActiveIndicatorEnabled = false
-            setOnItemSelectedListener { item ->
+        val tabBar = findViewById<BottomNavigationView>(R.id.bottomNav)
+        tabBar.setOnItemSelectedListener { item ->
+            // Settings is a sheet, not a page: returning false leaves the current tab selected.
+            if (item.itemId == R.id.tabSettings) {
+                showSettings()
+                false
+            } else {
                 showTab(item.itemId)
                 true
             }
         }
+        showTranslateTab(AppSettings(this).translateTab)
+        showTab(tabBar.selectedItemId)
     }
 
-    // Both tabs stay alive and are only hidden, so typed text and drawings survive a switch.
+    /** Learn and Read are always there; Translate only when it is switched on. */
+    private fun showTranslateTab(show: Boolean) {
+        findViewById<BottomNavigationView>(R.id.bottomNav)
+            .menu.findItem(R.id.tabTranslate).isVisible = show
+    }
+
+    // The tabs stay alive and are only hidden, so typed text and drawings survive a switch.
     private fun showTab(tabId: Int) {
+        val translating = tabId == R.id.tabTranslate
         val learning = tabId == R.id.tabLearn
-        if (learning) hideKeyboard()
-        findViewById<View>(R.id.scrollContent).isVisible = !learning
+        val reading = tabId == R.id.tabRead
+        if (!translating) hideKeyboard()
+        findViewById<View>(R.id.scrollContent).isVisible = translating
         findViewById<View>(R.id.learnContainer).isVisible = learning
-        // The kids switch takes the bookmark's place on the Learn tab.
-        findViewById<View>(R.id.switchKids).isVisible = learning
-        findViewById<View>(R.id.btnSaved).isVisible = !learning
+        findViewById<View>(R.id.readContainer).isVisible = reading
+        (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)
+            ?.setOnScreen(reading)
+        // The bookmark takes the switch's place on the Translate tab.
+        findViewById<View>(R.id.translateToggle).isVisible = !translating
+        findViewById<View>(R.id.btnSaved).isVisible = translating
     }
 
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {

@@ -178,26 +178,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         else -> settings.learnMode
     }
 
-    /** Switches the kids section on or off, from the switch in the title bar. */
-    fun setKidsMode(on: Boolean) {
-        if (kids == on) return
-        kids = on
-        mode = modeFor(on)
-        mapSheet?.dismiss()
-        volumeWarned = false
-        // Each section starts again from the beginning, the capital A, wherever the child was.
-        groupIndex = 0
-        letterIndex = 0
-        // The kids section opens only the languages that are ready; the rest are listed as coming soon.
-        if (on && alphabet.kidsComingSoon) languageIndex = 0
-        applyKids()
-        if (view == null) return
-        selectLanguage(languageIndex)
-        refreshLanguages()
-        showMode()
-        if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
-    }
-
     /** Shows what belongs to the current section: Play and its map, or the tracing and writing modes. */
     private fun applyKids() {
         modeSwitch?.visibility = if (kids) View.GONE else View.VISIBLE
@@ -539,7 +519,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     /**
      * Tells the child when the phone is too quiet to hear the letter and its words, with a button
      * that turns it up and says them again. It is shown once; it comes back after the volume has
-     * been fine again, or when the kids section is opened again.
+     * been fine again.
      */
     private fun warnIfQuiet(sayAgain: () -> Unit) {
         val audio = context?.getSystemService(AudioManager::class.java) ?: return

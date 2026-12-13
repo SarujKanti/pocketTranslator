@@ -3,13 +3,18 @@
     <!-- Phones are short in landscape: slimmer title bar and hint strip -->
     <dimen name="header_height">52dp</dimen>
     <bool name="show_header_subtitle">false</bool>
-    <dimen name="nav_height">56dp</dimen>
-    <dimen name="nav_padding_top">6dp</dimen>
-    <dimen name="nav_padding_bottom">6dp</dimen>
-    <dimen name="nav_pill_inset">3dp</dimen>
     <dimen name="result_min_height">72dp</dimen>
     <dimen name="hint_text">14sp</dimen>
     <dimen name="board_card_padding">8dp</dimen>
     <dimen name="segment_height">36dp</dimen>
     <dimen name="toy_column_width">64dp</dimen>
+
+    <!-- Splash screen -->
+    <dimen name="splash_logo_max_width">420dp</dimen>
+    <dimen name="splash_footer_margin">20dp</dimen>
+    <dimen name="nav_height">54dp</dimen>
+    <dimen name="nav_padding_top">4dp</dimen>
+    <dimen name="nav_padding_bottom">6dp</dimen>
+    <dimen name="nav_indicator_height">26dp</dimen>
+    <dimen name="nav_icon_size">20dp</dimen>
 </resources>

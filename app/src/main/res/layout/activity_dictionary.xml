@@ -55,29 +55,49 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Learn tab only: turns on the kids section, which is all Play -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchKids"
+        <!-- Learn and Read: adds the Translate tab to the bottom bar -->
+        <FrameLayout
+            android:id="@+id/translateToggle"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:contentDescription="@string/kids_section"
-            android:text="@string/kids"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:layout_marginEnd="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="7dp"
+                android:importantForAccessibility="no"
+                android:letterSpacing="0.04"
+                android:text="@string/translate"
+                android:textAllCaps="true"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <!-- As tall as the row, so a tap on the word turns it too -->
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchTranslate"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
+                android:contentDescription="@string/translate_switch"
+                android:gravity="bottom"
+                android:minWidth="56dp"
+                android:paddingBottom="6dp"
+                android:thumb="@drawable/switch_translate_thumb"
+                app:switchMinWidth="38dp"
+                app:thumbTint="@null"
+                app:track="@drawable/switch_translate_track"
+                app:trackTint="@null" />
+        </FrameLayout>
 
         <ImageButton
             android:id="@+id/btnSaved"
             style="@style/Widget.Dictionary.IconButton"
             android:contentDescription="@string/saved_translations"
             android:src="@drawable/ic_bookmark" />
-
-        <ImageButton
-            android:id="@+id/btnSettings"
-            style="@style/Widget.Dictionary.IconButton"
-            android:contentDescription="@string/settings"
-            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
     <!-- ── Translate tab ── -->
@@ -456,36 +476,51 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/viewHeader" />
 
-    <!-- Floating tab bar -->
-    <FrameLayout
+    <!-- ── "Read" tab ── -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/readContainer"
+        android:name="com.skd.dictionary.fragment.ReadFragment"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/bg_learn"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewHeader" />
+
+    <!-- Tab bar: full width, with a hairline above it -->
+    <LinearLayout
         android:id="@+id/navContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:clipToPadding="false"
-        android:paddingHorizontal="@dimen/home_side_padding"
-        android:paddingTop="6dp"
-        android:paddingBottom="8dp"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/card_border" />
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_nav_bar"
-            android:elevation="4dp"
+            android:background="@color/surface"
             android:minHeight="@dimen/nav_height"
-            app:itemBackground="@drawable/bg_nav_item"
+            app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
+            app:itemIconSize="@dimen/nav_icon_size"
             app:itemIconTint="@color/nav_icon"
             app:itemPaddingBottom="@dimen/nav_padding_bottom"
             app:itemPaddingTop="@dimen/nav_padding_top"
-            app:itemRippleColor="@null"
-            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.Nav"
+            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
             app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
-            app:itemTextColor="@color/nav_label"
+            app:itemTextColor="@color/nav_icon"
             app:labelVisibilityMode="labeled"
             app:menu="@menu/menu_bottom_nav" />
-    </FrameLayout>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

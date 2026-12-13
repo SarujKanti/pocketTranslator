@@ -87,27 +87,25 @@
             android:layout_width="@dimen/toy_column_width"
             android:layout_height="match_parent"
             android:layout_marginStart="8dp"
+            android:gravity="center_vertical"
             android:orientation="vertical"
             android:visibility="gone">
 
             <com.skd.dictionary.view.ToyButton
                 android:id="@+id/btnToyCar"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="@dimen/toy_button_height" />
 
             <com.skd.dictionary.view.ToyButton
                 android:id="@+id/btnToyRocket"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginVertical="6dp"
-                android:layout_weight="1" />
+                android:layout_height="@dimen/toy_button_height"
+                android:layout_marginVertical="6dp" />
 
             <com.skd.dictionary.view.ToyButton
                 android:id="@+id/btnToyPencil"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="@dimen/toy_button_height" />
         </LinearLayout>
     </LinearLayout>
 

@@ -3,6 +3,7 @@
     <!-- Dark versions of the palette in values/colors.xml -->
     <color name="brand_word">#7FA8FF</color>
     <color name="brand_bloom">#FFC203</color>
+    <color name="switch_off">#4A5573</color>
     <color name="surface">#181D27</color>
     <color name="danger">#F2938C</color>
     <color name="primary">#4D86F7</color>
@@ -14,6 +15,7 @@
     <color name="text_primary">#E8ECF5</color>
     <color name="text_secondary">#A9B2C3</color>
     <color name="card_border">#2E3648</color>
+    <color name="nav_indicator">#2B3C66</color>
     <color name="primary_container">#1B3166</color>
     <color name="letter_shadow">#3B4461</color>
     <color name="bg_learn">#0E121A</color>

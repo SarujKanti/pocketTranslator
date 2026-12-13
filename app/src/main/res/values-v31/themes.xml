@@ -1,6 +1,6 @@
 <resources>
     <!--
-        Android 12 and later show their own splash before the app's. It is left as a plain white
+        Android 12 and later show their own splash before the app's. It is left as a plain light
         page with no icon, so the logo animation that follows starts without a jump.
     -->
     <style name="Theme.Dictionary.Splash">

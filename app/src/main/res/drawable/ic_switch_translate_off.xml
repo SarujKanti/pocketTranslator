@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The knob of the Translate switch: a ring with the translate mark in it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:fillColor="@color/surface"
+        android:pathData="M10,1.25 A8.75,8.75 0,1 1,10 18.75 A8.75,8.75 0,1 1,10 1.25 Z"
+        android:strokeColor="@color/text_secondary"
+        android:strokeWidth="2" />
+    <!-- An "A" -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M6.7,13.6 L10,6 L13.3,13.6 M8,11 L12,11"
+        android:strokeColor="@color/text_secondary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.6" />
+</vector>

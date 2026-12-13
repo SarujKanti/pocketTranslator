@@ -12,10 +12,13 @@
     <!-- The two halves of the name in the title bar -->
     <color name="brand_word">#0048D0</color>
     <color name="brand_bloom">#E59B00</color>
-    <!-- The splash screen and the app icon are white in both themes, like the logo -->
-    <color name="splash_background">#FFFFFF</color>
-    <color name="splash_footer">#6B7799</color>
+    <!-- The splash screen and the app icon are light in both themes, like the logo -->
+    <color name="splash_background">#FAF8FF</color>
+    <color name="splash_footer">#434655</color>
+    <color name="splash_footer_border">#C4C5D7</color>
     <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The track of the Translate switch when it is off -->
+    <color name="switch_off">#C9D1E3</color>
     <color name="surface">#FFFFFF</color>
     <color name="danger">#B3261E</color>
     <color name="primary">#0048D0</color>
@@ -27,6 +30,7 @@
     <color name="text_primary">#0B1B3F</color>
     <color name="text_secondary">#556070</color>
     <color name="card_border">#E1E6F0</color>
+    <color name="nav_indicator">#DCE7FF</color>
     <color name="primary_container">#E1EAFF</color>
     <color name="letter_shadow">#D1D6E8</color>
     <!-- Learn tab: page, writing board, guide lines and the quiet button -->

@@ -1,0 +1,278 @@
+package com.skd.dictionary.utils
+
+/** One reading level of the Read tab, with the titles listed for it. */
+data class AgeGroup(
+    val name: String,
+    val ages: String,
+    val stories: List<String>,
+    val poems: List<String>
+)
+
+/**
+ * The titles on the Read tab, as listed in "Word Bloom: Age-wise Stories & Poems".
+ *
+ * Only the titles are here. A title's text is a file in the assets named after it, for example
+ * assets/read/en/story/the_thirsty_crow.txt; a title without a file is shown as coming soon.
+ * Add only text the app may publish: many of these works are still under copyright.
+ */
+object ReadingCatalogue {
+
+    /** The file name, without ".txt", that holds the text of [title]. */
+    fun slug(title: String): String = title.lowercase()
+        .replace("'", "")
+        .replace(Regex("[^a-z0-9]+"), "_")
+        .trim('_')
+
+    private fun titles(list: String) = list.trimIndent().lines()
+
+    val groups: List<AgeGroup> = listOf(
+        AgeGroup(
+            "Nursery", "3–4",
+            stories = titles(
+                """
+                The Thirsty Crow
+                The Lion and the Mouse
+                The Clever Rabbit
+                The Greedy Dog
+                The Hare and the Tortoise
+                The Fox and the Grapes
+                The Ant and the Dove
+                The Little Red Hen
+                The Three Little Pigs
+                The Little Rabbit
+                """
+            ),
+            poems = titles(
+                """
+                Twinkle, Twinkle, Little Star
+                Baa Baa Black Sheep
+                Johnny Johnny Yes Papa
+                Rain, Rain, Go Away
+                Humpty Dumpty
+                Jack and Jill
+                Hickory Dickory Dock
+                Little Miss Muffet
+                One, Two, Buckle My Shoe
+                Mary Had a Little Lamb
+                """
+            )
+        ),
+        AgeGroup(
+            "LKG", "4–5",
+            stories = titles(
+                """
+                The Boy Who Cried Wolf
+                The Golden Egg
+                The Cap Seller and the Monkeys
+                The Clever Fox
+                The Monkey and the Crocodile
+                The Goose That Laid the Golden Eggs
+                The Ugly Duckling
+                The Gingerbread Man
+                The Elves and the Shoemaker
+                Little Red Riding Hood
+                """
+            ),
+            poems = titles(
+                """
+                Five Little Ducks
+                Old MacDonald Had a Farm
+                The Wheels on the Bus
+                Incy Wincy Spider
+                Head, Shoulders, Knees and Toes
+                If You're Happy and You Know It
+                Pat-a-Cake
+                Here We Go Round the Mulberry Bush
+                One, Two, Three, Four, Five
+                Two Little Dicky Birds
+                """
+            )
+        ),
+        AgeGroup(
+            "UKG", "5–6",
+            stories = titles(
+                """
+                The Three Billy Goats Gruff
+                The Town Mouse and the Country Mouse
+                The Fox and the Crow
+                King Midas and the Golden Touch
+                The Shepherd Boy
+                The Ant and the Grasshopper
+                The Bundle of Sticks
+                The Magic Porridge Pot
+                The Emperor's New Clothes
+                The Boy and the Nut
+                """
+            ),
+            poems = titles(
+                """
+                A Sailor Went to Sea
+                Row, Row, Row Your Boat
+                Ring-a-Ring o' Roses
+                The Grand Old Duke of York
+                I'm a Little Teapot
+                Cobbler, Cobbler
+                London Bridge Is Falling Down
+                Ten Little Fingers
+                Teddy Bear, Teddy Bear
+                See-Saw, Margery Daw
+                """
+            )
+        ),
+        AgeGroup(
+            "Class 1", "6–7",
+            stories = titles(
+                """
+                The Three Little Pigs
+                The Bubble, the Straw and the Shoe
+                Lalu and Peelu
+                Mittu and the Yellow Mango
+                Sundari
+                The Tiger and the Mosquito
+                Anandi's Rainbow
+                The Tailor and His Friend
+                The Thirsty Crow
+                The Clever Rabbit and the Lion
+                """
+            ),
+            poems = titles(
+                """
+                A Happy Child
+                After a Bath
+                One Little Kitten
+                Once I Saw a Little Bird
+                Merry-Go-Round
+                Circle
+                If I Were an Apple
+                Our Tree
+                A Kite
+                Clouds
+                """
+            )
+        ),
+        AgeGroup(
+            "Class 2", "7–8",
+            stories = titles(
+                """
+                Haldi's Adventure
+                The Wind and the Sun
+                Storm in the Garden
+                Funny Bunny
+                Curlylocks and the Three Bears
+                The Mumbai Musicians
+                The Magic Porridge Pot
+                The Honest Woodcutter
+                The Clever Farmer
+                The Golden Goose
+                """
+            ),
+            poems = titles(
+                """
+                First Day at School
+                I Am Lucky!
+                I Want
+                A Smile
+                Rain
+                Zoo Manners
+                Mr. Nobody
+                On My Blackboard I Can Draw
+                I Am the Music Man
+                Granny Granny Please Comb My Hair
+                """
+            )
+        ),
+        AgeGroup(
+            "Class 3", "8–9",
+            stories = titles(
+                """
+                The Magic Garden
+                Nina and the Baby Sparrows
+                The Enormous Turnip
+                A Little Fish Story
+                The Yellow Butterfly
+                The Story of the Road
+                Little Tiger, Big Tiger
+                The Magic Porridge Pot
+                The Clever Farmer
+                The Lion and the Clever Rabbit
+                """
+            ),
+            poems = titles(
+                """
+                Good Morning
+                Bird Talk
+                Little by Little
+                Sea Song
+                The Balloon Man
+                Trains
+                Puppy and I
+                What's in the Mailbox?
+                Don't Tell
+                He Is My Brother
+                """
+            )
+        ),
+        AgeGroup(
+            "Class 4", "9–10",
+            stories = titles(
+                """
+                The Little Fir Tree
+                Nasruddin's Aim
+                Alice in Wonderland
+                The Scholar's Mother Tongue
+                The Tinkling Temple
+                The Donkey
+                A Strange Wrestling Match
+                Pinocchio
+                The Giving Tree
+                The Honest Woodcutter
+                """
+            ),
+            poems = titles(
+                """
+                Wake Up!
+                Noses
+                Run!
+                Why?
+                Don't Be Afraid of the Dark
+                Hiawatha
+                A Watering Rhyme
+                Books
+                The Naughty Boy
+                The Donkey
+                """
+            )
+        ),
+        AgeGroup(
+            "Class 5", "10–11",
+            stories = titles(
+                """
+                Wonderful Waste!
+                Flying Together
+                Robinson Crusoe
+                My Elder Brother
+                Rip Van Winkle
+                The Talkative Barber
+                The Magic Kite
+                The Little Bully
+                The Village Child and the City Child
+                The Clever Birbal
+                """
+            ),
+            poems = titles(
+                """
+                Ice-cream Man
+                Teamwork
+                My Shadow
+                Crying
+                Class Discussion
+                Topsy-Turvy Land
+                Nobody's Friend
+                Song of People
+                Malu Bhalu
+                The Rainbow
+                """
+            )
+        )
+    )
+}

@@ -5,10 +5,6 @@
     <bool name="show_header_subtitle">true</bool>
     <!-- Space left and right of the home screen's content -->
     <dimen name="home_side_padding">16dp</dimen>
-    <dimen name="nav_height">72dp</dimen>
-    <dimen name="nav_padding_top">10dp</dimen>
-    <dimen name="nav_padding_bottom">11dp</dimen>
-    <dimen name="nav_pill_inset">7dp</dimen>
     <dimen name="result_min_height">120dp</dimen>
     <!-- How far beyond the letter the user is allowed to write -->
     <dimen name="writing_area_margin">20dp</dimen>
@@ -20,7 +16,19 @@
     <dimen name="say_button_size">44dp</dimen>
     <dimen name="board_card_padding">8dp</dimen>
     <!-- Height of the row of toys under the Play board -->
-    <dimen name="toy_row_height">64dp</dimen>
+    <dimen name="toy_row_height">44dp</dimen>
     <!-- Width of the column of toys beside the board in landscape -->
     <dimen name="toy_column_width">84dp</dimen>
+    <!-- Height of one toy in that column -->
+    <dimen name="toy_button_height">48dp</dimen>
+
+    <!-- Splash screen -->
+    <dimen name="splash_logo_max_width">520dp</dimen>
+    <dimen name="splash_footer_margin">56dp</dimen>
+    <!-- Bottom tab bar -->
+    <dimen name="nav_height">64dp</dimen>
+    <dimen name="nav_padding_top">8dp</dimen>
+    <dimen name="nav_padding_bottom">10dp</dimen>
+    <dimen name="nav_indicator_height">30dp</dimen>
+    <dimen name="nav_icon_size">22dp</dimen>
 </resources>
