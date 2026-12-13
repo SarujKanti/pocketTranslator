@@ -62,8 +62,9 @@ class ReadAloudTimingTest {
     }
 
     @Test
-    fun everyTextHasAVersionWithMusic() {
-        listOf("story", "poem").forEach { folder ->
+    fun everyPoemHasAVersionWithMusic() {
+        // Stories are told with voice only, over a quiet background; poems keep a sung version
+        listOf("poem").forEach { folder ->
             File("src/main/assets/read/en/$folder").listFiles().orEmpty().forEach { file ->
                 val name = file.name.removeSuffix(".txt")
                 assertTrue("$folder/$name has no music version",
