@@ -116,4 +116,6 @@
     <string name="volume_low">Your phone\'s volume is low. Turn it up to hear the letters and words.</string>
     <string name="volume_muted">Your phone is muted. Turn the volume up to hear the letters and words.</string>
     <string name="turn_up">Turn up</string>
+    <string name="splash_logo">WordBloom. Explore Words. Discover Worlds.</string>
+    <string name="powered_by">Powered by SKD</string>
 </resources>

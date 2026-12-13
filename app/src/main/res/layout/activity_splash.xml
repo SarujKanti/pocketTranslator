@@ -5,65 +5,20 @@
     android:id="@+id/splashRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient_splash">
+    android:background="@color/splash_background">
 
-
-    <!-- Center group: logo card + app name + tagline -->
-    <LinearLayout
-        android:id="@+id/centerGroup"
-        android:layout_width="wrap_content"
+    <com.skd.dictionary.view.SplashLogoView
+        android:id="@+id/splashLogo"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginHorizontal="12dp"
+        android:contentDescription="@string/splash_logo"
         app:layout_constraintBottom_toTopOf="@id/tvFooter"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.44">
-
-        <!-- Circular white card around logo -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:layout_gravity="center"
-            app:cardCornerRadius="60dp"
-            app:cardElevation="20dp"
-            app:cardBackgroundColor="#FFFFFF">
-
-            <ImageView
-                android:id="@+id/imgLogo"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:layout_gravity="center"
-                android:contentDescription="App Logo"
-                android:src="@drawable/dictionary" />
-
-        </androidx.cardview.widget.CardView>
-
-        <!-- App name -->
-        <TextView
-            android:id="@+id/tvAppName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/app_name"
-            android:textColor="#FFFFFF"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.04" />
-
-        <!-- Tagline -->
-        <TextView
-            android:id="@+id/tvTagline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Translate  •  Learn  •  Speak"
-            android:textColor="#BDD0FF"
-            android:textSize="14sp"
-            android:letterSpacing="0.08" />
-
-    </LinearLayout>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.46"
+        app:layout_constraintWidth_max="560dp" />
 
     <!-- Footer -->
     <TextView
@@ -71,12 +26,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="36dp"
-        android:text="Powered by SKD"
-        android:textColor="#99AEFF"
-        android:textSize="13sp"
         android:letterSpacing="0.05"
+        android:text="@string/powered_by"
+        android:textColor="@color/splash_footer"
+        android:textSize="13sp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

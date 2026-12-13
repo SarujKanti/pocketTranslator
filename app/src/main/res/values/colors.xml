@@ -13,6 +13,8 @@
     <color name="brand_word">#0048D0</color>
     <color name="brand_bloom">#E59B00</color>
     <!-- The splash screen and the app icon are white in both themes, like the logo -->
+    <color name="splash_background">#FFFFFF</color>
+    <color name="splash_footer">#6B7799</color>
     <color name="ic_launcher_background">#FFFFFF</color>
     <color name="surface">#FFFFFF</color>
     <color name="danger">#B3261E</color>
