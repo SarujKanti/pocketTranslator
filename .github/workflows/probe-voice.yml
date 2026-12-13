@@ -1,4 +1,4 @@
-# Looks up what sherpa-onnx offers for Android and how big its storyteller voices are.
+# Looks up what sherpa-onnx offers for Android: the release files, its Kotlin TTS code, and a voice's contents.
 name: Look up on-phone voices
 on:
   push:
@@ -9,13 +9,26 @@ jobs:
   look:
     runs-on: ubuntu-latest
     steps:
-      - name: Releases
+      - name: Releases and code
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq '.tag_name, (.assets[] | select(.name|test("android|aar";"i")) | "\(.name) \(.size)")'
-          echo ---
-          gh api repos/k2-fsa/sherpa-onnx/releases/tags/tts-models --paginate --jq '.assets[] | select(.name|test("kokoro|en_US-(amy|lessac|hfc|libritts|kristin|ljspeech)|en_GB";"i")) | "\(.name) \(.size)"'
-          echo ---
-          gh api "repos/k2-fsa/sherpa-onnx/contents/sherpa-onnx/kotlin-api" --jq '.[].name' || true
-          gh api "repos/k2-fsa/sherpa-onnx/contents/android/SherpaOnnxTts/app/src/main/java/com/k2fsa/sherpa/onnx" --jq '.[].name' || true
+          tag=$(gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq .tag_name); echo "TAG $tag"
+          gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq '.assets[].name' | grep -i "android" | head -20
+          echo "--- Tts.kt"
+          for p in sherpa-onnx/kotlin-api/Tts.kt android/SherpaOnnxTts/app/src/main/java/com/k2fsa/sherpa/onnx/Tts.kt; do
+            curl -sfL "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/$tag/$p" -o /tmp/Tts.kt && { echo "PATH $p"; break; }
+          done
+          cat /tmp/Tts.kt
+      - name: Android libraries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq .tag_name)
+          a=$(gh api repos/k2-fsa/sherpa-onnx/releases/latest --jq '.assets[].name' | grep -E "^sherpa-onnx-v?[0-9.]+-android\.tar\.bz2$" | head -1)
+          echo "ASSET $a"
+          curl -sfL "https://github.com/k2-fsa/sherpa-onnx/releases/download/$tag/$a" -o /tmp/a.tar.bz2 && tar tjvf /tmp/a.tar.bz2 | head -30
+      - name: Voice
+        run: |
+          curl -sfL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_female-medium-int8.tar.bz2 -o /tmp/v.tar.bz2
+          tar tjvf /tmp/v.tar.bz2 | awk '{print $3, $6}' | grep -v espeak-ng-data/ | head; mkdir -p /tmp/v && tar xjf /tmp/v.tar.bz2 -C /tmp/v && du -sh /tmp/v/*/* | head
