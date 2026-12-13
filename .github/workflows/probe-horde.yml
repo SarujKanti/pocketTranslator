@@ -16,14 +16,14 @@ jobs:
     steps:
       - name: Models served now
         run: |
-          curl -s "https://aihorde.net/api/v2/status/models?type=image" -H "Client-Agent: wordbloom-build:1:anon" \
+          curl -s -A "wordbloom-build/1.0" "https://aihorde.net/api/v2/status/models?type=image" -H "Client-Agent: wordbloom-build:1:anon" | tee models.json \
             | python3 -c "import json,sys;d=json.load(sys.stdin);d.sort(key=lambda m:-m['count']);[print(m['name'],'workers',m['count'],'queued',m.get('queued'),'eta',m.get('eta')) for m in d[:40]]"
       - name: Ask for one picture
         run: |
           mkdir -p out
           cat > ask.py <<'PY'
           import json, time, urllib.request, base64, sys
-          H = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon", "Content-Type": "application/json"}
+          H = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon", "User-Agent": "wordbloom-build/1.0", "Content-Type": "application/json"}
           def call(method, url, body=None):
               req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers=H, method=method)
               with urllib.request.urlopen(req, timeout=60) as r:
