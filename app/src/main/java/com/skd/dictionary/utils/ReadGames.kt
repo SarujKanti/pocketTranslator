@@ -9,21 +9,50 @@ data class QuizQuestion(val prompt: String, val picture: String, val answers: Li
 }
 
 /**
- * A round of the word games. [game] is POP (pop the balloon with the word), BUILD (put its letters
- * in order) or READ (read the word, tap its picture). [others] are the other balloons' words, or
- * the other pictures.
+ * A round of the word games. Each age group plays its own games:
+ * - Nursery: FIND (hear a word, tap its picture) and PICTURE_POP (pop the balloon with the
+ *   picture and word that is said);
+ * - LKG: LETTER (pop the letter the word starts with), BUILD and READ with three-letter words;
+ * - UKG: POP (pop the written word), BUILD longer words, READ short phrases and RHYME (pop the
+ *   word that rhymes).
+ * [picture] is the word's picture; in RHYME it is the word to rhyme with instead.
+ * [others] are the other balloons' words or letters, or the other pictures; in PICTURE_POP and
+ * FIND each is written "picture ~ word".
  */
 data class WordRound(val game: String, val word: String, val picture: String, val others: List<String>) {
     /** What the voice says to start the round. */
     val prompt: String
         get() = when (game) {
             ReadGames.POP -> "Pop the word $word!"
+            ReadGames.PICTURE_POP -> "Pop the $word!"
+            ReadGames.FIND -> "Find the $word!"
+            ReadGames.LETTER -> "Which letter does $word start with?"
+            ReadGames.RHYME -> "Pop the word that rhymes with $picture!"
             ReadGames.BUILD -> "Build the word $word."
             else -> ReadGames.READ_PROMPT
         }
 
     /** The letters to put in order, for BUILD. */
     val letters: List<String> get() = word.filter { it.isLetter() }.map { it.toString() }
+
+    /** What is on the balloon to pop, in the balloon games. */
+    val target: String
+        get() = when (game) {
+            ReadGames.LETTER -> word.first { it.isLetter() }.lowercase()
+            ReadGames.PICTURE_POP -> "$picture ~ $word"
+            else -> word
+        }
+
+    /** What is said for a balloon or a picture: the word of "picture ~ word", or the label itself. */
+    fun said(label: String): String = label.substringAfter("~", label).trim()
+
+    /** Everything this round can say. */
+    val lines: List<String>
+        get() = listOf(prompt, word) +
+            (if (game == ReadGames.BUILD) letters else emptyList()) +
+            (if (game == ReadGames.LETTER) listOf(target) else emptyList()) +
+            (if (game == ReadGames.RHYME) listOf(picture) else emptyList()) +
+            (if (game in ReadGames.BALLOONS || game == ReadGames.FIND) others.map { said(it) } else emptyList())
 }
 
 /**
@@ -47,18 +76,24 @@ object ReadGames {
     const val POP = "pop"
     const val BUILD = "build"
     const val READ = "read"
+    const val PICTURE_POP = "picpop"
+    const val FIND = "find"
+    const val LETTER = "letter"
+    const val RHYME = "rhyme"
+    val GAMES = listOf(POP, BUILD, READ, PICTURE_POP, FIND, LETTER, RHYME)
+
+    /** The games played with balloons. */
+    val BALLOONS = listOf(POP, PICTURE_POP, LETTER, RHYME)
     const val READ_PROMPT = "Read the word, and tap its picture."
 
     fun parsePlay(text: String): List<WordRound> = rows(text).mapNotNull { row ->
-        if (row.size < 2 || row[0] !in listOf(POP, BUILD, READ)) return@mapNotNull null
+        if (row.size < 2 || row[0] !in GAMES) return@mapNotNull null
         val others = row.getOrNull(3).orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
         WordRound(row[0], row[1], row.getOrNull(2).orEmpty(), others)
     }
 
-    /** Everything the word games say: each prompt, each word alone, and each letter. */
-    fun playLines(rounds: List<WordRound>): List<String> = rounds.flatMap { r ->
-        listOf(r.prompt, r.word) + (if (r.game == BUILD) r.letters else emptyList())
-    }.distinct()
+    /** Everything the word games say: each prompt, each word alone, each letter, each other balloon. */
+    fun playLines(rounds: List<WordRound>): List<String> = rounds.flatMap { it.lines }.distinct()
 
     /** cheers.txt: "when | words" lines, grouped by when ("right", "again", "quiz_done"). */
     fun parseCheers(text: String): Map<String, List<String>> = rows(text)

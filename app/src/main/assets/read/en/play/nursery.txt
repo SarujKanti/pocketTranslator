@@ -1,14 +1,14 @@
-# Word games for Nursery. One round a line: game | word | picture | other words or pictures
-# pop: the word is said and its picture shown; pop the balloon with the word on it.
-# build: put the letters of the word in order, under its picture.
-# read: read the word, then tap its picture among the others.
-pop | cat | 🐱 | dog, sun, cup
-build | dog | 🐶 |
-read | sun | ☀️ | 🐱, 🚌
-pop | hat | 🎩 | pig, bus, egg
-build | cup | ☕ | 
-read | fish | 🐟 | 🐶, 🎩
-pop | bus | 🚌 | cat, hat, sun
-build | pig | 🐷 |
-read | egg | 🥚 | 🐟, ☀️
-pop | ball | ⚽ | cup, dog, pig
+# Word games for Nursery (age 3-4): hear a word, find its picture. Each picture has its word under it.
+# One round a line: game | word | picture | other pictures, each "picture ~ word"
+# find: the word is said; tap its picture card.
+# picpop: the word is said; pop the balloon with its picture (and word) on it. Balloons float slowly.
+find | cat | 🐱 | 🐶 ~ dog, 🐮 ~ cow
+picpop | ball | ⚽ | 🍎 ~ apple, 🚗 ~ car
+find | apple | 🍎 | 🍌 ~ banana, 🥕 ~ carrot
+picpop | fish | 🐟 | 🐦 ~ bird, 🐱 ~ cat
+find | sun | ☀️ | 🌙 ~ moon, ⭐ ~ star
+picpop | duck | 🦆 | 🐷 ~ pig, 🐶 ~ dog
+find | car | 🚗 | 🚌 ~ bus, 🚂 ~ train
+picpop | egg | 🥚 | 🍌 ~ banana, ⚽ ~ ball
+find | hat | 🎩 | 👟 ~ shoe, 👕 ~ shirt
+picpop | cow | 🐮 | 🐱 ~ cat, 🐟 ~ fish

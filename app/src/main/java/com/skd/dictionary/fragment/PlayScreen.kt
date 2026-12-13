@@ -16,9 +16,14 @@ import com.skd.dictionary.utils.WordRound
 import com.skd.dictionary.view.BalloonPopView
 
 /**
- * The word games of the Read tab, ten rounds of three kinds, all about reading words:
- * - pop: the word is said (and its picture shown); the child pops the balloon with that word,
- *   among balloons with words that look or sound alike;
+ * The word games of the Read tab, ten rounds, each age group with its own games (see [WordRound]):
+ * - find (Nursery): the word is said; the child taps its picture, which has the word under it;
+ * - picture pop (Nursery): the word is said; the child pops the balloon with its picture and word,
+ *   and the balloons are big and slow;
+ * - letter (LKG): pop the letter the word starts with;
+ * - pop (UKG): the word is said; the child pops the balloon with that word, among balloons with
+ *   words that look or sound alike;
+ * - rhyme (UKG): pop the word that rhymes with the one shown and said;
  * - build: under the picture, the child puts the word's letters in order, each said as it lands;
  * - read: the word is written on a card, not said; the child reads it and taps its picture.
  * Every word is said aloud once it is found, so the child hears what they read.
@@ -57,6 +62,9 @@ class PlayScreen(
         root.findViewById<View>(R.id.btnPlayHear).setOnClickListener { if (index < rounds.size && !done.isVisible) hear() }
         root.findViewById<View>(R.id.btnPlayAgain).setOnClickListener { start(rounds) }
         root.findViewById<View>(R.id.btnPlayDoneBack).setOnClickListener { onClose() }
+        // The picture of the word to build says the word again
+        buildPicture.setOnClickListener { if (index < rounds.size && !locked) clips.say(current.word) }
+        readWord.setOnClickListener { if (index < rounds.size && current.game == ReadGames.FIND && !locked) hear() }
     }
 
     val isOpen get() = root.isVisible
@@ -88,10 +96,15 @@ class PlayScreen(
         locked = false
         sky.clear()
         build.isVisible = r.game == ReadGames.BUILD
-        read.isVisible = r.game == ReadGames.READ
+        read.isVisible = r.game == ReadGames.READ || r.game == ReadGames.FIND
+        sky.gentle = r.game == ReadGames.PICTURE_POP
         // The prompt shows the picture (never the word, so the child has to read it)
         prompt.text = when (r.game) {
             ReadGames.POP -> "🎈 " + r.picture.ifEmpty { "👂" }
+            ReadGames.PICTURE_POP -> "🎈 👂"
+            ReadGames.LETTER -> "🔤 " + r.picture + "  " + context.getString(R.string.play_letter_hint)
+            ReadGames.RHYME -> "🎵 " + context.getString(R.string.play_rhyme_hint) + " " + r.picture
+            ReadGames.FIND -> "👂 " + context.getString(R.string.play_find_hint)
             ReadGames.BUILD -> "🧱 " + context.getString(R.string.play_build_hint)
             else -> "👀 " + context.getString(R.string.play_read_hint)
         }
@@ -99,7 +112,7 @@ class PlayScreen(
         prompt.scaleY = 0.6f
         prompt.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(OvershootInterpolator(2.5f)).start()
         when (r.game) {
-            ReadGames.POP -> sky.startRound(r.word, r.others)
+            in ReadGames.BALLOONS -> sky.startRound(r.target, r.others)
             ReadGames.BUILD -> setUpBuild(r)
             else -> setUpRead(r)
         }
@@ -109,7 +122,7 @@ class PlayScreen(
     /** Says the round again; in a balloon round, sends up balloons again too. */
     private fun hear() {
         val r = current
-        if (r.game == ReadGames.POP && !locked) sky.startRound(r.word, r.others)
+        if (r.game in ReadGames.BALLOONS && !locked) sky.startRound(r.target, r.others)
         clips.say(r.prompt)
     }
 
@@ -119,14 +132,23 @@ class PlayScreen(
         clips.sound(ClipPlayer.POP)
         sky.endRound()
         locked = true
-        clips.say(current.word) { won() }
+        val r = current
+        when (r.game) {
+            // "c ... cat", and "cat ... hat": the child hears how they go together
+            ReadGames.LETTER -> clips.say(r.target) { clips.say(r.word) { won() } }
+            ReadGames.RHYME -> clips.say(r.picture) { clips.say(r.word) { won() } }
+            else -> clips.say(r.word) { won() }
+        }
     }
 
     override fun onMissed(label: String) {
+        if (locked) return
         clips.sound(ClipPlayer.BOOP)
         misses++
+        // After two misses the right balloon gets a gold ring
+        if (misses >= 2) sky.help = true
         // Say the word that was tapped, so the child hears the difference
-        clips.say(label)
+        clips.say(current.said(label))
     }
 
     // ---- build ----------------------------------------------------------------------------------
@@ -224,32 +246,40 @@ class PlayScreen(
     // ---- read -----------------------------------------------------------------------------------
 
     private fun setUpRead(r: WordRound) {
-        readWord.text = r.word
+        val find = r.game == ReadGames.FIND
+        // In find, the word is heard, not read: the card shows an ear to hear it again
+        readWord.text = if (find) "👂" else r.word
         readWord.rotation = -4f
         readWord.scaleX = 0.5f
         readWord.scaleY = 0.5f
         readWord.animate().rotation(0f).scaleX(1f).scaleY(1f).setDuration(450)
             .setInterpolator(OvershootInterpolator(2f)).start()
         pictures.removeAllViews()
-        (listOf(r.picture) + r.others).shuffled().forEachIndexed { i, picture ->
+        val right = if (find) "${r.picture} ~ ${r.word}" else r.picture
+        (listOf(right) + r.others).shuffled().forEachIndexed { i, card ->
+            val picture = card.substringBefore("~").trim()
+            val word = if (find) r.said(card) else ""
             pictures.addView(TextView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(0, (118 * density).toInt(), 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ((if (find) 140 else 118) * density).toInt(), 1f).apply {
                     setMargins(gap() * 2, 0, gap() * 2, 0)
                 }
                 background = ContextCompat.getDrawable(context, R.drawable.bg_quiz_answer)
                 gravity = Gravity.CENTER
-                text = picture
+                // In find each picture has its word under it, small
+                text = if (word.isEmpty()) picture else android.text.SpannableString("$picture\n$word").apply {
+                    setSpan(android.text.style.RelativeSizeSpan(0.42f), picture.length + 1, length, 0)
+                }
                 textSize = if (picture.codePointCount(0, picture.length) > 2) 30f else 50f
                 setTextColor(0xFF1A2433.toInt())
                 alpha = 0f
                 translationY = 50 * density
                 animate().alpha(1f).translationY(0f).setStartDelay(250L + 100L * i).setDuration(350).start()
-                setOnClickListener { pick(this, picture == r.picture) }
+                setOnClickListener { pick(this, card == right, word) }
             })
         }
     }
 
-    private fun pick(card: View, right: Boolean) {
+    private fun pick(card: View, right: Boolean, word: String = "") {
         if (locked) return
         if (right) {
             locked = true
@@ -265,7 +295,9 @@ class PlayScreen(
             card.isEnabled = false
             ObjectAnimator.ofFloat(card, View.TRANSLATION_X, 0f, -16f, 14f, -8f, 4f, 0f).setDuration(400).start()
             card.animate().alpha(0.4f).setDuration(300).start()
-            clips.say(cheers["again"].orEmpty().randomOrNull() ?: "Try again!")
+            // In find, the picture tapped says its own word, so the child hears the difference
+            if (word.isNotEmpty()) clips.say(word)
+            else clips.say(cheers["again"].orEmpty().randomOrNull() ?: "Try again!")
         }
     }
 

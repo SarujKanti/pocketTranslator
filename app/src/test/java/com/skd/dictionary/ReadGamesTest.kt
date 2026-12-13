@@ -43,13 +43,20 @@ class ReadGamesTest {
             }
             val play = ReadGames.parsePlay(File("$assets/play/$level.txt").readText())
             assertEquals(level, 10, play.size)
-            // Every round is about reading a word, and all three games are played
-            assertEquals(level, setOf(ReadGames.POP, ReadGames.BUILD, ReadGames.READ), play.map { it.game }.toSet())
+            // Each age group plays its own games, all about words
+            val games = mapOf(
+                "nursery" to setOf(ReadGames.FIND, ReadGames.PICTURE_POP),
+                "lkg" to setOf(ReadGames.LETTER, ReadGames.BUILD, ReadGames.READ),
+                "ukg" to setOf(ReadGames.POP, ReadGames.BUILD, ReadGames.READ, ReadGames.RHYME),
+            )
+            assertEquals(level, games[level], play.map { it.game }.toSet())
             play.forEach { r ->
                 assertTrue(r.word, r.word.any { it.isLetter() })
                 when (r.game) {
-                    ReadGames.POP -> assertTrue(r.word, r.others.size >= 2 && r.word !in r.others)
-                    ReadGames.BUILD -> assertTrue(r.word, r.letters.size in 2..6 && r.picture.isNotEmpty())
+                    ReadGames.POP, ReadGames.RHYME -> assertTrue(r.word, r.others.size >= 2 && r.word !in r.others)
+                    ReadGames.LETTER -> assertTrue(r.word, r.others.size >= 2 && r.target !in r.others && r.picture.isNotEmpty())
+                    ReadGames.PICTURE_POP, ReadGames.FIND -> assertTrue(r.word, r.others.size >= 2 && r.others.all { "~" in it } && r.picture.isNotEmpty())
+                    ReadGames.BUILD -> assertTrue(r.word, r.letters.size in 2..(if (level == "lkg") 3 else 5) && r.picture.isNotEmpty())
                     ReadGames.READ -> assertTrue(r.word, r.others.size == 2 && r.picture !in r.others)
                 }
             }
@@ -65,7 +72,6 @@ class ReadGamesTest {
         File("$assets/play").listFiles().orEmpty().forEach { f ->
             val rounds = ReadGames.parsePlay(f.readText())
             said += ReadGames.playLines(rounds)
-            said += rounds.filter { it.game == ReadGames.POP }.flatMap { it.others }
         }
         said += ReadGames.parseCheers(File("$assets/cheers.txt").readText()).values.flatten()
         said.forEach { assertTrue("no clip for \"$it\"", File("$assets/audio/clips/${ClipPlayer.slug(it)}.ogg").isFile) }
@@ -80,6 +86,25 @@ class ReadGamesTest {
         assertEquals("Pop the word cat!", r.prompt)
         assertEquals(listOf("hat", "bat"), r.others)
         assertEquals(listOf("d", "o", "g"), ReadGames.parsePlay("build | dog | 🐶 |").single().letters)
+    }
+
+    @Test
+    fun readsTheGamesOfEachAgeGroup() {
+        val (letter, pic, find, rhyme) = ReadGames.parsePlay(
+            "letter | cat | 🐱 | b, d\npicpop | cow | 🐮 | 🐱 ~ cat, 🐟 ~ fish\n" +
+                "find | sun | ☀️ | 🌙 ~ moon, ⭐ ~ star\nrhyme | hat | cat | dog, sun"
+        )
+        assertEquals("c", letter.target)
+        assertEquals("Which letter does cat start with?", letter.prompt)
+        assertTrue("c" in ReadGames.playLines(listOf(letter)))
+        assertEquals("🐮 ~ cow", pic.target)
+        assertEquals("fish", pic.said("🐟 ~ fish"))
+        assertEquals("Pop the cow!", pic.prompt)
+        assertEquals("Find the sun!", find.prompt)
+        assertTrue("moon" in find.lines)
+        assertEquals("Pop the word that rhymes with cat!", rhyme.prompt)
+        assertEquals("hat", rhyme.target)
+        assertTrue("cat" in rhyme.lines && "dog" in rhyme.lines)
     }
 
     @Test

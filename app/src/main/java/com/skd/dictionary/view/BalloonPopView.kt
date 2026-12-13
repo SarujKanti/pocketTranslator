@@ -68,11 +68,19 @@ class BalloonPopView @JvmOverloads constructor(
     private var untilNext = 0f
     private var spawned = 0
 
-    private val radius get() = 44 * density
+    /** For the youngest children: bigger balloons that float up slowly. */
+    var gentle = false
+
+    /** Rings the asked-for balloon, to help after a few misses. */
+    var help = false
+        set(value) { field = value; invalidate() }
+
+    private val radius get() = (if (gentle) 54 else 46) * density
 
     /** Starts a round: balloons with [target] among the [others] float up. */
     fun startRound(target: String, others: List<String>) {
         this.target = target
+        help = false
         choices = others.filter { it != target }
         spawned = 0
         untilNext = 0f
@@ -98,7 +106,9 @@ class BalloonPopView @JvmOverloads constructor(
         val w = width.toFloat()
         if (w <= 0) return
         // The asked-for balloon comes often, and soon at the start of a round
-        val wantTarget = spawned == 1 || Random.nextFloat() < 0.38f && balloons.none { it.label == target }
+        // and always when none is on the way up
+        val onTheWay = balloons.any { it.label == target && it.y > radius * 2 }
+        val wantTarget = spawned == 1 || !onTheWay && spawned > 1 || Random.nextFloat() < 0.38f && !onTheWay
         val label = if (wantTarget || choices.isEmpty()) target else choices.random()
         val r = radius
         var x = r + Random.nextFloat() * (w - 2 * r)
@@ -108,7 +118,7 @@ class BalloonPopView @JvmOverloads constructor(
         }
         balloons += Balloon(
             label, x, height + r * 1.4f,
-            speed = (58 + Random.nextFloat() * 36) * density,
+            speed = (if (gentle) 30 + Random.nextFloat() * 12 else 44 + Random.nextFloat() * 24) * density,
             color = colors.random(),
             sway = Random.nextFloat() * 6f,
         )
@@ -136,9 +146,9 @@ class BalloonPopView @JvmOverloads constructor(
 
         if (running) {
             untilNext -= dt
-            if (untilNext <= 0f && balloons.size < 6) {
+            if (untilNext <= 0f && balloons.size < (if (gentle) 4 else 5)) {
                 spawn()
-                untilNext = 0.85f + Random.nextFloat() * 0.5f
+                untilNext = (if (gentle) 1.5f else 1.0f) + Random.nextFloat() * 0.5f
             }
         }
         val gone = mutableListOf<Balloon>()
@@ -165,9 +175,12 @@ class BalloonPopView @JvmOverloads constructor(
         if (running || balloons.isNotEmpty() || bits.isNotEmpty()) postInvalidateOnAnimation()
     }
 
+    /** Where a balloon is drawn now: it sways a little from side to side. */
+    private fun drawnX(b: Balloon) = b.x + sin(b.age * 1.6f + b.sway) * 6 * density + sin(b.age * 30f) * b.wobble
+
     private fun drawBalloon(canvas: Canvas, b: Balloon) {
         val r = radius
-        val x = b.x + sin(b.age * 1.6f + b.sway) * 6 * density + sin(b.age * 30f) * b.wobble
+        val x = drawnX(b)
         val y = b.y
         // string
         paint.style = Paint.Style.STROKE
@@ -192,11 +205,30 @@ class BalloonPopView @JvmOverloads constructor(
         paint.color = 0x55FFFFFF
         oval.set(x - r * 0.62f, y - r * 0.85f, x - r * 0.22f, y - r * 0.2f)
         canvas.drawOval(oval, paint)
-        // what it carries
-        val emoji = b.label.codePointAt(0) > 0x2000
-        text.textSize = if (emoji) r * 0.95f else if (b.label.length <= 2) r * 0.95f else r * 0.55f
+        if (help && b.label == target) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 5 * density
+            paint.color = 0xFFFFD43B.toInt()
+            oval.set(x - r * 1.12f, y - r * 1.27f, x + r * 1.12f, y + r * 1.22f)
+            canvas.drawOval(oval, paint)
+            paint.style = Paint.Style.FILL
+        }
+        // what it carries: a picture with its word under it ("🐱 ~ cat"), a letter or a word
+        val picture = b.label.substringBefore("~").trim()
+        val word = if ("~" in b.label) b.label.substringAfter("~").trim() else ""
+        val emoji = picture.codePointAt(0) > 0x2000
+        if (word.isNotEmpty()) {
+            text.setShadowLayer(0f, 0f, 0f, 0)
+            text.textSize = r * 0.8f
+            canvas.drawText(picture, x, y - r * 0.08f, text)
+            text.textSize = r * 0.42f
+            text.setShadowLayer(3 * density, 0f, density, 0x55000000)
+            canvas.drawText(word, x, y + r * 0.62f, text)
+            return
+        }
+        text.textSize = if (emoji) r * 0.95f else if (picture.length <= 2) r * 0.95f else r * 0.55f
         text.setShadowLayer(if (emoji) 0f else 3 * density, 0f, density, 0x55000000)
-        canvas.drawText(b.label, x, y + text.textSize * 0.35f, text)
+        canvas.drawText(picture, x, y + text.textSize * 0.35f, text)
     }
 
     private fun cloud(canvas: Canvas, x: Float, y: Float) {
@@ -209,14 +241,25 @@ class BalloonPopView @JvmOverloads constructor(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action != MotionEvent.ACTION_DOWN) return true
-        val hit = balloons.lastOrNull { hypot(event.x - it.x, event.y - it.y) < radius * 1.25f } ?: return true
-        if (hit.label == target && running) {
+        if (event.actionMasked != MotionEvent.ACTION_DOWN && event.actionMasked != MotionEvent.ACTION_POINTER_DOWN) return true
+        // Between rounds the balloons drift away and taps do nothing
+        if (!running) return true
+        val i = event.actionIndex
+        val tx = event.getX(i)
+        val ty = event.getY(i)
+        // The nearest balloon to the finger, measured where it is drawn; the string counts too,
+        // and a generous margin, as small fingers are not precise
+        val hit = balloons
+            .map { it to hypot(tx - drawnX(it), (ty - it.y).let { dy -> if (dy > 0) (dy - radius * 0.6f).coerceAtLeast(0f) else dy }) }
+            .filter { it.second < radius * 1.45f }
+            .minByOrNull { it.second }?.first ?: return true
+        if (hit.label == target) {
             balloons.remove(hit)
+            val hx = drawnX(hit)
             repeat(16) {
                 val a = Random.nextFloat() * 6.283f
                 val v = (120 + Random.nextFloat() * 220) * density
-                bits += Bit(hit.x, hit.y, kotlin.math.cos(a) * v, kotlin.math.sin(a) * v, if (it % 3 == 0) 0xFFFFC203.toInt() else hit.color, 0.6f)
+                bits += Bit(hx, hit.y, kotlin.math.cos(a) * v, kotlin.math.sin(a) * v, if (it % 3 == 0) 0xFFFFC203.toInt() else hit.color, 0.6f)
             }
             listener?.onPopped(hit.label)
         } else {

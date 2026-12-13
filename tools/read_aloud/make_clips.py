@@ -55,17 +55,29 @@ def texts():
             out.append(row[0])
             out += [spoken(a) for a in row[2:]]
     # The word games: what starts each round (as WordRound.prompt says it in the app), each word
-    # alone, and each letter of the words to build
+    # alone, each letter of the words to build, and the word of every other balloon or picture
     for path in sorted(glob.glob(f"{ASSETS}/play/*.txt")):
         for row in rows(path):
             game, word = row[0], row[1]
-            out.append({"pop": f"Pop the word {word}!", "build": f"Build the word {word}."}
-                       .get(game, "Read the word, and tap its picture."))
+            picture = row[2] if len(row) > 2 else ""
+            others = [w.strip() for w in (row[3] if len(row) > 3 else "").split(",") if w.strip()]
+            out.append({
+                "pop": f"Pop the word {word}!",
+                "picpop": f"Pop the {word}!",
+                "find": f"Find the {word}!",
+                "letter": f"Which letter does {word} start with?",
+                "rhyme": f"Pop the word that rhymes with {picture}!",
+                "build": f"Build the word {word}.",
+            }.get(game, "Read the word, and tap its picture."))
             out.append(word)
             if game == "build":
                 out += [c for c in word if c.isalpha()]
-            if game == "pop":
-                out += [w.strip() for w in row[3].split(",") if w.strip()]
+            if game == "letter":
+                out.append(next(c for c in word if c.isalpha()).lower())
+            if game == "rhyme":
+                out.append(picture)
+            if game in ("pop", "picpop", "letter", "rhyme", "find"):
+                out += [o.split("~")[-1].strip() for o in others]
     out += [row[1] for row in rows(f"{ASSETS}/cheers.txt")]
     return list(dict.fromkeys(out))
 

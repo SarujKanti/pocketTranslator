@@ -60,6 +60,25 @@ POEM_VOICES = ["af_heart", "bf_emma", "af_bella", "am_michael", "af_nicole", "bf
                "am_puck", "af_aoede", "af_sarah", "bm_fable", "af_kore", "am_eric"]
 
 
+# Words Kokoro says wrongly, written as they are said in the familiar sung rhymes
+SAID_AS = [
+    (r"\bE-I-E-I-O\b", "ee eye ee eye oh"),
+    (r"\bBaa\b", "Bah"), (r"\bbaa\b", "bah"),
+    (r"\bo' roses\b", "o roses"),
+    (r"\bA-tishoo\b", "a-tish-oo"),
+    (r"\bIncy Wincy\b", "Insy Winsy"),
+    (r"\bPat-a-cake\b", "Pat a cake"), (r"\bpat-a-cake\b", "pat a cake"),
+    (r"\bMacDonald\b", "McDonald"),
+]
+
+
+def spoken(text):
+    """[text] as Kokoro should say it."""
+    for pattern, said in SAID_AS:
+        text = re.sub(pattern, said, text)
+    return text
+
+
 def poem_voice(name):
     names = sorted(f[:-4] for f in os.listdir(f"{ASSETS}/poem") if f.endswith(".txt"))
     return POEM_VOICES[names.index(name) % len(POEM_VOICES)] if name in names else VOICE

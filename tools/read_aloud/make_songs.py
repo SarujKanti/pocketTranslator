@@ -26,7 +26,7 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_audio import ASSETS, RATE, VOICE, catalogue_titles, poem_voice, title_of  # noqa: E402
+from make_audio import ASSETS, RATE, VOICE, catalogue_titles, poem_voice, spoken, title_of  # noqa: E402
 from make_poems import add, lines_of, noise, tone, trim  # noqa: E402
 
 BPM = 100
@@ -37,7 +37,17 @@ TUNES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tunes.txt")
 CHORDS = {0: (0, 2, 4), 3: (3, 5, 7), 4: (4, 6, 8), 5: (5, 7, 9)}  # I, IV, V, vi as scale steps
 
 
+# Words the syllable count below gets wrong
+SYLLABLES = {"any": 2, "many": 2, "couldn't": 2, "diamond": 2, "quietly": 3, "every": 2, "everywhere": 3}
+
+# How a word is said when it is sung on its own: Kokoro says a lone "a" or "o" as a letter name
+SUNG = {"a": "uh", "baa": "bah", "o'": "oh", "o": "oh", "e": "ee", "i": "eye",
+        "incy": "insy", "wincy": "winsy", "tishoo": "tishoo", "macdonald": "McDonald"}
+
+
 def syllables(word):
+    if word.lower() in SYLLABLES:
+        return SYLLABLES[word.lower()]
     w = re.sub(r"[^a-z]", "", word.lower())
     if not w:
         return 0
@@ -53,7 +63,34 @@ def freq(step):
     return KEY * 2 ** ((MAJOR[degree] + 12 * octave) / 12)
 
 
+class Tune:
+    """A poem's tune: a pattern of notes for each line, in [meter] ("4/4" or "6/8") at [tempo]
+    counts of its unit (a quarter note in 4/4, an eighth in 6/8) a minute."""
+
+    def __init__(self, meter, tempo, lines):
+        self.meter = meter
+        self.bar = 6 if meter == "6/8" else 4
+        self.unit = 60 / tempo
+        self.lines = lines          # for each line: [(start, length, step or None for a rest)]
+
+
+def parse_notes(text):
+    """ "0 4- 5_ r 2." -> [(start, length, step)]: a step of the major scale (0 the key note),
+    1 unit long, "-" a unit longer, "_" half as long, "." half as long again; "r" is a rest."""
+    out, at = [], 0.0
+    for token in text.split():
+        m = re.fullmatch(r"(r|-?\d+)(-*)(_*)(\.?)", token)
+        if not m:
+            raise ValueError(f"bad note {token!r}")
+        length = (1 + len(m.group(2))) * 0.5 ** len(m.group(3)) * (1.5 if m.group(4) else 1)
+        out.append((at, length, None if m.group(1) == "r" else int(m.group(1))))
+        at += length
+    return out
+
+
 def load_tunes():
+    """tunes.txt: "name [meter tempo]: line patterns in order | pattern = notes; ..."; the order
+    starts again from the top when a poem has more lines than it."""
     tunes = {}
     if not os.path.exists(TUNES):
         return tunes
@@ -61,14 +98,34 @@ def load_tunes():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        name, _, rest = line.partition(":")
+        head, _, rest = line.partition(":")
+        head = head.split()
+        name = head[0]
+        meter = head[1] if len(head) > 1 else "4/4"
+        tempo = float(head[2]) if len(head) > 2 else (BPM * 2 if meter == "6/8" else BPM)
         order, _, patterns = rest.partition("|")
         bank = {}
         for p in patterns.split(";"):
             key, _, notes = p.partition("=")
-            bank[key.strip()] = [(int(n.rstrip("-")), 2 if n.endswith("-") else 1) for n in notes.split()]
-        tunes[name.strip()] = [bank[k] for k in order.split()]
+            bank[key.strip()] = parse_notes(notes)
+        tunes[name] = Tune(meter, tempo, [bank[k] for k in order.split()])
     return tunes
+
+
+def fit(notes, count):
+    """The sung notes of a line made [count] long, keeping its rhythm: the two shortest notes
+    next to each other become one, or the longest is split in two."""
+    sung = [list(n) for n in notes if n[2] is not None]
+    while len(sung) > count and len(sung) > 1:
+        i = min(range(len(sung) - 1), key=lambda k: sung[k][1] + sung[k + 1][1])
+        sung[i][1] = sung[i + 1][0] + sung[i + 1][1] - sung[i][0]
+        del sung[i + 1]
+    while len(sung) < count:
+        i = max(range(len(sung)), key=lambda k: sung[k][1])
+        half = sung[i][1] / 2
+        sung[i][1] = half
+        sung.insert(i + 1, [sung[i][0] + half, half, sung[i][2]])
+    return [tuple(n) for n in sung]
 
 
 def rhythm(count):
@@ -127,7 +184,7 @@ SINGER = {"voice": VOICE, "octave": 1.0}  # set for each poem; men sing an octav
 
 def sing_word(kokoro, word, notes, beat):
     """WORLD frames (f0, sp, ap) for [word] sung on [notes]: (step, beats) for each syllable."""
-    x, _ = kokoro.create(word, voice=SINGER["voice"], speed=0.95, lang="en-us")
+    x, _ = kokoro.create(SUNG.get(word.lower(), word), voice=SINGER["voice"], speed=0.95, lang="en-us")
     x = trim(x.astype(np.float32)).astype(np.float64)
     f0, t = pw.harvest(x, RATE, frame_period=FRAME, f0_floor=80, f0_ceil=700)
     sp = pw.cheaptrick(x, f0, t, RATE)
@@ -181,108 +238,107 @@ def chord_for(notes_in_bar):
     return max(weight, key=lambda c: (weight[c], c == 0, c == 4))
 
 
+def tune_for(name, lines, counts, tunes):
+    """The poem's notes, line by line: its old tune from tunes.txt, or one made for it."""
+    tune = tunes.get(name)
+    if tune:
+        return tune, [tune.lines[i % len(tune.lines)] for i in range(len(lines))]
+    seed = int(hashlib.md5(name.encode()).hexdigest(), 16)
+    made = Tune("4/4", BPM, [])
+    for notes, bar in make_tune(counts, [l[3] for l in lines], seed):
+        at, line = 0.0, []
+        for step, beats in notes:
+            line.append((at, beats, step))
+            at += beats
+        if at < bar:
+            line.append((at, bar - at, None))
+        made.lines.append(line)
+    return made, made.lines
+
+
 def make(kokoro, name, title, tunes):
     SINGER["voice"] = poem_voice(name)
     SINGER["octave"] = 0.5 if SINGER["voice"][1] == "m" else 1.0
     text = open(f"{ASSETS}/poem/{name}.txt", encoding="utf-8").read().strip()
     lines = lines_of(text)
-    beat = 60 / BPM
-    bar_s = 4 * beat
     words_of = [re.findall(r"[A-Za-z']+", words) for _, _, words, _ in lines]
     counts = [sum(max(1, syllables(w)) for w in ws) for ws in words_of]
-    seed = int(hashlib.md5(name.encode()).hexdigest(), 16)
-    tune = make_tune(counts, [l[3] for l in lines], seed)
-    fixed = tunes.get(name)
-    if fixed:
-        for i, notes in enumerate(fixed[:len(lines)]):
-            if len(notes) == counts[i]:
-                tune[i] = (notes, 8 if sum(b for _, b in notes) > 4 else 4)
+    tune, per_line = tune_for(name, lines, counts, tunes)
+    unit = tune.unit
+    bar_s = tune.bar * unit
 
     frames_per_s = 1000 / FRAME
-    heading, _ = kokoro.create(title + ".", voice=SINGER["voice"], speed=0.92, lang="en-us")
+    heading, _ = kokoro.create(spoken(title) + ".", voice=SINGER["voice"], speed=0.92, lang="en-us")
     heading = trim(heading.astype(np.float32))
-    start = bar_s / 2
+    start = 1.0
     first_line = start + (int(np.ceil(len(heading) / RATE / bar_s)) + 1) * bar_s
-    timeline, timing, bars_notes = [], [(start, start + len(heading) / RATE, -1, -1)], []
+    timeline, timing, bars = [], [(start, start + len(heading) / RATE, -1, -1)], []
     clock = first_line
-    for (s, e, words, verse_end), ws, (notes, bar_beats) in zip(lines, words_of, tune):
-        at, k = clock, 0
+    for (s, e, words, verse_end), ws, count, pattern in zip(lines, words_of, counts, per_line):
+        sung = fit(pattern, count)
+        k = 0
         for w in ws:
             n = max(1, syllables(w))
-            mine = notes[k:k + n]
-            if len(mine) < n:
-                mine = mine + [mine[-1]] * (n - len(mine))
-            timeline.append((at, w, mine))
-            at += sum(b for _, b in mine) * beat
+            mine = sung[k:k + n] or sung[-1:]
+            timeline.append((clock + mine[0][0] * unit, w, [(step, length) for _, length, step in mine]))
             k += n
-        line_end = clock + sum(b for _, b in notes) * beat
-        timing.append((clock, line_end, s, e))
-        for b in range(bar_beats // 4):
-            t0 = b * 4
-            pos, inside = 0.0, []
-            for step, beats in notes:
-                if t0 <= pos < t0 + 4:
-                    inside.append((step, beats))
-                pos += beats
-            bars_notes.append(inside)
-        clock += bar_beats * beat
+        length = max(a + b for a, b, _ in pattern)
+        line_bars = max(1, int(np.ceil(length / tune.bar - 1e-6)))
+        timing.append((clock, clock + length * unit, s, e))
+        for b in range(line_bars):
+            inside = [(step, length) for a, length, step in sung if b * tune.bar <= a < (b + 1) * tune.bar]
+            bars.append((clock + b * bar_s, inside))
+        clock += line_bars * bar_s
         if verse_end:
-            bars_notes.append([])
+            bars.append((clock, []))
             clock += bar_s
     total = clock + 3.0
 
     count = int(total * frames_per_s) + 1
     f0 = np.zeros(count)
-    sp = np.full((count, 1024 // 2 + 1), 1e-12)
-    ap = np.ones((count, 1024 // 2 + 1))
-    fft_size = None
+    sp = ap = None
     for at, w, notes in timeline:
-        wf0, wsp, wap = sing_word(kokoro, w, notes, beat)
-        if fft_size is None and wsp.shape[1] != sp.shape[1]:
+        wf0, wsp, wap = sing_word(kokoro, w, notes, unit)
+        if sp is None:
             sp = np.full((count, wsp.shape[1]), 1e-12)
             ap = np.ones((count, wsp.shape[1]))
-            fft_size = True
         i = int(at * frames_per_s)
         j = min(count, i + len(wf0))
         f0[i:j], sp[i:j], ap[i:j] = wf0[:j - i], wsp[:j - i], wap[:j - i]
-    sung = pw.synthesize(f0, sp, ap, RATE, FRAME).astype(np.float32)
+    sung_voice = pw.synthesize(f0, sp, ap, RATE, FRAME).astype(np.float32)
     voice = np.zeros(int(total * RATE), np.float32)
     add(voice, heading, start, 1.0)
-    add(voice, sung, 0, 1.0)
+    add(voice, sung_voice, 0, 1.0)
     voice *= 0.85 / (np.max(np.abs(voice)) or 1)
 
-    # music: the bed, with chords that fit the tune, and a soft bell on the tune
+    # music: a music box on the chords that fit the tune, bass, claps and a shaker, and a
+    # soft bell on the tune itself
     band = np.zeros_like(voice)
     shaker = noise(0.08, 0.025, 5000, 11000, 1)
     clap = noise(0.12, 0.03, 900, 3000, 2)
-    for b, inside in enumerate([[]] * 0 + bars_notes):
-        pass
-    bar_starts = []
-    t = first_line
-    for (notes, bar_beats), (_, _, _, verse_end) in zip(tune, lines):
-        for b in range(bar_beats // 4):
-            bar_starts.append(t + b * bar_s)
-        t += bar_beats * beat
-        if verse_end:
-            bar_starts.append(t)
-            t += bar_s
-    intro = [start + i * bar_s for i in range(int(round((first_line - start) / bar_s)))]
-    for at, inside in [(a, []) for a in intro] + list(zip(bar_starts, bars_notes)):
+    intro = [(start + i * bar_s, []) for i in range(int(round((first_line - start) / bar_s)))]
+    six = tune.bar == 6
+    for at, inside in intro + bars:
         chord = CHORDS[chord_for(inside) if inside else 0]
-        for i in range(4):
-            x = at + i * beat
-            add(band, tone(freq(chord[[0, 1, 2, 1][i]] + 7), 1.0, 0.3), x, 0.16)
-            if i % 2 == 0:
-                add(band, tone(freq(chord[0] - 14), 1.5, 0.5, ((1, 1.0), (2, 0.15))), x, 0.3)
-            else:
+        for i in range(tune.bar):
+            x = at + i * unit
+            arp = [0, 1, 2, 1, 2, 1][i] if six else [0, 1, 2, 1][i]
+            add(band, tone(freq(chord[arp] + 7), 1.0, 0.3), x, 0.12 if six else 0.16)
+            if i in ((0, 3) if six else (0, 2)):
+                add(band, tone(freq(chord[0] - 14), 1.5, 0.5, ((1, 1.0), (2, 0.15))), x, 0.3 if i == 0 else 0.2)
+            if i in ((3,) if six else (1, 3)):
                 add(band, clap, x, 0.06)
-            add(band, shaker, x + beat / 2, 0.03)
+            if six:
+                if i % 2 == 1:
+                    add(band, shaker, x, 0.03)
+            else:
+                add(band, shaker, x + unit / 2, 0.03)
     for at, w, notes in timeline:
         x = at
-        for step, beats in notes:
+        for step, length in notes:
             add(band, tone(freq(step + 7), 0.9, 0.35, ((1, 1.0), (2, 0.1), (3, 0.05))), x, 0.12)
-            x += beats * beat
-    end = bar_starts[-1] + bar_s if bar_starts else total - 3
+            x += length * unit
+    end = bars[-1][0] + bar_s if bars else total - 3
     for st in (0, 2, 4, 7):
         add(band, tone(freq(st + 7), 2.5, 0.8), end, 0.1)
     add(band, tone(freq(-14), 2.5, 0.9, ((1, 1.0), (2, 0.15))), end, 0.3)

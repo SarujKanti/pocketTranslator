@@ -26,7 +26,7 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_audio import ASSETS, RATE, catalogue_titles, poem_voice, title_of  # noqa: E402
+from make_audio import ASSETS, RATE, catalogue_titles, poem_voice, spoken, title_of  # noqa: E402
 
 BEATS = 4                 # beats in a bar; every line starts on the first beat of a bar
 FILL = 0.84               # how much of its bars a line fills; the rest is a breath
@@ -140,9 +140,9 @@ def make(kokoro, name, title):
     text = open(f"{ASSETS}/poem/{name}.txt", encoding="utf-8").read().strip()
     lines = lines_of(text)
     VOICE = poem_voice(name)
-    said = [trim(kokoro.create(words, voice=VOICE, speed=0.92, lang="en-us")[0].astype(np.float32))
+    said = [trim(kokoro.create(spoken(words), voice=VOICE, speed=0.92, lang="en-us")[0].astype(np.float32))
             for _, _, words, _ in lines]
-    heading = trim(kokoro.create(title + ".", voice=VOICE, speed=0.92, lang="en-us")[0].astype(np.float32))
+    heading = trim(kokoro.create(spoken(title) + ".", voice=VOICE, speed=0.92, lang="en-us")[0].astype(np.float32))
 
     # A tempo where a typical line fills one bar
     typical = float(np.median([len(s) for s in said])) / RATE
@@ -174,24 +174,24 @@ def make(kokoro, name, title):
     key = list(NOTE)[seed % len(NOTE)]
     progression = PROGRESSIONS[(seed // 7) % len(PROGRESSIONS)]
 
-    spoken = np.zeros(int(total * RATE), np.float32)
+    voiced = np.zeros(int(total * RATE), np.float32)
     for at, samples in voice:
-        add(spoken, samples, at, 1.0)
-    spoken *= 0.89 / (np.max(np.abs(spoken)) or 1)
+        add(voiced, samples, at, 1.0)
+    voiced *= 0.89 / (np.max(np.abs(voiced)) or 1)
 
     # the tune starts a half bar in, under the title, and steps back a little while words are said
-    tune = np.zeros_like(spoken)
+    tune = np.zeros_like(voiced)
     bars = int(round((clock - bar / 2) / bar))
     add(tune, music(total, beat, bars, key, progression), bar / 2, 1.0)
-    envelope = np.convolve(np.abs(spoken), np.ones(int(0.15 * RATE)) / int(0.15 * RATE), "same")
+    envelope = np.convolve(np.abs(voiced), np.ones(int(0.15 * RATE)) / int(0.15 * RATE), "same")
     duck = 1 - 0.45 * np.minimum(1, envelope / 0.12)
     tune *= MUSIC_LEVEL / (np.max(np.abs(tune)) or 1) * duck
-    mixed = spoken + tune
+    mixed = voiced + tune
     mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
 
     out_dir = f"{ASSETS}/audio/poem"
     os.makedirs(out_dir, exist_ok=True)
-    for suffix, samples in (("", spoken),):  # the "_music" version is sung by make_songs.py
+    for suffix, samples in (("", voiced),):  # the "_music" version is sung by make_songs.py
         with tempfile.TemporaryDirectory() as tmp:
             wav = os.path.join(tmp, "poem.wav")
             sf.write(wav, samples, RATE)

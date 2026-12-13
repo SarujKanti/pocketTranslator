@@ -1,6 +1,34 @@
-# Old tunes that are free to use, for poems that are always sung to them. Every other poem
-# gets a simple tune made for it by make_songs.py.
-# poem: the line patterns in order | pattern = notes; pattern = notes ...
-# A note is a step of the major scale (0 is the key note, -1 the one below, 7 the one above),
-# with "-" after it to hold it for two beats. One note to a syllable.
-twinkle_twinkle_little_star: A B C C A B A B C C A B | A = 0 0 4 4 5 5 4-; B = 3 3 2 2 1 1 0-; C = 4 4 3 3 2 2 1-
+# The old tunes the familiar rhymes are always sung to (all free to use), written out note by
+# note. Every other poem gets a simple tune made for it by make_songs.py.
+#
+# name [meter tempo]: the line patterns in order | pattern = notes; pattern = notes ...
+# The meter is 4/4 (the unit is a quarter note) or 6/8 (the unit is an eighth note, six to a
+# bar); the tempo is units a minute. When a poem has more lines than the order, it starts again.
+# A note is a step of the major scale (0 the key note, -1 the one below, 7 the one above), one
+# unit long; "-" after it makes it a unit longer, "_" half as long, "." half as long again.
+# "r" is a rest. One note to a syllable; make_songs.py splits or joins notes where a verse has
+# a syllable more or less.
+
+twinkle_twinkle_little_star 4/4 100: A B C C A B A B C C A B | A = 0 0 4 4 5 5 4-; B = 3 3 2 2 1 1 0-; C = 4 4 3 3 2 2 1-
+
+baa_baa_black_sheep 4/4 100: A B C D E F G H | A = 0 0 4 4; B = 5_ 5_ 5_ 5_ 4-; C = 3 3 2 2; D = 1 1 0-; E = 4 4_ 4_ 3 3; F = 2_ 2_ 2_ 2_ 1-; G = 4_ 4_ 4_ 4_ 3_ 3_ 3; H = 2_ 2_ 1_ 1_ 0-
+
+mary_had_a_little_lamb 4/4 104: A B C B C B C B | A = 2. 1_ 0 1 2 2 2-; B = 2 1 1 2 1 0--; C = 2_ 2_ 1 0 1 2 2 2-
+
+london_bridge_is_falling_down 4/4 108: A B A D | A = 4. 5_ 4 3 2 3 4-; B = 1 2 3- 2 3 4-; D = 1- 4- 2 0-
+
+here_we_go_round_the_mulberry_bush 6/8 200: A B A D C E C D C E C D | A = 0 0 0 2- 4 4 2 0 0--; B = 1 1 -1 -3 -3 r 0 0 2 4 4-; C = 0 0 0 2- 4 4 2 0---; D = 1- -3 -3- 0 0 0 0-- r; E = 1- -1 -3-- 0- 2 4--
+
+row_row_row_your_boat 6/8 190: A B C D A B E F A B E F | A = 0-- 0-- 0- 1 2--; B = 2- 1 2- 3 4-----; C = 7 7 7 4 4 4 2 2 2 0 0 0; D = 4- 3 2- 1 0-----; E = 7- 7 4- 4 2- 2 0--; F = 4 4 3 2- 1 0-----
+
+rain_rain_go_away 4/4 104: A B C D | A = 4 2 4_ 4_ 2; B = 4_ 4_ 2_ 2_ 4_ 4_ 2; C = 5_ 5_ 4_ 4_ 5_ 5_ 4; D = 4 2 2_ 1_ 0
+
+old_macdonald_had_a_farm 4/4 116: A B C B D E A B | A = 4 4 4 1 2 2 1-; B = 6 6 5 5 4---; C = 1_ 4_ 4 4 1 2 2 1-; D = 1_ 1_ 4 4 4 1_ 1_ 4 4 4; E = 4_ 4_ 4 4_ 4_ 4 4_ 4_ 4_ 4_ 4 4
+
+if_youre_happy_and_you_know_it 4/4 112: A B C D E | A = -3_ -3_ 0 0 0_ 0_ 0_ -1_ 0 1 1-; B = -3_ -3_ 1 1 1_ 1_ 1_ 0_ 1 2 2-; C = 2_ 2_ 3 3 3_ 3_ 5_ 5_; D = 4_ 4_ 2 2 2_ 2_ 4_ 4_; E = 3_ 3_ 2 2 2_ 2_ 1_ 1_ 2 1 0-
+
+incy_wincy_spider 6/8 180: A B C D E F G H | A = 0- 0 0- 1 2- 2---; B = 2- 1 0- 1 2- 0---; C = 2-- 2- 3 4-----; D = 4- 3 2- 3 4- 2---; E = 0-- 0- 1 2-- 2--; F = 2- 1 0- 1 2- 0---; G = -3 0- 0 0- 1 2- 2--; H = 2- 1 0- 1 2- 0---
+
+the_wheels_on_the_bus 4/4 116: A B A K A R A E A R A E | A = -3 0_ 0_ 0 2 4 2 0-; B = 1 -1 -3-; K = 1 -3 0-; R = 1 -1 -3- 0 2 4-; E = 1 -3_ -3_ -3 0-
+
+ring_a_ring_o_roses 6/8 190: A B C D B E C D | A = 4- 4 2- 5 4-- 2--; B = 4 4- 2 5- 4 2- 2--; C = 4 4- 2-- 4 4- 2--; D = 4- 4 4-- 0-----; E = 4- 4 2- 5 4-----

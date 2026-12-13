@@ -1,12 +1,16 @@
-# Word games for UKG: longer words, little words that are in every book, and short phrases.
-# game | word | picture | other words or pictures
+# Word games for UKG (age 5-6): little words in every book, longer words, phrases and rhymes.
+# One round a line: game | word | picture | other words or pictures
+# pop: the word is said; pop the balloon with the word, among words that look alike.
+# build: put the letters of the word in order, under its picture.
+# read: read the words (they are not said), then tap their picture.
+# rhyme: the third cell is the word to rhyme with; pop the word that rhymes with it.
 pop | the | | and, is, can
 build | star | ⭐ |
 read | a red apple | 🍎 | 🍏, 🍌
-pop | look | 👀 | book, took, cook
-build | duck | 🦆 |
+rhyme | hat | cat | dog, sun, pen
+build | frog | 🐸 |
 read | a big tree | 🌳 | 🌱, 🌷
-pop | play | | stay, day, pray
+pop | look | 👀 | book, took, cook
+rhyme | moon | spoon | star, cup, fish
 build | cake | 🎂 |
 read | two fish | 🐟🐟 | 🐟, 🐟🐟🐟
-pop | green | 💚 | queen, seen, tree

@@ -4,7 +4,10 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
 /**
@@ -19,6 +22,11 @@ class ClipPlayer(context: Context) {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var waiting: String? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    /** What runs when the phone's voice has said the line, so a game goes on only after it. */
+    private var afterSpeech: (() -> Unit)? = null
+    private var utterance = 0
     private val sounds = SoundPool.Builder()
         .setMaxStreams(4)
         .setAudioAttributes(
@@ -60,8 +68,8 @@ class ClipPlayer(context: Context) {
             null
         }
         if (player == null) {
+            afterSpeech = then
             speak(words)
-            then?.invoke()
             return
         }
         media = player
@@ -83,18 +91,46 @@ class ClipPlayer(context: Context) {
     private fun speak(words: String) {
         val voice = tts ?: TextToSpeech(context) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
+            if (!ttsReady) {
+                // No voice on this phone: the game must not wait for one
+                waiting = null
+                val then = afterSpeech
+                afterSpeech = null
+                then?.invoke()
+            }
             if (ttsReady) {
                 tts?.language = Locale.US
                 tts?.setSpeechRate(0.9f)
                 waiting?.let { speak(it) }
                 waiting = null
             }
-        }.also { tts = it }
+        }.also { voice ->
+            tts = voice
+            voice.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) = finished(id)
+                @Deprecated("Deprecated in Java")
+                override fun onError(id: String?) = finished(id)
+                override fun onError(id: String?, errorCode: Int) = finished(id)
+            })
+        }
         if (!ttsReady) {
             waiting = words
             return
         }
-        voice.speak(words, TextToSpeech.QUEUE_FLUSH, null, "clip")
+        utterance++
+        voice.speak(words, TextToSpeech.QUEUE_FLUSH, null, "clip$utterance")
+    }
+
+    private fun finished(id: String?) {
+        main.post {
+            // Only the line said last goes on; one cut off by a newer line does not
+            if (id == "clip$utterance") {
+                val then = afterSpeech
+                afterSpeech = null
+                then?.invoke()
+            }
+        }
     }
 
     fun stopSpeaking() {
@@ -104,6 +140,8 @@ class ClipPlayer(context: Context) {
             it.release()
         }
         media = null
+        afterSpeech = null
+        waiting = null
         tts?.stop()
     }
 
