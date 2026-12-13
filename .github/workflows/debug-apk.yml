@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: debug-apk
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,4 +51,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="wordbloom-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" /tmp/Wordbloom-preview.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Wordbloom Preview ${GITHUB_RUN_NUMBER}" --notes "Debug build of the Read tab (Nursery, LKG, UKG). It installs beside your current app as Wordbloom Preview. Tap Wordbloom-preview.apk below to download."
+          # GitHub sometimes refuses a release for a moment when builds run close together: try again
+          for wait in 30 60 120 240 0; do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" /tmp/Wordbloom-preview.apk --clobber --repo "$GITHUB_REPOSITORY" && exit 0
+            elif gh release create "$TAG" /tmp/Wordbloom-preview.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Wordbloom Preview ${GITHUB_RUN_NUMBER}" --notes "Debug build of the Read tab (Nursery, LKG, UKG). It installs beside your current app as Wordbloom Preview. Tap Wordbloom-preview.apk below to download."; then
+              exit 0
+            fi
+            [ "$wait" = 0 ] && exit 1
+            sleep "$wait"
+          done
