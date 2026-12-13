@@ -31,12 +31,12 @@ jobs:
       # Also keep the APK on a branch of its own, so it can be fetched with git.
       - name: Save APK to the apk-output branch
         run: |
-          mkdir /tmp/out && cp app/build/outputs/apk/debug/*.apk /tmp/out/Wordbloom.apk
+          mkdir /tmp/out && cp app/build/outputs/apk/debug/*.apk /tmp/out/Wordbloom-preview.apk
           cd /tmp/out
           git init -q -b apk-output
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add Wordbloom.apk
+          git add Wordbloom-preview.apk
           git commit -qm "Debug APK from ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" apk-output
       # Put the APK on a release page, so it can be downloaded from a phone.
@@ -45,4 +45,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="wordbloom-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" /tmp/out/Wordbloom.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Wordbloom APK ${GITHUB_RUN_NUMBER}" --notes "Debug build of the Read tab (Nursery, LKG, UKG). Tap Wordbloom.apk below to download."
+          gh release create "$TAG" /tmp/out/Wordbloom-preview.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Wordbloom Preview ${GITHUB_RUN_NUMBER}" --notes "Debug build of the Read tab (Nursery, LKG, UKG). It installs beside your current app as Wordbloom Preview. Tap Wordbloom-preview.apk below to download."
