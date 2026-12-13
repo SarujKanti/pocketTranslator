@@ -55,18 +55,6 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Learn tab only: turns on the kids section, which is all Play -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchKids"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:contentDescription="@string/kids_section"
-            android:text="@string/kids"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
-
         <ImageButton
             android:id="@+id/btnSaved"
             style="@style/Widget.Dictionary.IconButton"

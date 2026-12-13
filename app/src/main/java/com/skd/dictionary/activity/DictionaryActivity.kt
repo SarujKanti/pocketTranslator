@@ -45,7 +45,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.skd.dictionary.R
 import com.skd.dictionary.fragment.AlphabetFragment
 import com.skd.dictionary.fragment.ReadFragment
@@ -220,17 +219,6 @@ class DictionaryActivity : AppCompatActivity() {
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
-
-        // Only on the Learn tab: when on, it shows just the kids section, which is all Play.
-        val settings = AppSettings(this)
-        findViewById<MaterialSwitch>(R.id.switchKids).apply {
-            isChecked = settings.kidsMode
-            setOnCheckedChangeListener { _, on ->
-                settings.kidsMode = on
-                (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
-                    ?.setKidsMode(on)
-            }
-        }
     }
 
     // ── Languages ───────────────────────────────────────────────────────────
@@ -675,8 +663,6 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.readContainer).isVisible = reading
         (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)
             ?.setOnScreen(reading)
-        // The kids switch takes the bookmark's place on the Learn tab.
-        findViewById<View>(R.id.switchKids).isVisible = learning
         findViewById<View>(R.id.btnSaved).isVisible = translating
     }
 
