@@ -4,7 +4,7 @@ name: Draw pictures (AI Horde)
 
 on:
   push:
-    branches: ["feature/**"]
+    branches: ["draw/**"]
     paths: ["tools/pictures/draw_horde.py", "tools/pictures/horde_list.txt", "tools/pictures/fixes.txt"]
   workflow_dispatch:
 
@@ -18,11 +18,8 @@ concurrency:
 jobs:
   draw:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2]
+    # One machine and a firm stop, to keep within the free monthly minutes
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,6 +51,7 @@ jobs:
                  sleep $((RANDOM % 20 + 5))
                done || true
           SH
-          PYTHONPATH=stub python tools/pictures/draw_horde.py /tmp/out/pictures ${{ matrix.shard }} 3 tools/pictures/horde_list.txt --save "bash /tmp/save.sh"
+          PYTHONPATH=stub python tools/pictures/draw_horde.py /tmp/out/pictures 0 1 tools/pictures/horde_list.txt --save "bash /tmp/save.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRAW_MINUTES: "95"

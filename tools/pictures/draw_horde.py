@@ -31,8 +31,8 @@ API = "https://aihorde.net/api/v2"
 HEADERS = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon",
            "User-Agent": "wordbloom-build/1.0", "Content-Type": "application/json"}
 MODEL = "Flux.1-Schnell fp8 (Compact)"
-IN_FLIGHT = 8           # pictures asked for at once on each machine
-GIVE_UP = 40 * 60       # seconds to wait for one picture before asking again
+IN_FLIGHT = 10          # pictures asked for at once on each machine
+GIVE_UP = 25 * 60       # seconds to wait for one picture before asking again
 SAVE_EVERY = 10 * 60    # seconds between saving what is drawn so far
 
 
@@ -81,14 +81,27 @@ def main():
     # Create my story first, then stories, then poems
     order = {"create": 0, "story": 1, "poem": 2}
     every.sort(key=lambda p: (order.get(p[0].split("/")[0], 3), p[0]))
+    if only is not None:   # a list is drawn in its own order: the most wrong pictures first
+        rank = {f: i for i, f in enumerate(wanted)}
+        every.sort(key=lambda p: rank.get(p[0], len(rank)))
     todo = [p for p in every[shard::count]
             if (only is None or p[0] in only) and not os.path.exists(os.path.join(out, p[0]))]
+    minutes = float(os.environ.get("DRAW_MINUTES", "0"))
+    deadline = time.time() + minutes * 60 if minutes > 0 else None
     print(f"{len(todo)} pictures to draw", flush=True)
     waiting = {}   # job id -> (file, prompt, seed, asked at, tries)
     tries = {}
     last_save = time.time()
     done = failed = 0
     while todo or waiting:
+        if deadline and time.time() > deadline:
+            print(f"time is up: {len(todo) + len(waiting)} pictures not drawn this run", flush=True)
+            for job in waiting:
+                try:
+                    call("DELETE", f"/generate/status/{job}")
+                except Exception:
+                    pass
+            break
         while todo and len(waiting) < IN_FLIGHT:
             file, prompt, seed = todo[0]
             try:

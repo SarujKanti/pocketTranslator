@@ -23,8 +23,9 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_pictures as mp  # noqa: E402  (only its lists of pictures, not its model)
 
-STYLE = ("soft watercolor children's picture book illustration, warm gentle colors, cute friendly "
-         "rounded characters, clear simple composition")
+STYLE = ("bright cheerful children's picture book illustration, vivid happy colors, soft lighting, cute friendly "
+         "rounded characters, the main characters large and clear in the front, clear simple composition, "
+         "safe and happy for small children")
 RULES = ("every character appears only once, nothing extra, absolutely no text, no letters, no words, "
          "no writing, no signature, no watermark, no speech bubbles")
 FIXES = os.path.join(mp.HERE, "fixes.txt")
