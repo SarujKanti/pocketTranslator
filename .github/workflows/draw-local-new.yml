@@ -1,6 +1,6 @@
 # Draws the pictures in tools/pictures/horde_list.txt with the open FLUX.1-schnell model (Apache 2.0)
 # on the runners' own CPUs, 20 machines at once. No account, no key. Results go to the pictures-local branch.
-name: Draw pictures for the new stories and rhymes (FLUX on the runner)
+name: Draw the remaining pictures (FLUX on the runner)
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,15 +63,16 @@ jobs:
           mkdir -p /tmp/out/pictures
       - name: Draw
         run: |
+          # Each machine keeps its pictures on a branch of its own, so no push waits on another
           cat > /tmp/save.sh <<'SH'
           cd /tmp/out && git add pictures && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "FLUX pictures" \
-            && for i in 1 2 3 4 5 6 7 8; do
-                 git pull -q --rebase "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" pictures-local 2>/dev/null
-                 git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-local && break
-                 sleep $((RANDOM % 20 + 5))
+            && for i in 1 2 3 4 5; do
+                 git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/pictures-local-${SHARD} && break
+                 sleep 10
                done || true
           SH
-          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures ${{ matrix.shard }} 20 tools/pictures/new_list.txt "bash /tmp/save.sh"
+          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures ${{ matrix.shard }} 16 tools/pictures/new_list.txt "bash /tmp/save.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEED_SHIFT: "11"
+          SHARD: ${{ matrix.shard }}
