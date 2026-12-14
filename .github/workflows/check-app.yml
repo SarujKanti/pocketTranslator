@@ -39,6 +39,7 @@ jobs:
           for i in errors:
               loc = i.find("location")
               print("ERROR", i.get("id"), loc.get("file") if loc is not None else "", loc.get("line") if loc is not None else "", "-", i.get("message"))
+          sys.exit(1 if errors else 0)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
