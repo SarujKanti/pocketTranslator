@@ -170,7 +170,7 @@ object StoryMaker {
         "magic" to "wearing a light green outfit and a little crown of flowers",
     )
 
-    private const val STYLE = "soft watercolor children's picture book illustration, warm gentle colors, " +
+    private const val STYLE = "bright cheerful children's picture book illustration, vivid happy colors, soft lighting, " +
         "cute friendly rounded characters, clear simple composition, safe and happy for small children"
     private const val RULES = "every character appears only once, nothing extra, absolutely no text, no letters, " +
         "no words, no writing, no signature, no watermark, no speech bubbles"
