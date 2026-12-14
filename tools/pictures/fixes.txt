@@ -11,3 +11,5 @@ story/little_red_riding_hood_p6: inside grandma's bedroom, exactly ONE grey wolf
 story/the_gingerbread_man_p2: a country road, ONE smiling gingerbread man running ahead, and ONE little old woman in an apron and ONE little old man running after him; no writing anywhere
 story/the_golden_egg_p3: exactly two people in a farmyard, ONE farmer in a straw hat frowning with arms crossed, and ONE wife in a red headscarf talking calmly to him; only these two people
 story/the_greedy_dog_p4: ONE brown dog sitting sadly with drooping ears on a small wooden bridge over a clear river, his mouth empty, no bone anywhere
+story/king_midas_and_the_golden_touch_p5: in a sunny palace garden, ONE little girl turned completely into a shiny solid gold statue, gold skin, gold hair and gold dress, frozen mid-step, and ONE kind round-faced king with a golden crown looking at her shocked with hands on his cheeks
+story/the_monkey_and_the_crocodile_p3: ONE brown monkey sitting safely high up in a tall tree with red fruit, and exactly ONE green crocodile in the river below looking up; only one crocodile, nothing else in the water
