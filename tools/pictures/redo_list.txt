@@ -1,9 +1,8 @@
-# Second round of pictures that came out wrong, redrawn with the clearer words in fixes.txt.
-story/jack_and_the_beanstalk_p4.webp
-story/belling_the_cat_p3.webp
-story/king_midas_and_the_golden_touch_p7.webp
-story/the_bundle_of_sticks_p4.webp
-story/the_emperors_new_clothes_p2.webp
-story/the_emperors_new_clothes_p4.webp
-poem/the_muffin_man_0.webp
-poem/three_little_kittens_0.webp
+story/androcles_and_the_lion_p2.webp
+story/jack_and_the_beanstalk_p1.webp
+story/the_boy_and_the_nut_p4.webp
+story/the_bremen_town_musicians_p3.webp
+story/the_bundle_of_sticks_p1.webp
+story/the_bundle_of_sticks_p5.webp
+story/the_enormous_turnip_p2.webp
+story/king_midas_and_the_golden_touch_p5.webp
