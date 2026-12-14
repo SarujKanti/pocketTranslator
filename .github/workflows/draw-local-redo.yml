@@ -65,7 +65,7 @@ jobs:
           cat > /tmp/save.sh <<'SH'
           cd /tmp/out && git add pictures && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "FLUX pictures" \
             && for i in 1 2 3 4 5; do
-                 git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/pictures-redo-${SHARD} && break
+                 git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/pictures-${OUT_NAME}-${SHARD} && break
                  sleep 10
                done || true
           SH
@@ -74,3 +74,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEED_SHIFT: "23"
           SHARD: ${{ matrix.shard }}
+          OUT_NAME: ${{ github.ref_name == 'redo/pictures' && 'redo' || 'redo2' }}
