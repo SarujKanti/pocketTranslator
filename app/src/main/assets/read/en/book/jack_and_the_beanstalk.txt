@@ -1,5 +1,5 @@
 look: a boy called Jack in a brown cap and patched shirt, his mother, a huge green beanstalk, a giant's castle in the clouds, a golden hen
-sound: sparkle
+sound: wind
 page 1-2: a boy in a brown cap holding five magic beans, his mother at a cottage window
 page 3-4: a huge green beanstalk rising into the clouds and a castle on the clouds
 count: Count the magic beans! | 🫘 | 5
