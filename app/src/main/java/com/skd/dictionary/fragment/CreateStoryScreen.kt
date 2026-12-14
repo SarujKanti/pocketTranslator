@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
@@ -25,6 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.ClipPlayer
+import com.skd.dictionary.utils.LivePainter
 import com.skd.dictionary.utils.StoryChoice
 import com.skd.dictionary.utils.StoryKind
 import com.skd.dictionary.utils.StoryMaker
@@ -70,6 +72,12 @@ class CreateStoryScreen(
     private val baseOf = mutableMapOf<View, Int>()
     private var made = 0
     private val magic: View = root.findViewById(R.id.tvCreateMagic)
+    private val painting: TextView = root.findViewById(R.id.tvCreatePainting)
+
+    /** Paints a new picture for each page with a free picture maker; the ready-made ones stay until then. */
+    private val painter = LivePainter()
+    private val painted = mutableMapOf<Int, Bitmap>()
+    private var paintingUntil = 0L
 
     private val kinds: List<StoryKind> = read("choices.txt")?.let { StoryMaker.parseKinds(it) }.orEmpty()
     private val templates = read("templates.txt")?.let { StoryMaker.parseTemplates(it) }.orEmpty()
@@ -105,7 +113,7 @@ class CreateStoryScreen(
         root.findViewById<View>(R.id.btnCreateMake).setOnClickListener { make() }
         root.findViewById<View>(R.id.btnCreatePrev).setOnClickListener { stopTelling(); showPage(page - 1, back = true) }
         root.findViewById<View>(R.id.btnCreateNext).setOnClickListener { stopTelling(); showPage(page + 1) }
-        root.findViewById<View>(R.id.btnCreateNew).setOnClickListener { stopTelling(); showStep(form) }
+        root.findViewById<View>(R.id.btnCreateNew).setOnClickListener { stopTelling(); stopPainting(); showStep(form) }
         tell.setOnClickListener { if (telling) stopTelling() else startTelling() }
         nameBox.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) hideKeyboard()
@@ -132,6 +140,7 @@ class CreateStoryScreen(
     fun close() {
         stopTelling()
         ask++
+        stopPainting()
         hideKeyboard()
         root.isVisible = false
     }
@@ -139,6 +148,7 @@ class CreateStoryScreen(
     fun release() {
         close()
         storyVoice.release()
+        painter.stop()
         tts?.shutdown()
         tts = null
     }
@@ -249,6 +259,7 @@ class CreateStoryScreen(
                 pages = made
                 showStep(story)
                 clips.sound(ClipPlayer.CHIME)
+                startPainting(k, c, g)
                 showPage(0)
             }
         }.start()
@@ -274,12 +285,9 @@ class CreateStoryScreen(
         val k = kind ?: return
         val c = choice ?: return
         val g = girl ?: return
-        val bitmap = try {
-            context.assets.open(StoryMaker.picture(k, c, g, index)).use { BitmapFactory.decodeStream(it) }
-        } catch (e: Exception) {
-            null
-        }
+        val bitmap = painted[index] ?: readyMade(k, c, g, index)
         picture.setImageBitmap(bitmap)
+        painting.isVisible = painted[index] == null && System.currentTimeMillis() < paintingUntil
         emoji.isVisible = bitmap == null
         emoji.text = if (index == 1) c.emoji else k.emoji
         pageText.setText(pages[index], TextView.BufferType.SPANNABLE)
@@ -294,12 +302,65 @@ class CreateStoryScreen(
             it.animate().alpha(1f).translationX(0f).setDuration(350).start()
         }
         picture.animate().cancel()
+        picture.alpha = 1f
         picture.scaleX = 1f
         picture.scaleY = 1f
         picture.animate().scaleX(1.08f).scaleY(1.08f).setDuration(9000).start()
         if (index > 0 || back) clips.sound(ClipPlayer.PAGE)
         sparkle()
         if (index == pages.lastIndex) main.postDelayed({ if (page == pages.lastIndex) clips.sound(ClipPlayer.SPARKLE) }, 500)
+    }
+
+    private fun readyMade(k: StoryKind, c: StoryChoice, g: Boolean, index: Int): Bitmap? = try {
+        context.assets.open(StoryMaker.picture(k, c, g, index)).use { BitmapFactory.decodeStream(it) }
+    } catch (e: Exception) {
+        null
+    }
+
+    /**
+     * Asks for a new picture for every page. Only the fixed choices go out (kind of story, what it is
+     * about, boy or girl), never the name. A picture that arrives fades in over the ready-made one;
+     * one that doesn't come in time is simply not shown.
+     */
+    private fun startPainting(k: StoryKind, c: StoryChoice, g: Boolean) {
+        painted.clear()
+        paintingUntil = System.currentTimeMillis() + LivePainter.GIVE_UP_MS
+        val prompts = (0 until pages.size).map { StoryMaker.picturePrompt(k, c, g, it) }
+        val mine = ask
+        painter.paint(prompts) { index, bitmap ->
+            main.post {
+                if (mine != ask || !isOpen || index !in pages.indices) return@post
+                painted[index] = bitmap
+                if (index == page) fadeIn(bitmap)
+            }
+        }
+        main.postDelayed({ if (mine == ask) painting.isVisible = false }, LivePainter.GIVE_UP_MS)
+        pulse()
+    }
+
+    private fun stopPainting() {
+        painter.stop()
+        paintingUntil = 0L
+        painting.isVisible = false
+    }
+
+    private fun fadeIn(bitmap: Bitmap) {
+        painting.isVisible = false
+        picture.animate().alpha(0f).setDuration(250).withEndAction {
+            picture.setImageBitmap(bitmap)
+            emoji.isVisible = false
+            picture.animate().alpha(1f).setDuration(500).start()
+            sparkle()
+            clips.sound(ClipPlayer.SPARKLE)
+        }.start()
+    }
+
+    /** The "Painting your picture" label breathes gently while it waits. */
+    private fun pulse() {
+        if (!painting.isVisible && System.currentTimeMillis() >= paintingUntil) return
+        painting.animate().alpha(0.55f).setDuration(700).withEndAction {
+            painting.animate().alpha(1f).setDuration(700).withEndAction { pulse() }.start()
+        }.start()
     }
 
     private fun sparkle() {

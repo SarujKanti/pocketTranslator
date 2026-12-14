@@ -156,6 +156,41 @@ object StoryMaker {
     fun picture(kind: StoryKind, choice: StoryChoice, girl: Boolean, page: Int) =
         "read/en/pictures/create/${kind.id}_${choice.id}_${if (girl) "girl" else "boy"}_$page.webp"
 
+    /** How the child looks in a newly drawn picture: one child, the same on every page. */
+    private val CHILD = mapOf(
+        false to "cheerful little Indian boy about six years old, with short neat black hair",
+        true to "cheerful little Indian girl about six years old, with long black hair in two pigtails",
+    )
+
+    /** What the child wears in each kind of story, so a superhero always looks like one. */
+    private val OUTFIT = mapOf(
+        "hero" to "dressed as a child superhero in a bright red superhero costume with a flowing red cape, a small blue eye mask and a gold star on the chest",
+        "space" to "wearing a white and orange child's space suit with a round clear helmet",
+        "animal" to "wearing a yellow t-shirt and blue shorts",
+        "magic" to "wearing a light green outfit and a little crown of flowers",
+    )
+
+    private const val STYLE = "soft watercolor children's picture book illustration, warm gentle colors, " +
+        "cute friendly rounded characters, clear simple composition, safe and happy for small children"
+    private const val RULES = "every character appears only once, nothing extra, absolutely no text, no letters, " +
+        "no words, no writing, no signature, no watermark, no speech bubbles"
+
+    /**
+     * What to ask a picture maker to draw for page [page]. It is built only from the fixed choices
+     * (kind of story, what it is about, boy or girl), never from the child's name or anything typed.
+     */
+    fun picturePrompt(kind: StoryKind, choice: StoryChoice, girl: Boolean, page: Int): String? {
+        val scene = choice.pictures.getOrNull(page)?.takeIf { it.isNotBlank() } ?: return null
+        val child = if (girl) "girl" else "boy"
+        val where = scene
+            .replace(Regex("(?i)\\ba (cheerful )?little (Indian )?KID\\b"), "the $child")
+            .replace(Regex("\\bKID's\\b"), "$child's")
+            .replace(Regex("\\bKID\\b"), child)
+            .replace(" in a bright cape", "").replace(" in a cape", "").replace(" in a small space suit", "")
+        val hero = "The main character is ONE ${CHILD.getValue(girl)}, ${OUTFIT[kind.id].orEmpty()}, drawn the same on every page"
+        return "$hero. Scene: $where. $STYLE. $RULES"
+    }
+
     /** The sentences of a page, for reading it aloud one at a time. */
     fun sentencesOf(page: String): List<String> =
         Regex("[^.!?]+[.!?]+[\"”’]?\\s*").findAll(page).map { it.value }.toList().ifEmpty { listOf(page) }

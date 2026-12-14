@@ -95,6 +95,25 @@ class StoryMakerTest {
     }
 
     @Test
+    fun newPicturesFollowTheChoicesAndNeverTheName() {
+        for (kind in kinds) for (choice in kind.choices) for (girl in listOf(false, true)) for (page in 0 until StoryMaker.PAGES) {
+            val prompt = StoryMaker.picturePrompt(kind, choice, girl, page)
+            assertNotNull("${kind.id} ${choice.id} page $page", prompt)
+            prompt!!
+            // Built only from the fixed lists: no stand-in name, no leftover KID word
+            assertFalse(prompt, Regex("\\bKID\\b").containsMatchIn(prompt))
+            assertFalse(prompt, prompt.contains(StoryMaker.PLACEHOLDER))
+            // The child is the one picked, and dressed for the kind of story
+            assertTrue(prompt, prompt.contains(if (girl) "little Indian girl" else "little Indian boy"))
+            assertFalse(prompt, prompt.contains(if (girl) " boy" else " girl"))
+            if (kind.id == "hero") assertTrue(prompt, prompt.contains("superhero costume"))
+            if (kind.id == "space") assertTrue(prompt, prompt.contains("space suit"))
+            assertTrue(prompt, prompt.contains("no text"))
+        }
+        assertNull(StoryMaker.picturePrompt(kinds[0], kinds[0].choices[0], false, StoryMaker.PAGES))
+    }
+
+    @Test
     fun splitsSentences() {
         assertEquals(listOf("Hi. ", "Go!"), StoryMaker.sentencesOf("Hi. Go!"))
     }

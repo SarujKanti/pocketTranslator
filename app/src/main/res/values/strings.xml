@@ -197,6 +197,7 @@
     <string name="create_need_boy_girl">Are you a boy or a girl?</string>
     <string name="create_need_kind">Pick a kind of story</string>
     <string name="create_need_choice">Pick what your story is about</string>
+    <string name="create_painting">🎨 Painting your picture…</string>
     <string name="create_ready_offline">Here is your story!</string>
     <string name="play_pick_game">Pick a game!</string>
     <string name="play_more_games">🎮 More games</string>

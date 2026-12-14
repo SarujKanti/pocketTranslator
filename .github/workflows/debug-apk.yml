@@ -38,6 +38,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
       # Also keep the APK on a branch of its own, so it can be fetched with git.
       - name: Save APK to the apk-output branch
+        if: ${{ !startsWith(github.ref_name, 'feature/check-') }}
         run: |
           mkdir /tmp/out && cp app/build/outputs/apk/debug/*.apk /tmp/out/Wordbloom-preview.apk && cp /tmp/out/Wordbloom-preview.apk /tmp/Wordbloom-preview.apk
           cd /tmp/out
@@ -49,6 +50,7 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" apk-output
       # Put the APK on a release page, so it can be downloaded from a phone.
       - name: Publish the APK on a release
+        if: ${{ !startsWith(github.ref_name, 'feature/check-') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
