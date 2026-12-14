@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: draw-local-redo
+  group: draw-local-redo-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

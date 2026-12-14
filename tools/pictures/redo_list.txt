@@ -1,8 +1,9 @@
-# Pictures that came out wrong, redrawn with the clearer words in fixes.txt.
-poem/hey_diddle_diddle_0.webp
-story/little_red_riding_hood_p6.webp
-story/the_gingerbread_man_p2.webp
-story/the_golden_egg_p3.webp
-story/the_greedy_dog_p4.webp
-story/king_midas_and_the_golden_touch_p5.webp
-story/the_monkey_and_the_crocodile_p3.webp
+# Second round of pictures that came out wrong, redrawn with the clearer words in fixes.txt.
+story/jack_and_the_beanstalk_p4.webp
+story/belling_the_cat_p3.webp
+story/king_midas_and_the_golden_touch_p7.webp
+story/the_bundle_of_sticks_p4.webp
+story/the_emperors_new_clothes_p2.webp
+story/the_emperors_new_clothes_p4.webp
+poem/the_muffin_man_0.webp
+poem/three_little_kittens_0.webp
