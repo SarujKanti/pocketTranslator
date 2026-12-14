@@ -32,3 +32,5 @@ story/goldilocks_and_the_three_bears_p1: exactly THREE bears walking out of a co
 story/the_bremen_town_musicians_p1: exactly four animals walking together on a woodland road: ONE grey donkey, ONE brown dog, ONE grey striped tabby cat walking on four legs, and ONE red rooster; all four clearly visible
 story/the_goose_that_laid_the_golden_eggs_p2: ONE farmer in old-fashioned country clothes looking into ONE empty straw basket, surprised, in a farmyard; no goose, no phone, no writing, no letters
 story/the_shepherd_boy_p6: ONE shepherd boy in a brown cap looking down, saying sorry to three village grown-ups (a man, a woman and an old man) in a village street; all are humans, no animals
+story/the_shepherd_boy_p2: ONE shepherd boy in a brown cap on a green hill with fluffy white sheep, shouting with hands around his mouth, and four village grown-ups (men and women in simple clothes) running up the hill path towards him; all are humans, no wolf
+story/the_shepherd_boy_p3: four village grown-ups (men and women in simple clothes) standing on a green hill frowning with crossed arms at ONE laughing shepherd boy in a brown cap, fluffy white sheep around; no wolf
