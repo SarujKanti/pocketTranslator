@@ -27,7 +27,7 @@ data class WordRound(val game: String, val word: String, val picture: String, va
             ReadGames.PICTURE_POP -> "Pop the $word!"
             ReadGames.FIND -> "Find the $word!"
             ReadGames.LETTER -> "Feed the monkey the letter that $word starts with!"
-            ReadGames.RHYME -> "Feed the bear a word that rhymes with $picture!"
+            ReadGames.RHYME -> "Which word rhymes with $picture?"
             ReadGames.BUILD -> "Build the word $word."
             ReadGames.FISH -> if (picture.isNotEmpty()) "Catch the fish with the $word!" else "Catch the fish that says $word!"
             ReadGames.MEMORY -> ReadGames.MEMORY_PROMPT

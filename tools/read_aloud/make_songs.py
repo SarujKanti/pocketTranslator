@@ -342,7 +342,7 @@ def make(kokoro, name, title, tunes):
     for st in (0, 2, 4, 7):
         add(band, tone(freq(st + 7), 2.5, 0.8), end, 0.1)
     add(band, tone(freq(-14), 2.5, 0.9, ((1, 1.0), (2, 0.15))), end, 0.3)
-    band *= 0.36 / (np.max(np.abs(band)) or 1)
+    band *= 0.26 / (np.max(np.abs(band)) or 1)
     mixed = voice + band
     mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
 

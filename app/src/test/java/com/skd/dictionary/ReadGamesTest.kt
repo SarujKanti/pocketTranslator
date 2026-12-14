@@ -112,7 +112,7 @@ class ReadGamesTest {
         assertEquals("Pop the cow!", pic.prompt)
         assertEquals("Find the sun!", find.prompt)
         assertTrue("moon" in find.lines)
-        assertEquals("Feed the bear a word that rhymes with cat!", rhyme.prompt)
+        assertEquals("Which word rhymes with cat?", rhyme.prompt)
         assertEquals("hat", rhyme.target)
         assertTrue("cat" in rhyme.lines && "dog" in rhyme.lines)
     }

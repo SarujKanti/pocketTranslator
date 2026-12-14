@@ -270,7 +270,7 @@ class PlayScreen(
             ReadGames.POP -> "🍪 " + context.getString(R.string.play_feed_hint)
             ReadGames.PICTURE_POP -> "🎈 👂"
             ReadGames.LETTER -> "🍌 " + context.getString(R.string.play_feed_letter_hint)
-            ReadGames.RHYME -> "🍯 " + context.getString(R.string.play_feed_rhyme_hint)
+            ReadGames.RHYME -> "🎵 " + context.getString(R.string.play_feed_rhyme_hint)
             ReadGames.FIND -> "👂 " + context.getString(R.string.play_find_hint)
             ReadGames.BUILD -> "🧱 " + context.getString(R.string.play_build_hint)
             ReadGames.FISH -> "🎣 " + context.getString(R.string.play_fish_hint)
@@ -845,7 +845,8 @@ class PlayScreen(
                     val then = { clips.say("Yum yum!") { won() } }
                     when (r.game) {
                         ReadGames.LETTER -> clips.say(r.target) { clips.say(r.word) { then() } }
-                        ReadGames.RHYME -> clips.say(r.picture) { clips.say(r.word) { then() } }
+                        // The rhyme game is about sounds, not food: say the two rhyming words, then a cheer.
+                        ReadGames.RHYME -> clips.say(r.picture) { clips.say(r.word) { won() } }
                         else -> clips.say(r.word) { then() }
                     }
                 }.start()

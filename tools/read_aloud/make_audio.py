@@ -56,8 +56,9 @@ NARRATOR = {"name": "narrator", "keys": [], "voice": VOICE, "pitch": 0, "gender"
 
 
 # Poems are sung and said by different voices too, in turn, so no two poems in a row sound alike.
-POEM_VOICES = ["af_heart", "bf_emma", "af_bella", "am_michael", "af_nicole", "bf_isabella",
-               "am_puck", "af_aoede", "af_sarah", "bm_fable", "af_kore", "am_eric"]
+# Only the clearest, brightest voices sing or say the poems: a man's voice sung an octave down,
+# or a whispery one, came out deep and hard to follow.
+POEM_VOICES = ["af_heart", "af_bella", "bf_emma"]
 
 
 # Words Kokoro says wrongly, written as they are said in the familiar sung rhymes
