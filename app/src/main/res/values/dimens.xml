@@ -31,4 +31,5 @@
     <dimen name="nav_padding_bottom">10dp</dimen>
     <dimen name="nav_indicator_height">30dp</dimen>
     <dimen name="nav_icon_size">22dp</dimen>
+    <dimen name="read_stage_height">150dp</dimen>
 </resources>

@@ -1,0 +1,12 @@
+# One question a line: question | picture shown with it (may be empty) | right answer | two wrong answers
+# An answer is: picture ~ word under it ~ what is said aloud (the word, when left out)
+Apple starts with which letter? | 🍎 | A ~ ~ The letter A | B ~ ~ The letter B | C ~ ~ The letter C
+How many stars can you see? | ⭐⭐⭐⭐⭐ | 5 ~ five | 4 ~ four | 6 ~ six
+What is the opposite of hot? | 🔥 | ❄️ ~ cold | ☀️ ~ sunny | 🌶️ ~ spicy
+Ball starts with which letter? | ⚽ | B ~ ~ The letter B | D ~ ~ The letter D | P ~ ~ The letter P
+Where does a fish live? | 🐟 | 🌊 ~ water | 🌳 ~ tree | 🏜️ ~ desert
+Which number comes next? 5, 6, 7… | | 8 ~ eight | 4 ~ four | 9 ~ nine
+Who climbed up the water spout? | 🌧️ | 🕷️ ~ spider | 🐜 ~ ant | 🐌 ~ snail
+Which one is a vegetable? | | 🥕 ~ carrot | 🍎 ~ apple | 🍰 ~ cake
+A puppy grows up to be a… | 🐾 | 🐶 ~ dog | 🐱 ~ cat | 🐔 ~ hen
+Who sat on a wall and had a great fall? | | 🥚 ~ Humpty Dumpty | 🐑 ~ black sheep | 🐭 ~ mouse

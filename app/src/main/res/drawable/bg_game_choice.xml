@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A word to tap in a game: a bright white tile with a sunny edge, the same by day and by night,
+     so its dark word always stands out -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FFE0A82E" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item android:bottom="5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <stroke android:width="2dp" android:color="#FFFFD36B" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+</layer-list>

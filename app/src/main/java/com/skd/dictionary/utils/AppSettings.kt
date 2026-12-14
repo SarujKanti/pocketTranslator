@@ -40,6 +40,11 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_TOY, null) ?: "Car"
         set(value) = prefs.edit().putString(KEY_TOY, value).apply()
 
+    /** True when the Read tab plays stories and poems with music; false for the voice alone. */
+    var readMusic: Boolean
+        get() = prefs.getBoolean(KEY_READ_MUSIC, true)
+        set(value) = prefs.edit().putBoolean(KEY_READ_MUSIC, value).apply()
+
     /** The letters of [alphabet] the child has finished in Play mode. */
     fun finishedLetters(alphabet: String): Set<String> =
         prefs.getStringSet(KEY_DONE + alphabet, emptySet()).orEmpty()
@@ -76,6 +81,7 @@ class AppSettings(context: Context) {
         private const val KEY_TRANSLATE = "translate_tab"
         private const val KEY_MODE = "learn_mode"
         private const val KEY_TOY = "toy"
+        private const val KEY_READ_MUSIC = "read_music"
         private const val KEY_DONE = "finished_"
     }
 }

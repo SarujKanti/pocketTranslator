@@ -110,7 +110,7 @@ object ReadingCatalogue {
                 Row, Row, Row Your Boat
                 Ring-a-Ring o' Roses
                 The Grand Old Duke of York
-                I'm a Little Teapot
+                Good Morning, Sun
                 Cobbler, Cobbler
                 London Bridge Is Falling Down
                 Ten Little Fingers

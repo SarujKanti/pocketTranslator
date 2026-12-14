@@ -1,0 +1,12 @@
+# One question a line: question | picture shown with it (may be empty) | right answer | two wrong answers
+# An answer is: picture ~ word under it ~ what is said aloud (the word, when left out)
+Who lived under the bridge? | 🌉 | 👹 ~ troll | 🐻 ~ bear | 🦊 ~ fox
+What did the fox want from the crow? | 🦊 | 🧀 ~ cheese | 🍞 ~ bread | 🍎 ~ apple
+What did King Midas's touch turn things into? | 👑 | 💰 ~ gold | 🍬 ~ sweets | 🍫 ~ chocolate
+Which word rhymes with cat? | 🐱 | 🎩 ~ hat | 🐶 ~ dog | ☀️ ~ sun
+Who saved food for the winter? | ❄️ | 🐜 ~ ant | 🦗 ~ grasshopper | 🐞 ~ ladybird
+Which word rhymes with star? | ⭐ | 🚗 ~ car | 🌙 ~ moon | 🐟 ~ fish
+Which one is not a fruit? | | 🚗 ~ car | 🍎 ~ apple | 🍌 ~ banana
+How many legs does a spider have? | 🕷️ | 8 ~ eight | 6 ~ six | 4 ~ four
+What did the shepherd boy shout? | 🐑 | 🐺 ~ Wolf! ~ wolf | 🦁 ~ Lion! ~ lion | 🐯 ~ Tiger! ~ tiger
+In which season does it snow? | ⛄ | ❄️ ~ winter | ☀️ ~ summer | 🌧️ ~ monsoon

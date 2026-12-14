@@ -1,0 +1,58 @@
+# Draws the Read tab's pictures with the open FLUX.1-schnell model on the free AI Horde (anonymous,
+# no account), and keeps them on the pictures-horde branch, saving as it goes.
+name: Draw pictures (AI Horde)
+
+on:
+  push:
+    branches: ["draw/**"]
+    paths: ["tools/pictures/draw_horde.py", "tools/pictures/horde_list.txt", "tools/pictures/fixes.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draw-horde
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    # One machine and a firm stop, to keep within the free monthly minutes
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --quiet pillow
+          mkdir -p stub/torch stub/diffusers
+          echo "" > stub/torch/__init__.py
+          printf "DiffusionPipeline = None\nLCMScheduler = None\n" > stub/diffusers/__init__.py
+      - name: Start from the pictures already drawn
+        run: |
+          git clone -q --depth 1 --branch pictures-horde "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" /tmp/out \
+            || (mkdir -p /tmp/out && cd /tmp/out && git init -q -b pictures-horde)
+          mkdir -p /tmp/out/pictures
+          # Pictures named in the list are drawn again
+          if [ -f tools/pictures/horde_list.txt ] && ! grep -qx all tools/pictures/horde_list.txt; then
+            grep -v '^#' tools/pictures/horde_list.txt | while read -r f; do [ -n "$f" ] && rm -f "/tmp/out/pictures/$f"; done
+          fi
+          find /tmp/out/pictures -type f | wc -l
+      - name: Draw
+        run: |
+          cat > /tmp/save.sh <<'SH'
+          cd /tmp/out && git add pictures && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "AI Horde pictures" \
+            && for i in 1 2 3 4 5; do
+                 git pull -q --rebase "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" pictures-horde 2>/dev/null
+                 git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-horde && break
+                 sleep $((RANDOM % 20 + 5))
+               done || true
+          SH
+          PYTHONPATH=stub python tools/pictures/draw_horde.py /tmp/out/pictures 0 1 tools/pictures/horde_list.txt --save "bash /tmp/save.sh"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRAW_MINUTES: "45"
+          SEED_SHIFT: "7"

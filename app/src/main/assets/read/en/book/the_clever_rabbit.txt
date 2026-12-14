@@ -1,0 +1,8 @@
+look: a little brown rabbit, friendly green crocodiles, a wide blue river, carrots across the river
+sound: stream
+page 1-2: the rabbit at the riverbank talking to the crocodiles
+page 3-4: the crocodiles in a long line across the river and the rabbit hopping on their backs
+count: Help the rabbit count the crocodiles! | 🐊 | 5
+act: Hop, hop, hop like the rabbit! | 🐇
+page 5: the rabbit eating carrots on the other side of the river
+quiz: What did the rabbit want? | Carrots | Fish | Cake

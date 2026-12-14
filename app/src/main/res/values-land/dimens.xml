@@ -17,4 +17,5 @@
     <dimen name="nav_padding_bottom">6dp</dimen>
     <dimen name="nav_indicator_height">26dp</dimen>
     <dimen name="nav_icon_size">20dp</dimen>
+    <dimen name="read_stage_height">96dp</dimen>
 </resources>

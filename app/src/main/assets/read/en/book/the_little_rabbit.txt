@@ -1,0 +1,9 @@
+look: a little white rabbit, a yellow butterfly, a green frog, a mother rabbit, a meadow
+sound: calm
+page 1-2: the little rabbit hopping after a yellow butterfly
+page 3: the rabbit hopping after a green frog
+act: Jump like a frog! | 🐸
+page 4-5: sunset, the little rabbit sitting and crying, the mother rabbit coming
+find: Find the mother rabbit! | 🐰 | 🦊 🦋 🐢
+page 6: the rabbits hugging and hopping home together
+quiz: What colour was the butterfly? | Yellow | Blue | Red

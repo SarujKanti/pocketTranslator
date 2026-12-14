@@ -1,0 +1,62 @@
+# Draws the Read tab's pictures with a free open image model whenever their descriptions change,
+# and keeps them on the pictures-output branch.
+name: Make pictures
+
+on:
+  # Only by hand now: the pictures are drawn with FLUX (draw-free.yml).
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "diffusers==0.31.0" "transformers==4.46.3" accelerate pillow
+      - name: Pictures drawn before
+        run: |
+          mkdir -p have
+          git fetch --depth 1 origin pictures-output && git --work-tree=have checkout FETCH_HEAD -- . || echo "none yet"
+      - name: Draw
+        run: python tools/pictures/make_pictures.py out ${{ matrix.shard }} 12 have/pictures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.shard }}
+          path: out
+          if-no-files-found: ignore
+
+  save:
+    needs: draw
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pictures-*
+          merge-multiple: true
+          path: /tmp/new
+      - name: Add them to the pictures-output branch, keeping the ones there
+        run: |
+          mkdir -p /tmp/new
+          find /tmp/new -type f | wc -l
+          git clone -q --depth 1 --branch pictures-output "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" /tmp/out \
+            || (mkdir -p /tmp/out && cd /tmp/out && git init -q -b pictures-output)
+          cd /tmp/out
+          mkdir -p pictures
+          cp -r /tmp/new/. pictures/
+          find pictures -type f | wc -l
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add pictures
+          git commit -qm "Pictures from ${GITHUB_SHA}" || exit 0
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-output

@@ -21,4 +21,5 @@
     <dimen name="nav_padding_bottom">12dp</dimen>
     <dimen name="nav_indicator_height">32dp</dimen>
     <dimen name="nav_icon_size">24dp</dimen>
+    <dimen name="read_stage_height">230dp</dimen>
 </resources>

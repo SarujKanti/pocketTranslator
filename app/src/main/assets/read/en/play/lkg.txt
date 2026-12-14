@@ -1,0 +1,67 @@
+# Word games for LKG (age 4-5): letters and three-letter words.
+# One round a line: game | word | picture | other letters or pictures
+# letter: the word is said and its picture shown; feed the hungry monkey the letter it starts with.
+# build: put the letters of the word in order, under its picture.
+# read: read the word (it is not said), then tap its picture.
+letter | cat | 🐱 | b, d
+build | hen | 🐔 |
+read | pen | 🖊️ | 🐔, 🐷
+letter | sun | ☀️ | m, t
+build | pig | 🐷 |
+read | bed | 🛏️ | 🐱, ☀️
+letter | dog | 🐶 | g, p
+build | box | 📦 |
+read | bus | 🚌 | 🛏️, 📦
+letter | red | 🔴 | b, n
+letter | fish | 🐟 | s, m
+build | cat | 🐱 |
+read | hat | 🎩 | 🐶, 🛏️
+letter | pig | 🐷 | d, h
+build | sun | ☀️ |
+read | cup | 🥤 | 🐷, 🚌
+letter | map | 🗺️ | t, b
+build | bus | 🚌 |
+read | fox | 🦊 | 🐱, 🐮
+letter | net | 🥅 | p, c
+build | hat | 🎩 |
+read | bag | 🎒 | 🥚, 🍌
+letter | van | 🚐 | r, g
+build | dog | 🐶 |
+read | web | 🕸️ | ☀️, 🌙
+letter | kite | 🪁 | f, s
+build | pen | 🖊️ |
+read | sun | ☀️ | 🌙, ⭐
+letter | log | 🪵 | n, h
+build | cup | 🥤 |
+# letterpop: the word is said and its picture shown; pop the balloon with the letter it starts with.
+letterpop | ball | ⚽ | d, p
+letterpop | sun | ☀️ | m, t
+letterpop | fish | 🐟 | h, v
+letterpop | moon | 🌙 | n, w
+letterpop | goat | 🐐 | j, k
+letterpop | pig | 🐷 | b, q
+letterpop | tree | 🌳 | f, l
+letterpop | hen | 🐔 | n, r
+# memory: four pairs; a picture card and its written word go together.
+memory | cat | 🐱 | 🐶 ~ dog, ☀️ ~ sun, 🚌 ~ bus
+memory | pig | 🐷 | 🥚 ~ egg, 🦊 ~ fox, 🎩 ~ hat
+memory | bed | 🛏️ | 🥤 ~ cup, 🗺️ ~ map, 🐔 ~ hen
+memory | net | 🥅 | 🖊️ ~ pen, 🎒 ~ bag, 🚐 ~ van
+# fish: the word is said; catch the fish with that word (no pictures: the child reads it).
+fish | cat | | cot, cut
+fish | dog | | dig, dot
+fish | sun | | sit, run
+fish | hat | | hot, ham
+fish | pen | | pin, pan
+fish | bed | | bad, bud
+fish | box | | fox, bag
+fish | map | | mop, cap
+# missing: a letter is missing from the word under its picture; tap the letter that fills the gap.
+missing | cat | 🐱 | o, i
+missing | dog | 🐶 | a, u
+missing | sun | ☀️ | a, e
+missing | pig | 🐷 | a, o
+missing | hen | 🐔 | a, u
+missing | bus | 🚌 | i, a
+missing | cup | 🥤 | a, o
+missing | web | 🕸️ | i, u

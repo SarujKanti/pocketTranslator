@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play happens outdoors: a bright sky over a green hill, so it never looks like the Quiz -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="270" android:startColor="#FF6EC3F4" android:centerColor="#FFA9DDF8" android:endColor="#FFE3F5FF" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="150dp" android:left="-80dp" android:right="120dp" android:bottom="-60dp">
+        <shape android:shape="oval">
+            <solid android:color="#FF8FD17C" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="130dp" android:left="90dp" android:right="-90dp" android:bottom="-50dp">
+        <shape android:shape="oval">
+            <solid android:color="#FF6CBF62" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="56dp">
+        <shape>
+            <gradient android:angle="90" android:startColor="#FF4FA752" android:endColor="#FF6CBF62" />
+        </shape>
+    </item>
+</layer-list>

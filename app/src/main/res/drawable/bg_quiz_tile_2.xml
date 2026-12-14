@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A quiz answer tile, bright and the same by day and by night, so its dark words always show -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF3DBE84" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <item android:bottom="6dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFD9F7E8" />
+            <stroke android:width="3dp" android:color="#FF3DBE84" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+</layer-list>

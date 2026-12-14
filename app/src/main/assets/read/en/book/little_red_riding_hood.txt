@@ -1,0 +1,14 @@
+look: a little girl with a red hooded cape and a basket, a grey wolf, a kind grandma with round glasses, a woodcutter in a green shirt, a green forest
+sound: calm
+page 1-2: the little girl in her red cape with a basket, waving goodbye to her mother at a cottage door
+page 3: the grey wolf talking to the girl on a forest path with flowers
+find: Find the wolf in the forest! | 🐺 | 🐰 🦊 🦋
+page 4: the grey wolf knocking on the door of grandma's little cottage in the woods
+page 5-6: the wolf in grandma's bed wearing a frilly nightcap, with big ears
+act: Show me your big ears! Cup your hands behind your ears. | 👂
+page 7-8: the wolf in the nightcap with big round eyes, the girl beside the bed
+page 9-10: the wolf jumping out of bed and the girl stepping back
+page 11: the woodcutter chasing the wolf away, grandma and the girl hugging
+page 12: the girl walking home safely holding her mother's hand
+quiz: What colour was her cape? | Red | Blue | Green
+quiz: Who came to help? | A woodcutter | A baker | A sailor

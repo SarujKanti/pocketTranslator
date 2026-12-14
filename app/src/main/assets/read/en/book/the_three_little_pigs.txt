@@ -1,0 +1,10 @@
+look: three little pigs, a big bad grey wolf, houses of straw, sticks and bricks
+sound: calm
+page 1: three little pigs building three houses
+page 2-4: the wolf huffing and puffing at the straw house
+act: Huff and puff and blow! | 🌬️
+page 5-7: the stick house falling down
+page 8-10: the wolf puffing at the strong brick house
+count: Count the little pigs! | 🐷 | 3
+page 11-12: the three pigs safe and happy and the wolf running away
+quiz: Which house was the strongest? | The brick house | The straw house | The stick house
