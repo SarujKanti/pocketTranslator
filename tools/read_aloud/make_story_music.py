@@ -33,7 +33,7 @@ EFFECTS = [
     (r"\b(trip|trap|bridge|hooves|clip|clop)\b", "hooves"),
     (r"\b(splash|river|water|pond|well|swim|swam|sea|lake)\b", "splash"),
     (r"\b(magic|wish|fairy|gold|golden|sparkl\w*|elves|shiny)\b", "sparkle"),
-    (r"\b(bird|birds|crow|dove|sing|sang|song|morning|caw|duck\w*|swans?)\b", "birds"),
+    (r"\b(bird|birds|dove|duck\w*|swans?)\b", "birds"),
     (r"\b(wind|blew|blow|huff\w*|puff\w*|storm)\b", "wind"),
     (r"\b(ran|run|running|race|chased|raced|hopped|jumped)\b", "steps"),
     (r"\b(knock\w*|door)\b", "knock"),

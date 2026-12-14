@@ -40,3 +40,5 @@ hickory_dickory_dock 6/8 180: A B C D E | A = 2 3 4 4 5 6 7-----; B = 4 2- 4 5 6
 five_little_ducks 4/4 120: A B C D | A = 2 1_ 1_ 0 7 6 5 4-; B = 4 0_ 0_ 3 2 2 1 1-; C = 2_ 2_ 1 0 7 6 5 4.; D = 4_ 4 0 3 2_ 2_ 1 1 0-
 
 one_two_three_four_five 4/4 100: A B C D | A = 2 2 1_ 0_ 0; B = -3_ 0_ 2_ 4_ 4_ 3_ 3; C = 3 3_ 3_ 2_ 1_ 1; D = 0_ -1_ -2_ -1_ 1_ 0_ 0
+
+hot_cross_buns 4/4 100: A A B A | A = 2 1 0-; B = 0_ 0_ 0_ 0_ 1_ 1_ 1_ 1_

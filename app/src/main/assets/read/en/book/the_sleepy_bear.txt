@@ -1,0 +1,8 @@
+look: a round brown bear, a white rabbit, a cosy cave, a forest that turns from winter snow to spring flowers
+sound: calm
+page 1-2: the brown bear sleeping in his cosy cave, snow falling outside
+act: Give a big sleepy yawn like the bear! | 🐻
+page 3-4: spring flowers outside the cave and one white rabbit calling at the cave door
+page 5-6: the brown bear stretching and walking out into the sunny spring forest
+count: Count the berries! | 🫐 | 4
+quiz: When did the bear wake up? | In spring | At night | In the rain

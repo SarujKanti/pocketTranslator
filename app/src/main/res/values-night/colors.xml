@@ -40,4 +40,8 @@
     <color name="read_now">#FFD36B</color>
     <color name="quiz_right">#1F7A50</color>
     <color name="quiz_wrong">#7A2F2B</color>
+    <!-- Coins: gold in both themes, with text that stays readable -->
+    <color name="coin_fill">#4A3A0A</color>
+    <color name="coin_edge">#F2C94C</color>
+    <color name="coin_text">#FFE9A8</color>
 </resources>

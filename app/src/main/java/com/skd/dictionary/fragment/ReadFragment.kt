@@ -22,6 +22,7 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -31,6 +32,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.ReadTitleAdapter
+import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
@@ -118,7 +120,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         stage = view.findViewById<StoryStageView>(R.id.readStage).also { it.onSay = { name -> say(name) } }
         gameCard = view.findViewById(R.id.readGameCard)
         setUpGames(view)
-        titleAdapter = ReadTitleAdapter { open(it) }
+        titleAdapter = ReadTitleAdapter { openOrUnlock(it) }
+        Coins.get(requireContext()).addListener(refreshLocks)
         list = view.findViewById<RecyclerView>(R.id.rvReadTitles).apply {
             layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.read_columns))
             adapter = titleAdapter
@@ -246,8 +249,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             SECTION_STORY -> group.stories
             else -> emptyList()
         }
-        val ready = readyFiles()
-        titleAdapter.submit(titles.map { ReadTitleAdapter.Item(it, fileName(it) in ready) })
+        submitTitles(titles)
         list?.scrollToPosition(0)
         list?.isVisible = titles.isNotEmpty()
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
@@ -255,6 +257,63 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         gameCard?.isVisible = game != null
         view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY
         if (game != null) showGameCard()
+    }
+
+    private fun submitTitles(titles: List<String>) {
+        val ready = readyFiles()
+        titleAdapter.submit(titles.mapIndexed { i, title ->
+            ReadTitleAdapter.Item(title, fileName(title) in ready, if (isLocked(i, title)) cost() else 0)
+        })
+    }
+
+    /** Locks and prices change when coins are spent, here or on another phone. */
+    private val refreshLocks: (Int) -> Unit = {
+        list?.post {
+            if (view != null && (section == SECTION_STORY || section == SECTION_POEM)) {
+                submitTitles(if (section == SECTION_POEM) group.poems else group.stories)
+            }
+        }
+    }
+
+    /**
+     * True when [title], at [position] of its list, must be opened with coins first. Only the
+     * Nursery, LKG and UKG lists have extra titles past the 10 free ones.
+     */
+    private fun isLocked(position: Int, title: String): Boolean =
+        ageIndex < COIN_LEVELS && (section == SECTION_STORY || section == SECTION_POEM) &&
+            Coins.get(requireContext()).isLocked(position, ReadingCatalogue.slug(title))
+
+    private fun cost() = if (section == SECTION_POEM) Coins.POEM_COST else Coins.STORY_COST
+
+    /** Opens a free title, or asks to spend coins on a locked one. */
+    private fun openOrUnlock(title: String) {
+        val titles = if (section == SECTION_POEM) group.poems else group.stories
+        if (!isLocked(titles.indexOf(title), title)) {
+            open(title)
+            return
+        }
+        val context = requireContext()
+        val coins = Coins.get(context)
+        val cost = cost()
+        if (coins.balance < cost) {
+            AlertDialog.Builder(context)
+                .setTitle(getString(R.string.unlock_title, title))
+                .setMessage(resources.getQuantityString(R.plurals.unlock_short, cost, cost))
+                .setPositiveButton(R.string.coins_ok, null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(context)
+            .setTitle(getString(R.string.unlock_title, title))
+            .setMessage(resources.getQuantityString(R.plurals.unlock_message, cost, cost, coins.balance))
+            .setPositiveButton(R.string.unlock_yes) { _, _ ->
+                if (coins.unlock(ReadingCatalogue.slug(title), cost) && view != null) {
+                    showSection()
+                    open(title)
+                }
+            }
+            .setNegativeButton(R.string.unlock_not_now, null)
+            .show()
     }
 
     /** The quiz or play file of this age group, when it has one. */
@@ -561,7 +620,9 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun nextTitle(): String? {
         val titles = if (section == SECTION_POEM) group.poems else group.stories
         val ready = readyFiles()
-        return titles.drop(titles.indexOf(openTitle) + 1).firstOrNull { fileName(it) in ready }
+        val from = titles.indexOf(openTitle) + 1
+        return titles.withIndex().drop(from)
+            .firstOrNull { (i, title) -> fileName(title) in ready && !isLocked(i, title) }?.value
     }
 
     private fun setUpReadAloud(view: View) {
@@ -664,6 +725,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        Coins.get(requireContext()).removeListener(refreshLocks)
         player?.release()
         player = null
         clips?.release()
@@ -685,6 +747,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private companion object {
+        /** Nursery, LKG and UKG: the levels with extra titles to open with coins. */
+        const val COIN_LEVELS = 3
         const val SECTION_POEM = 0
         const val SECTION_STORY = 1
         const val SECTION_PLAY = 2

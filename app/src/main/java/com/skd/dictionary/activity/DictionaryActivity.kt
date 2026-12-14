@@ -47,6 +47,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.widget.SwitchCompat
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.Account
+import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.fragment.AlphabetFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
@@ -219,6 +221,7 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
+        setUpCoins()
 
         // Adds the Translate tab to the bottom bar, or takes it away
         val settings = AppSettings(this)
@@ -735,7 +738,81 @@ class DictionaryActivity : AppCompatActivity() {
         imm.hideSoftInputFromWindow(etInput.windowToken, 0)
     }
 
+    // ── Coins ──
+
+    private val showCoinCount: (Int) -> Unit = { balance ->
+        runOnUiThread {
+            findViewById<TextView>(R.id.tvCoins)?.text = getString(R.string.coins_chip, balance)
+            coinSheet?.findViewById<TextView>(R.id.tvCoinBalance)?.text =
+                resources.getQuantityString(R.plurals.coins_balance, balance, balance)
+        }
+    }
+    private var coinSheet: BottomSheetDialog? = null
+
+    /** Coins need a Gmail account once sign-in is set up; the sheet opens after signing in. */
+    private val loginForCoins =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) showCoinSheet()
+        }
+
+    private fun setUpCoins() {
+        val coins = Coins.get(this)
+        coins.addListener(showCoinCount)
+        showCoinCount(coins.balance)
+        Account.resume(this)
+        findViewById<View>(R.id.tvCoins).setOnClickListener {
+            if (Account.isSetUp(this) && !Account.isSignedIn(this)) {
+                loginForCoins.launch(
+                    Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                )
+            } else {
+                showCoinSheet()
+            }
+        }
+    }
+
+    private fun showCoinSheet() {
+        coinSheet?.dismiss()
+        val view = layoutInflater.inflate(R.layout.sheet_coins, null)
+        val sheet = BottomSheetDialog(this)
+        sheet.setContentView(view)
+        coinSheet = sheet
+        sheet.setOnDismissListener { if (coinSheet === sheet) coinSheet = null }
+        showCoinCount(Coins.get(this).balance)
+        val account = view.findViewById<TextView>(R.id.tvCoinAccount)
+        val button = view.findViewById<TextView>(R.id.btnCoinAccount)
+        val email = Account.email(this)
+        when {
+            !Account.isSetUp(this) -> {
+                account.setText(R.string.coins_sign_in_soon)
+                button.setText(R.string.coins_ok)
+                button.setOnClickListener { sheet.dismiss() }
+            }
+            email != null -> {
+                account.text = getString(R.string.coins_signed_in, email)
+                button.setText(R.string.coins_sign_out)
+                button.setOnClickListener {
+                    Account.signOut(this)
+                    sheet.dismiss()
+                }
+            }
+            else -> {
+                account.setText(R.string.coins_on_phone)
+                button.setText(R.string.coins_sign_in)
+                button.setOnClickListener {
+                    sheet.dismiss()
+                    loginForCoins.launch(
+                        Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                    )
+                }
+            }
+        }
+        sheet.show()
+    }
+
     override fun onDestroy() {
+        Coins.get(this).removeListener(showCoinCount)
+        coinSheet?.dismiss()
         // Otherwise the window leaks if the screen is rebuilt while the sheet is open.
         settingsSheet?.dismiss()
         super.onDestroy()

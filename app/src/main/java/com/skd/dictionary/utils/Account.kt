@@ -1,0 +1,194 @@
+package com.skd.dictionary.utils
+
+import android.app.Activity
+import android.content.Context
+import android.os.CancellationSignal
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.credentials.CredentialManager
+import androidx.credentials.CredentialManagerCallback
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.SetOptions
+
+/**
+ * The grown-up's Gmail sign-in, and the copy of the child's coins kept with that account.
+ *
+ * It needs the app's Firebase file (app/google-services.json). Without it the app still works:
+ * [isSetUp] is false, nobody can sign in, and the coins stay on the phone.
+ */
+object Account {
+
+    private const val TAG = "Account"
+
+    /** What happened when the grown-up tried to sign in. */
+    enum class Result { SIGNED_IN, CANCELLED, NOT_SET_UP, NO_ACCOUNT, FAILED }
+
+    private var remote: ListenerRegistration? = null
+    private var coinsListener: ((Int) -> Unit)? = null
+    private var listenedCoins: Coins? = null
+    private var applyingRemote = false
+
+    /** True when the Firebase file is in the app, so Gmail sign-in can work. */
+    fun isSetUp(context: Context): Boolean =
+        FirebaseApp.getApps(context).isNotEmpty() && webClientId(context) != null
+
+    fun isSignedIn(context: Context): Boolean =
+        isSetUp(context) && FirebaseAuth.getInstance().currentUser != null
+
+    /** The signed-in Gmail address, if any. */
+    fun email(context: Context): String? =
+        if (isSetUp(context)) FirebaseAuth.getInstance().currentUser?.email else null
+
+    /** Made from google-services.json by the Google services plugin; absent without that file. */
+    private fun webClientId(context: Context): String? {
+        val id = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        return if (id == 0) null else context.getString(id).takeIf { it.isNotBlank() }
+    }
+
+    /** Shows Google's own account picker, then signs in to Firebase with the chosen account. */
+    fun signIn(activity: Activity, done: (Result) -> Unit) {
+        val clientId = webClientId(activity)
+        if (!isSetUp(activity) || clientId == null) {
+            done(Result.NOT_SET_UP)
+            return
+        }
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(GetSignInWithGoogleOption.Builder(clientId).build())
+            .build()
+        CredentialManager.create(activity).getCredentialAsync(
+            activity, request, CancellationSignal(), ContextCompat.getMainExecutor(activity),
+            object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
+                override fun onResult(result: GetCredentialResponse) {
+                    val credential = result.credential
+                    if (credential !is CustomCredential ||
+                        credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                    ) {
+                        done(Result.FAILED)
+                        return
+                    }
+                    val token = try {
+                        GoogleIdTokenCredential.createFrom(credential.data).idToken
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Could not read the Google sign-in", e)
+                        done(Result.FAILED)
+                        return
+                    }
+                    FirebaseAuth.getInstance()
+                        .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
+                        .addOnCompleteListener { task ->
+                            if (task.isSuccessful) {
+                                startSync(activity.applicationContext)
+                                done(Result.SIGNED_IN)
+                            } else {
+                                Log.w(TAG, "Firebase sign-in failed", task.exception)
+                                done(Result.FAILED)
+                            }
+                        }
+                }
+
+                override fun onError(e: GetCredentialException) {
+                    Log.w(TAG, "Google sign-in did not finish", e)
+                    done(
+                        when (e) {
+                            is GetCredentialCancellationException -> Result.CANCELLED
+                            is NoCredentialException -> Result.NO_ACCOUNT
+                            else -> Result.FAILED
+                        }
+                    )
+                }
+            }
+        )
+    }
+
+    /**
+     * Signs out. The coins stay safe with the account, so this phone starts again from none;
+     * coins earned after this are added to the account at the next sign-in.
+     */
+    fun signOut(context: Context) {
+        if (!isSetUp(context)) return
+        stopSync()
+        FirebaseAuth.getInstance().signOut()
+        context.getSharedPreferences("account", Context.MODE_PRIVATE).edit().remove("merged_uid").apply()
+        Coins.get(context).reset()
+    }
+
+    /** Called when the app opens: keeps the coins of a signed-in grown-up in step with the account. */
+    fun resume(context: Context) {
+        if (isSignedIn(context) && remote == null) startSync(context.applicationContext)
+    }
+
+    /**
+     * Copies the coins to the account and back. The first time on this phone, the coins earned
+     * here before signing in are added to the account's, so none are lost.
+     */
+    private fun startSync(context: Context) {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        val coins = Coins.get(context)
+        val prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
+        val doc = FirebaseFirestore.getInstance().collection("users").document(user.uid)
+        val merged = prefs.getString("merged_uid", null) == user.uid
+        stopSync()
+        doc.get().addOnSuccessListener { snap ->
+            val remoteCoins = (snap.getLong("coins") ?: 0L).toInt()
+            @Suppress("UNCHECKED_CAST")
+            val remoteUnlocked = (snap.get("unlocked") as? List<String>).orEmpty().toSet()
+            @Suppress("UNCHECKED_CAST")
+            val remoteTraces = (snap.get("traces") as? Map<String, Number>).orEmpty()
+                .mapValues { it.value.toInt() }
+            val balance = if (merged) remoteCoins else remoteCoins + coins.balance
+            val unlocked = remoteUnlocked + coins.unlocked
+            val traces = (coins.allTraces().keys + remoteTraces.keys)
+                .associateWith { maxOf(coins.allTraces()[it] ?: 0, remoteTraces[it] ?: 0) }
+            applyingRemote = true
+            coins.replaceWith(balance, unlocked, traces)
+            applyingRemote = false
+            prefs.edit().putString("merged_uid", user.uid).apply()
+            push(doc, coins)
+            listen(doc, coins)
+        }.addOnFailureListener { Log.w(TAG, "Could not read the account's coins", it) }
+    }
+
+    private fun listen(doc: com.google.firebase.firestore.DocumentReference, coins: Coins) {
+        val onChange: (Int) -> Unit = { if (!applyingRemote) push(doc, coins) }
+        coinsListener = onChange
+        listenedCoins = coins
+        coins.addListener(onChange)
+        remote = doc.addSnapshotListener { snap, error ->
+            if (error != null || snap == null || !snap.exists() || snap.metadata.hasPendingWrites()) return@addSnapshotListener
+            val remoteCoins = (snap.getLong("coins") ?: return@addSnapshotListener).toInt()
+            @Suppress("UNCHECKED_CAST")
+            val remoteUnlocked = (snap.get("unlocked") as? List<String>).orEmpty().toSet()
+            if (remoteCoins == coins.balance && remoteUnlocked == coins.unlocked) return@addSnapshotListener
+            applyingRemote = true
+            coins.replaceWith(remoteCoins, coins.unlocked + remoteUnlocked, emptyMap())
+            applyingRemote = false
+        }
+    }
+
+    private fun push(doc: com.google.firebase.firestore.DocumentReference, coins: Coins) {
+        doc.set(
+            mapOf("coins" to coins.balance, "unlocked" to coins.unlocked.toList(), "traces" to coins.allTraces()),
+            SetOptions.merge()
+        ).addOnFailureListener { Log.w(TAG, "Could not save the coins to the account", it) }
+    }
+
+    private fun stopSync() {
+        remote?.remove()
+        remote = null
+        coinsListener?.let { listenedCoins?.removeListener(it) }
+        coinsListener = null
+        listenedCoins = null
+    }
+}

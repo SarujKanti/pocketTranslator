@@ -1,0 +1,8 @@
+look: a young prince, a queen with a crown, a young princess with long dark hair wet from the rain, a castle, a very tall bed with many mattresses
+sound: home
+page 1-2: a young princess in the rain at a castle door and a prince opening it
+page 3-4: a very tall bed piled with many colourful mattresses and one tiny green pea at the bottom
+count: Count the mattresses you can see! | 🛏️ | 5
+page 5-6: the princess yawning in the morning beside the tall bed, the queen smiling
+page 7: the prince and the princess smiling together in the castle
+quiz: What was under the mattresses? | A pea | A ball | A book

@@ -56,6 +56,20 @@
         </LinearLayout>
 
         <!-- Learn and Read: adds the Translate tab to the bottom bar -->
+        <TextView
+            android:id="@+id/tvCoins"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_coin_chip"
+            android:contentDescription="@string/coins_title"
+            android:gravity="center"
+            android:minWidth="56dp"
+            android:paddingHorizontal="10dp"
+            android:textColor="@color/coin_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
         <FrameLayout
             android:id="@+id/translateToggle"
             android:layout_width="wrap_content"

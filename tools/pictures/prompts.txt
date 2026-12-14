@@ -120,3 +120,24 @@ story/the_town_mouse_and_the_country_mouse/2: the country mouse happily back hom
 story/the_ugly_duckling/0: a grey duckling alone by a pond while other ducklings play
 story/the_ugly_duckling/1: the grey duckling alone in the snowy winter reeds
 story/the_ugly_duckling/2: a beautiful white swan gliding on a lake with other swans
+# Pictures for the coin rhymes
+poem/hey_diddle_diddle/0: a smiling cat playing a little fiddle, a cow jumping over a big smiling moon, a little dog laughing, a dish and a spoon running away holding hands, a starry night
+poem/little_bo_peep/0: a little shepherd girl in a blue dress with a crook looking for her fluffy white sheep on a green hill, the sheep coming home with their tails behind them
+poem/hot_cross_buns/0: a little bakery stall with a plate of round hot cross buns with a cross on top, steam rising, a smiling child holding one bun
+poem/pussy_cat_pussy_cat/0: a little white cat in a tiny red coat standing in a grand palace hall, a small grey mouse peeking from under a royal chair
+poem/little_boy_blue/0: a little boy in blue clothes asleep under a haystack, holding a golden horn, sheep in the meadow and cows in a field of corn
+poem/polly_put_the_kettle_on/0: a little girl putting a shiny kettle on a cosy kitchen stove, another little girl setting out teacups, steam rising
+poem/star_light_star_bright/0: a little child at a window at night in pyjamas, looking up and smiling at one bright first star in a deep blue sky
+poem/three_little_kittens/0: three little kittens holding up their colourful mittens, a mother cat smiling, a pie on the table in a cosy kitchen
+poem/hickety_pickety_my_black_hen/0: a shiny black hen sitting proudly on a nest of white eggs in a farmyard, two gentlemen in hats peeking over the fence
+poem/little_jack_horner/0: a little boy sitting in a cosy corner eating a Christmas pie, holding up a purple plum on his thumb, smiling
+poem/pease_porridge_hot/0: two children playing a clapping game beside a little pot of porridge on a table, steam rising
+poem/the_muffin_man/0: a friendly baker with a tray of round muffins standing at a door on a little street called Drury Lane, children waving
+poem/this_little_piggy/0: five little pink piglets in a row on a farm, one going to market with a basket, one at home, one eating, one sad, one running home happily
+poem/doctor_foster/0: a kind old doctor in a top hat with a black bag stepping into a big puddle in the rain, on a country road to a little town
+poem/simple_simon/0: a cheerful boy meeting a pie seller with a tray of pies on the road to a country fair
+poem/the_north_wind_doth_blow/0: a little robin sitting in a warm barn with its head under its wing, snow falling outside on a winter night
+poem/mary_mary_quite_contrary/0: a little girl in a garden watering rows of flowers with silver bells, cockle shells along the path, and pretty flowers in a row
+poem/wee_willie_winkie/0: a little boy in a long nightgown and nightcap holding a candle, running through a sleepy village at night, lit windows
+poem/rub_a_dub_dub/0: three cheerful men, a butcher, a baker and a candlestick maker, sitting together in a big wooden tub floating on calm water
+poem/lavenders_blue/0: a little king and queen with crowns in a field of purple lavender and green herbs, a sunny garden

@@ -209,4 +209,55 @@
     <string name="play_letter_pop_hint">Pop the first letter</string>
     <string name="play_bunny_hint">Feed the bunny</string>
     <string name="quiz_streak">🔥 %1$d in a row!</string>
+
+    <!-- Coins: earned by tracing letters, spent on the extra stories and rhymes -->
+    <string name="coins_title">Coins</string>
+    <string name="coins_chip">🪙 %1$d</string>
+    <plurals name="coin_lock">
+        <item quantity="one">🔒 %1$d coin</item>
+        <item quantity="other">🔒 %1$d coins</item>
+    </plurals>
+    <plurals name="coins_balance">
+        <item quantity="one">You have %1$d coin</item>
+        <item quantity="other">You have %1$d coins</item>
+    </plurals>
+    <string name="coins_how_earn">Trace any letter 10 times to earn 1 coin.</string>
+    <string name="coins_how_spend">The first 10 stories and 10 rhymes of every level are free. Open more with coins: a story costs 1 coin and a rhyme costs 2.</string>
+    <string name="coins_signed_in">Saved with %1$s</string>
+    <string name="coins_on_phone">Your coins are saved on this phone. Sign in with Gmail to keep them on every phone.</string>
+    <string name="coins_sign_in_soon">Gmail sign-in is coming soon. Your coins are saved on this phone until then.</string>
+    <string name="coins_sign_in">Sign in with Gmail</string>
+    <string name="coins_sign_out">Sign out</string>
+    <string name="coins_ok">OK</string>
+    <plurals name="coin_earned">
+        <item quantity="one">+1 coin! You have %1$d coin now.</item>
+        <item quantity="other">+1 coin! You have %1$d coins now.</item>
+    </plurals>
+    <plurals name="coin_progress">
+        <item quantity="one">%1$d more time to earn a coin</item>
+        <item quantity="other">%1$d more times to earn a coin</item>
+    </plurals>
+    <string name="unlock_title">Open \"%1$s\"?</string>
+    <plurals name="unlock_message">
+        <item quantity="one">It costs %1$d coin. You have %2$d.</item>
+        <item quantity="other">It costs %1$d coins. You have %2$d.</item>
+    </plurals>
+    <string name="unlock_yes">Open it</string>
+    <string name="unlock_not_now">Not now</string>
+    <plurals name="unlock_short">
+        <item quantity="one">You need %1$d coin to open this. Trace any letter 10 times to earn a coin!</item>
+        <item quantity="other">You need %1$d coins to open this. Trace any letter 10 times to earn a coin!</item>
+    </plurals>
+
+    <!-- The sign-in screen after the splash -->
+    <string name="login_title">Welcome to Wordbloom!</string>
+    <string name="login_message">Sign in with Gmail so your coins are safe and the stories you opened stay open on every phone.</string>
+    <string name="login_required">Please sign in with Gmail to use coins.</string>
+    <string name="login_google">Continue with Google</string>
+    <string name="login_skip">Skip for now</string>
+    <string name="login_back">Back</string>
+    <string name="login_parent_note">For grown-ups: only the Gmail address is used, to keep the coins.</string>
+    <string name="login_not_set_up">Gmail sign-in is coming soon. You can use the app and earn coins now.</string>
+    <string name="login_failed">Sign-in didn't work. Please try again.</string>
+    <string name="login_no_account">No Google account is on this phone. Add one in the phone\'s settings and try again.</string>
 </resources>
