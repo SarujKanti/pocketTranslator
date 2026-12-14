@@ -25,16 +25,26 @@ class LivePainter {
 
     /**
      * Asks for one picture for each description, on a background thread, and calls [onPicture]
-     * (on that thread) for each one that arrives within [giveUpMs]. A newer [paint] or [stop]
-     * cancels the older pictures.
+     * (on that thread) for each one that arrives within [giveUpMs], then [onDone] once nothing more
+     * will come (straight away when the phone is offline). A newer [paint] or [stop] cancels the
+     * older pictures, and then neither is called.
      */
-    fun paint(prompts: List<String?>, giveUpMs: Long = GIVE_UP_MS, onPicture: (page: Int, Bitmap) -> Unit) {
+    fun paint(
+        prompts: List<String?>,
+        giveUpMs: Long = GIVE_UP_MS,
+        onDone: () -> Unit = {},
+        onPicture: (page: Int, Bitmap) -> Unit,
+    ) {
         stop()
         val mine = ++round
         Thread {
             val jobs = prompts.mapIndexedNotNull { page, prompt ->
                 if (prompt == null || mine != round) return@mapIndexedNotNull null
                 val id = try { ask(prompt) } catch (e: Exception) { null } ?: return@mapIndexedNotNull null
+                if (mine != round) {
+                    cancel(listOf(id))
+                    return@mapIndexedNotNull null
+                }
                 synchronized(asked) { asked += id }
                 page to id
             }.toMutableList()
@@ -55,18 +65,24 @@ class LivePainter {
                     }
                 }
             }
-            if (mine == round) cancelAll()
+            if (mine == round) {
+                cancelAll()
+                onDone()
+            }
         }.start()
     }
 
     /** Stops waiting and lets the service know the pictures are no longer wanted. */
     fun stop() {
         round++
-        Thread { cancelAll() }.start()
+        // Take the old pictures off the list now, so a newer round's pictures are never cancelled
+        val ids = synchronized(asked) { asked.toList().also { asked.clear() } }
+        if (ids.isNotEmpty()) Thread { cancel(ids) }.start()
     }
 
-    private fun cancelAll() {
-        val ids = synchronized(asked) { asked.toList().also { asked.clear() } }
+    private fun cancelAll() = cancel(synchronized(asked) { asked.toList().also { asked.clear() } })
+
+    private fun cancel(ids: List<String>) {
         ids.forEach { id -> try { call("DELETE", "/generate/status/$id", null) } catch (e: Exception) { } }
     }
 

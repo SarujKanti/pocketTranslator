@@ -327,7 +327,13 @@ class CreateStoryScreen(
         paintingUntil = System.currentTimeMillis() + LivePainter.GIVE_UP_MS
         val prompts = (0 until pages.size).map { StoryMaker.picturePrompt(k, c, g, it) }
         val mine = ask
-        painter.paint(prompts) { index, bitmap ->
+        painter.paint(prompts, onDone = {
+            main.post {
+                if (mine != ask) return@post
+                paintingUntil = 0L
+                painting.isVisible = false
+            }
+        }) { index, bitmap ->
             main.post {
                 if (mine != ask || !isOpen || index !in pages.indices) return@post
                 painted[index] = bitmap
