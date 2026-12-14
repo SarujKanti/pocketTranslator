@@ -1,0 +1,67 @@
+# Lint, then opens the app on an Android emulator and taps around at random (monkey), failing if
+# the app crashes. Runs on pushes to check/** branches, or by hand.
+name: Check the app
+
+on:
+  push:
+    branches: ["check/**"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fetch the storyteller voice for Create my story
+        run: bash tools/voice/fetch_voice.sh
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon lintDebug
+      - name: Lint errors
+        if: always()
+        run: |
+          f=app/build/reports/lint-results-debug.xml
+          [ -f "$f" ] || { echo "no lint report"; exit 0; }
+          python3 - "$f" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          issues = ET.parse(sys.argv[1]).getroot().findall("issue")
+          errors = [i for i in issues if i.get("severity") in ("Error", "Fatal")]
+          print(f"{len(issues)} lint issues, {len(errors)} errors")
+          for i in errors:
+              loc = i.find("location")
+              print("ERROR", i.get("id"), loc.get("file") if loc is not None else "", loc.get("line") if loc is not None else "", "-", i.get("message"))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
+      - name: Build the APK
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Open the app and tap around on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash tools/check/smoke.sh app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke
+          path: /tmp/smoke
