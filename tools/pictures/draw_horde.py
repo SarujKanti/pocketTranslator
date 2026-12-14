@@ -33,6 +33,7 @@ HEADERS = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon",
 MODEL = "Flux.1-Schnell fp8 (Compact)"
 IN_FLIGHT = 10          # pictures asked for at once on each machine
 GIVE_UP = 25 * 60       # seconds to wait for one picture before asking again
+SHIFT = int(os.environ.get("SEED_SHIFT", "0"))   # a new seed draws a new picture for the same words
 SAVE_EVERY = 10 * 60    # seconds between saving what is drawn so far
 
 
@@ -105,7 +106,7 @@ def main():
         while todo and len(waiting) < IN_FLIGHT:
             file, prompt, seed = todo[0]
             try:
-                job = ask(prompt, seed + 1000 * tries.get(file, 0))
+                job = ask(prompt, seed + SHIFT + 1000 * tries.get(file, 0))
             except urllib.error.HTTPError as e:
                 print(f"  ask {file}: {e.code} {e.read()[:200]!r}", flush=True)
                 time.sleep(30)

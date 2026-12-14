@@ -1,1 +1,8 @@
 # One line per picture that needs a clearer description: kind/name_n: what it shows
+story/the_hare_and_the_tortoise_p4: exactly two animals, ONE slow green tortoise crossing a finish line ribbon and smiling, and ONE fast brown hare far behind just waking up under a tree, surprised; nobody else
+story/the_ant_and_the_grasshopper_p1: exactly two creatures in a sunny summer meadow, ONE small busy red ant carrying a grain of wheat on her back, and ONE green grasshopper playing a tiny violin; nobody else
+story/the_lion_and_the_mouse_p4: exactly two animals, ONE tiny grey mouse nibbling through a rope net, and ONE big golden lion with a fluffy mane stepping free and smiling at the mouse; only one mouse
+story/the_three_little_pigs_p1: exactly THREE little pink pigs side by side, building three little houses, one of straw, one of sticks and one of bricks; three pigs, no people
+story/the_three_little_pigs_p3: ONE big grey wolf huffing and puffing at a little house made of sticks, ONE little pink pig peeking from the window; no people
+story/the_town_mouse_and_the_country_mouse_p2: exactly two mice, ONE country mouse in a brown waistcoat and ONE town mouse in a little pink dress, sitting at a big table full of food in a grand town house; only these two mice
+story/the_clever_fox_p3: ONE orange fox jumping out of a stone well using the back of ONE white goat with curved horns who is standing inside the well; the goat clearly drawn with head, horns and four legs

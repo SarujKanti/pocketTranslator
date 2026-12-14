@@ -19,7 +19,7 @@ jobs:
   draw:
     runs-on: ubuntu-latest
     # One machine and a firm stop, to keep within the free monthly minutes
-    timeout-minutes: 110
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,4 +54,5 @@ jobs:
           PYTHONPATH=stub python tools/pictures/draw_horde.py /tmp/out/pictures 0 1 tools/pictures/horde_list.txt --save "bash /tmp/save.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DRAW_MINUTES: "95"
+          DRAW_MINUTES: "45"
+          SEED_SHIFT: "7"
