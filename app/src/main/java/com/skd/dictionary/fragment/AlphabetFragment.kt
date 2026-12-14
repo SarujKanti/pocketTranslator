@@ -417,14 +417,16 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     /** Every 10 tracings of one letter earn a coin; says how many more the next one needs. */
     private fun countForCoins(letter: Letter) {
-        val coins = Coins.get(requireContext())
+        // The tracing can finish just as the child leaves this screen.
+        val context = context ?: return
+        val coins = Coins.get(context)
         val message = if (coins.recordTrace(alphabet.name, letter.glyph)) {
             resources.getQuantityString(R.plurals.coin_earned, coins.balance, coins.balance)
         } else {
             val left = coins.tracesToNextCoin(alphabet.name, letter.glyph)
             resources.getQuantityString(R.plurals.coin_progress, left, left)
         }
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun showCelebration(letter: Letter) {

@@ -11,7 +11,8 @@
     android:gravity="center"
     android:minHeight="128dp"
     android:orientation="vertical"
-    android:paddingHorizontal="6dp"
+    android:paddingStart="6dp"
+    android:paddingEnd="6dp"
     android:paddingTop="10dp"
     android:paddingBottom="14dp">
 

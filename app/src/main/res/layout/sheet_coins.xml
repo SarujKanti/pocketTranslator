@@ -3,7 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="20dp"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
     android:paddingTop="20dp"
     android:paddingBottom="20dp">
 
@@ -13,7 +14,8 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_coin_chip"
         android:gravity="center"
-        android:paddingVertical="14dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
         android:textColor="@color/coin_text"
         android:textSize="22sp"
         android:textStyle="bold" />

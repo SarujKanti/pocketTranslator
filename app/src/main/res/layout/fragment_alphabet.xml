@@ -4,7 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/home_side_padding"
+    android:paddingStart="@dimen/home_side_padding"
+    android:paddingEnd="@dimen/home_side_padding"
     android:paddingTop="8dp"
     android:paddingBottom="6dp"
     android:theme="@style/ThemeOverlay.Dictionary">
@@ -55,10 +56,12 @@
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvLetters"
-        android:layout_marginHorizontal="-3dp"
+        android:layout_marginStart="-3dp"
+        android:layout_marginEnd="-3dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginVertical="8dp" />
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp" />
 
     <include
         layout="@layout/learn_board"

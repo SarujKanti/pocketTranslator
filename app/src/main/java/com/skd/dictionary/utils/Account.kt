@@ -39,6 +39,8 @@ object Account {
     private var coinsListener: ((Int) -> Unit)? = null
     private var listenedCoins: Coins? = null
     private var applyingRemote = false
+    /** True from the start of a sync until it is listening, so two at once can't add the coins twice. */
+    private var starting = false
 
     /** True when the Firebase file is in the app, so Gmail sign-in can work. */
     fun isSetUp(context: Context): Boolean =
@@ -126,7 +128,7 @@ object Account {
 
     /** Called when the app opens: keeps the coins of a signed-in grown-up in step with the account. */
     fun resume(context: Context) {
-        if (isSignedIn(context) && remote == null) startSync(context.applicationContext)
+        if (isSignedIn(context) && remote == null && !starting) startSync(context.applicationContext)
     }
 
     /**
@@ -135,12 +137,17 @@ object Account {
      */
     private fun startSync(context: Context) {
         val user = FirebaseAuth.getInstance().currentUser ?: return
+        if (starting) return
+        starting = true
         val coins = Coins.get(context)
         val prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
         val doc = FirebaseFirestore.getInstance().collection("users").document(user.uid)
         val merged = prefs.getString("merged_uid", null) == user.uid
         stopSync()
         doc.get().addOnSuccessListener { snap ->
+            starting = false
+            // Signed out, or signed in as someone else, while this was loading.
+            if (FirebaseAuth.getInstance().currentUser?.uid != user.uid) return@addOnSuccessListener
             val remoteCoins = (snap.getLong("coins") ?: 0L).toInt()
             @Suppress("UNCHECKED_CAST")
             val remoteUnlocked = (snap.get("unlocked") as? List<String>).orEmpty().toSet()
@@ -157,7 +164,10 @@ object Account {
             prefs.edit().putString("merged_uid", user.uid).apply()
             push(doc, coins)
             listen(doc, coins)
-        }.addOnFailureListener { Log.w(TAG, "Could not read the account's coins", it) }
+        }.addOnFailureListener {
+            starting = false
+            Log.w(TAG, "Could not read the account's coins", it)
+        }
     }
 
     private fun listen(doc: com.google.firebase.firestore.DocumentReference, coins: Coins) {
