@@ -32,3 +32,36 @@ find | lion | 🦁 | 🐯 ~ tiger, 🐘 ~ elephant
 picpop | key | 🔑 | 🔒 ~ lock, 🔔 ~ bell
 find | rain | 🌧️ | ☀️ ~ sun, ⛄ ~ snowman
 picpop | book | 📖 | ✏️ ~ pencil, 🎒 ~ bag
+# fish: the word is said; catch the fish with its picture and word. Fish swim slowly.
+fish | cat | 🐱 | 🐶 ~ dog, 🐮 ~ cow
+fish | ball | ⚽ | 🍎 ~ apple, 🚗 ~ car
+fish | duck | 🦆 | 🐷 ~ pig, 🐔 ~ hen
+fish | sun | ☀️ | 🌙 ~ moon, ⭐ ~ star
+fish | bus | 🚌 | 🚗 ~ car, 🚂 ~ train
+fish | apple | 🍎 | 🍌 ~ banana, 🥕 ~ carrot
+fish | cup | 🥤 | 🥚 ~ egg, 🎈 ~ balloon
+fish | bird | 🐦 | 🐟 ~ fish, 🐱 ~ cat
+# memory: three pairs of cards, the picture with its word on both; find two the same.
+memory | cat | 🐱 | 🐶 ~ dog, ☀️ ~ sun
+memory | apple | 🍎 | 🍌 ~ banana, ⚽ ~ ball
+memory | car | 🚗 | 🚌 ~ bus, 🦆 ~ duck
+memory | moon | 🌙 | ⭐ ~ star, 🐟 ~ fish
+memory | cow | 🐮 | 🐷 ~ pig, 🥚 ~ egg
+# feedpic: the word is said; feed the bunny the treat with that picture and word.
+feedpic | carrot | 🥕 | 🍎 ~ apple, 🍌 ~ banana
+feedpic | apple | 🍎 | 🥕 ~ carrot, 🥚 ~ egg
+feedpic | banana | 🍌 | 🍎 ~ apple, 🥤 ~ cup
+feedpic | egg | 🥚 | 🥕 ~ carrot, 🍌 ~ banana
+feedpic | cake | 🍰 | 🍎 ~ apple, 🥚 ~ egg
+feedpic | milk | 🥛 | 🍰 ~ cake, 🥕 ~ carrot
+feedpic | grapes | 🍇 | 🍌 ~ banana, 🍰 ~ cake
+feedpic | corn | 🌽 | 🍇 ~ grapes, 🥛 ~ milk
+# peek: the word is said; its picture hides behind one of three trees. Tap a tree to look.
+peek | dog | 🐶 | 🐱 ~ cat, 🐮 ~ cow
+peek | pig | 🐷 | 🦆 ~ duck, 🐔 ~ hen
+peek | ball | ⚽ | 🚗 ~ car, 🎈 ~ balloon
+peek | star | ⭐ | 🌙 ~ moon, ☀️ ~ sun
+peek | hen | 🐔 | 🐷 ~ pig, 🐶 ~ dog
+peek | bus | 🚌 | 🚂 ~ train, 🚗 ~ car
+peek | fish | 🐟 | 🐦 ~ bird, 🦆 ~ duck
+peek | cow | 🐮 | 🐱 ~ cat, 🐔 ~ hen

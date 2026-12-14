@@ -313,7 +313,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val text = requireContext().assets.open(file).bufferedReader().use { it.readText() }
         warnIfQuiet()
         if (section == SECTION_QUIZ) quiz?.start(ReadGames.parseQuiz(text).shuffled().take(GAME_ROUNDS))
-        else play?.start(ReadGames.mix(ReadGames.parsePlay(text), GAME_ROUNDS))
+        else play?.open(ReadGames.level(group), ReadGames.parsePlay(text))
         updateBack()
     }
 
@@ -528,6 +528,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun close() {
+        if (play?.backToMenu() == true) return
         if (quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true) return closeGame()
         player?.stop()
         book?.close()

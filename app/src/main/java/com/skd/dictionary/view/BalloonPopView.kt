@@ -42,6 +42,7 @@ class BalloonPopView @JvmOverloads constructor(
         val sway: Float,
         var wobble: Float = 0f,
         var age: Float = 0f,
+        val dir: Float = 0f,
     )
 
     private class Bit(var x: Float, var y: Float, val dx: Float, val dy: Float, val color: Int, var life: Float)
@@ -70,6 +71,10 @@ class BalloonPopView @JvmOverloads constructor(
 
     /** For the youngest children: bigger balloons that float up slowly. */
     var gentle = false
+
+    /** Fish swim across a pond instead of balloons floating up the sky. */
+    var fishing = false
+        set(value) { field = value; invalidate() }
 
     /** Rings the asked-for balloon, to help after a few misses. */
     var help = false
@@ -107,6 +112,7 @@ class BalloonPopView @JvmOverloads constructor(
         if (w <= 0) return
         // The asked-for balloon comes often, and soon at the start of a round
         // and always when none is on the way up
+        if (fishing) return spawnFish(w)
         val onTheWay = balloons.any { it.label == target && it.y > radius * 2 }
         val wantTarget = spawned == 1 || !onTheWay && spawned > 1 || Random.nextFloat() < 0.38f && !onTheWay
         val label = if (wantTarget || choices.isEmpty()) target else choices.random()
@@ -125,7 +131,27 @@ class BalloonPopView @JvmOverloads constructor(
         spawned++
     }
 
+    /** A fish swims in from the left or the right, in one of four lanes of the pond. */
+    private fun spawnFish(w: Float) {
+        val h = height.toFloat()
+        val onTheWay = balloons.any { it.label == target && (it.dir > 0 && it.x < w * 0.5f || it.dir < 0 && it.x > w * 0.5f) }
+        val wantTarget = spawned == 1 || !onTheWay && spawned > 1 || Random.nextFloat() < 0.38f && !onTheWay
+        val label = if (wantTarget || choices.isEmpty()) target else choices.random()
+        val top = h * 0.36f
+        val lanes = (0 until 4).map { top + (h - top - radius * 1.6f) * it / 3f }
+        val free = lanes.filter { y -> balloons.none { abs(it.y - y) < radius && (it.x < radius * 4 || it.x > w - radius * 4) } }
+        val y = (free.ifEmpty { lanes }).random()
+        val dir = if (Random.nextBoolean()) 1f else -1f
+        balloons += Balloon(
+            label, if (dir > 0) -radius * 1.6f else w + radius * 1.6f, y,
+            speed = (if (gentle) 34 + Random.nextFloat() * 14 else 48 + Random.nextFloat() * 26) * density,
+            color = colors.random(), sway = Random.nextFloat() * 6f, dir = dir,
+        )
+        spawned++
+    }
+
     override fun onDraw(canvas: Canvas) {
+        if (fishing) return drawPond(canvas)
         val now = System.nanoTime()
         val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(0.05f)
         last = now
@@ -176,7 +202,136 @@ class BalloonPopView @JvmOverloads constructor(
     }
 
     /** Where a balloon is drawn now: it sways a little from side to side. */
-    private fun drawnX(b: Balloon) = b.x + sin(b.age * 1.6f + b.sway) * 6 * density + sin(b.age * 30f) * b.wobble
+    private fun drawnX(b: Balloon) = if (fishing) b.x + sin(b.age * 30f) * b.wobble
+    else b.x + sin(b.age * 1.6f + b.sway) * 6 * density + sin(b.age * 30f) * b.wobble
+
+    /** A fish bobs gently up and down as it swims. */
+    private fun drawnY(b: Balloon) = if (fishing) b.y + sin(b.age * 2.2f + b.sway) * 5 * density else b.y
+
+    /** The pond: sky and reeds at the top, water with bubbles below, and fish swimming by. */
+    private fun drawPond(canvas: Canvas) {
+        val now = System.nanoTime()
+        val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(0.05f)
+        last = now
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val shore = h * 0.26f
+        paint.shader = LinearGradient(0f, 0f, 0f, shore, 0xFF9AD8FF.toInt(), 0xFFE8F7FF.toInt(), Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, 0f, w, shore, paint)
+        paint.shader = LinearGradient(0f, shore, 0f, h, 0xFF4FC3E8.toInt(), 0xFF1E6FB8.toInt(), Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, shore, w, h, paint)
+        paint.shader = null
+        paint.color = 0xFFFFFFFF.toInt()
+        cloud(canvas, w * 0.62f, shore * 0.45f)
+        // little waves along the top of the water
+        paint.color = 0x66FFFFFF
+        val t = now / 1e9f
+        var x = -20 * density + (t * 14 * density) % (40 * density)
+        while (x < w) {
+            canvas.drawCircle(x, shore, 9 * density, paint)
+            x += 40 * density
+        }
+        // rising bubbles
+        paint.color = 0x44FFFFFF
+        for (i in 0 until 9) {
+            val bx = w * ((i * 0.37f + 0.1f) % 1f)
+            val by = h - ((t * (24 + i * 5) * density + i * 90 * density) % (h - shore))
+            canvas.drawCircle(bx, by, (3 + i % 3 * 2) * density, paint)
+        }
+        // weeds at the bottom
+        paint.color = 0xFF2E9E5B.toInt()
+        for (i in 0 until 7) {
+            val wx = w * (i + 0.5f) / 7f
+            path.reset()
+            path.moveTo(wx - 6 * density, h)
+            path.quadTo(wx + sin(t * 1.3f + i) * 14 * density, h - 40 * density, wx, h - 70 * density)
+            path.quadTo(wx + 4 * density, h - 36 * density, wx + 6 * density, h)
+            path.close()
+            canvas.drawPath(path, paint)
+        }
+        if (running) {
+            untilNext -= dt
+            if (untilNext <= 0f && balloons.size < (if (gentle) 4 else 5)) {
+                spawn()
+                untilNext = (if (gentle) 1.6f else 1.1f) + Random.nextFloat() * 0.5f
+            }
+        }
+        val gone = mutableListOf<Balloon>()
+        for (b in balloons) {
+            b.age += dt
+            b.x += b.dir * b.speed * dt * (if (running) 1f else 2.4f)
+            b.wobble *= 0.9f
+            if (b.dir > 0 && b.x > w + radius * 2 || b.dir < 0 && b.x < -radius * 2) gone += b
+            drawFish(canvas, b)
+        }
+        balloons.removeAll(gone)
+        drawBits(canvas, dt)
+        postInvalidateOnAnimation()
+    }
+
+    private fun drawFish(canvas: Canvas, b: Balloon) {
+        val r = radius
+        val x = drawnX(b)
+        val y = drawnY(b)
+        val d = b.dir
+        paint.style = Paint.Style.FILL
+        paint.color = b.color
+        // tail, waving
+        val wag = sin(b.age * 9f) * 6 * density
+        path.reset()
+        path.moveTo(x - d * r * 1.05f, y)
+        path.lineTo(x - d * r * 1.75f, y - r * 0.55f + wag)
+        path.lineTo(x - d * r * 1.75f, y + r * 0.55f + wag)
+        path.close()
+        canvas.drawPath(path, paint)
+        // body
+        oval.set(x - r * 1.3f, y - r * 0.78f, x + r * 1.3f, y + r * 0.78f)
+        canvas.drawOval(oval, paint)
+        // a light belly for the word to sit on
+        paint.color = 0xF2FFFFFF.toInt()
+        oval.set(x - r * 0.95f, y - r * 0.52f, x + r * 0.85f, y + r * 0.6f)
+        canvas.drawOval(oval, paint)
+        // eye
+        paint.color = 0xFF1A2433.toInt()
+        canvas.drawCircle(x + d * r * 1.0f, y - r * 0.28f, r * 0.11f, paint)
+        if (help && b.label == target) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 5 * density
+            paint.color = 0xFFFFD43B.toInt()
+            oval.set(x - r * 1.45f, y - r * 0.95f, x + r * 1.45f, y + r * 0.95f)
+            canvas.drawOval(oval, paint)
+            paint.style = Paint.Style.FILL
+        }
+        val picture = b.label.substringBefore("~").trim()
+        val word = if ("~" in b.label) b.label.substringAfter("~").trim() else ""
+        text.setShadowLayer(0f, 0f, 0f, 0)
+        text.color = 0xFF1A2433.toInt()
+        if (word.isNotEmpty()) {
+            text.textSize = r * 0.62f
+            canvas.drawText(picture, x - r * 0.05f, y + r * 0.02f, text)
+            text.textSize = r * 0.36f
+            canvas.drawText(word, x - r * 0.05f, y + r * 0.48f, text)
+        } else {
+            text.textSize = if (picture.length <= 4) r * 0.6f else r * 0.44f
+            canvas.drawText(picture, x - r * 0.05f, y + text.textSize * 0.35f, text)
+        }
+        text.color = 0xFFFFFFFF.toInt()
+    }
+
+    private fun drawBits(canvas: Canvas, dt: Float) {
+        val dead = mutableListOf<Bit>()
+        for (p in bits) {
+            p.life -= dt
+            p.x += p.dx * dt
+            p.y += p.dy * dt
+            if (p.life <= 0) dead += p
+            paint.color = p.color
+            paint.alpha = (255 * (p.life / 0.6f).coerceIn(0f, 1f)).toInt()
+            canvas.drawCircle(p.x, p.y, 5 * density, paint)
+        }
+        paint.alpha = 255
+        bits.removeAll(dead)
+    }
 
     private fun drawBalloon(canvas: Canvas, b: Balloon) {
         val r = radius
@@ -250,7 +405,10 @@ class BalloonPopView @JvmOverloads constructor(
         // The nearest balloon to the finger, measured where it is drawn; the string counts too,
         // and a generous margin, as small fingers are not precise
         val hit = balloons
-            .map { it to hypot(tx - drawnX(it), (ty - it.y).let { dy -> if (dy > 0) (dy - radius * 0.6f).coerceAtLeast(0f) else dy }) }
+            .map {
+                it to if (fishing) hypot((tx - drawnX(it)) / 1.4f, ty - drawnY(it))
+                else hypot(tx - drawnX(it), (ty - it.y).let { dy -> if (dy > 0) (dy - radius * 0.6f).coerceAtLeast(0f) else dy })
+            }
             .filter { it.second < radius * 1.45f }
             .minByOrNull { it.second }?.first ?: return true
         if (hit.label == target) {
@@ -259,7 +417,7 @@ class BalloonPopView @JvmOverloads constructor(
             repeat(16) {
                 val a = Random.nextFloat() * 6.283f
                 val v = (120 + Random.nextFloat() * 220) * density
-                bits += Bit(hx, hit.y, kotlin.math.cos(a) * v, kotlin.math.sin(a) * v, if (it % 3 == 0) 0xFFFFC203.toInt() else hit.color, 0.6f)
+                bits += Bit(hx, drawnY(hit), kotlin.math.cos(a) * v, kotlin.math.sin(a) * v, if (it % 3 == 0) 0xFFFFC203.toInt() else hit.color, 0.6f)
             }
             listener?.onPopped(hit.label)
         } else {

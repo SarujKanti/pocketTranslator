@@ -180,6 +180,18 @@
             android:orientation="vertical" />
     </LinearLayout>
 
+    <!-- Memory match: cards face down; flip two, and keep them if they go together -->
+    <LinearLayout
+        android:id="@+id/playMemory"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="110dp"
+        android:paddingBottom="70dp"
+        android:visibility="gone" />
+
     <!-- The reading buddy: hops when the child is right, shakes its head when not -->
     <TextView
         android:id="@+id/tvPlayBuddy"
@@ -252,10 +264,70 @@
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="20dp"
-            android:text="@string/read_all_done"
+            android:text="@string/play_more_games"
             android:textColor="@color/play_blue"
             android:textSize="17sp"
             android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- The game picker: a bright tile for each game of the age group, with the stars won -->
+    <LinearLayout
+        android:id="@+id/playMenu"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_play_scene"
+        android:clickable="true"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingTop="6dp">
+
+            <ImageButton
+                android:id="@+id/btnMenuBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_round_button"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/play_blue" />
+
+            <TextView
+                android:id="@+id/tvMenuTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="48dp"
+                android:gravity="center"
+                android:shadowColor="#55000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
+                android:text="@string/play_pick_game"
+                android:textColor="#FFFFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="60dp">
+
+            <LinearLayout
+                android:id="@+id/menuTiles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="12dp"
+                android:paddingTop="8dp" />
+        </ScrollView>
     </LinearLayout>
 
     <com.skd.dictionary.view.ConfettiView

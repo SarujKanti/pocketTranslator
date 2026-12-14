@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A picked choice in Create my story: white with a thick violet edge, so it clearly stands out -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF5B3FA8" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <item android:bottom="6dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <stroke android:width="4dp" android:color="#FF7B6CF6" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+</layer-list>

@@ -17,7 +17,17 @@ import com.skd.dictionary.view.BalloonPopView
 import com.skd.dictionary.view.ConfettiView
 
 /**
- * The word games of the Read tab, ten rounds, each age group with its own games (see [WordRound]):
+ * The word games of the Read tab. It opens on a game picker: a bright tile for each of the six or
+ * seven games of the age group, with the stars won in it so far. A game is six rounds (two boards
+ * of memory match). The games (see [WordRound]):
+ * - fishing: fish swim across a pond, each with a word (with its picture for Nursery); catch the
+ *   one that is said;
+ * - memory match: flip two cards; a picture and its word go together (for Nursery, two the same);
+ * - missing letter: the word with a gap under its picture; tap the letter that fills it;
+ * - sentence train (UKG): tap the words in order to hitch the cars, and the sentence is read;
+ * - peekaboo (Nursery): pictures hide behind trees; find where the word that is said is hiding;
+ * - letter balloons (LKG): pop the balloon with the letter the word starts with;
+ * - feed the bunny (Nursery): feed the bunny the picture and word that is said;
  * - find (Nursery): the word is said; the child taps its picture, which has the word under it;
  * - picture pop (Nursery): the word is said; the child pops the balloon with its picture and word,
  *   and the balloons are big and slow;
@@ -59,6 +69,23 @@ class PlayScreen(
     private val buddy: TextView = root.findViewById(R.id.tvPlayBuddy)
     private val confetti: ConfettiView = root.findViewById(R.id.playConfetti)
     private val starsBox: LinearLayout = root.findViewById(R.id.playStars)
+    private val menu: View = root.findViewById(R.id.playMenu)
+    private val menuTiles: LinearLayout = root.findViewById(R.id.menuTiles)
+    private val board: LinearLayout = root.findViewById(R.id.playMemory)
+    private val prefs = context.getSharedPreferences("wordbloom_play", android.content.Context.MODE_PRIVATE)
+    private val tileBacks = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
+
+    private var level = ""
+    private var all: List<WordRound> = emptyList()
+    private var game = ""
+    private var menuBusy = false
+    private var tileViews: List<TextView> = emptyList()
+
+    /** Memory match: each card's word, whether it is open, and whether it has found its pair. */
+    private class Card(val key: String, val face: CharSequence, val speaks: Boolean, var open: Boolean = false, var matched: Boolean = false)
+    private var firstOpen: Pair<TextView, Card>? = null
+    private var busy = false
+    private var pairsLeft = 0
 
     private var rounds: List<WordRound> = emptyList()
     private var index = 0
@@ -69,22 +96,116 @@ class PlayScreen(
 
     init {
         sky.listener = this
-        root.findViewById<View>(R.id.btnPlayBack).setOnClickListener { onClose() }
+        root.findViewById<View>(R.id.btnPlayBack).setOnClickListener { if (!backToMenu()) onClose() }
+        root.findViewById<View>(R.id.btnMenuBack).setOnClickListener { onClose() }
         root.findViewById<View>(R.id.btnPlayHear).setOnClickListener { if (index < rounds.size && !done.isVisible) hear() }
-        root.findViewById<View>(R.id.btnPlayAgain).setOnClickListener { start(rounds) }
-        root.findViewById<View>(R.id.btnPlayDoneBack).setOnClickListener { onClose() }
+        root.findViewById<View>(R.id.btnPlayAgain).setOnClickListener { startGame(game) }
+        root.findViewById<View>(R.id.btnPlayDoneBack).setOnClickListener { showMenu() }
         // The picture of the word to build says the word again
         buildPicture.setOnClickListener { if (index < rounds.size && !locked) clips.say(current.word) }
-        readWord.setOnClickListener { if (index < rounds.size && current.game == ReadGames.FIND && !locked) hear() }
+        readWord.setOnClickListener { if (index < rounds.size && current.game in listOf(ReadGames.FIND, ReadGames.PEEK) && !locked) hear() }
     }
 
     val isOpen get() = root.isVisible
 
-    fun start(list: List<WordRound>) {
+    /** Opens the game picker of an age group, with all its rounds of every game. */
+    fun open(level: String, rounds: List<WordRound>) {
+        this.level = level
+        all = rounds
+        root.isVisible = true
+        showMenu()
+    }
+
+    /** From a game, back to the game picker. False when the picker is already showing. */
+    fun backToMenu(): Boolean {
+        if (!root.isVisible || menu.isVisible) return false
+        showMenu()
+        return true
+    }
+
+    private fun showMenu() {
+        sky.clear()
+        confetti.clear()
+        clips.stopSpeaking()
+        listOf(build, read, feed, board, done).forEach { it.isVisible = false }
+        buddy.animate().cancel()
+        buddy.isVisible = false
+        menu.isVisible = true
+        menuBusy = false
+        menuTiles.removeAllViews()
+        val games = all.map { it.game }.distinct()
+        games.chunked(2).forEachIndexed { row, pair ->
+            val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            menuTiles.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (150 * density).toInt()).apply {
+                topMargin = (12 * density).toInt()
+            })
+            pair.forEachIndexed { i, g ->
+                val n = row * 2 + i
+                val (name, icon) = ReadGames.NAMES[g] ?: (g to "🎮")
+                val stars = prefs.getInt(starsKey(g), 0)
+                val tile = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    background = ContextCompat.getDrawable(context, tileBacks[n % tileBacks.size])
+                    setPadding(gap(), gap() * 2, gap(), gap() * 4)
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = name
+                }
+                val iconView = TextView(context).apply { text = icon; textSize = 52f; gravity = Gravity.CENTER }
+                tile.addView(iconView)
+                tile.addView(TextView(context).apply {
+                    text = name
+                    textSize = 18f
+                    gravity = Gravity.CENTER
+                    setTextColor(0xFF1A2433.toInt())
+                    paint.isFakeBoldText = true
+                })
+                tile.addView(TextView(context).apply {
+                    text = "★".repeat(stars) + "☆".repeat(3 - stars)
+                    textSize = 18f
+                    gravity = Gravity.CENTER
+                    setTextColor(if (stars > 0) 0xFFFFA000.toInt() else 0xFF9AA5B4.toInt())
+                })
+                line.addView(tile, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                    setMargins(gap() * 2, 0, gap() * 2, 0)
+                })
+                // The tiles bounce in one after another, and each icon keeps gently swinging
+                tile.scaleX = 0.3f; tile.scaleY = 0.3f; tile.alpha = 0f
+                tile.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(90L * n).setDuration(420)
+                    .setInterpolator(OvershootInterpolator(2.2f)).start()
+                ObjectAnimator.ofFloat(iconView, View.ROTATION, -7f, 7f).apply {
+                    duration = 1100L + 130L * n
+                    repeatMode = android.animation.ValueAnimator.REVERSE
+                    repeatCount = android.animation.ValueAnimator.INFINITE
+                    start()
+                }
+                tile.setOnClickListener {
+                    if (menuBusy) return@setOnClickListener
+                    menuBusy = true
+                    clips.sound(ClipPlayer.POP)
+                    tile.animate().scaleX(1.12f).scaleY(1.12f).setDuration(160).withEndAction {
+                        tile.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
+                    }.start()
+                    clips.say(name) { root.postDelayed({ if (menu.isVisible) startGame(g) }, 250) }
+                }
+            }
+        }
+    }
+
+    private fun starsKey(g: String) = "stars_${level}_$g"
+
+    private fun startGame(g: String) {
+        game = g
+        start(ReadGames.mix(all.filter { it.game == g }, ReadGames.roundsOf(g)))
+    }
+
+    private fun start(list: List<WordRound>) {
         rounds = list
         index = 0
         allMisses = 0
         root.isVisible = true
+        menu.isVisible = false
         done.isVisible = false
         buddy.isVisible = true
         sky.clear()
@@ -95,6 +216,7 @@ class PlayScreen(
     }
 
     fun close() {
+        menu.isVisible = false
         sky.clear()
         confetti.clear()
         buddy.animate().cancel()
@@ -112,10 +234,12 @@ class PlayScreen(
         misses = 0
         locked = false
         sky.clear()
-        build.isVisible = r.game == ReadGames.BUILD
-        read.isVisible = r.game == ReadGames.READ || r.game == ReadGames.FIND
+        build.isVisible = r.game in listOf(ReadGames.BUILD, ReadGames.MISSING, ReadGames.TRAIN)
+        read.isVisible = r.game in listOf(ReadGames.READ, ReadGames.FIND, ReadGames.PEEK)
         feed.isVisible = r.game in ReadGames.FEED
-        sky.gentle = r.game == ReadGames.PICTURE_POP
+        board.isVisible = r.game == ReadGames.MEMORY
+        sky.gentle = r.game == ReadGames.PICTURE_POP || level == "nursery"
+        sky.fishing = r.game == ReadGames.FISH
         // The prompt shows the picture (never the word, so the child has to read it)
         prompt.text = when (r.game) {
             ReadGames.POP -> "🍪 " + context.getString(R.string.play_feed_hint)
@@ -124,6 +248,13 @@ class PlayScreen(
             ReadGames.RHYME -> "🍯 " + context.getString(R.string.play_feed_rhyme_hint)
             ReadGames.FIND -> "👂 " + context.getString(R.string.play_find_hint)
             ReadGames.BUILD -> "🧱 " + context.getString(R.string.play_build_hint)
+            ReadGames.FISH -> "🎣 " + context.getString(R.string.play_fish_hint)
+            ReadGames.MEMORY -> "🃏 " + context.getString(R.string.play_memory_hint)
+            ReadGames.MISSING -> "❓ " + context.getString(R.string.play_missing_hint)
+            ReadGames.TRAIN -> "🚂 " + context.getString(R.string.play_train_hint)
+            ReadGames.PEEK -> "🙈 " + context.getString(R.string.play_peek_hint)
+            ReadGames.LETTER_POP -> "🎈 " + context.getString(R.string.play_letter_pop_hint)
+            ReadGames.FEED_PICTURE -> "🥕 " + context.getString(R.string.play_bunny_hint)
             else -> "👀 " + context.getString(R.string.play_read_hint)
         }
         prompt.scaleX = 0.6f
@@ -132,7 +263,9 @@ class PlayScreen(
         when (r.game) {
             in ReadGames.BALLOONS -> sky.startRound(r.target, r.others)
             in ReadGames.FEED -> setUpFeed(r)
-            ReadGames.BUILD -> setUpBuild(r)
+            ReadGames.BUILD, ReadGames.TRAIN -> setUpBuild(r)
+            ReadGames.MISSING -> setUpMissing(r)
+            ReadGames.MEMORY -> setUpMemory(r)
             else -> setUpRead(r)
         }
         clips.say(r.prompt)
@@ -155,7 +288,7 @@ class PlayScreen(
         val r = current
         when (r.game) {
             // "c ... cat", and "cat ... hat": the child hears how they go together
-            ReadGames.LETTER -> clips.say(r.target) { clips.say(r.word) { won() } }
+            ReadGames.LETTER, ReadGames.LETTER_POP -> clips.say(r.target) { clips.say(r.word) { won() } }
             ReadGames.RHYME -> clips.say(r.picture) { clips.say(r.word) { won() } }
             else -> clips.say(r.word) { won() }
         }
@@ -183,27 +316,42 @@ class PlayScreen(
         buildPicture.animate().scaleX(1f).scaleY(1f).setDuration(450).setInterpolator(OvershootInterpolator(2.5f)).start()
         slots.removeAllViews()
         tiles.removeAllViews()
-        val size = (if (r.letters.size > 4) 54 else 62) * density
-        r.letters.forEach { _ ->
+        slots.translationX = 0f
+        val train = r.game == ReadGames.TRAIN
+        val pieces = r.pieces
+        val size = (if (pieces.size > 4) 54 else 62) * density
+        // In the train the words are the cars: as wide as their word
+        val width = if (train) LinearLayout.LayoutParams.WRAP_CONTENT else size.toInt()
+        pieces.forEach { _ ->
             slots.addView(TextView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(size.toInt(), size.toInt()).apply { setMargins(gap(), 0, gap(), 0) }
+                layoutParams = LinearLayout.LayoutParams(width, size.toInt()).apply { setMargins(gap(), 0, gap(), 0) }
                 background = ContextCompat.getDrawable(context, R.drawable.bg_letter_slot)
                 gravity = Gravity.CENTER
-                textSize = 32f
+                textSize = if (train) 22f else 32f
+                if (train) { minWidth = (56 * density).toInt(); setPadding(gap() * 3, 0, gap() * 3, 0) }
                 setTextColor(ContextCompat.getColor(context, R.color.play_grape))
                 paint.isFakeBoldText = true
             })
         }
-        var mixed = r.letters.shuffled()
-        if (r.letters.size > 1) while (mixed == r.letters) mixed = r.letters.shuffled()
+        var mixed = pieces.shuffled()
+        if (pieces.size > 1) while (mixed == pieces) mixed = pieces.shuffled()
+        // The train's words come in rows of three, so long sentences still fit
+        tiles.orientation = if (train) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        val rows = if (train) mixed.chunked(3).map { LinearLayout(context).apply { gravity = Gravity.CENTER }.also { row ->
+            tiles.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                gravity = Gravity.CENTER_HORIZONTAL; topMargin = gap() * 3
+            })
+        } } else emptyList()
+        val made = mutableListOf<TextView>()
         mixed.forEachIndexed { i, letter ->
-            tiles.addView(TextView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(size.toInt(), (size + 5 * density).toInt()).apply { setMargins(gap(), 0, gap(), 0) }
+            val parent = if (train) rows[i / 3] else tiles
+            parent.addView(TextView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(width, (size + 5 * density).toInt()).apply { setMargins(gap(), 0, gap(), 0) }
                 background = ContextCompat.getDrawable(context, R.drawable.bg_letter_tile)
                 gravity = Gravity.CENTER
-                setPadding(0, 0, 0, (5 * density).toInt())
+                setPadding(if (train) gap() * 4 else 0, 0, if (train) gap() * 4 else 0, (5 * density).toInt())
                 text = letter
-                textSize = 30f
+                textSize = if (train) 24f else 30f
                 setTextColor(0xFFFFFFFF.toInt())
                 paint.isFakeBoldText = true
                 contentDescription = letter
@@ -212,8 +360,9 @@ class PlayScreen(
                 animate().alpha(1f).translationY(0f).setStartDelay(300L + 90L * i).setDuration(380)
                     .setInterpolator(OvershootInterpolator(1.6f)).start()
                 setOnClickListener { place(this) }
-            })
+            }.also { made += it })
         }
+        tileViews = made
     }
 
     private fun gap() = (4 * density).toInt()
@@ -221,7 +370,7 @@ class PlayScreen(
     /** A letter tapped: it flies into the next slot if it comes next in the word, or wobbles. */
     private fun place(tile: TextView) {
         if (locked) return
-        val letters = current.letters
+        val letters = current.pieces
         val letter = tile.text.toString()
         if (placed < letters.size && letters[placed].equals(letter, ignoreCase = true)) {
             val slot = slots.getChildAt(placed) as TextView
@@ -233,6 +382,7 @@ class PlayScreen(
                 .setDuration(320).withEndAction {
                     tile.visibility = View.INVISIBLE
                     slot.text = letter
+                    slot.setPadding(tile.paddingLeft, 0, tile.paddingRight, 0)
                     slot.background = ContextCompat.getDrawable(context, R.drawable.bg_letter_tile)
                     slot.setTextColor(0xFFFFFFFF.toInt())
                     slot.scaleX = 1.25f; slot.scaleY = 1.25f
@@ -245,6 +395,12 @@ class PlayScreen(
                         for (i in 0 until slots.childCount) {
                             slots.getChildAt(i).animate().translationY(-18 * density).setStartDelay(70L * i).setDuration(180)
                                 .withEndAction { slots.getChildAt(i)?.animate()?.translationY(0f)?.setDuration(180)?.start() }.start()
+                        }
+                        // The train puffs off a little way and back
+                        if (current.game == ReadGames.TRAIN) {
+                            slots.animate().translationX(40 * density).setDuration(500).withEndAction {
+                                slots.animate().translationX(0f).setDuration(500).start()
+                            }.start()
                         }
                         root.postDelayed({ clips.say(current.word) { won() } }, 450)
                     } else {
@@ -260,7 +416,7 @@ class PlayScreen(
             // After a few misses, the next letter glows to help
             if (misses % 3 == 0) {
                 val want = letters.getOrNull(placed)
-                (0 until tiles.childCount).map { tiles.getChildAt(it) as TextView }
+                tileViews
                     .firstOrNull { it.isEnabled && it.text.toString().equals(want, ignoreCase = true) }
                     ?.animate()?.scaleX(1.25f)?.scaleY(1.25f)?.setDuration(250)
                     ?.withEndAction { /* stays big until used */ }?.start()
@@ -268,10 +424,226 @@ class PlayScreen(
         }
     }
 
+    // ---- missing letter -------------------------------------------------------------------------
+
+    private fun setUpMissing(r: WordRound) {
+        buildPicture.text = r.picture
+        buildPicture.scaleX = 0.3f
+        buildPicture.scaleY = 0.3f
+        buildPicture.animate().scaleX(1f).scaleY(1f).setDuration(450).setInterpolator(OvershootInterpolator(2.5f)).start()
+        slots.removeAllViews()
+        tiles.removeAllViews()
+        slots.translationX = 0f
+        tiles.orientation = LinearLayout.HORIZONTAL
+        val size = (if (r.word.length > 4) 54 else 62) * density
+        r.word.forEachIndexed { i, c ->
+            val blank = i == r.gap
+            slots.addView(TextView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(size.toInt(), size.toInt()).apply { setMargins(gap(), 0, gap(), 0) }
+                background = ContextCompat.getDrawable(context, if (blank) R.drawable.bg_letter_slot else R.drawable.bg_letter_tile)
+                gravity = Gravity.CENTER
+                textSize = 32f
+                text = if (blank) "?" else c.toString()
+                setTextColor(if (blank) ContextCompat.getColor(context, R.color.play_grape) else 0xFFFFFFFF.toInt())
+                paint.isFakeBoldText = true
+                if (blank) {
+                    // The gap pulses gently, so the child sees where the letter goes
+                    ObjectAnimator.ofFloat(this, View.ALPHA, 1f, 0.45f).apply {
+                        duration = 700
+                        repeatMode = android.animation.ValueAnimator.REVERSE
+                        repeatCount = 6
+                        start()
+                    }
+                }
+            })
+        }
+        val made = mutableListOf<TextView>()
+        (listOf(r.target) + r.others).distinct().shuffled().forEachIndexed { i, letter ->
+            tiles.addView(TextView(context).apply {
+                layoutParams = LinearLayout.LayoutParams((size + 8 * density).toInt(), (size + 13 * density).toInt()).apply {
+                    setMargins(gap() * 2, 0, gap() * 2, 0)
+                }
+                background = ContextCompat.getDrawable(context, R.drawable.bg_letter_tile)
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, (5 * density).toInt())
+                text = letter
+                textSize = 34f
+                setTextColor(0xFFFFFFFF.toInt())
+                paint.isFakeBoldText = true
+                contentDescription = letter
+                alpha = 0f
+                translationY = 60 * density
+                animate().alpha(1f).translationY(0f).setStartDelay(300L + 110L * i).setDuration(380)
+                    .setInterpolator(OvershootInterpolator(1.6f)).start()
+                setOnClickListener { fillGap(this) }
+            }.also { made += it })
+        }
+        tileViews = made
+    }
+
+    /** A letter tapped: the right one flies into the gap and the word is read; another wobbles. */
+    private fun fillGap(tile: TextView) {
+        if (locked) return
+        val r = current
+        val letter = tile.text.toString()
+        if (letter == r.target) {
+            locked = true
+            val slot = slots.getChildAt(r.gap) as TextView
+            val from = IntArray(2).also { tile.getLocationOnScreen(it) }
+            val to = IntArray(2).also { slot.getLocationOnScreen(it) }
+            tile.animate().translationXBy((to[0] - from[0]).toFloat()).translationYBy((to[1] - from[1]).toFloat())
+                .setDuration(340).withEndAction {
+                    tile.visibility = View.INVISIBLE
+                    slot.animate().cancel()
+                    slot.alpha = 1f
+                    slot.text = r.word[r.gap].toString()
+                    slot.background = ContextCompat.getDrawable(context, R.drawable.bg_letter_tile)
+                    slot.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.quiz_right))
+                    slot.setTextColor(0xFFFFFFFF.toInt())
+                    clips.sound(ClipPlayer.CHIME)
+                    party(slots)
+                    for (i in 0 until slots.childCount) {
+                        slots.getChildAt(i).animate().translationY(-18 * density).setStartDelay(70L * i).setDuration(180)
+                            .withEndAction { slots.getChildAt(i)?.animate()?.translationY(0f)?.setDuration(180)?.start() }.start()
+                    }
+                    clips.say(r.target) { clips.say(r.word) { won() } }
+                }.start()
+        } else {
+            clips.sound(ClipPlayer.BOOP)
+            misses++
+            allMisses++
+            oops()
+            tile.isEnabled = false
+            tile.animate().alpha(0.4f).setDuration(300).start()
+            ObjectAnimator.ofFloat(tile, View.TRANSLATION_X, 0f, -14f, 12f, -8f, 4f, 0f).setDuration(380).start()
+            clips.say(letter)
+            if (misses >= 2) tileViews.firstOrNull { it.text.toString() == r.target }
+                ?.animate()?.scaleX(1.2f)?.scaleY(1.2f)?.setDuration(250)?.start()
+        }
+    }
+
+    // ---- memory match ---------------------------------------------------------------------------
+
+    private fun setUpMemory(r: WordRound) {
+        board.removeAllViews()
+        firstOpen = null
+        busy = false
+        val young = level == "nursery"
+        val pairs = r.pairs
+        pairsLeft = pairs.size
+        // For Nursery two cards the same (picture and word); later a picture and its written word
+        val cards = pairs.flatMap { (picture, word) ->
+            val both = android.text.SpannableString("$picture\n$word").apply {
+                setSpan(android.text.style.RelativeSizeSpan(0.5f), picture.length + 1, length, 0)
+            }
+            if (young) listOf(Card(word, both, true), Card(word, both, true))
+            else listOf(Card(word, picture, true), Card(word, word, false))
+        }.shuffled()
+        val columns = if (cards.size <= 6) 3 else 4
+        val height = ((if (young) 118 else 100) * density).toInt()
+        cards.chunked(columns).forEachIndexed { row, list ->
+            val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            board.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height).apply {
+                topMargin = if (row == 0) 0 else gap() * 3
+            })
+            list.forEachIndexed { i, card ->
+                val view = TextView(context).apply {
+                    gravity = Gravity.CENTER
+                    paint.isFakeBoldText = true
+                    faceDown(this)
+                    alpha = 0f
+                    rotation = -20f
+                    animate().alpha(1f).rotation(0f).setStartDelay(200L + 80L * (row * columns + i)).setDuration(380)
+                        .setInterpolator(OvershootInterpolator(2f)).start()
+                }
+                view.setOnClickListener { flip(view, card) }
+                line.addView(view, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                    setMargins(gap() + 2, 0, gap() + 2, 0)
+                })
+            }
+        }
+    }
+
+    private fun faceDown(view: TextView) {
+        view.background = ContextCompat.getDrawable(context, R.drawable.bg_letter_tile)
+        view.backgroundTintList = null
+        view.text = "⭐"
+        view.textSize = 30f
+        view.setTextColor(0xFFFFFFFF.toInt())
+    }
+
+    private fun faceUp(view: TextView, card: Card) {
+        view.background = ContextCompat.getDrawable(context, R.drawable.bg_game_choice)
+        view.text = card.face
+        view.textSize = when {
+            level == "nursery" -> 34f
+            card.speaks -> 44f
+            card.key.length > 4 -> 20f
+            else -> 26f
+        }
+        view.setTextColor(0xFF1A2433.toInt())
+    }
+
+    /** A card tapped: it turns over; two that go together stay up, two that don't turn back. */
+    private fun flip(view: TextView, card: Card) {
+        if (locked || busy || card.open || card.matched) return
+        card.open = true
+        clips.sound(ClipPlayer.POP)
+        view.animate().scaleX(0f).setDuration(130).withEndAction {
+            faceUp(view, card)
+            view.animate().scaleX(1f).setDuration(130).start()
+        }.start()
+        // A picture says its word; a written word stays quiet, so the child reads it
+        if (card.speaks) clips.say(card.key)
+        val first = firstOpen
+        if (first == null) {
+            firstOpen = view to card
+            return
+        }
+        firstOpen = null
+        val (otherView, other) = first
+        if (other.key == card.key) {
+            card.matched = true
+            other.matched = true
+            pairsLeft--
+            root.postDelayed({
+                listOf(view, otherView).forEach {
+                    it.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.quiz_right))
+                    it.animate().scaleX(1.12f).scaleY(1.12f).setDuration(180).withEndAction {
+                        it.animate().scaleX(1f).scaleY(1f).setDuration(180).start()
+                    }.start()
+                }
+                clips.sound(ClipPlayer.CHIME)
+                party(view)
+                if (pairsLeft == 0) {
+                    locked = true
+                    clips.say(card.key) { root.postDelayed({ won() }, 300) }
+                } else {
+                    clips.say(card.key)
+                }
+            }, 350)
+        } else {
+            busy = true
+            root.postDelayed({
+                clips.sound(ClipPlayer.BOOP)
+                oops()
+                listOf(view to card, otherView to other).forEach { (v, c) ->
+                    c.open = false
+                    v.animate().scaleX(0f).setDuration(130).withEndAction {
+                        faceDown(v)
+                        v.animate().scaleX(1f).setDuration(130).start()
+                    }.start()
+                }
+                busy = false
+            }, 1100)
+        }
+    }
+
     // ---- read -----------------------------------------------------------------------------------
 
     private fun setUpRead(r: WordRound) {
-        val find = r.game == ReadGames.FIND
+        val peek = r.game == ReadGames.PEEK
+        val find = r.game == ReadGames.FIND || peek
         // In find, the word is heard, not read: the card shows an ear to hear it again
         readWord.text = if (find) "👂" else r.word
         readWord.rotation = -4f
@@ -296,12 +668,32 @@ class PlayScreen(
                 }
                 textSize = if (picture.codePointCount(0, picture.length) > 2) 30f else 50f
                 setTextColor(0xFF1A2433.toInt())
+                // In peekaboo each picture hides behind a tree until it is tapped
+                if (peek) {
+                    val shown = text
+                    tag = shown
+                    text = listOf("🌳", "🌲", "🌴")[i % 3]
+                    textSize = 64f
+                }
                 alpha = 0f
                 translationY = 50 * density
                 animate().alpha(1f).translationY(0f).setStartDelay(250L + 100L * i).setDuration(350).start()
-                setOnClickListener { pick(this, card == right, word) }
+                setOnClickListener { if (peek) peekAt(this, card == right, word) else pick(this, card == right, word) }
             })
         }
+    }
+
+    /** Peekaboo: the tree swings aside to show the picture behind it, and the picture says its word. */
+    private fun peekAt(card: TextView, right: Boolean, word: String) {
+        if (locked || card.tag == null) return
+        val shown = card.tag as CharSequence
+        card.tag = null
+        card.animate().rotationY(90f).setDuration(150).withEndAction {
+            card.text = shown
+            card.textSize = 44f
+            card.rotationY = -90f
+            card.animate().rotationY(0f).setDuration(150).withEndAction { pick(card, right, word) }.start()
+        }.start()
     }
 
     private fun pick(card: View, right: Boolean, word: String = "") {
@@ -335,6 +727,7 @@ class PlayScreen(
         friend.text = when (r.game) {
             ReadGames.LETTER -> "🐵"
             ReadGames.RHYME -> "🐻"
+            ReadGames.FEED_PICTURE -> "🐰"
             else -> "🐸"
         }
         friend.rotation = 0f
@@ -344,6 +737,7 @@ class PlayScreen(
         // What the friend wants: the picture of the word, or the word to rhyme with
         ask.text = when (r.game) {
             ReadGames.RHYME -> r.picture
+            ReadGames.FEED_PICTURE -> "👂"
             else -> r.picture.ifEmpty { "👂" }
         }
         ask.textSize = if (r.game == ReadGames.RHYME) 34f else 44f
@@ -352,7 +746,8 @@ class PlayScreen(
         // The treat flies out of its row into the friend's mouth, so nothing may cut it off
         treats.clipChildren = false
         (feed as android.view.ViewGroup).clipChildren = false
-        val choices = (listOf(r.target) + r.others.map { r.said(it) }).distinct().take(4).shuffled()
+        val pictures = r.game == ReadGames.FEED_PICTURE
+        val choices = (listOf(r.target) + if (pictures) r.others else r.others.map { r.said(it) }).distinct().take(4).shuffled()
         val letters = r.game == ReadGames.LETTER
         val height = ((if (letters) 92 else 84) * density).toInt()
         choices.chunked(2).forEachIndexed { row, pair ->
@@ -371,15 +766,21 @@ class PlayScreen(
                     }
                     background = ContextCompat.getDrawable(context, if (letters) R.drawable.bg_letter_tile else R.drawable.bg_game_choice)
                     gravity = Gravity.CENTER
-                    text = choice
+                    text = if ("~" in choice) {
+                        val pic = choice.substringBefore("~").trim()
+                        android.text.SpannableString("$pic\n${r.said(choice)}").apply {
+                            setSpan(android.text.style.RelativeSizeSpan(0.5f), pic.length + 1, length, 0)
+                        }
+                    } else choice
                     textSize = when {
+                        pictures -> 34f
                         letters -> 44f
                         choice.length > 7 -> 24f
                         else -> 32f
                     }
                     setTextColor(if (letters) 0xFFFFFFFF.toInt() else 0xFF1A2433.toInt())
                     paint.isFakeBoldText = true
-                    contentDescription = choice
+                    contentDescription = r.said(choice)
                     alpha = 0f
                     scaleX = 0.4f
                     scaleY = 0.4f
@@ -432,14 +833,14 @@ class PlayScreen(
             treat.isEnabled = false
             // The friend shakes its head, and the word tapped is said, so the child hears the difference
             ObjectAnimator.ofFloat(friend, View.ROTATION, 0f, -10f, 10f, -10f, 10f, 0f).setDuration(500).start()
-            clips.say(label)
+            clips.say(current.said(label))
             // After two misses the right treat glows
             if (misses >= 2) {
                 for (i in 0 until treats.childCount) {
                     val line = treats.getChildAt(i) as LinearLayout
                     for (j in 0 until line.childCount) {
                         val t = line.getChildAt(j) as TextView
-                        if (t.text.toString() == current.target) {
+                        if (t.contentDescription == current.said(current.target)) {
                             t.animate().scaleX(1.12f).scaleY(1.12f).setDuration(250).start()
                         }
                     }
@@ -508,6 +909,7 @@ class PlayScreen(
         build.isVisible = false
         read.isVisible = false
         feed.isVisible = false
+        board.isVisible = false
         sky.clear()
         done.isVisible = true
         buddy.isVisible = false
@@ -518,6 +920,7 @@ class PlayScreen(
             allMisses <= rounds.size -> 2
             else -> 1
         }
+        if (earned > prefs.getInt(starsKey(game), 0)) prefs.edit().putInt(starsKey(game), earned).apply()
         starsBox.removeAllViews()
         for (i in 0 until 3) {
             starsBox.addView(TextView(context).apply {

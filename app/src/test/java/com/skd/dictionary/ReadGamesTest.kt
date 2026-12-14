@@ -42,21 +42,30 @@ class ReadGamesTest {
                 assertEquals(q.prompt, 3, q.answers.map { it.symbol }.toSet().size)
             }
             val play = ReadGames.parsePlay(File("$assets/play/$level.txt").readText())
-            assertEquals(level, 30, play.size)
-            // Each age group plays its own games, all about words
+            // Each age group plays its own six or seven games, all about words
             val games = mapOf(
-                "nursery" to setOf(ReadGames.FIND, ReadGames.PICTURE_POP),
-                "lkg" to setOf(ReadGames.LETTER, ReadGames.BUILD, ReadGames.READ),
-                "ukg" to setOf(ReadGames.POP, ReadGames.BUILD, ReadGames.READ, ReadGames.RHYME),
+                "nursery" to setOf(ReadGames.FIND, ReadGames.PICTURE_POP, ReadGames.FISH, ReadGames.MEMORY, ReadGames.FEED_PICTURE, ReadGames.PEEK),
+                "lkg" to setOf(ReadGames.LETTER, ReadGames.BUILD, ReadGames.READ, ReadGames.LETTER_POP, ReadGames.MEMORY, ReadGames.FISH, ReadGames.MISSING),
+                "ukg" to setOf(ReadGames.FISH, ReadGames.BUILD, ReadGames.READ, ReadGames.RHYME, ReadGames.MEMORY, ReadGames.MISSING, ReadGames.TRAIN),
             )
             assertEquals(level, games[level], play.map { it.game }.toSet())
+            // Enough rounds of every game for a fresh mix each time it is played
+            play.groupBy { it.game }.forEach { (g, list) ->
+                assertTrue("$level $g", list.size >= ReadGames.roundsOf(g) + 2)
+                assertTrue("$level $g", ReadGames.NAMES.containsKey(g))
+            }
             play.forEach { r ->
                 assertTrue(r.word, r.word.any { it.isLetter() })
                 when (r.game) {
                     ReadGames.POP, ReadGames.RHYME -> assertTrue(r.word, r.others.size >= 2 && r.word !in r.others)
-                    ReadGames.LETTER -> assertTrue(r.word, r.others.size >= 2 && r.target !in r.others && r.picture.isNotEmpty())
-                    ReadGames.PICTURE_POP, ReadGames.FIND -> assertTrue(r.word, r.others.size >= 2 && r.others.all { "~" in it } && r.picture.isNotEmpty())
-                    ReadGames.BUILD -> assertTrue(r.word, r.letters.size in 2..(if (level == "lkg") 3 else 5) && r.picture.isNotEmpty())
+                    ReadGames.LETTER, ReadGames.LETTER_POP -> assertTrue(r.word, r.others.size >= 2 && r.target !in r.others && r.picture.isNotEmpty())
+                    ReadGames.PICTURE_POP, ReadGames.FIND, ReadGames.PEEK, ReadGames.FEED_PICTURE ->
+                        assertTrue(r.word, r.others.size >= 2 && r.others.all { "~" in it } && r.picture.isNotEmpty())
+                    ReadGames.FISH -> assertTrue(r.word, r.others.size >= 2 && r.target !in r.others && (r.picture.isEmpty() || r.others.all { "~" in it }))
+                    ReadGames.MEMORY -> assertTrue(r.word, r.pairs.size == (if (level == "nursery") 3 else 4) &&
+                        r.pairs.all { it.first.isNotEmpty() && it.second.isNotEmpty() } && r.pairs.map { it.second }.toSet().size == r.pairs.size)
+                    ReadGames.MISSING -> assertTrue(r.word, r.others.size == 2 && r.target !in r.others && r.picture.isNotEmpty())
+                    ReadGames.TRAIN -> assertTrue(r.word, r.pieces.size in 3..5 && r.picture.isNotEmpty())
                     ReadGames.READ -> assertTrue(r.word, r.others.size == 2 && r.picture !in r.others)
                 }
             }

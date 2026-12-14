@@ -29,17 +29,37 @@ data class WordRound(val game: String, val word: String, val picture: String, va
             ReadGames.LETTER -> "Feed the monkey the letter that $word starts with!"
             ReadGames.RHYME -> "Feed the bear a word that rhymes with $picture!"
             ReadGames.BUILD -> "Build the word $word."
+            ReadGames.FISH -> if (picture.isNotEmpty()) "Catch the fish with the $word!" else "Catch the fish that says $word!"
+            ReadGames.MEMORY -> ReadGames.MEMORY_PROMPT
+            ReadGames.MISSING -> "Which letter is missing in $word?"
+            ReadGames.TRAIN -> "Make the train say: $word."
+            ReadGames.PEEK -> "Where is the $word hiding?"
+            ReadGames.LETTER_POP -> "Pop the letter that $word starts with!"
+            ReadGames.FEED_PICTURE -> "Feed the bunny the $word!"
             else -> ReadGames.READ_PROMPT
         }
 
     /** The letters to put in order, for BUILD. */
     val letters: List<String> get() = word.filter { it.isLetter() }.map { it.toString() }
 
+    /** The pieces to put in order: the words of the sentence in TRAIN, the letters otherwise. */
+    val pieces: List<String> get() = if (game == ReadGames.TRAIN) word.split(" ").filter { it.isNotBlank() } else letters
+
+    /** In MISSING, where the gap is: the first vowel after the first letter, or the second letter. */
+    val gap: Int
+        get() = word.indices.firstOrNull { it > 0 && word[it].lowercaseChar() in "aeiou" } ?: 1.coerceAtMost(word.length - 1)
+
+    /** In MEMORY, the pairs: this word and the others, each "picture ~ word". */
+    val pairs: List<Pair<String, String>>
+        get() = (listOf("$picture ~ $word") + others).map { it.substringBefore("~").trim() to it.substringAfter("~", "").trim() }
+
     /** What is on the balloon to pop, in the balloon games. */
     val target: String
         get() = when (game) {
-            ReadGames.LETTER -> word.first { it.isLetter() }.lowercase()
-            ReadGames.PICTURE_POP -> "$picture ~ $word"
+            ReadGames.LETTER, ReadGames.LETTER_POP -> word.first { it.isLetter() }.lowercase()
+            ReadGames.MISSING -> word[gap].lowercase()
+            ReadGames.PICTURE_POP, ReadGames.FEED_PICTURE -> "$picture ~ $word"
+            ReadGames.FISH -> if (picture.isNotEmpty()) "$picture ~ $word" else word
             else -> word
         }
 
@@ -49,10 +69,11 @@ data class WordRound(val game: String, val word: String, val picture: String, va
     /** Everything this round can say. */
     val lines: List<String>
         get() = listOf(prompt, word) +
-            (if (game == ReadGames.BUILD) letters else emptyList()) +
-            (if (game == ReadGames.LETTER) listOf(target) else emptyList()) +
+            (if (game == ReadGames.BUILD || game == ReadGames.TRAIN) pieces else emptyList()) +
+            (if (game in listOf(ReadGames.LETTER, ReadGames.LETTER_POP, ReadGames.MISSING)) listOf(target) else emptyList()) +
             (if (game == ReadGames.RHYME) listOf(picture) else emptyList()) +
-            (if (game in ReadGames.BALLOONS || game in ReadGames.FEED || game == ReadGames.FIND) others.map { said(it) } else emptyList())
+            (if (game == ReadGames.MEMORY) pairs.map { it.second } else emptyList()) +
+            (if (game in ReadGames.BALLOONS || game in ReadGames.FEED || game in listOf(ReadGames.FIND, ReadGames.PEEK, ReadGames.MISSING)) others.map { said(it) } else emptyList())
 }
 
 /**
@@ -80,14 +101,34 @@ object ReadGames {
     const val FIND = "find"
     const val LETTER = "letter"
     const val RHYME = "rhyme"
-    val GAMES = listOf(POP, BUILD, READ, PICTURE_POP, FIND, LETTER, RHYME)
+    const val FISH = "fish"
+    const val MEMORY = "memory"
+    const val MISSING = "missing"
+    const val TRAIN = "train"
+    const val PEEK = "peek"
+    const val LETTER_POP = "letterpop"
+    const val FEED_PICTURE = "feedpic"
+    val GAMES = listOf(POP, BUILD, READ, PICTURE_POP, FIND, LETTER, RHYME, FISH, MEMORY, MISSING, TRAIN, PEEK, LETTER_POP, FEED_PICTURE)
+    const val MEMORY_PROMPT = "Flip the cards and find the pairs!"
 
-    /** The games played with balloons: only Nursery's, whose balloons are big and slow. */
-    val BALLOONS = listOf(PICTURE_POP)
+    /** The games that move across the screen: balloons float up and fish swim by. */
+    val BALLOONS = listOf(PICTURE_POP, LETTER_POP, FISH)
+
+    /** Each game's name, as shown on its tile and said when it is picked, and its picture. */
+    val NAMES = mapOf(
+        PICTURE_POP to ("Balloon pop" to "🎈"), FIND to ("Listen and find" to "👂"), FISH to ("Go fishing" to "🎣"),
+        MEMORY to ("Memory match" to "🃏"), FEED_PICTURE to ("Feed the bunny" to "🐰"), PEEK to ("Peekaboo" to "🙈"),
+        LETTER_POP to ("Letter balloons" to "🔤"), LETTER to ("Hungry monkey" to "🐵"), BUILD to ("Word builder" to "🧱"),
+        READ to ("Read and match" to "👀"), MISSING to ("Missing letter" to "❓"), RHYME to ("Rhyme bear" to "🐻"),
+        TRAIN to ("Sentence train" to "🚂"), POP to ("Hungry frog" to "🐸"),
+    )
+
+    /** Rounds a game is played for: memory boards take longer, so fewer of them. */
+    fun roundsOf(game: String) = if (game == MEMORY) 2 else 6
 
     /** The games where a hungry friend is fed the right word or letter: tapping a still treat is
      *  easier for small fingers than catching a moving balloon. */
-    val FEED = listOf(POP, LETTER, RHYME)
+    val FEED = listOf(POP, LETTER, RHYME, FEED_PICTURE)
     const val READ_PROMPT = "Read the word, and tap its picture."
 
     fun parsePlay(text: String): List<WordRound> = rows(text).mapNotNull { row ->
@@ -118,7 +159,8 @@ object ReadGames {
     }
 
     /** Everything the word games say: each prompt, each word alone, each letter, each other balloon. */
-    fun playLines(rounds: List<WordRound>): List<String> = rounds.flatMap { it.lines }.distinct()
+    fun playLines(rounds: List<WordRound>): List<String> =
+        (rounds.flatMap { it.lines } + rounds.map { it.game }.distinct().mapNotNull { NAMES[it]?.first }).distinct()
 
     /** cheers.txt: "when | words" lines, grouped by when ("right", "again", "quiz_done"). */
     fun parseCheers(text: String): Map<String, List<String>> = rows(text)

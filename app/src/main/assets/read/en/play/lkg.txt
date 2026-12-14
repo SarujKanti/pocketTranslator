@@ -33,3 +33,35 @@ build | pen | 🖊️ |
 read | sun | ☀️ | 🌙, ⭐
 letter | log | 🪵 | n, h
 build | cup | 🥤 |
+# letterpop: the word is said and its picture shown; pop the balloon with the letter it starts with.
+letterpop | ball | ⚽ | d, p
+letterpop | sun | ☀️ | m, t
+letterpop | fish | 🐟 | h, v
+letterpop | moon | 🌙 | n, w
+letterpop | goat | 🐐 | j, k
+letterpop | pig | 🐷 | b, q
+letterpop | tree | 🌳 | f, l
+letterpop | hen | 🐔 | n, r
+# memory: four pairs; a picture card and its written word go together.
+memory | cat | 🐱 | 🐶 ~ dog, ☀️ ~ sun, 🚌 ~ bus
+memory | pig | 🐷 | 🥚 ~ egg, 🦊 ~ fox, 🎩 ~ hat
+memory | bed | 🛏️ | 🥤 ~ cup, 🗺️ ~ map, 🐔 ~ hen
+memory | net | 🥅 | 🖊️ ~ pen, 🎒 ~ bag, 🚐 ~ van
+# fish: the word is said; catch the fish with that word (no pictures: the child reads it).
+fish | cat | | cot, cut
+fish | dog | | dig, dot
+fish | sun | | sit, run
+fish | hat | | hot, ham
+fish | pen | | pin, pan
+fish | bed | | bad, bud
+fish | box | | fox, bag
+fish | map | | mop, cap
+# missing: a letter is missing from the word under its picture; tap the letter that fills the gap.
+missing | cat | 🐱 | o, i
+missing | dog | 🐶 | a, u
+missing | sun | ☀️ | a, e
+missing | pig | 🐷 | a, o
+missing | hen | 🐔 | a, u
+missing | bus | 🚌 | i, a
+missing | cup | 🥤 | a, o
+missing | web | 🕸️ | i, u

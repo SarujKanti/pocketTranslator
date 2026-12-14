@@ -185,8 +185,9 @@
     <string name="create_name_hint">Your name</string>
     <string name="create_boy">👦 Boy</string>
     <string name="create_girl">👧 Girl</string>
-    <string name="create_kind">2️⃣ What kind of story?</string>
-    <string name="create_pick">3️⃣ What is it about?</string>
+    <string name="create_who">2️⃣ Are you a boy or a girl?</string>
+    <string name="create_kind">3️⃣ What kind of story?</string>
+    <string name="create_pick">4️⃣ What is it about?</string>
     <string name="create_make">✨ Make my story</string>
     <string name="create_making">Writing your story…</string>
     <string name="create_tell">🔊 Tell my story</string>
@@ -197,4 +198,14 @@
     <string name="create_need_kind">Pick a kind of story</string>
     <string name="create_need_choice">Pick what your story is about</string>
     <string name="create_ready_offline">Here is your story!</string>
+    <string name="play_pick_game">Pick a game!</string>
+    <string name="play_more_games">🎮 More games</string>
+    <string name="play_fish_hint">Catch it!</string>
+    <string name="play_memory_hint">Find the pairs</string>
+    <string name="play_missing_hint">Fill the gap</string>
+    <string name="play_train_hint">Tap the words in order</string>
+    <string name="play_peek_hint">Who is hiding?</string>
+    <string name="play_letter_pop_hint">Pop the first letter</string>
+    <string name="play_bunny_hint">Feed the bunny</string>
+    <string name="quiz_streak">🔥 %1$d in a row!</string>
 </resources>

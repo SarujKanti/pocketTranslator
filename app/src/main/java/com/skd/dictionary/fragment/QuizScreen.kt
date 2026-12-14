@@ -19,7 +19,10 @@ import com.skd.dictionary.utils.QuizQuestion
 import kotlin.random.Random
 
 /**
- * The picture quiz of the Read tab. Each question is read aloud, then each answer is read as it
+ * The picture quiz of the Read tab, a bright game show. Along the top is a journey with a stop for
+ * each question: a new animal friend walks along it and asks each question, and stars fill in
+ * behind. Answers bounce in as chunky coloured buttons, the picture floats, and right answers in a
+ * row light up a streak badge. At the end a trophy with one to three stars. Each question is read aloud, then each answer is read as it
  * lights up. A right answer glows green, bursts into stars and earns a star if it was the first
  * try; a wrong one shakes, and the child tries again. At the end a trophy shows the stars.
  */
@@ -41,6 +44,13 @@ class QuizScreen(
     private val confetti: com.skd.dictionary.view.ConfettiView = root.findViewById(R.id.quizConfetti)
     private val friend: TextView = root.findViewById(R.id.tvQuizFriend)
     private val tiles = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
+    private val streakBadge: TextView = root.findViewById(R.id.tvQuizStreak)
+    private val doneStars: LinearLayout = root.findViewById(R.id.quizDoneStars)
+    private val friends = listOf("🦉", "🐼", "🦊", "🐨", "🐯", "🐰", "🐸", "🐶", "🐱", "🐵")
+    private val glows = listOf(0xFFFFF3C4.toInt(), 0xFFDDF4FF.toInt(), 0xFFFFE4EF.toInt(), 0xFFE3FBE3.toInt(), 0xFFEDE4FF.toInt())
+    private var streak = 0
+    private var stops: List<TextView> = emptyList()
+    private var floating: ObjectAnimator? = null
 
     private var questions: List<QuizQuestion> = emptyList()
     private var index = 0
@@ -68,18 +78,20 @@ class QuizScreen(
         clips.pace = QUIZ_PACE
         done.isVisible = false
         board.isVisible = true
+        streak = 0
+        streakBadge.isVisible = false
         stars.removeAllViews()
-        repeat(list.size) {
-            stars.addView(TextView(context).apply {
-                text = "☆"
-                textSize = 20f
-                setTextColor(ContextCompat.getColor(context, R.color.play_sun_lip))
-            })
+        stops = List(list.size) {
+            TextView(context).apply {
+                gravity = android.view.Gravity.CENTER
+                stars.addView(this, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            }
         }
         show()
     }
 
     fun close() {
+        floating?.cancel()
         confetti.clear()
         clips.stopSpeaking()
         clips.pace = 1f
@@ -90,6 +102,14 @@ class QuizScreen(
         val q = questions[index]
         firstTry = true
         locked = false
+        showJourney()
+        // A new friend asks each question, and the picture sits on a new soft colour
+        friend.text = friends[index % friends.size]
+        picture.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(glows[index % glows.size])
+            setStroke((5 * context.resources.displayMetrics.density).toInt(), 0xFFFFC94D.toInt())
+        }
         picture.text = q.picture
         picture.isVisible = q.picture.isNotEmpty()
         prompt.text = q.prompt
@@ -118,10 +138,13 @@ class QuizScreen(
                     }
                     contentDescription = answer.say
                     setOnClickListener { pick(this, answer) }
+                    // Each button bounces in with a little twist
                     alpha = 0f
-                    translationY = 40f
-                    animate().alpha(1f).translationY(0f).setStartDelay(120L * i).setDuration(360)
-                        .setInterpolator(DecelerateInterpolator()).start()
+                    scaleX = 0.3f
+                    scaleY = 0.3f
+                    rotation = if (i % 2 == 0) -12f else 12f
+                    animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setStartDelay(300L + 140L * i).setDuration(450)
+                        .setInterpolator(OvershootInterpolator(2.2f)).start()
                     row.addView(this)
                 }
             }
@@ -132,7 +155,34 @@ class QuizScreen(
         picture.scaleX = 0.4f
         picture.scaleY = 0.4f
         picture.animate().scaleX(1f).scaleY(1f).setDuration(420).setInterpolator(OvershootInterpolator(2.5f)).start()
+        // The picture floats gently while the child thinks
+        floating?.cancel()
+        floating = ObjectAnimator.ofFloat(picture, View.TRANSLATION_Y, -8f, 8f).apply {
+            duration = 1300
+            repeatMode = android.animation.ValueAnimator.REVERSE
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+            start()
+        }
         readQuestion()
+    }
+
+    /** The journey: stars for the questions done, the friend on this one, dots for those to come. */
+    private fun showJourney() {
+        stops.forEachIndexed { i, stop ->
+            stop.animate().cancel()
+            when {
+                i < index -> { stop.text = if (stop.tag == true) "⭐" else "✔️"; stop.textSize = 15f; stop.alpha = 1f; stop.scaleX = 1f; stop.scaleY = 1f }
+                i == index -> {
+                    stop.text = friends[index % friends.size]
+                    stop.textSize = 22f
+                    stop.alpha = 1f
+                    stop.scaleX = 0.3f; stop.scaleY = 0.3f
+                    stop.animate().scaleX(1f).scaleY(1f).setDuration(400).setInterpolator(OvershootInterpolator(3f)).start()
+                }
+                else -> { stop.text = "●"; stop.textSize = 12f; stop.setTextColor(0xCCFFFFFF.toInt()); stop.alpha = 0.8f }
+            }
+        }
     }
 
     /** Reads the question, then each answer as it lights up. */
@@ -166,12 +216,20 @@ class QuizScreen(
             }.start()
             if (firstTry) {
                 score++
-                (stars.getChildAt(index) as? TextView)?.apply {
-                    text = "⭐"
-                    scaleX = 0f; scaleY = 0f
-                    animate().scaleX(1f).scaleY(1f).setDuration(400).setInterpolator(OvershootInterpolator(3f)).start()
+                streak++
+                stops.getOrNull(index)?.tag = true
+                if (streak >= 2) {
+                    streakBadge.text = context.getString(R.string.quiz_streak, streak)
+                    streakBadge.isVisible = true
+                    streakBadge.scaleX = 0.2f; streakBadge.scaleY = 0.2f
+                    streakBadge.animate().scaleX(1f).scaleY(1f).setDuration(420).setInterpolator(OvershootInterpolator(3f)).start()
                 }
+            } else {
+                streak = 0
+                streakBadge.isVisible = false
             }
+            // A big tick pops up on the right answer
+            celebrateTick(card)
             clips.say(cheers["right"].orEmpty().randomOrNull() ?: "Well done!") {
                 root.postDelayed({ next() }, 500)
             }
@@ -187,6 +245,19 @@ class QuizScreen(
         }
     }
 
+    private fun celebrateTick(card: View) {
+        val loc = IntArray(2).also { card.getLocationInWindow(it) }
+        val base = IntArray(2).also { burst.getLocationInWindow(it) }
+        val tick = TextView(context).apply { text = "✅"; textSize = 54f }
+        burst.addView(tick, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        tick.x = loc[0] - base[0] + card.width / 2f - 40f
+        tick.y = loc[1] - base[1] + card.height / 2f - 60f
+        tick.scaleX = 0f; tick.scaleY = 0f
+        tick.animate().scaleX(1.2f).scaleY(1.2f).setDuration(300).setInterpolator(OvershootInterpolator(3f)).withEndAction {
+            tick.animate().alpha(0f).translationYBy(-60f).setStartDelay(500).setDuration(400).withEndAction { burst.removeView(tick) }.start()
+        }.start()
+    }
+
     private fun next() {
         if (!root.isVisible) return
         index++
@@ -194,9 +265,28 @@ class QuizScreen(
     }
 
     private fun finish() {
+        floating?.cancel()
+        streakBadge.isVisible = false
         board.isVisible = false
         done.isVisible = true
         doneText.text = context.getString(R.string.quiz_done, score, questions.size)
+        val earned = when {
+            score * 10 >= questions.size * 8 -> 3
+            score * 2 >= questions.size -> 2
+            else -> 1
+        }
+        doneStars.removeAllViews()
+        for (i in 0 until 3) {
+            doneStars.addView(TextView(context).apply {
+                text = "⭐"
+                textSize = 44f
+                alpha = if (i < earned) 1f else 0.25f
+                scaleX = 0f; scaleY = 0f
+                animate().scaleX(1f).scaleY(1f).setStartDelay(500L + 300L * i).setDuration(400)
+                    .setInterpolator(OvershootInterpolator(3f))
+                    .withStartAction { if (i < earned) clips.sound(ClipPlayer.SPARKLE) }.start()
+            })
+        }
         val trophy = root.findViewById<View>(R.id.tvQuizTrophy)
         trophy.scaleX = 0f; trophy.scaleY = 0f
         trophy.animate().scaleX(1f).scaleY(1f).setDuration(600).setInterpolator(OvershootInterpolator(2f)).start()

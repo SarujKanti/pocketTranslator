@@ -66,6 +66,9 @@ class CreateStoryScreen(
     private val pageText: TextView = root.findViewById(R.id.tvCreatePage)
     private val count: TextView = root.findViewById(R.id.tvCreateCount)
     private val tell: Button = root.findViewById(R.id.btnCreateTell)
+    private val colours = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
+    private val baseOf = mutableMapOf<View, Int>()
+    private var made = 0
     private val magic: View = root.findViewById(R.id.tvCreateMagic)
 
     private val kinds: List<StoryKind> = read("choices.txt")?.let { StoryMaker.parseKinds(it) }.orEmpty()
@@ -94,6 +97,11 @@ class CreateStoryScreen(
         root.findViewById<View>(R.id.btnCreateBack).setOnClickListener { onClose() }
         boy.setOnClickListener { pickGirl(false) }
         girlButton.setOnClickListener { pickGirl(true) }
+        // Boy in blue, girl in pink
+        baseOf[boy] = R.drawable.bg_quiz_tile_4
+        baseOf[girlButton] = R.drawable.bg_quiz_tile_3
+        boy.setBackgroundResource(R.drawable.bg_quiz_tile_4)
+        girlButton.setBackgroundResource(R.drawable.bg_quiz_tile_3)
         root.findViewById<View>(R.id.btnCreateMake).setOnClickListener { make() }
         root.findViewById<View>(R.id.btnCreatePrev).setOnClickListener { stopTelling(); showPage(page - 1, back = true) }
         root.findViewById<View>(R.id.btnCreateNext).setOnClickListener { stopTelling(); showPage(page + 1) }
@@ -176,14 +184,19 @@ class CreateStoryScreen(
         note.isVisible = false
     }
 
-    /** A picked tile stands out: bigger, and in the sunny card colour. */
+    /** Each tile has its own bright colour; a picked one turns white with a thick violet edge, and grows. */
+
     private fun mark(view: View, on: Boolean) {
-        view.setBackgroundResource(if (on) R.drawable.bg_word_card else R.drawable.bg_game_choice)
-        view.animate().scaleX(if (on) 1.06f else 1f).scaleY(if (on) 1.06f else 1f).setDuration(150).start()
+        view.setBackgroundResource(if (on) R.drawable.bg_create_picked else baseOf[view] ?: R.drawable.bg_game_choice)
+        view.animate().scaleX(if (on) 1.08f else 1f).scaleY(if (on) 1.08f else 1f).setDuration(180)
+            .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
     }
 
     private fun tile(text: String, onTap: () -> Unit) = TextView(context, null, 0, R.style.CreateTile).apply {
         this.text = text
+        val base = colours[made++ % colours.size]
+        baseOf[this] = base
+        setBackgroundResource(base)
         setOnClickListener { onTap() }
     }
 

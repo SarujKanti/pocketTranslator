@@ -48,6 +48,15 @@ def spoken(answer):
     return parts[2] or parts[1] or parts[0]
 
 
+# Each game's name, said when its tile is tapped (ReadGames.NAMES in the app)
+GAME_NAMES = {
+    "picpop": "Balloon pop", "find": "Listen and find", "fish": "Go fishing", "memory": "Memory match",
+    "feedpic": "Feed the bunny", "peek": "Peekaboo", "letterpop": "Letter balloons", "letter": "Hungry monkey",
+    "build": "Word builder", "read": "Read and match", "missing": "Missing letter", "rhyme": "Rhyme bear",
+    "train": "Sentence train", "pop": "Hungry frog",
+}
+
+
 def texts():
     out = []
     for path in sorted(glob.glob(f"{ASSETS}/quiz/*.txt")):
@@ -68,15 +77,28 @@ def texts():
                 "letter": f"Feed the monkey the letter that {word} starts with!",
                 "rhyme": f"Feed the bear a word that rhymes with {picture}!",
                 "build": f"Build the word {word}.",
+                "fish": f"Catch the fish with the {word}!" if picture else f"Catch the fish that says {word}!",
+                "memory": "Flip the cards and find the pairs!",
+                "missing": f"Which letter is missing in {word}?",
+                "train": f"Make the train say: {word}.",
+                "peek": f"Where is the {word} hiding?",
+                "letterpop": f"Pop the letter that {word} starts with!",
+                "feedpic": f"Feed the bunny the {word}!",
             }.get(game, "Read the word, and tap its picture."))
             out.append(word)
+            out.append(GAME_NAMES[game])
             if game == "build":
                 out += [c for c in word if c.isalpha()]
-            if game == "letter":
+            if game == "train":
+                out += word.split()
+            if game in ("letter", "letterpop"):
                 out.append(next(c for c in word if c.isalpha()).lower())
+            if game == "missing":
+                gap = next((i for i, c in enumerate(word) if i > 0 and c.lower() in "aeiou"), min(1, len(word) - 1))
+                out.append(word[gap].lower())
             if game == "rhyme":
                 out.append(picture)
-            if game in ("pop", "picpop", "letter", "rhyme", "find"):
+            if game in ("pop", "picpop", "letter", "rhyme", "find", "fish", "peek", "letterpop", "feedpic", "missing", "memory"):
                 out += [o.split("~")[-1].strip() for o in others]
     out += [row[1] for row in rows(f"{ASSETS}/cheers.txt")]
     # The story books: what each page asks the child to do, the questions at the end, the

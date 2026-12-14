@@ -5,7 +5,7 @@
     android:id="@+id/readCreate"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_learn"
+    android:background="@drawable/bg_create_scene"
     android:clickable="true"
     android:visibility="gone">
 
@@ -34,7 +34,7 @@
                     style="@style/Widget.Dictionary.IconButton"
                     android:contentDescription="@string/back"
                     android:src="@drawable/ic_arrow_back"
-                    app:tint="@color/text_primary" />
+                    app:tint="#FFFFFFFF" />
 
                 <TextView
                     android:id="@+id/tvCreateTitle"
@@ -42,18 +42,48 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
-                    android:text="@string/create_title"
-                    android:textColor="@color/text_primary"
-                    android:textSize="22sp"
+                    android:text="@string/create_open"
+                    android:shadowColor="#55000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Step 1: the choices -->
+            <!-- A row of story friends that wave hello -->
+            <TextView
+                android:id="@+id/tvCreateFriends"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:letterSpacing="0.3"
+                android:text="🦸 🐘 🚀 🧚 🦁"
+                android:textSize="34sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:shadowColor="#55000000"
+                android:shadowDy="1"
+                android:shadowRadius="3"
+                android:text="@string/create_open_about"
+                android:textColor="#FFFFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
             <LinearLayout
                 android:id="@+id/createForm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="@drawable/bg_quiz_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="22dp">
 
                 <TextView
                     style="@style/CreateLabel"
@@ -75,10 +105,13 @@
                     android:textColor="#1A2433"
                     android:textSize="22sp" />
 
+                <TextView
+                    style="@style/CreateLabel"
+                    android:text="@string/create_who" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
                     <TextView
@@ -130,14 +163,17 @@
                     android:textSize="16sp"
                     android:visibility="gone" />
 
-                <Button
+                <TextView
                     android:id="@+id/btnCreateMake"
                     android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_height="68dp"
+                    android:layout_marginTop="20dp"
                     android:background="@drawable/bg_play_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingBottom="4dp"
                     android:text="@string/create_make"
-                    android:textAllCaps="false"
                     android:textColor="@color/play_on_sun"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -165,7 +201,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="@string/create_making"
-                    android:textColor="@color/text_primary"
+                    android:shadowColor="#55000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:textColor="#FFFFFFFF"
                     android:textSize="22sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -238,7 +277,10 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:textColor="@color/text_primary"
+                        android:shadowColor="#55000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:textColor="#FFFFFFFF"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
