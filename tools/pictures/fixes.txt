@@ -1,8 +1,105 @@
 # One line per picture that needs a clearer description: kind/name_n: what it shows
-story/the_hare_and_the_tortoise_p4: exactly two animals, ONE slow green tortoise crossing a finish line ribbon and smiling, and ONE fast brown hare far behind just waking up under a tree, surprised; nobody else
-story/the_ant_and_the_grasshopper_p1: exactly two creatures in a sunny summer meadow, ONE small busy red ant carrying a grain of wheat on her back, and ONE green grasshopper playing a tiny violin; nobody else
-story/the_lion_and_the_mouse_p4: exactly two animals, ONE tiny grey mouse nibbling through a rope net, and ONE big golden lion with a fluffy mane stepping free and smiling at the mouse; only one mouse
-story/the_three_little_pigs_p1: exactly THREE little pink pigs side by side, building three little houses, one of straw, one of sticks and one of bricks; three pigs, no people
-story/the_three_little_pigs_p3: ONE big grey wolf huffing and puffing at a little house made of sticks, ONE little pink pig peeking from the window; no people
-story/the_town_mouse_and_the_country_mouse_p2: exactly two mice, ONE country mouse in a brown waistcoat and ONE town mouse in a little pink dress, sitting at a big table full of food in a grand town house; only these two mice
-story/the_clever_fox_p3: ONE orange fox jumping out of a stone well using the back of ONE white goat with curved horns who is standing inside the well; the goat clearly drawn with head, horns and four legs
+story/the_greedy_dog_p4: ONE sad brown dog with NO bone sitting alone on a small wooden bridge over a clear river, looking down at the water; only this one dog
+story/the_gingerbread_man_p1: ONE small smiling gingerbread man with white icing buttons jumping out of an open kitchen oven, and ONE little old woman in an apron behind him with her hands up in surprise; a cosy cottage kitchen; only these two
+story/the_gingerbread_man_p2: ONE small smiling gingerbread man with white icing buttons running along a country road in front, and behind him ONE little old woman in an apron and ONE little old man with a cap running after him; only these three
+story/the_gingerbread_man_p3: ONE small smiling gingerbread man with white icing buttons standing at the edge of a wide river, and ONE sly orange fox sitting beside him on the grass offering a ride; no boat, no people; only these two
+story/the_gingerbread_man_p4: ONE sly orange fox swimming across a blue river with ONE small gingerbread man with white icing buttons standing on the fox's nose; no boat, no people; only these two
+story/the_gingerbread_man_p5: ONE sly orange fox sitting alone on a grassy river bank licking its lips and smiling, a calm blue river behind; no people, no children; only this one fox
+story/the_golden_egg_p1: ONE poor farmer in a straw hat kneeling by a straw nest, holding up ONE shiny golden egg in surprise, and ONE little brown hen sitting next to the nest; only these two
+story/the_golden_egg_p2: ONE little brown hen sitting proudly in a straw nest with three shiny golden eggs, and ONE happy farmer in a straw hat smiling beside the nest; only these two
+story/the_golden_egg_p3: ONE farmer in a straw hat frowning with his arms crossed, and ONE farmer's wife in a headscarf and apron talking to him calmly; a farmyard; two grown-ups only
+story/the_monkey_and_the_crocodile_p1: ONE brown monkey sitting high in a tall tree with red fruit by a river, throwing a red fruit down to ONE big green crocodile in the water below; only these two animals
+story/the_monkey_and_the_crocodile_p2: ONE brown monkey riding on the back of ONE big green crocodile swimming in a wide river; only these two animals
+story/the_monkey_and_the_crocodile_p3: ONE brown monkey safe high up in a tall tree with red fruit, smiling, and ONE big green crocodile in the river below looking up; only these two animals
+story/king_midas_and_the_golden_touch_p1: ONE round-faced king with a white beard, golden crown and red cape sitting in his palace counting tall piles of shiny gold coins; only this one person
+story/king_midas_and_the_golden_touch_p2: ONE glowing little fairy with wings floating in the air on the left of a palace garden, and ONE surprised round-faced king with a white beard, golden crown and red cape standing on the right with NO wings; only these two
+story/king_midas_and_the_golden_touch_p3: ONE round-faced king with a white beard, golden crown and red cape touching a chair, and the chair and a pot of roses beside him shining bright gold; only this one person
+story/king_midas_and_the_golden_touch_p4: ONE sad round-faced king with a white beard and golden crown sitting at a dining table, with a hard golden loaf of bread and a golden cup in front of him; only this one person
+story/king_midas_and_the_golden_touch_p5: ONE little girl in a dress who has turned into a shiny golden statue standing in a palace garden, and ONE shocked round-faced king with a white beard and golden crown beside her; only these two
+story/king_midas_and_the_golden_touch_p6: ONE round-faced king with a white beard and golden crown crying, and ONE glowing little fairy with wings floating beside him pointing to a blue river; only these two
+story/king_midas_and_the_golden_touch_p7: ONE round-faced king with a white beard and golden crown standing by a river pouring water from a jug, and ONE happy little girl in a yellow dress hugging his leg; two separate people, the king is an old man with a beard, the girl is small
+story/king_midas_and_the_golden_touch_p8: ONE smiling round-faced king with a white beard and golden crown and ONE little girl in a yellow dress handing gold coins to a few happy villagers in a sunny town square
+story/the_elves_and_the_shoemaker_p1: ONE kind old shoemaker with white hair and glasses in his cosy shoe shop, smiling in surprise at a pair of beautiful new shoes on his work table in the morning; only this one person
+story/the_elves_and_the_shoemaker_p2: at night in a cosy shoe shop, TWO tiny elves with pointy hats sewing shoes on a work table, and ONE old shoemaker and ONE old woman, his wife, peeking from behind a door; only these four
+story/the_elves_and_the_shoemaker_p3: TWO tiny happy elves dancing on a work table in new little green coats and tiny shoes; only these two elves
+story/the_elves_and_the_shoemaker_p4: ONE kind old shoemaker with white hair and glasses and ONE old woman, his wife, smiling together in their cosy shoe shop full of shoes; only these two
+story/the_emperors_new_clothes_p1: ONE plump emperor with a golden crown admiring himself in a tall mirror, and TWO tricky tailors with sly smiles standing at the palace door; only these three
+story/the_emperors_new_clothes_p2: TWO tricky tailors pretending to weave on an empty wooden loom with no cloth on it; only these two
+story/the_emperors_new_clothes_p3: ONE plump emperor with a golden crown and TWO palace helpers staring at an empty wooden loom, puzzled; only these three
+story/the_emperors_new_clothes_p4: ONE plump emperor with a golden crown walking proudly in a parade wearing long plain white pyjamas, and ONE little child in the crowd pointing at him
+story/the_emperors_new_clothes_p5: ONE plump emperor with a golden crown in long plain white pyjamas blushing pink, with a friendly crowd laughing around him
+story/the_bundle_of_sticks_p1: THREE young brothers arguing with each other in a farmyard with a red barn; only these three boys
+story/the_bundle_of_sticks_p2: ONE old farmer with a white beard holding up a bundle of sticks tied with string, in a farmyard; only this one person
+story/the_bundle_of_sticks_p3: THREE young brothers pushing and pulling hard on one bundle of sticks tied with string, and it does not break; only these three boys
+story/the_bundle_of_sticks_p4: THREE young brothers each easily snapping one single thin stick in two; only these three boys
+story/the_bundle_of_sticks_p5: THREE young brothers hugging each other, and ONE old farmer with a white beard smiling behind them; only these four
+story/the_clever_rabbit_p1: ONE little brown rabbit standing on a riverbank talking to THREE green crocodiles in the water; only these animals
+story/the_clever_rabbit_p2: a row of green crocodiles lying in a long line across a wide blue river, and ONE little brown rabbit hopping on their backs toward carrots on the far bank
+story/the_clever_rabbit_p3: ONE happy little brown rabbit sitting on a grassy riverbank eating orange carrots, a wide blue river behind; only this one rabbit
+story/the_shepherd_boy_p1: ONE bored shepherd boy in a brown cap sitting on a green hill with a few fluffy white sheep around him; only this one person
+story/the_shepherd_boy_p2: ONE shepherd boy in a brown cap shouting with his hands around his mouth on a hill, and a few villagers running up the hill toward him; no wolf
+story/the_shepherd_boy_p3: a few villagers who ran up a green hill standing with crossed arms and frowning, and ONE shepherd boy in a brown cap laughing; no wolf
+story/the_shepherd_boy_p4: ONE grey wolf coming out of the trees toward fluffy white sheep, and ONE scared shepherd boy in a brown cap shouting; only one wolf and one boy
+story/the_shepherd_boy_p5: ONE sad shepherd boy in a brown cap sitting alone on an empty green hill, nobody coming; only this one person
+story/the_shepherd_boy_p6: ONE shepherd boy in a brown cap looking sorry with his head down, talking to a few kind villagers in a village; no wolf
+story/the_goose_that_laid_the_golden_eggs_p1: ONE man and ONE woman, his wife, holding up ONE shiny golden egg together, and ONE white goose standing beside them; only these three
+story/the_goose_that_laid_the_golden_eggs_p2: ONE man looking surprised into an empty basket; only this one person, no goose
+story/the_goose_that_laid_the_golden_eggs_p3: ONE man and ONE woman, his wife, sitting sadly beside an empty straw nest; only these two
+story/the_boy_and_the_nut_p1: ONE little boy in a yellow shirt reaching his hand into a glass jar full of nuts on a kitchen table; only this one child
+story/the_boy_and_the_nut_p2: ONE little boy in a yellow shirt pulling hard on his hand, which is stuck in the neck of a glass jar full of nuts; only this one child
+story/the_boy_and_the_nut_p3: ONE kind mother smiling and talking gently to ONE little boy in a yellow shirt in a kitchen, a glass jar of nuts on the table; only these two
+story/the_boy_and_the_nut_p4: ONE happy little boy in a yellow shirt eating a few nuts from his open hand beside a glass jar of nuts; only this one child
+story/the_boy_and_the_nut_p5: ONE smiling little boy in a yellow shirt holding a small bowl of nuts at a kitchen table; only this one child
+story/the_ugly_duckling_p1: ONE mother duck on a pond with four small yellow ducklings and ONE bigger fluffy grey duckling at the back; only these ducks
+story/the_ugly_duckling_p2: ONE lonely fluffy grey duckling sitting alone in the snow by a frozen pond in winter; only this one bird
+story/the_ugly_duckling_p3: in spring, ONE beautiful young white swan looking at its own reflection in a calm pond, surprised and happy; only this one bird
+story/the_ugly_duckling_p4: THREE white swans swimming together on a calm sunny pond; only these three birds
+poem/humpty_dumpty_0: ONE round egg character with a happy face, little arms and legs, sitting on top of a brick wall; two toy-like horses far behind on the grass; no people
+poem/incy_wincy_spider_0: ONE friendly little spider with big eyes climbing up a grey water spout, raindrops falling on one side and the sun peeking out on the other; only this one spider
+poem/hickory_dickory_dock_0: ONE tall wooden grandfather clock with ONE little grey mouse running up its side; only this one mouse
+poem/little_miss_muffet_0: ONE little girl in a dress sitting on a small cushion eating from a bowl with a spoon, and ONE small friendly spider hanging on a thread beside her; only these two
+poem/jack_and_jill_0: ONE boy and ONE girl walking up a grassy hill together carrying one wooden pail of water; only these two children
+poem/baa_baa_black_sheep_0: ONE fluffy black sheep on a green farm with THREE round bags of wool beside it, a small farmhouse behind; only this one sheep
+poem/here_we_go_round_the_mulberry_bush_0: FIVE children holding hands dancing in a ring around a green bush on a frosty sunny morning
+poem/one_two_three_four_five_0: ONE child standing by a river holding a fishing net, and ONE little orange fish jumping out of the water; only one child and one fish
+story/little_red_riding_hood_p1: ONE little girl in a red hooded cape holding a basket waving goodbye to ONE mother standing at a cottage door; only these two
+story/little_red_riding_hood_p2: ONE little girl in a red hooded cape with a basket talking to ONE grey wolf on a forest path with flowers; only these two
+story/little_red_riding_hood_p3: ONE grey wolf knocking on the door of a little cottage in the woods; only this one wolf, no people
+story/little_red_riding_hood_p4: ONE grey wolf lying in a bed wearing a frilly white nightcap, with big ears; only this one wolf, no people
+story/little_red_riding_hood_p5: ONE grey wolf in a bed wearing a frilly nightcap with big round eyes, and ONE little girl in a red hooded cape standing beside the bed; only these two
+story/little_red_riding_hood_p6: ONE grey wolf jumping out of a bed wearing a frilly nightcap, and ONE little girl in a red hooded cape stepping back; only these two
+story/little_red_riding_hood_p7: ONE woodcutter in a green shirt chasing ONE grey wolf out of a cottage door, while ONE little girl in a red hooded cape hugs ONE grandma with round glasses; only these four
+story/little_red_riding_hood_p8: ONE little girl in a red hooded cape walking home on a sunny path holding the hand of ONE mother; only these two
+story/the_little_rabbit_p1: ONE little white rabbit hopping happily after ONE yellow butterfly in a sunny meadow; only these two
+story/the_little_rabbit_p2: ONE little white rabbit hopping after ONE green frog by a small pond; only these two
+story/the_little_rabbit_p3: at sunset, ONE little white rabbit sitting and crying in a meadow, and ONE mother rabbit hopping toward it; only these two rabbits
+story/the_little_rabbit_p4: ONE mother rabbit and ONE little white rabbit hugging, then hopping home together; only these two rabbits
+story/the_magic_porridge_pot_p1: ONE little girl meeting ONE kind old woman in the forest who gives her a small black cooking pot; only these two
+story/the_magic_porridge_pot_p2: ONE little girl at home in a cottage kitchen watching ONE small black pot on the table bubbling with porridge; only this one person
+story/the_magic_porridge_pot_p3: lots of creamy porridge spilling out of a cottage door and flowing into the village street; no people
+story/the_magic_porridge_pot_p4: ONE little girl saying stop to a small black pot, and a few happy villagers eating bowls of porridge in the street
+story/the_thirsty_crow_p1: ONE black crow flying over dry land on a hot sunny day toward ONE clay pot on the ground; only this one bird
+story/the_thirsty_crow_p2: ONE black crow standing on the rim of ONE clay pot, looking in at a little water at the bottom; only this one bird
+story/the_thirsty_crow_p3: ONE black crow dropping a small pebble into ONE clay pot, a pile of pebbles beside it; only this one bird
+story/the_thirsty_crow_p4: ONE happy black crow drinking water from the top of ONE clay pot; only this one bird
+poem/a_sailor_went_to_sea_0: ONE cheerful little sailor in a small wooden boat on the deep blue sea looking through a spyglass, ONE smiling whale and ONE crab in the waves
+poem/cobbler_cobbler_0: ONE kind old cobbler in a cosy shoe shop mending a child's red shoe, shelves of shoes behind him; only this one person
+poem/five_little_ducks_0: ONE mother duck leading FIVE little yellow ducklings over green hills to a pond; only these ducks
+poem/good_morning_sun_0: a big smiling sun rising over green hills and flowers, two little birds flying in a bright morning sky; no people
+poem/head_shoulders_knees_and_toes_0: THREE happy children in a sunny playroom touching their heads and their toes; only these three children
+poem/if_youre_happy_and_you_know_it_0: THREE happy children clapping their hands and smiling in a sunny park; only these three children
+poem/johnny_johnny_yes_papa_0: ONE little boy in a kitchen holding a sugar jar behind his back, and ONE smiling papa looking at him; only these two
+poem/london_bridge_is_falling_down_0: an old stone bridge over a river, and in front FOUR children playing a game, two making an arch with their arms and two walking under it
+poem/mary_had_a_little_lamb_0: ONE little girl walking to a village school with ONE white fluffy lamb following her; only these two
+poem/old_macdonald_had_a_farm_0: ONE happy old farmer in overalls on his farm with ONE cow, ONE pig, ONE duck and ONE hen, a red barn behind
+poem/one_two_buckle_my_shoe_0: ONE child sitting on a step buckling a shoe, a few sticks on the ground and ONE hen nearby; only one child
+poem/pat_a_cake_0: ONE baker in a white hat in a little bakery patting a round cake, flour and buns on the table; only this one person
+poem/rain_rain_go_away_0: ONE child at a window watching the rain, raindrops on the glass, toys waiting on the floor; only this one child
+poem/ring_a_ring_o_roses_0: FIVE children holding hands in a circle in a garden of roses, laughing
+poem/row_row_row_your_boat_0: ONE child rowing a small wooden boat gently down a calm stream, trees and two ducks along the bank; only this one child
+poem/see_saw_margery_daw_0: TWO children playing on a wooden see-saw in a sunny playground; only these two children
+poem/teddy_bear_teddy_bear_0: ONE brown teddy bear turning around and touching the ground on a soft rug in a child's bedroom; no people
+poem/the_grand_old_duke_of_york_0: ONE grand old duke with a big hat leading a line of toy soldiers up a green hill
+poem/the_wheels_on_the_bus_0: ONE bright yellow bus driving through a happy town, children waving from its windows
+poem/twinkle_twinkle_little_star_0: ONE twinkling smiling star in a deep blue night sky over a sleepy village; no people
+poem/two_little_dicky_birds_0: TWO little birds sitting on a garden wall waving their wings, one blue and one red; only these two birds

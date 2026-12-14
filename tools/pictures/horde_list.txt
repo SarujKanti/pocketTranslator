@@ -1,4 +1,4 @@
-# The 105 pictures still to draw, most wrong first (the other 59 are already in the app).
+# The 104 pictures still to draw, most wrong first (the others are already in the app).
 story/the_greedy_dog_p4.webp
 story/the_gingerbread_man_p1.webp
 story/the_gingerbread_man_p2.webp
@@ -8,7 +8,6 @@ story/the_gingerbread_man_p5.webp
 story/the_golden_egg_p1.webp
 story/the_golden_egg_p2.webp
 story/the_golden_egg_p3.webp
-story/the_golden_egg_p4.webp
 story/the_monkey_and_the_crocodile_p1.webp
 story/the_monkey_and_the_crocodile_p2.webp
 story/the_monkey_and_the_crocodile_p3.webp

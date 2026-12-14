@@ -55,4 +55,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRAW_MINUTES: "300"
-          SEED_SHIFT: "7"
+          SEED_SHIFT: "11"
