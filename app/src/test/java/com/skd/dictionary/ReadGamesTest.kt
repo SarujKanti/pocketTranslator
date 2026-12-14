@@ -4,6 +4,7 @@ import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.StageCast
+import com.skd.dictionary.utils.WordRound
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -139,6 +140,41 @@ class ReadGamesTest {
             assertEquals("no word twice in $level", a.size, a.map { it.word }.distinct().size)
             assertTrue("$level games differ each time", a.map { it.word } != b.map { it.word })
             a.zipWithNext().forEach { (x, y) -> assertTrue("$level: two ${x.game} rounds in a row", x.game != y.game) }
+        }
+    }
+
+    @Test
+    fun theNewGamesWorkOutTheirPieces() {
+        val train = WordRound(ReadGames.TRAIN, "the dog can jump", "🐶", emptyList())
+        assertEquals(listOf("the", "dog", "can", "jump"), train.pieces)
+        val missing = WordRound(ReadGames.MISSING, "cat", "🐱", listOf("o", "e"))
+        assertEquals(1, missing.gap)
+        assertEquals("a", missing.target)
+        val letterPop = WordRound(ReadGames.LETTER_POP, "Sun", "☀️", listOf("m", "b"))
+        assertEquals("s", letterPop.target)
+        val memory = WordRound(ReadGames.MEMORY, "x", "", listOf("🐱 ~ cat", "🐶 ~ dog"))
+        assertTrue(memory.pairs.contains("🐱" to "cat"))
+        assertTrue(memory.pairs.contains("🐶" to "dog"))
+        val fish = WordRound(ReadGames.FISH, "dog", "🐶", emptyList())
+        assertEquals("🐶 ~ dog", fish.target)
+        assertEquals(2, ReadGames.roundsOf(ReadGames.MEMORY))
+        assertEquals(6, ReadGames.roundsOf(ReadGames.FISH))
+    }
+
+    @Test
+    fun everyMissingLetterIsReallyInItsWordAndNotAmongTheWrongOnes() {
+        listOf("lkg", "ukg").forEach { level ->
+            ReadGames.parsePlay(File("$assets/play/$level.txt").readText()).filter { it.game == ReadGames.MISSING }.forEach { r ->
+                assertTrue(r.word, r.gap in 1 until r.word.length)
+                assertFalse("${r.word}: ${r.others}", r.target in r.others)
+            }
+        }
+    }
+
+    @Test
+    fun everyTrainSentenceHasNoRepeatedWord() {
+        ReadGames.parsePlay(File("$assets/play/ukg.txt").readText()).filter { it.game == ReadGames.TRAIN }.forEach { r ->
+            assertEquals(r.word, r.pieces.size, r.pieces.map { it.lowercase() }.distinct().size)
         }
     }
 }

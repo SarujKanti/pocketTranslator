@@ -93,12 +93,16 @@ class PlayScreen(
     private var allMisses = 0
     private var placed = 0
     private var locked = false
+    /** Goes up whenever a game starts or stops, so a step left over from before is dropped. */
+    private var turn = 0
+    private var gapPulse: ObjectAnimator? = null
+    private val swings = mutableListOf<ObjectAnimator>()
 
     init {
         sky.listener = this
         root.findViewById<View>(R.id.btnPlayBack).setOnClickListener { if (!backToMenu()) onClose() }
         root.findViewById<View>(R.id.btnMenuBack).setOnClickListener { onClose() }
-        root.findViewById<View>(R.id.btnPlayHear).setOnClickListener { if (index < rounds.size && !done.isVisible) hear() }
+        root.findViewById<View>(R.id.btnPlayHear).setOnClickListener { if (index < rounds.size && !done.isVisible && !menu.isVisible && !locked) hear() }
         root.findViewById<View>(R.id.btnPlayAgain).setOnClickListener { startGame(game) }
         root.findViewById<View>(R.id.btnPlayDoneBack).setOnClickListener { showMenu() }
         // The picture of the word to build says the word again
@@ -124,6 +128,8 @@ class PlayScreen(
     }
 
     private fun showMenu() {
+        turn++
+        stopSwings()
         sky.clear()
         confetti.clear()
         clips.stopSpeaking()
@@ -174,7 +180,7 @@ class PlayScreen(
                 tile.scaleX = 0.3f; tile.scaleY = 0.3f; tile.alpha = 0f
                 tile.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(90L * n).setDuration(420)
                     .setInterpolator(OvershootInterpolator(2.2f)).start()
-                ObjectAnimator.ofFloat(iconView, View.ROTATION, -7f, 7f).apply {
+                swings += ObjectAnimator.ofFloat(iconView, View.ROTATION, -7f, 7f).apply {
                     duration = 1100L + 130L * n
                     repeatMode = android.animation.ValueAnimator.REVERSE
                     repeatCount = android.animation.ValueAnimator.INFINITE
@@ -187,10 +193,23 @@ class PlayScreen(
                     tile.animate().scaleX(1.12f).scaleY(1.12f).setDuration(160).withEndAction {
                         tile.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
                     }.start()
-                    clips.say(name) { root.postDelayed({ if (menu.isVisible) startGame(g) }, 250) }
+                    val t = turn
+                    clips.say(name) { root.postDelayed({ if (t == turn && menu.isVisible) startGame(g) }, 250) }
                 }
             }
         }
+    }
+
+    /** The menu's swinging icons stop when the menu goes, so they don't keep running unseen. */
+    private fun stopSwings() {
+        swings.forEach { it.cancel() }
+        swings.clear()
+    }
+
+    /** Runs [then] after [ms], unless a game has started or stopped since. */
+    private fun later(ms: Long, then: () -> Unit) {
+        val t = turn
+        root.postDelayed({ if (t == turn && root.isVisible && !menu.isVisible) then() }, ms)
     }
 
     private fun starsKey(g: String) = "stars_${level}_$g"
@@ -201,6 +220,8 @@ class PlayScreen(
     }
 
     private fun start(list: List<WordRound>) {
+        turn++
+        stopSwings()
         rounds = list
         index = 0
         allMisses = 0
@@ -212,10 +233,13 @@ class PlayScreen(
         confetti.clear()
         bob()
         showScore()
-        sky.post { round() }
+        later(0) { round() }
     }
 
     fun close() {
+        turn++
+        stopSwings()
+        gapPulse?.cancel()
         menu.isVisible = false
         sky.clear()
         confetti.clear()
@@ -229,7 +253,8 @@ class PlayScreen(
     private val current get() = rounds[index]
 
     private fun round() {
-        if (!root.isVisible) return
+        if (!root.isVisible || menu.isVisible || index >= rounds.size) return
+        gapPulse?.cancel()
         val r = current
         misses = 0
         locked = false
@@ -402,7 +427,7 @@ class PlayScreen(
                                 slots.animate().translationX(0f).setDuration(500).start()
                             }.start()
                         }
-                        root.postDelayed({ clips.say(current.word) { won() } }, 450)
+                        later(450) { clips.say(current.word) { won() } }
                     } else {
                         clips.say(letter)
                     }
@@ -448,7 +473,7 @@ class PlayScreen(
                 paint.isFakeBoldText = true
                 if (blank) {
                     // The gap pulses gently, so the child sees where the letter goes
-                    ObjectAnimator.ofFloat(this, View.ALPHA, 1f, 0.45f).apply {
+                    gapPulse = ObjectAnimator.ofFloat(this, View.ALPHA, 1f, 0.45f).apply {
                         duration = 700
                         repeatMode = android.animation.ValueAnimator.REVERSE
                         repeatCount = 6
@@ -494,6 +519,7 @@ class PlayScreen(
             tile.animate().translationXBy((to[0] - from[0]).toFloat()).translationYBy((to[1] - from[1]).toFloat())
                 .setDuration(340).withEndAction {
                     tile.visibility = View.INVISIBLE
+                    gapPulse?.cancel()
                     slot.animate().cancel()
                     slot.alpha = 1f
                     slot.text = r.word[r.gap].toString()
@@ -606,7 +632,7 @@ class PlayScreen(
             card.matched = true
             other.matched = true
             pairsLeft--
-            root.postDelayed({
+            later(350) {
                 listOf(view, otherView).forEach {
                     it.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.quiz_right))
                     it.animate().scaleX(1.12f).scaleY(1.12f).setDuration(180).withEndAction {
@@ -617,14 +643,14 @@ class PlayScreen(
                 party(view)
                 if (pairsLeft == 0) {
                     locked = true
-                    clips.say(card.key) { root.postDelayed({ won() }, 300) }
+                    clips.say(card.key) { later(300) { won() } }
                 } else {
                     clips.say(card.key)
                 }
-            }, 350)
+            }
         } else {
             busy = true
-            root.postDelayed({
+            later(1100) {
                 clips.sound(ClipPlayer.BOOP)
                 oops()
                 listOf(view to card, otherView to other).forEach { (v, c) ->
@@ -635,7 +661,7 @@ class PlayScreen(
                     }.start()
                 }
                 busy = false
-            }, 1100)
+            }
         }
     }
 
@@ -893,14 +919,14 @@ class PlayScreen(
     }
 
     private fun won() {
-        if (!root.isVisible) return
+        if (!root.isVisible || menu.isVisible || index >= rounds.size) return
         index++
         showScore()
         score.animate().scaleX(1.3f).scaleY(1.3f).setDuration(150).withEndAction {
             score.animate().scaleX(1f).scaleY(1f).setDuration(200).start()
         }.start()
         clips.say(cheers["right"].orEmpty().randomOrNull() ?: "Well done!") {
-            root.postDelayed({ if (index < rounds.size) round() else finish() }, 600)
+            later(600) { if (index < rounds.size) round() else finish() }
         }
     }
 

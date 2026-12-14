@@ -57,12 +57,14 @@ class QuizScreen(
     private var score = 0
     private var firstTry = true
     private var locked = false
+    private var turn = 0
     private var cards: List<View> = emptyList()
     private var shown: List<QuizAnswer> = emptyList()
 
     init {
         root.findViewById<View>(R.id.btnQuizBack).setOnClickListener { onClose() }
-        root.findViewById<View>(R.id.btnQuizHear).setOnClickListener { readQuestion() }
+        // Hearing the question again waits while a right answer is cheered, or the quiz would stop
+        root.findViewById<View>(R.id.btnQuizHear).setOnClickListener { if (!locked && board.isVisible) readQuestion() }
         root.findViewById<View>(R.id.btnQuizAgain).setOnClickListener { start(questions) }
         root.findViewById<View>(R.id.btnQuizDoneBack).setOnClickListener { onClose() }
     }
@@ -70,6 +72,7 @@ class QuizScreen(
     val isOpen get() = root.isVisible
 
     fun start(list: List<QuizQuestion>) {
+        turn++
         questions = list
         index = 0
         score = 0
@@ -91,6 +94,7 @@ class QuizScreen(
     }
 
     fun close() {
+        turn++
         floating?.cancel()
         confetti.clear()
         clips.stopSpeaking()
@@ -188,7 +192,8 @@ class QuizScreen(
     /** Reads the question, then each answer as it lights up. */
     private fun readQuestion() {
         val q = questions.getOrNull(index) ?: return
-        clips.say(q.prompt) { root.postDelayed({ readAnswer(0) }, PAUSE_AFTER_QUESTION) }
+        val t = ++turn
+        clips.say(q.prompt) { later(t, PAUSE_AFTER_QUESTION) { readAnswer(0) } }
     }
 
     private fun readAnswer(i: Int) {
@@ -197,7 +202,8 @@ class QuizScreen(
         card.animate().scaleX(1.08f).scaleY(1.08f).setDuration(160).withEndAction {
             card.animate().scaleX(1f).scaleY(1f).setDuration(200).start()
         }.start()
-        clips.say(shown[i].say) { root.postDelayed({ readAnswer(i + 1) }, PAUSE_BETWEEN_ANSWERS) }
+        val t = turn
+        clips.say(shown[i].say) { later(t, PAUSE_BETWEEN_ANSWERS) { readAnswer(i + 1) } }
     }
 
     private fun pick(card: View, answer: QuizAnswer) {
@@ -230,9 +236,8 @@ class QuizScreen(
             }
             // A big tick pops up on the right answer
             celebrateTick(card)
-            clips.say(cheers["right"].orEmpty().randomOrNull() ?: "Well done!") {
-                root.postDelayed({ next() }, 500)
-            }
+            val t = ++turn
+            clips.say(cheers["right"].orEmpty().randomOrNull() ?: "Well done!") { later(t, 500) { next() } }
         } else {
             firstTry = false
             clips.sound(ClipPlayer.BOOP)
@@ -256,6 +261,14 @@ class QuizScreen(
         tick.animate().scaleX(1.2f).scaleY(1.2f).setDuration(300).setInterpolator(OvershootInterpolator(3f)).withEndAction {
             tick.animate().alpha(0f).translationYBy(-60f).setStartDelay(500).setDuration(400).withEndAction { burst.removeView(tick) }.start()
         }.start()
+    }
+
+    /**
+     * Runs [then] after [ms], unless something newer has happened since [t] was taken (the question
+     * was asked again, the quiz restarted or closed): a stale step must never move the quiz on.
+     */
+    private fun later(t: Int, ms: Long, then: () -> Unit) {
+        root.postDelayed({ if (t == turn && root.isVisible) then() }, ms)
     }
 
     private fun next() {
