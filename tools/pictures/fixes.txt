@@ -6,3 +6,8 @@ story/the_three_little_pigs_p1: exactly THREE little pink pigs side by side, bui
 story/the_three_little_pigs_p3: ONE big grey wolf huffing and puffing at a little house made of sticks, ONE little pink pig peeking from the window; no people
 story/the_town_mouse_and_the_country_mouse_p2: exactly two mice, ONE country mouse in a brown waistcoat and ONE town mouse in a little pink dress, sitting at a big table full of food in a grand town house; only these two mice
 story/the_clever_fox_p3: ONE orange fox jumping out of a stone well using the back of ONE white goat with curved horns who is standing inside the well; the goat clearly drawn with head, horns and four legs
+poem/hey_diddle_diddle_0: a starry night with exactly ONE big smiling moon, ONE ginger cat playing a fiddle, ONE white and black cow leaping over the moon, ONE little laughing dog, and ONE plate and ONE spoon with little faces running away hand in hand; no people
+story/little_red_riding_hood_p6: inside grandma's bedroom, exactly ONE grey wolf in a pink frilly nightcap leaping out of the bed with arms up, and ONE little girl in a red hooded cape stepping back in surprise; only one wolf, nobody else
+story/the_gingerbread_man_p2: a country road, ONE smiling gingerbread man running ahead, and ONE little old woman in an apron and ONE little old man running after him; no writing anywhere
+story/the_golden_egg_p3: exactly two people in a farmyard, ONE farmer in a straw hat frowning with arms crossed, and ONE wife in a red headscarf talking calmly to him; only these two people
+story/the_greedy_dog_p4: ONE brown dog sitting sadly with drooping ears on a small wooden bridge over a clear river, his mouth empty, no bone anywhere
