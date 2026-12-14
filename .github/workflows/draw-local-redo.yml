@@ -3,6 +3,8 @@
 name: Redraw pictures that came out wrong (FLUX on the runner)
 
 on:
+  push:
+    branches: ["redo/**"]
   workflow_dispatch:
 
 permissions:
