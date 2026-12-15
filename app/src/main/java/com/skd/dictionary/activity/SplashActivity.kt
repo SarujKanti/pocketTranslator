@@ -17,9 +17,6 @@ import com.skd.dictionary.view.SplashLogoView
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : AppCompatActivity() {
 
-    override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(com.skd.dictionary.utils.ScreenScale.wrap(newBase))
-    }
 
     private val openApp = Runnable {
         startActivity(LoginActivity.afterSplash(this))

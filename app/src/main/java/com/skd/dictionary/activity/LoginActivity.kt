@@ -21,9 +21,6 @@ import com.skd.dictionary.utils.Account
  */
 class LoginActivity : AppCompatActivity() {
 
-    override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(com.skd.dictionary.utils.ScreenScale.wrap(newBase))
-    }
 
     private val required: Boolean
         get() = intent.getBooleanExtra(EXTRA_REQUIRED, false)

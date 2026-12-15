@@ -69,9 +69,6 @@ import kotlin.math.max
 
 class DictionaryActivity : AppCompatActivity() {
 
-    override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(com.skd.dictionary.utils.ScreenScale.wrap(newBase))
-    }
     private lateinit var translatorHelper: TranslatorHelper
     private lateinit var savedTranslations: SavedTranslations
     private lateinit var dictionaryViewModel: DictionaryViewModel

@@ -69,13 +69,19 @@
                 app:tint="@color/primary" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/quizBoard"
+        <!-- Scrolls on short screens so no answer is cut off -->
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="6dp"
+            android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/quizBoard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:background="@drawable/bg_quiz_card"
             android:padding="14dp"
             android:gravity="center"
@@ -128,6 +134,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
         </LinearLayout>
+        </ScrollView>
     </LinearLayout>
 
     <LinearLayout

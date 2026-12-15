@@ -81,8 +81,19 @@
         android:visibility="gone" />
 
     <!-- Quiz and Play: one big card that starts the game of this age group -->
-    <LinearLayout
+    <!-- Scrolls on short screens so the start button is never cut off -->
+    <ScrollView
         android:id="@+id/readGameCard"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
@@ -90,8 +101,7 @@
         android:background="@drawable/bg_game_card"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="24dp"
-        android:visibility="gone">
+        android:padding="24dp">
 
         <TextView
             android:id="@+id/tvGameIcon"
@@ -133,4 +143,6 @@
             android:textSize="19sp"
             android:textStyle="bold" />
     </LinearLayout>
+    </FrameLayout>
+    </ScrollView>
 </FrameLayout>
