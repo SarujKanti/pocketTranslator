@@ -38,7 +38,7 @@ jobs:
         if: startsWith(matrix.part, 's')
         run: |
           n=${{ matrix.part }}; n=${n#s}
-          names=$(awk '$1=="story"{print $2}' tools/read_aloud/new_titles.txt | awk "NR % 4 == $n")
+          names=$(awk '$1=="story"{print $2}' tools/read_aloud/new_titles_2.txt | awk "NR % 4 == $n")
           echo $names
           python tools/read_aloud/make_audio.py model $names
           python tools/read_aloud/make_story_music.py $names
@@ -49,7 +49,7 @@ jobs:
         if: startsWith(matrix.part, 'p')
         run: |
           n=${{ matrix.part }}; n=${n#p}
-          names=$(awk '$1=="poem"{print $2}' tools/read_aloud/new_titles.txt | awk "NR % 4 == $n")
+          names=$(awk '$1=="poem"{print $2}' tools/read_aloud/new_titles_2.txt | awk "NR % 4 == $n")
           echo $names
           python tools/read_aloud/make_poems.py model $names
           python tools/read_aloud/make_songs.py model $names
@@ -74,9 +74,9 @@ jobs:
         run: |
           cd /tmp/out
           find audio -type f | wc -l
-          git init -q -b audio-new
+          git init -q -b audio-new-2
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add audio
           git commit -qm "Audio for the new titles from ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" audio-new
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" audio-new-2
