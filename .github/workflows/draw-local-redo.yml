@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0,1,2,3]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,9 +69,9 @@ jobs:
                  sleep 10
                done || true
           SH
-          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures ${{ matrix.shard }} 4 tools/pictures/redo_list.txt "bash /tmp/save.sh"
+          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures ${{ matrix.shard }} 13 tools/pictures/redo_list.txt "bash /tmp/save.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEED_SHIFT: "23"
           SHARD: ${{ matrix.shard }}
-          OUT_NAME: ${{ github.ref_name == 'redo/pictures' && 'redo' || github.ref_name == 'redo/pictures-2' && 'redo2' || github.ref_name == 'redo/pictures-3' && 'redo3' || github.ref_name == 'redo/pictures-4' && 'redo4' || github.ref_name == 'redo/pictures-5' && 'redo5' || github.ref_name == 'redo/pictures-6' && 'redo6' || github.ref_name == 'redo/pictures-7' && 'redo7' || github.ref_name == 'redo/pictures-8' && 'redo8' || github.ref_name == 'redo/pictures-9' && 'redo9' || 'redo10' }}
+          OUT_NAME: ${{ github.ref_name == 'redo/pictures' && 'redo' || github.ref_name == 'redo/pictures-2' && 'redo2' || github.ref_name == 'redo/pictures-3' && 'redo3' || github.ref_name == 'redo/pictures-4' && 'redo4' || github.ref_name == 'redo/pictures-5' && 'redo5' || github.ref_name == 'redo/pictures-6' && 'redo6' || github.ref_name == 'redo/pictures-7' && 'redo7' || github.ref_name == 'redo/pictures-8' && 'redo8' || github.ref_name == 'redo/pictures-9' && 'redo9' || github.ref_name == 'redo/pictures-10' && 'redo10' || 'redo11' }}

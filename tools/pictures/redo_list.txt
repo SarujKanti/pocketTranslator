@@ -1,2 +1,13 @@
-story/the_magic_porridge_pot_p3
-story/the_thirsty_crow_p2
+story/the_bundle_of_sticks_p4.webp
+story/the_bundle_of_sticks_p5.webp
+story/the_goose_that_laid_the_golden_eggs_p1.webp
+story/the_goose_that_laid_the_golden_eggs_p2.webp
+story/the_goose_that_laid_the_golden_eggs_p3.webp
+story/the_shepherd_boy_p6.webp
+poem/five_little_ducks_0.webp
+story/goldilocks_and_the_three_bears_p1.webp
+story/the_bremen_town_musicians_p2.webp
+story/the_enormous_turnip_p2.webp
+story/the_moon_and_the_little_owl_p1.webp
+story/the_magic_porridge_pot_p3.webp
+story/the_thirsty_crow_p2.webp
