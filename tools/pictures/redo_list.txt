@@ -1,2 +1,1 @@
-story/the_bremen_town_musicians_p2.webp
-story/the_thirsty_crow_p2.webp
+story/the_enormous_turnip_p2.webp
