@@ -42,7 +42,21 @@ def find(id=None, text=None, child_of=None):
             return n
     return None
 
+def clear_slow_warning():
+    """A slow emulator can show "isn't responding"; press Wait and note it, so the walk goes on."""
+    root = dump()
+    for n in root.iter("node"):
+        if "isn't responding" in (n.get("text") or ""):
+            log.write("SLOW: system asked to close the app\n")
+            for w in root.iter("node"):
+                if (w.get("text") or "").strip() == "Wait":
+                    x, y = bounds(w)
+                    adb("shell", "input", "tap", str(x), str(y))
+                    time.sleep(2)
+            return
+
 def tap(id=None, text=None, child_of=None, wait=2.5):
+    clear_slow_warning()
     n = find(id, text, child_of)
     log.write(f"tap {id or text or 'first in ' + child_of}: {'ok' if n is not None else 'NOT FOUND'}\n")
     if n is None:
