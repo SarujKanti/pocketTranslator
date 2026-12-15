@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import androidx.appcompat.widget.AppCompatTextView
 import android.animation.ObjectAnimator
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
@@ -85,7 +86,7 @@ class QuizScreen(
         streakBadge.isVisible = false
         stars.removeAllViews()
         stops = List(list.size) {
-            TextView(context).apply {
+            AppCompatTextView(context).apply {
                 gravity = android.view.Gravity.CENTER
                 stars.addView(this, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
             }
@@ -253,7 +254,7 @@ class QuizScreen(
     private fun celebrateTick(card: View) {
         val loc = IntArray(2).also { card.getLocationInWindow(it) }
         val base = IntArray(2).also { burst.getLocationInWindow(it) }
-        val tick = TextView(context).apply { text = "✅"; textSize = 54f }
+        val tick = AppCompatTextView(context).apply { text = "✅"; textSize = 54f }
         burst.addView(tick, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         tick.x = loc[0] - base[0] + card.width / 2f - 40f
         tick.y = loc[1] - base[1] + card.height / 2f - 60f
@@ -290,7 +291,7 @@ class QuizScreen(
         }
         doneStars.removeAllViews()
         for (i in 0 until 3) {
-            doneStars.addView(TextView(context).apply {
+            doneStars.addView(AppCompatTextView(context).apply {
                 text = "⭐"
                 textSize = 44f
                 alpha = if (i < earned) 1f else 0.25f
@@ -317,7 +318,7 @@ class QuizScreen(
         confetti.burst(cx, cy, 20)
         val density = context.resources.displayMetrics.density
         repeat(12) {
-            val bit = TextView(context).apply {
+            val bit = AppCompatTextView(context).apply {
                 text = listOf("⭐", "✨", "🎉", "💛").random()
                 textSize = 22f
             }

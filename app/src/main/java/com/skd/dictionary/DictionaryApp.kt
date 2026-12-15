@@ -2,6 +2,8 @@ package com.skd.dictionary
 
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.emoji2.bundled.BundledEmojiCompatConfig
+import androidx.emoji2.text.EmojiCompat
 import com.skd.dictionary.utils.AppSettings
 
 class DictionaryApp : Application() {
@@ -10,5 +12,8 @@ class DictionaryApp : Application() {
         super.onCreate()
         // Before any screen is created, so none of them is first drawn in the wrong theme.
         AppCompatDelegate.setDefaultNightMode(AppSettings(this).themeMode)
+        // Android 7 to 11 lack newer emoji (coin, superhero, kite, mango...) and would show
+        // empty boxes; this draws them from a font kept in the app. Newer Android is untouched.
+        EmojiCompat.init(BundledEmojiCompatConfig(this).setReplaceAll(false))
     }
 }

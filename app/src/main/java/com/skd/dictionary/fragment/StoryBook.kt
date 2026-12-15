@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import androidx.appcompat.widget.AppCompatTextView
 import android.animation.ObjectAnimator
 import android.graphics.Typeface
 import android.media.AudioAttributes
@@ -391,7 +392,7 @@ class StoryBook(
 
     private fun addAnswer(label: String, primary: Boolean = false, onTap: (View) -> Unit) {
         val gap = (8 * density()).toInt()
-        val button = TextView(context).apply {
+        val button = AppCompatTextView(context).apply {
             text = label
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)

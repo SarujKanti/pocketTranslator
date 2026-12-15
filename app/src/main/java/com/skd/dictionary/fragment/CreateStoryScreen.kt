@@ -1,5 +1,7 @@
 package com.skd.dictionary.fragment
 
+import com.skd.dictionary.utils.EmojiText
+import androidx.appcompat.widget.AppCompatTextView
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
@@ -203,7 +205,7 @@ class CreateStoryScreen(
     }
 
     private fun tile(text: String, onTap: () -> Unit) = TextView(context, null, 0, R.style.CreateTile).apply {
-        this.text = text
+        this.text = EmojiText.of(text)
         val base = colours[made++ % colours.size]
         baseOf[this] = base
         setBackgroundResource(base)
@@ -373,7 +375,7 @@ class CreateStoryScreen(
         val w = sparkles.width.takeIf { it > 0 } ?: return
         val h = sparkles.height
         repeat(6) { i ->
-            val star = TextView(context).apply {
+            val star = AppCompatTextView(context).apply {
                 text = listOf("✨", "⭐", "🌟")[i % 3]
                 textSize = 22f
                 gravity = Gravity.CENTER

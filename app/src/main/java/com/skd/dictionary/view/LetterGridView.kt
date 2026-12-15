@@ -1,5 +1,6 @@
 package com.skd.dictionary.view
 
+import androidx.appcompat.widget.AppCompatTextView
 import android.content.Context
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -72,7 +73,7 @@ class LetterGridView @JvmOverloads constructor(
         }
     }
 
-    private fun heading(label: Int) = TextView(context).also {
+    private fun heading(label: Int) = AppCompatTextView(context).also {
         it.setText(label)
         it.gravity = Gravity.CENTER_VERTICAL or Gravity.START
         it.setTextColor(ContextCompat.getColor(context, R.color.text_secondary))

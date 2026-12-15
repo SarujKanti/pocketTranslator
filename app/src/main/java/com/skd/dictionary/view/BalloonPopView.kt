@@ -1,5 +1,6 @@
 package com.skd.dictionary.view
 
+import com.skd.dictionary.utils.EmojiText
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -308,12 +309,12 @@ class BalloonPopView @JvmOverloads constructor(
         text.color = 0xFF1A2433.toInt()
         if (word.isNotEmpty()) {
             text.textSize = r * 0.62f
-            canvas.drawText(picture, x - r * 0.05f, y + r * 0.02f, text)
+            EmojiText.draw(canvas, picture, x - r * 0.05f, y + r * 0.02f, text)
             text.textSize = r * 0.36f
             canvas.drawText(word, x - r * 0.05f, y + r * 0.48f, text)
         } else {
             text.textSize = if (picture.length <= 4) r * 0.6f else r * 0.44f
-            canvas.drawText(picture, x - r * 0.05f, y + text.textSize * 0.35f, text)
+            EmojiText.draw(canvas, picture, x - r * 0.05f, y + text.textSize * 0.35f, text)
         }
         text.color = 0xFFFFFFFF.toInt()
     }
@@ -375,7 +376,7 @@ class BalloonPopView @JvmOverloads constructor(
         if (word.isNotEmpty()) {
             text.setShadowLayer(0f, 0f, 0f, 0)
             text.textSize = r * 0.8f
-            canvas.drawText(picture, x, y - r * 0.08f, text)
+            EmojiText.draw(canvas, picture, x, y - r * 0.08f, text)
             text.textSize = r * 0.42f
             text.setShadowLayer(3 * density, 0f, density, 0x55000000)
             canvas.drawText(word, x, y + r * 0.62f, text)
@@ -383,7 +384,7 @@ class BalloonPopView @JvmOverloads constructor(
         }
         text.textSize = if (emoji) r * 0.95f else if (picture.length <= 2) r * 0.95f else r * 0.55f
         text.setShadowLayer(if (emoji) 0f else 3 * density, 0f, density, 0x55000000)
-        canvas.drawText(picture, x, y + text.textSize * 0.35f, text)
+        EmojiText.draw(canvas, picture, x, y + text.textSize * 0.35f, text)
     }
 
     private fun cloud(canvas: Canvas, x: Float, y: Float) {

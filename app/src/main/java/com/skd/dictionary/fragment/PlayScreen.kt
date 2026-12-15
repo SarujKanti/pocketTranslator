@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import androidx.appcompat.widget.AppCompatTextView
 import android.animation.ObjectAnimator
 import android.content.res.ColorStateList
 import android.view.Gravity
@@ -158,16 +159,16 @@ class PlayScreen(
                     isFocusable = true
                     contentDescription = name
                 }
-                val iconView = TextView(context).apply { text = icon; textSize = 52f; gravity = Gravity.CENTER }
+                val iconView = AppCompatTextView(context).apply { text = icon; textSize = 52f; gravity = Gravity.CENTER }
                 tile.addView(iconView)
-                tile.addView(TextView(context).apply {
+                tile.addView(AppCompatTextView(context).apply {
                     text = name
                     textSize = 18f
                     gravity = Gravity.CENTER
                     setTextColor(0xFF1A2433.toInt())
                     paint.isFakeBoldText = true
                 })
-                tile.addView(TextView(context).apply {
+                tile.addView(AppCompatTextView(context).apply {
                     text = "★".repeat(stars) + "☆".repeat(3 - stars)
                     textSize = 18f
                     gravity = Gravity.CENTER
@@ -348,7 +349,7 @@ class PlayScreen(
         // In the train the words are the cars: as wide as their word
         val width = if (train) LinearLayout.LayoutParams.WRAP_CONTENT else size.toInt()
         pieces.forEach { _ ->
-            slots.addView(TextView(context).apply {
+            slots.addView(AppCompatTextView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(width, size.toInt()).apply { setMargins(gap(), 0, gap(), 0) }
                 background = ContextCompat.getDrawable(context, R.drawable.bg_letter_slot)
                 gravity = Gravity.CENTER
@@ -370,7 +371,7 @@ class PlayScreen(
         val made = mutableListOf<TextView>()
         mixed.forEachIndexed { i, letter ->
             val parent = if (train) rows[i / 3] else tiles
-            parent.addView(TextView(context).apply {
+            parent.addView(AppCompatTextView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(width, (size + 5 * density).toInt()).apply { setMargins(gap(), 0, gap(), 0) }
                 background = ContextCompat.getDrawable(context, R.drawable.bg_letter_tile)
                 gravity = Gravity.CENTER
@@ -463,7 +464,7 @@ class PlayScreen(
         val size = (if (r.word.length > 4) 54 else 62) * density
         r.word.forEachIndexed { i, c ->
             val blank = i == r.gap
-            slots.addView(TextView(context).apply {
+            slots.addView(AppCompatTextView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(size.toInt(), size.toInt()).apply { setMargins(gap(), 0, gap(), 0) }
                 background = ContextCompat.getDrawable(context, if (blank) R.drawable.bg_letter_slot else R.drawable.bg_letter_tile)
                 gravity = Gravity.CENTER
@@ -484,7 +485,7 @@ class PlayScreen(
         }
         val made = mutableListOf<TextView>()
         (listOf(r.target) + r.others).distinct().shuffled().forEachIndexed { i, letter ->
-            tiles.addView(TextView(context).apply {
+            tiles.addView(AppCompatTextView(context).apply {
                 layoutParams = LinearLayout.LayoutParams((size + 8 * density).toInt(), (size + 13 * density).toInt()).apply {
                     setMargins(gap() * 2, 0, gap() * 2, 0)
                 }
@@ -573,7 +574,7 @@ class PlayScreen(
                 topMargin = if (row == 0) 0 else gap() * 3
             })
             list.forEachIndexed { i, card ->
-                val view = TextView(context).apply {
+                val view = AppCompatTextView(context).apply {
                     gravity = Gravity.CENTER
                     paint.isFakeBoldText = true
                     faceDown(this)
@@ -682,7 +683,7 @@ class PlayScreen(
         (listOf(right) + r.others).shuffled().forEachIndexed { i, card ->
             val picture = card.substringBefore("~").trim()
             val word = if (find) r.said(card) else ""
-            pictures.addView(TextView(context).apply {
+            pictures.addView(AppCompatTextView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ((if (find) 140 else 118) * density).toInt(), 1f).apply {
                     setMargins(gap() * 2, 0, gap() * 2, 0)
                 }
@@ -786,7 +787,7 @@ class PlayScreen(
                 topMargin = if (row == 0) 0 else (14 * density).toInt()
             })
             pair.forEachIndexed { i, choice ->
-                line.addView(TextView(context).apply {
+                line.addView(AppCompatTextView(context).apply {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                         setMargins(gap() * 2, 0, gap() * 2, 0)
                     }
@@ -950,7 +951,7 @@ class PlayScreen(
         if (earned > prefs.getInt(starsKey(game), 0)) prefs.edit().putInt(starsKey(game), earned).apply()
         starsBox.removeAllViews()
         for (i in 0 until 3) {
-            starsBox.addView(TextView(context).apply {
+            starsBox.addView(AppCompatTextView(context).apply {
                 text = "⭐"
                 textSize = 48f
                 alpha = if (i < earned) 1f else 0.2f

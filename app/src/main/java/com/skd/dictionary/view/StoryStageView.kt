@@ -1,5 +1,6 @@
 package com.skd.dictionary.view
 
+import androidx.appcompat.widget.AppCompatTextView
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
@@ -58,7 +59,7 @@ class StoryStageView @JvmOverloads constructor(
             postDelayed(this, if (drop == "💧") 260L else 620L)
         }
     }
-    private val clap = TextView(context).apply {
+    private val clap = AppCompatTextView(context).apply {
         text = "👏"
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
         gravity = Gravity.CENTER
@@ -85,7 +86,7 @@ class StoryStageView @JvmOverloads constructor(
     private var notes = false
     private val corner = 22 * density
     private val clip = Path()
-    private val counter = TextView(context).apply {
+    private val counter = AppCompatTextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         setTypeface(typeface, android.graphics.Typeface.BOLD)
         setTextColor(0xFF00339A.toInt())
@@ -211,7 +212,7 @@ class StoryStageView @JvmOverloads constructor(
     fun sparkle(howMany: Int = 10) {
         if (width == 0) return
         repeat(howMany) { i ->
-            val star = TextView(context).apply {
+            val star = AppCompatTextView(context).apply {
                 text = SPARKLES[Random.nextInt(SPARKLES.size)]
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, Random.nextInt(14, 26).toFloat())
                 alpha = 0f
@@ -243,7 +244,7 @@ class StoryStageView @JvmOverloads constructor(
         val rows = (pictures.size + columns - 1) / columns
         val cells = (0 until columns * rows).shuffled().take(pictures.size)
         pictures.forEachIndexed { i, picture ->
-            val target = TextView(context).apply {
+            val target = AppCompatTextView(context).apply {
                 text = picture
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
                 includeFontPadding = false
@@ -306,7 +307,7 @@ class StoryStageView @JvmOverloads constructor(
     private fun fall(drop: String) {
         if (width == 0) return
         val rain = drop == "💧"
-        val piece = TextView(context).apply {
+        val piece = AppCompatTextView(context).apply {
             text = drop
             setTextSize(TypedValue.COMPLEX_UNIT_SP, if (rain) 11f else Random.nextInt(13, 20).toFloat())
             alpha = 0f
@@ -373,7 +374,7 @@ class StoryStageView @JvmOverloads constructor(
             else -> 60f
         }
         pictures.forEachIndexed { i, picture ->
-            val actor = TextView(context).apply {
+            val actor = AppCompatTextView(context).apply {
                 text = picture
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
                 includeFontPadding = false
@@ -419,7 +420,7 @@ class StoryStageView @JvmOverloads constructor(
     }
 
     private fun floatNote() {
-        val note = TextView(context).apply {
+        val note = AppCompatTextView(context).apply {
             text = if (Random.nextBoolean()) "♪" else "♫"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
             setTextColor(if (night) 0xFFFFE49A.toInt() else 0xFF0048D0.toInt())

@@ -78,6 +78,8 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    // Newer emoji (coin, superhero, kite...) as pictures on old Android, which lacks them
+    implementation(libs.androidx.emoji2.bundled)
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
