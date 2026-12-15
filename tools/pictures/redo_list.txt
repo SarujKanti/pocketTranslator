@@ -1,5 +1,1 @@
-poem/old_mother_hubbard_0.webp
-story/the_frog_and_the_ox_p2.webp
 story/the_honest_woodcutter_p2.webp
-story/the_honest_woodcutter_p4.webp
-story/the_four_friends_p3.webp
