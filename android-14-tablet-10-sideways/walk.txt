@@ -1,0 +1,41 @@
+shot 00-splash
+shot 01-login
+tap Skip: ok
+shot 02-home
+tap tvCoins: ok
+shot 03-coin-message
+tap My coins: ok
+shot 04-coin-sheet
+tap tabLearn: ok
+shot 05-learn
+tap btnModeTrace: NOT FOUND
+shot 06-learn-trace
+tap tabRead: ok
+tap btnSectionStory: ok
+shot 07-read-stories
+tap first in rvReadTitles: ok
+shot 08-story-reader
+shot 09-story-page-2
+tap tabRead: ok
+tap btnSectionPoem: ok
+shot 10-rhymes
+tap first in rvReadTitles: ok
+shot 11-rhyme-reader
+tap btnSectionStory: ok
+tap readCreateCard: ok
+shot 12-create
+tap tabRead: ok
+tap btnSectionPlay: ok
+shot 13-play
+tap btnGameStart: ok
+shot 14-play-menu
+tap first in menuTiles: ok
+shot 15-game
+tap tabRead: ok
+tap btnSectionQuiz: ok
+shot 16-quiz-card
+tap btnGameStart: ok
+shot 17-quiz
+tap tabSettings: ok
+shot 18-settings
+no crash
