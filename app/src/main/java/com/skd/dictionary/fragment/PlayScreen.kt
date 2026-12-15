@@ -393,10 +393,10 @@ class PlayScreen(
 
     /** How much the game around [v] was shrunk to fit the screen; moves on screen are divided by it. */
     private fun fitOf(v: View): Float {
-        var p = v.parent
-        while (p is View) {
+        var p: android.view.ViewParent? = v.parent
+        while (p != null) {
             if (p is com.skd.dictionary.view.FitBox) return p.fit.coerceAtLeast(0.1f)
-            p = p.parent
+            p = (p as? View)?.parent ?: return 1f
         }
         return 1f
     }
