@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+        shard: [0,1,2,3,4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,10 +69,10 @@ jobs:
                  sleep 10
                done || true
           SH
-          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures ${{ matrix.shard }} 15 tools/pictures/redo_list.txt "bash /tmp/save.sh"
+          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures ${{ matrix.shard }} 5 tools/pictures/redo_list.txt "bash /tmp/save.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SEED_SHIFT: "23"
+          SEED_SHIFT: "41"
           SHARD: ${{ matrix.shard }}
-          OUT_NAME: new3
-          VARIANTS: "2"
+          OUT_NAME: new4
+          VARIANTS: "3"
