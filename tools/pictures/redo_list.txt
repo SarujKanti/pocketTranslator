@@ -1,4 +1,2 @@
-poem/five_little_ducks_0
-story/goldilocks_and_the_three_bears_p1
-story/the_bremen_town_musicians_p2
-story/the_enormous_turnip_p2
+story/the_goose_that_laid_the_golden_eggs_p2
+story/the_moon_and_the_little_owl_p1
