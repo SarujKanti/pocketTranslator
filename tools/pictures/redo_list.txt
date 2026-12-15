@@ -1,2 +1,2 @@
-story/the_goose_that_laid_the_golden_eggs_p2
-story/the_moon_and_the_little_owl_p1
+story/the_magic_porridge_pot_p3
+story/the_thirsty_crow_p2
