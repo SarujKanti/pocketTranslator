@@ -1,0 +1,3 @@
+shot 00-splash
+shot 01-login
+tap Skip: NOT FOUND
