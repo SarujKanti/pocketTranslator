@@ -47,6 +47,9 @@ object ReadingCatalogue {
                 The Busy Bee
                 The Moon and the Little Owl
                 The Two Goats
+                The Kind Squirrel
+                The Sun and the Wind
+                The Little Lost Star
                 """
             ),
             poems = titles(
@@ -68,6 +71,9 @@ object ReadingCatalogue {
                 Little Boy Blue
                 Polly Put the Kettle On
                 Star Light, Star Bright
+                Jack Be Nimble
+                Diddle, Diddle, Dumpling
+                Round and Round the Garden
                 """
             )
         ),
@@ -92,6 +98,9 @@ object ReadingCatalogue {
                 The Bear and the Two Friends
                 The Peacock and the Crane
                 The Tortoise and the Two Ducks
+                The Honest Woodcutter
+                The Crab and Its Mother
+                The Frog and the Ox
                 """
             ),
             poems = titles(
@@ -113,6 +122,9 @@ object ReadingCatalogue {
                 The Muffin Man
                 This Little Piggy
                 Doctor Foster
+                Sing a Song of Sixpence
+                Old Mother Hubbard
+                Little Tommy Tucker
                 """
             )
         ),
@@ -136,6 +148,10 @@ object ReadingCatalogue {
                 The Bremen Town Musicians
                 Androcles and the Lion
                 The Princess and the Pea
+                Stone Soup
+                Birbal's Khichdi
+                The Elephants and the Mice
+                The Four Friends
                 """
             ),
             poems = titles(
@@ -156,6 +172,10 @@ object ReadingCatalogue {
                 Wee Willie Winkie
                 Rub-a-Dub-Dub
                 Lavender's Blue
+                The Owl and the Pussycat
+                Over in the Meadow
+                Thirty Days Hath September
+                Bed in Summer
                 """
             )
         ),

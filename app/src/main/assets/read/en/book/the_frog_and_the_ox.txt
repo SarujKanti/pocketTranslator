@@ -1,0 +1,8 @@
+look: a big green frog by a pond, three little green frogs, a huge brown ox in a green meadow
+sound: stream
+page 1-2: three little green frogs hopping to a pond, a huge brown ox eating grass in the meadow behind them
+page 3-4: one big green frog puffing himself up round, three little green frogs watching
+act: Puff up your cheeks like the big frog! | 🐸
+page 5-7: the big green frog letting out the air and laughing with three little frogs by the pond
+count: Count the little frogs! | 🐸 | 3
+quiz: What animal did the little frogs see? | An ox | A cat | A fish

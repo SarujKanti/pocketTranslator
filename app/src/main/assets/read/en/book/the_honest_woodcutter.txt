@@ -1,0 +1,9 @@
+look: a poor kind woodcutter in brown clothes with an axe, a glowing river fairy with wings, a river in a green forest
+sound: stream
+page 1-2: one woodcutter in brown clothes by a river, his axe falling into the water
+page 3-4: a glowing fairy rising from the river holding up a shining golden axe, the woodcutter shaking his head
+act: Shake your head and say no! | 🙅
+page 5-6: the fairy holding a silver axe, then the woodcutter happily taking his old iron axe
+count: Count the axes! | 🪓 | 3
+page 7: the woodcutter walking home smiling, carrying three axes, gold, silver and iron
+quiz: Why did the fairy give him all three axes? | He told the truth | He asked for them | He was rich

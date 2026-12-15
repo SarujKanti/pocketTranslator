@@ -141,3 +141,13 @@ poem/mary_mary_quite_contrary/0: a little girl in a garden watering rows of flow
 poem/wee_willie_winkie/0: a little boy in a long nightgown and nightcap holding a candle, running through a sleepy village at night, lit windows
 poem/rub_a_dub_dub/0: three cheerful men, a butcher, a baker and a candlestick maker, sitting together in a big wooden tub floating on calm water
 poem/lavenders_blue/0: a little king and queen with crowns in a field of purple lavender and green herbs, a sunny garden
+poem/jack_be_nimble/0: a cheerful little boy jumping high over a short red candlestick with a small flame, a cosy room
+poem/diddle_diddle_dumpling/0: a little boy called John asleep in bed with his blue trousers on, one shoe off and one shoe on, a moon at the window
+poem/round_and_round_the_garden/0: a smiling teddy bear walking round and round on a child's open hand, a sunny garden behind
+poem/sing_a_song_of_sixpence/0: a king and queen in a palace, a big pie with blackbirds flying out of it singing, a little maid hanging clothes in the garden
+poem/old_mother_hubbard/0: a kind old woman in a bonnet opening an empty kitchen cupboard, a hopeful little brown dog beside her
+poem/little_tommy_tucker/0: a little boy singing happily at a dinner table, a plate of white bread and butter in front of him
+poem/the_owl_and_the_pussycat/0: an owl and a pussycat sailing in a pretty pea-green boat on the sea under the moon, a guitar and a pot of honey in the boat
+poem/over_in_the_meadow/0: a sunny meadow with a mother turtle and one baby turtle on warm sand, a mother fish and two little fishes in a blue stream
+poem/thirty_days_hath_september/0: a big friendly wall calendar with twelve months, a smiling child pointing at it, autumn leaves and spring flowers around
+poem/bed_in_summer/0: a little child in pyjamas looking out of a bedroom window at a bright summer evening, birds in the trees and people walking by

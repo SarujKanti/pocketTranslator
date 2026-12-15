@@ -1,0 +1,9 @@
+look: a black crow, a small brown mouse, a green tortoise and a young spotted deer, a forest with a pond
+sound: stream
+page 1-2: four animal friends by a forest pond, one black crow, one brown mouse, one green tortoise and one spotted deer
+page 3-4: the black crow flying high, the spotted deer caught in a rope net, the brown mouse biting the net
+page 5: a green tortoise inside a hunter's cloth bag, the hunter walking away with it
+act: Run fast like the mouse! | 🐭
+page 6-7: the brown mouse biting open the bag, the green tortoise crawling into the pond, the deer running into the trees
+count: Count the friends! | 🐾 | 4
+quiz: How did the friends save the tortoise? | They made a clever plan | They fought the hunter | They cried

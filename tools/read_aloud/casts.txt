@@ -52,3 +52,13 @@ the_bremen_town_musicians: narrator=af_bella; donkey=bm_george 0 m; dog=am_micha
 androcles_and_the_lion: narrator=af_heart; androcles=am_michael 0 m; lion=am_fenrir -1 m
 the_princess_and_the_pea: narrator=bf_emma; prince=am_michael +1 m; queen=bf_isabella 0 f; princess=af_kore +1 f
 the_tortoise_and_the_two_ducks: narrator=af_bella; tortoise=bm_fable 0 m; ducks=af_sarah +1 p; children=af_kore +2 p
+the_kind_squirrel: narrator=af_bella; squirrel=af_kore +2 f; rabbit=am_puck +1 m
+the_sun_and_the_wind: narrator=bf_emma; wind=bm_george 0 m; sun=af_heart 0 f
+the_little_lost_star: narrator=af_heart; star=af_kore +2 f; owl=bm_fable 0 m
+the_honest_woodcutter: narrator=af_bella; woodcutter=am_michael 0 m; fairy=af_aoede +1 f
+the_crab_and_its_mother: narrator=bf_emma; mother crab/mother=af_sarah 0 f; little crab=am_puck +2 m
+the_frog_and_the_ox: narrator=af_heart; big frog/father frog=bm_george 0 m; little frogs/little frog=af_kore +2 p
+stone_soup: narrator=bf_emma; traveller=am_michael 0 m; old woman=bf_isabella 0 f; boy=am_puck +2 m; girl=af_kore +2 f
+birbals_khichdi: narrator=af_bella; king akbar/king=bm_george 0 m; birbal=am_michael 0 m; poor man=am_puck +1 m
+the_elephants_and_the_mice: narrator=af_heart; elephant king/elephant=bm_fable 0 m; mouse king/mouse=af_kore +2 m; mice=am_puck +1 p
+the_four_friends: narrator=bf_emma; crow=am_puck +1 m; mouse=af_kore +2 f; tortoise=bm_fable 0 m; deer=af_aoede +1 f
