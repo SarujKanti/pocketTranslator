@@ -33,4 +33,9 @@
     <dimen name="nav_icon_size">22dp</dimen>
     <dimen name="read_stage_height">150dp</dimen>
     <dimen name="login_side_padding">28dp</dimen>
+    <!-- Play and Quiz start card -->
+    <dimen name="game_card_padding">24dp</dimen>
+    <dimen name="game_icon_text">72sp</dimen>
+    <dimen name="game_button_height">60dp</dimen>
+    <dimen name="game_button_margin">20dp</dimen>
 </resources>

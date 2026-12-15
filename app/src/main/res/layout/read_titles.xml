@@ -101,13 +101,13 @@
         android:background="@drawable/bg_game_card"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="@dimen/game_card_padding">
 
         <TextView
             android:id="@+id/tvGameIcon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="72sp" />
+            android:textSize="@dimen/game_icon_text" />
 
         <TextView
             android:id="@+id/tvGameTitle"
@@ -130,8 +130,8 @@
         <TextView
             android:id="@+id/btnGameStart"
             android:layout_width="wrap_content"
-            android:layout_height="60dp"
-            android:layout_marginTop="20dp"
+            android:layout_height="@dimen/game_button_height"
+            android:layout_marginTop="@dimen/game_button_margin"
             android:background="@drawable/bg_play_button"
             android:clickable="true"
             android:focusable="true"

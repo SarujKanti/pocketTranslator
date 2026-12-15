@@ -21,4 +21,8 @@
     <dimen name="nav_icon_size">28dp</dimen>
     <dimen name="read_stage_height">300dp</dimen>
     <dimen name="login_side_padding">160dp</dimen>
+    <dimen name="game_card_padding">28dp</dimen>
+    <dimen name="game_icon_text">80sp</dimen>
+    <dimen name="game_button_height">64dp</dimen>
+    <dimen name="game_button_margin">22dp</dimen>
 </resources>

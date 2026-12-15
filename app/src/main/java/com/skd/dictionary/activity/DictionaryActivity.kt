@@ -821,6 +821,9 @@ class DictionaryActivity : AppCompatActivity() {
                 }
             }
         }
+        // Open fully, so a phone turned sideways shows the whole sheet, not just its top
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
         com.skd.dictionary.utils.VersionLook.dialog(sheet)
         sheet.show()
     }

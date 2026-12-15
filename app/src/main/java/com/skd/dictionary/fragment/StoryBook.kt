@@ -108,7 +108,17 @@ class StoryBook(
     private fun growStage(book: Boolean) {
         stage.post {
             val params = stage.layoutParams
-            params.height = if (book) {
+            // Phones turned sideways put the picture in its own column beside the words:
+            // there it fills the column, keeping its shape on book pages.
+            val column = stage.parent as? View
+            val room = if (column != null && column !== reader && column.height > 0) {
+                val density = context.resources.displayMetrics.density
+                val barHeight = if (!book) 0 else if (bar.height > 0) bar.height else (52 * density).toInt()
+                column.height - barHeight - (8 * density).toInt()
+            } else 0
+            params.height = if (room > 0) {
+                if (book) minOf((stage.width * PICTURE_SHAPE).toInt(), room) else room
+            } else if (book) {
                 val fit = (stage.width * PICTURE_SHAPE).toInt()
                 val most = (reader.height * 0.42f).toInt()
                 if (most > 0) minOf(fit, most) else fit
