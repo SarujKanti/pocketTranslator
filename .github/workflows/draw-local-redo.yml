@@ -74,4 +74,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEED_SHIFT: "23"
           SHARD: ${{ matrix.shard }}
-          OUT_NAME: new2
+          OUT_NAME: new3
+          VARIANTS: "2"

@@ -20,11 +20,16 @@ prompts = {name: (p, s) for name, p, s in df.prompts()}
 t5 = open(os.path.join(models, "t5name")).read().strip()
 shift = int(os.environ.get("SEED_SHIFT", "0"))
 
-for name in mine:
-    path = os.path.join(out, name)
+# VARIANTS=2 draws a second try of each picture (name__v1.webp) with another seed, to pick the better one.
+variants = int(os.environ.get("VARIANTS", "1"))
+jobs = [(name, k) for name in mine for k in range(variants)]
+
+for name, k in jobs:
+    path = os.path.join(out, name if k == 0 else name.replace(".webp", f"__v{k}.webp"))
     if os.path.exists(path):
         continue
     prompt, seed = prompts[name]
+    seed += 7919 * k
     os.makedirs(os.path.dirname(path), exist_ok=True)
     png = tempfile.mktemp(suffix=".png")
     cmd = [sd, "--diffusion-model", f"{models}/flux.gguf", "--vae", f"{models}/ae.safetensors",
