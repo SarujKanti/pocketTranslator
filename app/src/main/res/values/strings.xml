@@ -229,6 +229,11 @@
     <string name="coins_sign_in">Sign in with Gmail</string>
     <string name="coins_sign_out">Sign out</string>
     <string name="coins_ok">OK</string>
+    <string name="coins_login_title">Please log in</string>
+    <string name="coins_login_message">Log in with Gmail to use your coins and keep them safe. Ask a grown-up to help. Until then, your coins stay on this phone.</string>
+    <string name="coins_login">Login</string>
+    <string name="coins_not_now">Not now</string>
+    <string name="coins_see">My coins</string>
     <plurals name="coin_earned">
         <item quantity="one">+1 coin! You have %1$d coin now.</item>
         <item quantity="other">+1 coin! You have %1$d coins now.</item>

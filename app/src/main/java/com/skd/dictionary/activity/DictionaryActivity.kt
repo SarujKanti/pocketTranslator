@@ -761,14 +761,23 @@ class DictionaryActivity : AppCompatActivity() {
         showCoinCount(coins.balance)
         Account.resume(this)
         findViewById<View>(R.id.tvCoins).setOnClickListener {
-            if (Account.isSetUp(this) && !Account.isSignedIn(this)) {
+            if (!Account.isSignedIn(this)) askToLogIn() else showCoinSheet()
+        }
+    }
+
+    /** Not signed in: a friendly note with a Login button, or Not now to carry on. */
+    private fun askToLogIn() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.coins_login_title)
+            .setMessage(R.string.coins_login_message)
+            .setPositiveButton(R.string.coins_login) { _, _ ->
                 loginForCoins.launch(
                     Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
                 )
-            } else {
-                showCoinSheet()
             }
-        }
+            .setNegativeButton(R.string.coins_not_now, null)
+            .setNeutralButton(R.string.coins_see) { _, _ -> showCoinSheet() }
+            .show()
     }
 
     private fun showCoinSheet() {
