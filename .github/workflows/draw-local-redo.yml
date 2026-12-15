@@ -74,4 +74,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEED_SHIFT: "23"
           SHARD: ${{ matrix.shard }}
-          OUT_NAME: ${{ github.ref_name == 'redo/pictures' && 'redo' || github.ref_name == 'redo/pictures-2' && 'redo2' || github.ref_name == 'redo/pictures-3' && 'redo3' || github.ref_name == 'redo/pictures-4' && 'redo4' || 'redo5' }}
+          OUT_NAME: ${{ github.ref_name == 'redo/pictures' && 'redo' || github.ref_name == 'redo/pictures-2' && 'redo2' || github.ref_name == 'redo/pictures-3' && 'redo3' || github.ref_name == 'redo/pictures-4' && 'redo4' || github.ref_name == 'redo/pictures-5' && 'redo5' || 'redo6' }}
