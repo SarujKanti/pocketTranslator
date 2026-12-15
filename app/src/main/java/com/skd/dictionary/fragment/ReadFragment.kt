@@ -280,7 +280,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
      * Nursery, LKG and UKG lists have extra titles past the 10 free ones.
      */
     private fun isLocked(position: Int, title: String): Boolean =
-        ageIndex < COIN_LEVELS && (section == SECTION_STORY || section == SECTION_POEM) &&
+        Coins.LOCKS_ON && ageIndex < COIN_LEVELS && (section == SECTION_STORY || section == SECTION_POEM) &&
             Coins.get(requireContext()).isLocked(position, ReadingCatalogue.slug(title))
 
     private fun cost() = if (section == SECTION_POEM) Coins.POEM_COST else Coins.STORY_COST

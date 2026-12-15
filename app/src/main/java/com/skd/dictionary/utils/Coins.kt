@@ -71,6 +71,8 @@ class Coins(private val store: CoinStore) {
 
     companion object {
         const val TRACES_PER_COIN = 10
+        /** Set to true to lock titles past the free ones again. Off for now so every title can be heard. */
+        const val LOCKS_ON = false
         const val FREE_PER_LEVEL = 10
         const val STORY_COST = 1
         const val POEM_COST = 2
