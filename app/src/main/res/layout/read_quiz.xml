@@ -69,17 +69,17 @@
                 app:tint="@color/primary" />
         </LinearLayout>
 
-        <!-- Scrolls on short screens so no answer is cut off -->
-        <ScrollView
+        <!-- Shrinks on short screens so every answer stays on the screen -->
+        <com.skd.dictionary.view.FitBox
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="10dp"
-            android:layout_marginBottom="6dp"
-            android:fillViewport="true">
+            android:layout_marginBottom="6dp">
 
         <LinearLayout
             android:id="@+id/quizBoard"
+            android:tag="stretch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_quiz_card"
@@ -134,7 +134,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
         </LinearLayout>
-        </ScrollView>
+        </com.skd.dictionary.view.FitBox>
     </LinearLayout>
 
     <LinearLayout

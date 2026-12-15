@@ -76,6 +76,13 @@ def clear_system_dialogs():
 
 def tap(id=None, text=None, wait=2.0, nth=0):
     ns = nodes_with(id, text)
+    # Not on the screen yet: scroll the page up a little and look again, a few times
+    tries = 0
+    while len(ns) <= nth and tries < 3:
+        w, h = size()
+        adb("shell", "input", "swipe", str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), "300"); time.sleep(1)
+        ns = nodes_with(id, text)
+        tries += 1
     log.write(f"tap {id or text}: {'ok' if len(ns) > nth else 'NOT FOUND'}\n")
     if len(ns) <= nth:
         return False

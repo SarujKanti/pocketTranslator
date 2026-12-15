@@ -38,4 +38,7 @@
     <dimen name="game_icon_text">72sp</dimen>
     <dimen name="game_button_height">60dp</dimen>
     <dimen name="game_button_margin">20dp</dimen>
+    <!-- Room kept clear at the bottom of a game for the reading buddy, and the buddy's size -->
+    <dimen name="play_buddy_room">72dp</dimen>
+    <dimen name="play_buddy_size">48sp</dimen>
 </resources>

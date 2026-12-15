@@ -23,4 +23,7 @@
     <dimen name="nav_icon_size">24dp</dimen>
     <dimen name="read_stage_height">230dp</dimen>
     <dimen name="login_side_padding">96dp</dimen>
+    <!-- Room kept clear at the bottom of a game for the reading buddy, and the buddy's size -->
+    <dimen name="play_buddy_room">100dp</dimen>
+    <dimen name="play_buddy_size">64sp</dimen>
 </resources>

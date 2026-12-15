@@ -32,10 +32,10 @@
                 android:id="@+id/btnPlayBack"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:background="@drawable/bg_round_button"
+                android:background="@drawable/bg_round_button_light"
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_arrow_back"
-                app:tint="@color/primary" />
+                app:tint="@color/play_blue" />
 
             <TextView
                 android:id="@+id/tvPlayScore"
@@ -51,10 +51,10 @@
                 android:id="@+id/btnPlayHear"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:background="@drawable/bg_round_button"
+                android:background="@drawable/bg_round_button_light"
                 android:contentDescription="@string/quiz_hear"
                 android:src="@drawable/ic_volume"
-                app:tint="@color/primary" />
+                app:tint="@color/play_blue" />
         </LinearLayout>
 
         <TextView
@@ -75,131 +75,154 @@
     </LinearLayout>
 
     <!-- Build the word: its picture, a slot for each letter, and the letters mixed up -->
-    <LinearLayout
-        android:id="@+id/playBuild"
+    <com.skd.dictionary.view.FitBox
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
         android:paddingTop="110dp"
-        android:visibility="gone">
+        android:paddingBottom="@dimen/play_buddy_room">
 
-        <TextView
-            android:id="@+id/tvBuildPicture"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="96sp" />
-
-        <LinearLayout
-            android:id="@+id/buildSlots"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:orientation="horizontal" />
-
-        <LinearLayout
-            android:id="@+id/buildTiles"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
-            android:orientation="horizontal" />
-    </LinearLayout>
-
-    <!-- Read the word: the word on a card, and pictures to choose from -->
-    <LinearLayout
-        android:id="@+id/playRead"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="110dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tvReadWord"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_word_card"
-            android:gravity="center"
-            android:minWidth="200dp"
-            android:paddingStart="28dp"
-            android:paddingEnd="28dp"
-            android:paddingTop="18dp"
-            android:paddingBottom="24dp"
-            android:textColor="#1A2433"
-            android:textSize="46sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/readPictures"
+            <LinearLayout
+            android:id="@+id/playBuild"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
             android:gravity="center"
-            android:orientation="horizontal" />
-    </LinearLayout>
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+                    android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvBuildPicture"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="96sp" />
+
+            <LinearLayout
+                android:id="@+id/buildSlots"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/buildTiles"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="40dp"
+                android:orientation="horizontal" />
+        </LinearLayout>
+    </com.skd.dictionary.view.FitBox>
+
+    <!-- Read the word: the word on a card, and pictures to choose from -->
+    <com.skd.dictionary.view.FitBox
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingTop="110dp"
+        android:paddingBottom="@dimen/play_buddy_room">
+
+            <LinearLayout
+            android:id="@+id/playRead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+                    android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvReadWord"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_word_card"
+                android:gravity="center"
+                android:minWidth="200dp"
+                android:paddingStart="28dp"
+                android:paddingEnd="28dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="24dp"
+                android:textColor="#1A2433"
+                android:textSize="46sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/readPictures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="40dp"
+                android:gravity="center"
+                android:orientation="horizontal" />
+        </LinearLayout>
+    </com.skd.dictionary.view.FitBox>
 
     <!-- Feed the friend: a hungry friend asks for a word (or letter); the child taps the right
          treat and it flies into the friend's mouth -->
-    <LinearLayout
-        android:id="@+id/playFeed"
+    <com.skd.dictionary.view.FitBox
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
         android:paddingTop="104dp"
-        android:visibility="gone">
+        android:paddingBottom="@dimen/play_buddy_room">
 
-        <TextView
-            android:id="@+id/tvFeedFriend"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/play_feed_friend"
-            android:text="🐸"
-            android:textSize="104sp" />
-
-        <TextView
-            android:id="@+id/tvFeedAsk"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/bg_word_card"
-            android:gravity="center"
-            android:minWidth="120dp"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="14dp"
-            android:textColor="#1A2433"
-            android:textSize="40sp" />
-
-        <LinearLayout
-            android:id="@+id/feedTreats"
+            <LinearLayout
+            android:id="@+id/playFeed"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
             android:gravity="center"
-            android:orientation="vertical" />
-    </LinearLayout>
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+                    android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvFeedFriend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/play_feed_friend"
+                android:text="🐸"
+                android:textSize="104sp" />
+
+            <TextView
+                android:id="@+id/tvFeedAsk"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_word_card"
+                android:gravity="center"
+                android:minWidth="120dp"
+                android:paddingStart="22dp"
+                android:paddingEnd="22dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="14dp"
+                android:textColor="#1A2433"
+                android:textSize="40sp" />
+
+            <LinearLayout
+                android:id="@+id/feedTreats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:gravity="center"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </com.skd.dictionary.view.FitBox>
 
     <!-- Memory match: cards face down; flip two, and keep them if they go together -->
-    <LinearLayout
-        android:id="@+id/playMemory"
+    <com.skd.dictionary.view.FitBox
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
         android:paddingTop="110dp"
-        android:paddingBottom="70dp"
-        android:visibility="gone" />
+        android:paddingBottom="@dimen/play_buddy_room">
+
+            <LinearLayout
+            android:id="@+id/playMemory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:visibility="gone" />
+    </com.skd.dictionary.view.FitBox>
 
     <!-- The reading buddy: hops when the child is right, shakes its head when not -->
     <TextView
@@ -210,7 +233,7 @@
         android:layout_margin="14dp"
         android:importantForAccessibility="no"
         android:text="🦉"
-        android:textSize="58sp" />
+        android:textSize="@dimen/play_buddy_size" />
 
     <LinearLayout
         android:id="@+id/playDone"
@@ -303,7 +326,7 @@
                 android:id="@+id/btnMenuBack"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:background="@drawable/bg_round_button"
+                android:background="@drawable/bg_round_button_light"
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_arrow_back"
                 app:tint="@color/play_blue" />

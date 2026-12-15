@@ -391,6 +391,16 @@ class PlayScreen(
         tileViews = made
     }
 
+    /** How much the game around [v] was shrunk to fit the screen; moves on screen are divided by it. */
+    private fun fitOf(v: View): Float {
+        var p = v.parent
+        while (p is View) {
+            if (p is com.skd.dictionary.view.FitBox) return p.fit.coerceAtLeast(0.1f)
+            p = p.parent
+        }
+        return 1f
+    }
+
     private fun gap() = (4 * density).toInt()
 
     /** A letter tapped: it flies into the next slot if it comes next in the word, or wobbles. */
@@ -404,7 +414,7 @@ class PlayScreen(
             val from = IntArray(2).also { tile.getLocationOnScreen(it) }
             val to = IntArray(2).also { slot.getLocationOnScreen(it) }
             tile.isEnabled = false
-            tile.animate().translationXBy((to[0] - from[0]).toFloat()).translationYBy((to[1] - from[1]).toFloat())
+            tile.animate().translationXBy((to[0] - from[0]) / fitOf(tile)).translationYBy((to[1] - from[1]) / fitOf(tile))
                 .setDuration(320).withEndAction {
                     tile.visibility = View.INVISIBLE
                     slot.text = letter
@@ -517,7 +527,7 @@ class PlayScreen(
             val slot = slots.getChildAt(r.gap) as TextView
             val from = IntArray(2).also { tile.getLocationOnScreen(it) }
             val to = IntArray(2).also { slot.getLocationOnScreen(it) }
-            tile.animate().translationXBy((to[0] - from[0]).toFloat()).translationYBy((to[1] - from[1]).toFloat())
+            tile.animate().translationXBy((to[0] - from[0]) / fitOf(tile)).translationYBy((to[1] - from[1]) / fitOf(tile))
                 .setDuration(340).withEndAction {
                     tile.visibility = View.INVISIBLE
                     gapPulse?.cancel()
@@ -830,7 +840,7 @@ class PlayScreen(
             val dx = to[0] + friend.width / 2f - (from[0] + treat.width / 2f)
             val dy = to[1] + friend.height * 0.6f - (from[1] + treat.height / 2f)
             treat.bringToFront()
-            treat.animate().translationXBy(dx).translationYBy(dy).scaleX(0.2f).scaleY(0.2f).alpha(0.2f)
+            treat.animate().translationXBy(dx / fitOf(treat)).translationYBy(dy / fitOf(treat)).scaleX(0.2f).scaleY(0.2f).alpha(0.2f)
                 .setDuration(420).withEndAction {
                     treat.visibility = View.INVISIBLE
                     // Gobble: squash and stretch, then a happy wiggle

@@ -53,6 +53,9 @@ class CreateStoryScreen(
 ) {
     private val context = root.context
     private val main = Handler(Looper.getMainLooper())
+
+    /** Only the storyteller's waits, so stopping the story never cancels the picture timers. */
+    private val tellTimer = Handler(Looper.getMainLooper())
     private val form: View = root.findViewById(R.id.createForm)
     private val making: View = root.findViewById(R.id.createMaking)
     private val story: View = root.findViewById(R.id.createStory)
@@ -153,6 +156,8 @@ class CreateStoryScreen(
         painter.stop()
         tts?.shutdown()
         tts = null
+        main.removeCallbacksAndMessages(null)
+        tellTimer.removeCallbacksAndMessages(null)
     }
 
     private fun showStep(step: View) {
@@ -256,6 +261,8 @@ class CreateStoryScreen(
                 }
                 if (made.isEmpty()) {
                     showStep(form)
+                    note.setText(R.string.create_try_again)
+                    note.isVisible = true
                     return@post
                 }
                 pages = made
@@ -419,7 +426,7 @@ class CreateStoryScreen(
                 if (!telling) return@speak
                 if (page < pages.lastIndex) {
                     showPage(page + 1)
-                    main.postDelayed({ tellPage() }, 700)
+                    tellTimer.postDelayed({ tellPage() }, 700)
                 } else {
                     stopTelling()
                     clips.sound(ClipPlayer.CHIME)
@@ -472,7 +479,7 @@ class CreateStoryScreen(
             override fun onStart(id: String?) {}
             override fun onDone(id: String?) {
                 // A little breath between sentences
-                main.post { if (telling && id == "s$sentence") { sentence++; main.postDelayed({ speakNext() }, 380) } }
+                main.post { if (telling && id == "s$sentence") { sentence++; tellTimer.postDelayed({ speakNext() }, 380) } }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(id: String?) {
@@ -489,7 +496,7 @@ class CreateStoryScreen(
                 showPage(page + 1)
                 sentences = StoryMaker.sentencesOf(pages[page])
                 sentence = 0
-                main.postDelayed({ speakNext() }, 700)
+                tellTimer.postDelayed({ speakNext() }, 700)
             } else {
                 stopTelling()
                 clips.sound(ClipPlayer.CHIME)
@@ -514,7 +521,7 @@ class CreateStoryScreen(
     fun stopTelling() {
         if (!telling) return
         telling = false
-        main.removeCallbacksAndMessages(null)
+        tellTimer.removeCallbacksAndMessages(null)
         storyVoice.stop()
         tts?.stop()
         tell.setText(R.string.create_tell)
