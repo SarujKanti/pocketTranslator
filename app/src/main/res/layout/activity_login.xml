@@ -12,7 +12,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="28dp">
+        android:paddingHorizontal="@dimen/login_side_padding"
+        android:paddingVertical="28dp">
 
         <TextView
             android:layout_width="wrap_content"

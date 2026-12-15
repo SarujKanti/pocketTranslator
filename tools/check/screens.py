@@ -13,13 +13,14 @@ def adb(*a, out=False):
     return r.stdout if out else r.returncode
 
 def dump():
-    for _ in range(3):
+    for _ in range(6):
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
         x = adb("exec-out", "cat", "/sdcard/ui.xml", out=True)
         try:
             return ET.fromstring(x)
         except ET.ParseError:
-            time.sleep(1)
+            time.sleep(1.5)
     return ET.fromstring(b"<hierarchy/>")
 
 def bounds(n):
@@ -35,7 +36,7 @@ def find(id=None, text=None, child_of=None):
     for n in nodes:
         if id and n.get("resource-id") == f"{PKG}:id/{id}":
             return n
-        if text and (n.get("text") or "").strip().lower() == text.lower():
+        if text and (n.get("text") or "").strip().lower().startswith(text.lower()):
             return n
         if child_of and not id and not text:
             return n
@@ -56,38 +57,52 @@ def shot(name):
         f.write(adb("exec-out", "screencap", "-p", out=True))
     log.write(f"shot {name}\n")
 
-def back(wait=2):
-    adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    time.sleep(wait)
+def screen_size():
+    m = re.search(rb"(\d+)x(\d+)", adb("shell", "wm", "size", out=True).splitlines()[-1])
+    w, h = int(m.group(1)), int(m.group(2))
+    turned = b"1" in adb("shell", "settings", "get", "system", "user_rotation", out=True)
+    return (h, w) if turned and h > w else (w, h)
 
-adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+def in_app():
+    win = adb("shell", "dumpsys", "window", out=True).decode("utf8", "replace")
+    return any(PKG in l for l in win.splitlines() if "mCurrentFocus" in l or "mFocusedApp" in l)
+
+def ensure_app():
+    if in_app():
+        return
+    log.write("app was not in front: opening it again\n")
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 time.sleep(3); shot("00-splash")
 time.sleep(9); shot("01-login")
 if not tap(text="Skip"):
     back()
-time.sleep(2); shot("02-translate")
+time.sleep(2); shot("02-home")
 if tap(id="tvCoins"):
     shot("03-coin-message")
-    tap(text="My coins") or tap(text="MY COINS")
+    tap(text="My coins")
     shot("04-coin-sheet"); back()
-tap(id="tabLearn", wait=3); shot("05-learn")
+ensure_app(); tap(id="tabLearn", wait=3); shot("05-learn")
 tap(id="btnModeTrace"); shot("06-learn-trace")
-tap(id="tabRead", wait=3); shot("07-read-stories")
+ensure_app(); tap(id="tabRead", wait=3); tap(id="btnSectionStory"); shot("07-read-stories")
 tap(child_of="rvReadTitles", wait=4); shot("08-story-reader")
-adb("shell", "input", "swipe", "900", "1200", "200", "1200"); time.sleep(2); shot("09-story-page-2")
-back(); back(1)
+W, H = screen_size()
+adb("shell", "input", "swipe", str(W * 8 // 10), str(H * 4 // 10), str(W * 2 // 10), str(H * 4 // 10), "300")
+time.sleep(2); shot("09-story-page-2")
+back(); ensure_app()
 tap(id="tabRead", wait=2)
 tap(id="btnSectionPoem"); shot("10-rhymes")
-tap(child_of="rvReadTitles", wait=4); shot("11-rhyme-reader"); back()
+tap(child_of="rvReadTitles", wait=4); shot("11-rhyme-reader"); back(); ensure_app()
 tap(id="btnSectionStory")
 if tap(id="readCreateCard", wait=3):
-    shot("12-create"); back()
+    shot("12-create"); back(); ensure_app()
+tap(id="tabRead", wait=2)
 tap(id="btnSectionPlay"); shot("13-play")
 tap(id="btnGameStart", wait=3); shot("14-play-menu")
-tap(child_of="menuTiles", wait=3); shot("15-game"); back(); back()
+tap(child_of="menuTiles", wait=3); shot("15-game"); back(); ensure_app()
+tap(id="tabRead", wait=2)
 tap(id="btnSectionQuiz"); shot("16-quiz-card")
-tap(id="btnGameStart", wait=3); shot("17-quiz"); back()
-tap(id="tabSettings", wait=3); shot("18-settings"); back()
+tap(id="btnGameStart", wait=3); shot("17-quiz"); back(); ensure_app()
+tap(id="tabSettings", wait=3); shot("18-settings")
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out
 open(os.path.join(OUT, "logcat.txt"), "w").write(out)

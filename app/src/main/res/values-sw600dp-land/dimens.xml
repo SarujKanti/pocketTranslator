@@ -5,4 +5,5 @@
     <dimen name="home_side_padding">200dp</dimen>
     <dimen name="result_min_height">100dp</dimen>
     <dimen name="read_stage_height">170dp</dimen>
+    <dimen name="login_side_padding">220dp</dimen>
 </resources>

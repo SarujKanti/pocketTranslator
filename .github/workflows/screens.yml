@@ -43,7 +43,7 @@ jobs:
           - { name: tablet-7, api: 34, arch: x86_64, size: 1200x1920, density: 320, turn: 0 }
           - { name: tablet-10, api: 34, arch: x86_64, size: 1600x2560, density: 320, turn: 0 }
           - { name: tablet-10-sideways, api: 34, arch: x86_64, size: 1600x2560, density: 320, turn: 1 }
-          - { name: android-7-phone, api: 24, arch: x86, size: 720x1280, density: 320, turn: 0 }
+          - { name: android-7-phone, api: 24, arch: x86_64, size: 720x1280, density: 320, turn: 0 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -68,7 +68,7 @@ jobs:
       - name: Save the screenshots to a branch
         if: always()
         run: |
-          cd /tmp/screens && git init -q -b screens-out-${{ matrix.name }}
+          mkdir -p /tmp/screens/${{ matrix.name }} && cd /tmp/screens && git init -q -b screens-out-${{ matrix.name }}
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
-          git add -A && git commit -qm "Screens ${{ matrix.name }} from ${GITHUB_SHA}"
+          git add -A -- '*.png' '*.txt' && git commit -qm "Screens ${{ matrix.name }} from ${GITHUB_SHA}"
           for i in 1 2 3; do git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/screens-out-${{ matrix.name }} && break; sleep 5; done

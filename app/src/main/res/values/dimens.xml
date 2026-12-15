@@ -32,4 +32,5 @@
     <dimen name="nav_indicator_height">30dp</dimen>
     <dimen name="nav_icon_size">22dp</dimen>
     <dimen name="read_stage_height">150dp</dimen>
+    <dimen name="login_side_padding">28dp</dimen>
 </resources>
