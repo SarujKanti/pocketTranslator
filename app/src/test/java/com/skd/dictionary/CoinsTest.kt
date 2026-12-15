@@ -55,4 +55,30 @@ class CoinsTest {
             assertEquals(level.poems.size, level.poems.toSet().size)
         }
     }
+
+    @Test
+    fun tracingEarnsAtMostTheDailyLimitThenMoreTheNextDay() {
+        var day = 100L
+        val coins = Coins(MemoryCoinStore()) { day }
+        repeat((Coins.DAILY_COIN_LIMIT + 5) * Coins.TRACES_PER_COIN) { coins.recordTrace("en", "A") }
+        assertEquals(Coins.DAILY_COIN_LIMIT, coins.balance)
+        assertTrue(coins.reachedDailyLimit())
+        day = 101L
+        assertFalse(coins.reachedDailyLimit())
+        repeat(Coins.TRACES_PER_COIN) { coins.recordTrace("en", "A") }
+        assertEquals(Coins.DAILY_COIN_LIMIT + 1, coins.balance)
+    }
+
+    @Test
+    fun spendingNeverGoesBelowZeroOrChargesTwice() {
+        val coins = Coins(MemoryCoinStore())
+        repeat(Coins.TRACES_PER_COIN) { coins.recordTrace("en", "A") }
+        assertFalse(coins.unlock("poem", Coins.POEM_COST))
+        assertEquals(1, coins.balance)
+        assertFalse(coins.unlock("odd", -3))
+        assertEquals(1, coins.balance)
+        assertTrue(coins.unlock("story", Coins.STORY_COST))
+        assertTrue(coins.unlock("story", Coins.STORY_COST))
+        assertEquals(0, coins.balance)
+    }
 }

@@ -9,7 +9,11 @@ import android.content.Context
  * Kept on the phone in [CoinStore]. Once a grown-up signs in with Gmail, [Account] copies them to
  * the account and keeps the two the same, so they follow the child to another phone.
  */
-class Coins(private val store: CoinStore) {
+class Coins(
+    private val store: CoinStore,
+    /** Today as a number, so the coins earned in one day can be counted. */
+    private val today: () -> Long = { System.currentTimeMillis() / DAY_MS },
+) {
 
     private val listeners = java.util.concurrent.CopyOnWriteArrayList<(Int) -> Unit>()
 
@@ -37,10 +41,18 @@ class Coins(private val store: CoinStore) {
         val count = store.traces(key) + 1
         store.setTraces(key, count)
         if (count % TRACES_PER_COIN != 0) return false
-        store.balance = store.balance + 1
+        // Scribbling over letters all day can't empty the stories: only so many coins a day.
+        if (earnedToday() >= DAILY_COIN_LIMIT) return false
+        store.saveEarned(store.balance + 1, today(), earnedToday() + 1)
         changed()
         return true
     }
+
+    /** Coins earned from tracing today. */
+    fun earnedToday(): Int = if (store.earnedDay == today()) store.earnedThatDay else 0
+
+    /** True when today's coins are all earned, so tracing still counts but gives no coin. */
+    fun reachedDailyLimit(): Boolean = earnedToday() >= DAILY_COIN_LIMIT
 
     /** True when the title at [position] (from 0) of its level's list must be unlocked first. */
     fun isLocked(position: Int, slug: String): Boolean =
@@ -49,9 +61,9 @@ class Coins(private val store: CoinStore) {
     /** Spends [cost] coins to unlock [slug]. False, and nothing spent, when there are too few. */
     fun unlock(slug: String, cost: Int): Boolean {
         if (slug in store.unlocked) return true
-        if (store.balance < cost) return false
-        store.balance = store.balance - cost
-        store.unlocked = store.unlocked + slug
+        if (cost < 0 || store.balance < cost) return false
+        // Both saved together, so coins are never taken without the title opening.
+        store.saveSpend(store.balance - cost, store.unlocked + slug)
         changed()
         return true
     }
@@ -76,6 +88,9 @@ class Coins(private val store: CoinStore) {
         const val FREE_PER_LEVEL = 10
         const val STORY_COST = 1
         const val POEM_COST = 2
+        /** Most coins tracing can earn in one day. */
+        const val DAILY_COIN_LIMIT = 20
+        private const val DAY_MS = 24L * 60 * 60 * 1000
 
         private fun key(alphabet: String, letter: String) = "$alphabet:$letter"
 
@@ -96,6 +111,13 @@ interface CoinStore {
     fun traces(key: String): Int
     fun setTraces(key: String, count: Int)
     fun allTraces(): Map<String, Int>
+    /** The day of the last coin earned by tracing, and how many were earned that day. */
+    val earnedDay: Long
+    val earnedThatDay: Int
+    /** Saves a new balance and today's count at once. */
+    fun saveEarned(balance: Int, day: Long, count: Int)
+    /** Saves the balance and the opened titles at once. */
+    fun saveSpend(balance: Int, unlocked: Set<String>)
 }
 
 class PrefsCoinStore(context: Context) : CoinStore {
@@ -119,6 +141,17 @@ class PrefsCoinStore(context: Context) : CoinStore {
         .mapNotNull { (k, v) -> (v as? Int)?.let { k.removePrefix(TRACE) to it } }
         .toMap()
 
+    override val earnedDay: Long get() = prefs.getLong("earned_day", -1)
+    override val earnedThatDay: Int get() = prefs.getInt("earned_count", 0)
+
+    override fun saveEarned(balance: Int, day: Long, count: Int) {
+        prefs.edit().putInt("balance", balance).putLong("earned_day", day).putInt("earned_count", count).commit()
+    }
+
+    override fun saveSpend(balance: Int, unlocked: Set<String>) {
+        prefs.edit().putInt("balance", balance).putStringSet("unlocked", HashSet(unlocked)).commit()
+    }
+
     private companion object {
         const val TRACE = "trace:"
     }
@@ -132,4 +165,12 @@ class MemoryCoinStore : CoinStore {
     override fun traces(key: String) = traces[key] ?: 0
     override fun setTraces(key: String, count: Int) { traces[key] = count }
     override fun allTraces(): Map<String, Int> = traces.toMap()
+    override var earnedDay = -1L
+    override var earnedThatDay = 0
+    override fun saveEarned(balance: Int, day: Long, count: Int) {
+        this.balance = balance; earnedDay = day; earnedThatDay = count
+    }
+    override fun saveSpend(balance: Int, unlocked: Set<String>) {
+        this.balance = balance; this.unlocked = unlocked
+    }
 }

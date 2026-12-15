@@ -37,13 +37,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone-small, api: 34, arch: x86_64, size: 720x1280, density: 320, turn: 0 }
-          - { name: phone-big, api: 34, arch: x86_64, size: 1080x2400, density: 420, turn: 0 }
-          - { name: phone-sideways, api: 34, arch: x86_64, size: 1080x2400, density: 420, turn: 1 }
-          - { name: tablet-7, api: 34, arch: x86_64, size: 1200x1920, density: 320, turn: 0 }
-          - { name: tablet-10, api: 34, arch: x86_64, size: 1600x2560, density: 320, turn: 0 }
-          - { name: tablet-10-sideways, api: 34, arch: x86_64, size: 1600x2560, density: 320, turn: 1 }
-          - { name: android-7-phone, api: 24, arch: x86_64, size: 720x1280, density: 320, turn: 0 }
+          - { name: android-11-phone-small, api: 30, arch: x86_64, size: 720x1280, density: 320, turn: 0, night: "no" }
+          - { name: android-16-phone-big, api: 36, arch: x86_64, size: 1080x2400, density: 420, turn: 0, night: "no" }
+          - { name: android-16-phone-dark, api: 36, arch: x86_64, size: 1080x2400, density: 420, turn: 0, night: "yes" }
+          - { name: android-14-phone-sideways, api: 34, arch: x86_64, size: 1080x2400, density: 420, turn: 1, night: "no" }
+          - { name: android-14-tablet-7, api: 34, arch: x86_64, size: 1200x1920, density: 320, turn: 0, night: "no" }
+          - { name: android-16-tablet-10, api: 36, arch: x86_64, size: 1600x2560, density: 320, turn: 0, night: "no" }
+          - { name: android-14-tablet-10-sideways, api: 34, arch: x86_64, size: 1600x2560, density: 320, turn: 1, night: "no" }
+          - { name: android-7-phone, api: 24, arch: x86_64, size: 720x1280, density: 320, turn: 0, night: "no" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -60,9 +61,10 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.arch }}
           target: ${{ matrix.api == 24 && 'default' || 'google_apis' }}
+          emulator-boot-timeout: 900
           disable-animations: true
           script: |
-            adb shell wm size ${{ matrix.size }} && adb shell wm density ${{ matrix.density }} && sleep 3
+            adb shell cmd uimode night ${{ matrix.night }} ; adb shell wm size ${{ matrix.size }} && adb shell wm density ${{ matrix.density }} && sleep 3
             adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation ${{ matrix.turn }} && sleep 3
             adb install -r apk/*.apk && adb logcat -c && python3 tools/check/screens.py /tmp/screens/${{ matrix.name }}
       - name: Save the screenshots to a branch

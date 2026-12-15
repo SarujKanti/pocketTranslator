@@ -122,6 +122,9 @@ class DictionaryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_dictionary)
+        com.skd.dictionary.utils.VersionLook.applyBars(
+            this, findViewById(R.id.viewHeader), findViewById(R.id.bottomNav)
+        )
         // The input box filters by language, so restore the languages before it gets its text.
         savedInstanceState?.let {
             source = TranslationLanguages.named(it.getString(KEY_SOURCE))
@@ -611,6 +614,7 @@ class DictionaryActivity : AppCompatActivity() {
         sheet.setContentView(view)
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
+        com.skd.dictionary.utils.VersionLook.dialog(sheet)
         sheet.show()
     }
 
@@ -653,7 +657,7 @@ class DictionaryActivity : AppCompatActivity() {
             .setMessage(R.string.clear_saved_confirm)
             .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it) }.show()
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────
@@ -781,7 +785,7 @@ class DictionaryActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.coins_not_now, null)
             .setNeutralButton(R.string.coins_see) { _, _ -> showCoinSheet() }
-            .show()
+            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it) }.show()
     }
 
     private fun showCoinSheet() {
@@ -820,6 +824,7 @@ class DictionaryActivity : AppCompatActivity() {
                 }
             }
         }
+        com.skd.dictionary.utils.VersionLook.dialog(sheet)
         sheet.show()
     }
 

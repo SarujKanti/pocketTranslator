@@ -72,6 +72,14 @@ def ensure_app():
         return
     log.write("app was not in front: opening it again\n")
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(10)
+    tap(text="Skip")
+
+def back(wait=2):
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(wait)
+
+adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 time.sleep(3); shot("00-splash")
 time.sleep(9); shot("01-login")
 if not tap(text="Skip"):

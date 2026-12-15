@@ -420,8 +420,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         // The tracing can finish just as the child leaves this screen.
         val context = context ?: return
         val coins = Coins.get(context)
-        val message = if (coins.recordTrace(alphabet.name, letter.glyph)) {
+        val earned = coins.recordTrace(alphabet.name, letter.glyph)
+        val message = if (earned) {
             resources.getQuantityString(R.plurals.coin_earned, coins.balance, coins.balance)
+        } else if (coins.reachedDailyLimit() &&
+            coins.tracesToNextCoin(alphabet.name, letter.glyph) == Coins.TRACES_PER_COIN
+        ) {
+            getString(R.string.coin_daily_limit)
         } else {
             val left = coins.tracesToNextCoin(alphabet.name, letter.glyph)
             resources.getQuantityString(R.plurals.coin_progress, left, left)

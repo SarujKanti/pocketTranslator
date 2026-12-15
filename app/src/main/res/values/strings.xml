@@ -242,6 +242,9 @@
         <item quantity="one">%1$d more time to earn a coin</item>
         <item quantity="other">%1$d more times to earn a coin</item>
     </plurals>
+    <string name="coin_daily_limit">Great tracing! That\'s all the coins for today. Come back tomorrow for more.</string>
+    <string name="unlock_login_title">Ask a grown-up to log in</string>
+    <string name="unlock_login_message">Log in with Gmail first, so the coins you spend stay safe.</string>
     <string name="unlock_title">Open \"%1$s\"?</string>
     <plurals name="unlock_message">
         <item quantity="one">It costs %1$d coin. You have %2$d.</item>

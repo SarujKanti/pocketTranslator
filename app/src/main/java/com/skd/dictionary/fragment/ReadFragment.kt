@@ -141,7 +141,11 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
 
         showSection()
-        openTitle?.let { open(it) }
+        // A title kept open across a turn of the phone stays shut if it was locked since.
+        openTitle?.let { title ->
+            val titles = if (section == SECTION_POEM) group.poems else group.stories
+            if (isLocked(titles.indexOf(title), title)) openTitle = null else open(title)
+        }
     }
 
     /** Every language the Learn tab has is listed; the ones with nothing to read are dimmed. */
@@ -293,6 +297,23 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             return
         }
         val context = requireContext()
+        // Spending coins needs a login, like the coin button, once Gmail sign-in is set up.
+        if (com.skd.dictionary.utils.Account.isSetUp(context) &&
+            !com.skd.dictionary.utils.Account.isSignedIn(context)
+        ) {
+            AlertDialog.Builder(context)
+                .setTitle(R.string.unlock_login_title)
+                .setMessage(R.string.unlock_login_message)
+                .setPositiveButton(R.string.coins_login) { _, _ ->
+                    startActivity(
+                        android.content.Intent(context, com.skd.dictionary.activity.LoginActivity::class.java)
+                            .putExtra(com.skd.dictionary.activity.LoginActivity.EXTRA_REQUIRED, true)
+                    )
+                }
+                .setNegativeButton(R.string.coins_not_now, null)
+                .show()
+            return
+        }
         val coins = Coins.get(context)
         val cost = cost()
         if (coins.balance < cost) {
