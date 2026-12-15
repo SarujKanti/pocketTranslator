@@ -221,17 +221,17 @@
         <item quantity="one">You have %1$d coin</item>
         <item quantity="other">You have %1$d coins</item>
     </plurals>
-    <string name="coins_how_earn">Trace any letter 10 times to earn 1 coin.</string>
+    <string name="coins_how_earn">Trace any letter 10 times to earn 1 coin. You can earn up to 20 coins a day.</string>
     <string name="coins_how_spend">The first 10 stories and 10 rhymes of every level are free. Open more with coins: a story costs 1 coin and a rhyme costs 2.</string>
     <string name="coins_signed_in">Saved with %1$s</string>
     <string name="coins_on_phone">Your coins are saved on this phone. Sign in with Gmail to keep them on every phone.</string>
     <string name="coins_sign_in_soon">Gmail sign-in is coming soon. Your coins are saved on this phone until then.</string>
-    <string name="coins_sign_in">Sign in with Gmail</string>
+    <string name="coins_sign_in">Login / Sign up</string>
     <string name="coins_sign_out">Sign out</string>
     <string name="coins_ok">OK</string>
-    <string name="coins_login_title">Please log in</string>
-    <string name="coins_login_message">Log in with Gmail to use your coins and keep them safe. Ask a grown-up to help. Until then, your coins stay on this phone.</string>
-    <string name="coins_login">Login</string>
+    <string name="coins_login_title">How coins work</string>
+    <string name="coins_login_message">🪙 Trace any letter 10 times to earn 1 coin. You can earn up to 20 coins a day.\n\n📚 The first 10 stories and 10 rhymes of every level are free.\n\n🔓 To open more, a story costs 1 coin and a rhyme costs 2.\n\n⭐ Log in with Gmail to use your coins and keep them safe on every phone. Ask a grown-up to help.</string>
+    <string name="coins_login">Login / Sign up</string>
     <string name="coins_not_now">Not now</string>
     <string name="coins_see">My coins</string>
     <plurals name="coin_earned">

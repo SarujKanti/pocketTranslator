@@ -770,7 +770,7 @@ class DictionaryActivity : AppCompatActivity() {
         }
     }
 
-    /** Not signed in: a friendly note with a Login button, or Not now to carry on. */
+    /** Not signed in: how coins work, with Login / Sign up at the bottom, or Not now to carry on. */
     private fun askToLogIn() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.coins_login_title)
