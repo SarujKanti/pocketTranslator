@@ -612,6 +612,8 @@ class DictionaryActivity : AppCompatActivity() {
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
         com.skd.dictionary.utils.VersionLook.dialog(sheet)
+        openDialog?.dismiss()
+        openDialog = sheet
         sheet.show()
     }
 
@@ -654,7 +656,7 @@ class DictionaryActivity : AppCompatActivity() {
             .setMessage(R.string.clear_saved_confirm)
             .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
             .setNegativeButton(R.string.cancel, null)
-            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it) }.show()
+            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────
@@ -754,6 +756,9 @@ class DictionaryActivity : AppCompatActivity() {
     }
     private var coinSheet: BottomSheetDialog? = null
 
+    /** The open message box, closed with the screen so it can't leak when the phone is turned. */
+    private var openDialog: android.app.Dialog? = null
+
     /** Coins need a Gmail account once sign-in is set up; the sheet opens after signing in. */
     private val loginForCoins =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -782,7 +787,7 @@ class DictionaryActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.coins_not_now, null)
             .setNeutralButton(R.string.coins_see) { _, _ -> showCoinSheet() }
-            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it) }.show()
+            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
     }
 
     private fun showCoinSheet() {
@@ -831,6 +836,8 @@ class DictionaryActivity : AppCompatActivity() {
     override fun onDestroy() {
         Coins.get(this).removeListener(showCoinCount)
         coinSheet?.dismiss()
+        openDialog?.dismiss()
+        openDialog = null
         // Otherwise the window leaks if the screen is rebuilt while the sheet is open.
         settingsSheet?.dismiss()
         super.onDestroy()

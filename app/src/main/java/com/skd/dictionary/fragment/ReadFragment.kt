@@ -311,7 +311,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                     )
                 }
                 .setNegativeButton(R.string.coins_not_now, null)
-                .show()
+                .show().also { unlockDialog = it }
             return
         }
         val coins = Coins.get(context)
@@ -321,7 +321,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                 .setTitle(getString(R.string.unlock_title, title))
                 .setMessage(resources.getQuantityString(R.plurals.unlock_short, cost, cost))
                 .setPositiveButton(R.string.coins_ok, null)
-                .show()
+                .show().also { unlockDialog = it }
             return
         }
         AlertDialog.Builder(context)
@@ -334,7 +334,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                 }
             }
             .setNegativeButton(R.string.unlock_not_now, null)
-            .show()
+            .show().also { unlockDialog = it }
     }
 
     /** The quiz or play file of this age group, when it has one. */
@@ -744,8 +744,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         back.isEnabled = onScreen && (openTitle != null || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
     }
 
+    /** The unlock question, closed with the screen so it can't leak when the phone is turned. */
+    private var unlockDialog: AlertDialog? = null
+
     override fun onDestroyView() {
         super.onDestroyView()
+        unlockDialog?.dismiss()
+        unlockDialog = null
         Coins.get(requireContext()).removeListener(refreshLocks)
         player?.release()
         player = null
