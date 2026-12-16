@@ -146,15 +146,21 @@ class StoryStageView @JvmOverloads constructor(
     private fun loadArt(kind: String, name: String) {
         artView.setImageDrawable(null)
         art = if (name.isEmpty()) emptyList() else (0 until MOST_PICTURES).mapNotNull { i ->
-            try {
-                context.assets.open("read/en/pictures/$kind/${name}_$i.webp").use { BitmapFactory.decodeStream(it) }
-            } catch (e: Exception) {
-                null
-            }
+            // A hand-made JPEG picture takes the place of the drawn WebP one.
+            picture("read/en/pictures/$kind/${name}_$i.jpg") ?: picture("read/en/pictures/$kind/${name}_$i.webp")
         }
         artShown = -1
         artView.visibility = if (art.isEmpty()) View.GONE else View.VISIBLE
     }
+
+    private fun picture(path: String): Bitmap? = try {
+        context.assets.open(path).use { BitmapFactory.decodeStream(it) }
+    } catch (e: Exception) {
+        null
+    }
+
+    /** The first picture of what is shown, or null when it has none. */
+    val firstPicture: Bitmap? get() = art.firstOrNull()
 
     /** Shows picture [index], fading it in when it changes. */
     private fun showArt(index: Int) {
