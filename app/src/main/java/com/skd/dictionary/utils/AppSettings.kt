@@ -40,10 +40,22 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_TOY, null) ?: "Car"
         set(value) = prefs.edit().putString(KEY_TOY, value).apply()
 
-    /** True when the Read tab plays stories and poems with music; false for the voice alone. */
-    var readMusic: Boolean
-        get() = prefs.getBoolean(KEY_READ_MUSIC, true)
-        set(value) = prefs.edit().putBoolean(KEY_READ_MUSIC, value).apply()
+    /** True when a poem starts again each time it ends. */
+    var repeatPoem: Boolean
+        get() = prefs.getBoolean(KEY_REPEAT, false)
+        set(value) = prefs.edit().putBoolean(KEY_REPEAT, value).apply()
+
+    /** The poems marked with a heart, by file name. */
+    val favouritePoems: Set<String>
+        get() = prefs.getStringSet(KEY_FAVOURITES, emptySet()).orEmpty()
+
+    /** Gives [poem] a heart, or takes it away. Returns true if it has one now. */
+    fun toggleFavourite(poem: String): Boolean {
+        val liked = favouritePoems
+        // The stored set must be a new one: changes to the one read back are not saved.
+        prefs.edit().putStringSet(KEY_FAVOURITES, if (poem in liked) liked - poem else liked + poem).apply()
+        return poem !in liked
+    }
 
     /** The letters of [alphabet] the child has finished in Play mode. */
     fun finishedLetters(alphabet: String): Set<String> =
@@ -81,7 +93,8 @@ class AppSettings(context: Context) {
         private const val KEY_TRANSLATE = "translate_tab"
         private const val KEY_MODE = "learn_mode"
         private const val KEY_TOY = "toy"
-        private const val KEY_READ_MUSIC = "read_music"
+        private const val KEY_REPEAT = "repeat_poem"
+        private const val KEY_FAVOURITES = "favourite_poems"
         private const val KEY_DONE = "finished_"
     }
 }

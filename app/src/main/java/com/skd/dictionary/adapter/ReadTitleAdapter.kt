@@ -10,12 +10,13 @@ import com.skd.dictionary.R
 
 /**
  * The story or poem titles of the Read tab. A title without text yet cannot be opened. A locked
- * title shows a lock and its price in coins; a tap on it asks to unlock it.
+ * title shows a lock and its price in coins; a tap on it asks to unlock it. A poem given a
+ * heart shows it after its name.
  */
 class ReadTitleAdapter(private val onOpen: (String) -> Unit) :
     RecyclerView.Adapter<ReadTitleAdapter.Holder>() {
 
-    data class Item(val title: String, val ready: Boolean, val cost: Int = 0)
+    data class Item(val title: String, val ready: Boolean, val cost: Int = 0, val liked: Boolean = false)
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = view.findViewById(R.id.tvTitleName)
@@ -39,7 +40,8 @@ class ReadTitleAdapter(private val onOpen: (String) -> Unit) :
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val item = items[position]
-        holder.name.text = holder.itemView.context.getString(R.string.read_numbered, position + 1, item.title)
+        val name = if (item.liked) "${item.title}  ♥" else item.title
+        holder.name.text = holder.itemView.context.getString(R.string.read_numbered, position + 1, name)
         val locked = item.ready && item.cost > 0
         holder.soon.isVisible = !item.ready
         holder.open.isVisible = item.ready && !locked
