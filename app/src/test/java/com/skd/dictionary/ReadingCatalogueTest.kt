@@ -8,13 +8,24 @@ import java.io.File
 
 class ReadingCatalogueTest {
 
+    /** Nursery, LKG and UKG list 20 stories and 20 rhymes: 10 free, then 10 opened with coins. */
     @Test
     fun everyLevelListsTenStoriesAndTenPoems() {
         assertEquals(8, ReadingCatalogue.groups.size)
-        ReadingCatalogue.groups.forEach { group ->
-            assertEquals(group.name, 10, group.stories.distinct().size)
-            assertEquals(group.name, 10, group.poems.distinct().size)
+        ReadingCatalogue.groups.forEachIndexed { i, group ->
+            assertEquals(group.name, group.stories.size, group.stories.distinct().size)
+            assertEquals(group.name, group.poems.size, group.poems.distinct().size)
+            if (i < 3) {
+                assertEquals(group.name, 20, group.stories.size)
+                assertEquals(group.name, 20, group.poems.size)
+            } else {
+                assertEquals(group.name, 10, group.stories.size)
+                assertEquals(group.name, 10, group.poems.size)
+            }
         }
+        // 30 extra stories and 30 extra rhymes in all, 10 of each per level
+        assertEquals(30, ReadingCatalogue.groups.take(3).sumOf { it.stories.size - 10 })
+        assertEquals(30, ReadingCatalogue.groups.take(3).sumOf { it.poems.size - 10 })
     }
 
     @Test

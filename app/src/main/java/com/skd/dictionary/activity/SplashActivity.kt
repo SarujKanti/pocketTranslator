@@ -1,7 +1,6 @@
 package com.skd.dictionary.activity
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -18,8 +17,9 @@ import com.skd.dictionary.view.SplashLogoView
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : AppCompatActivity() {
 
+
     private val openApp = Runnable {
-        startActivity(Intent(this, DictionaryActivity::class.java))
+        startActivity(LoginActivity.afterSplash(this))
         finish()
     }
 

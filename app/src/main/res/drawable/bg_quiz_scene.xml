@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Quiz is a bright game show: violet to pink, with soft bubbles, the same by day and by night -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="270" android:startColor="#FF7B6CF6" android:centerColor="#FFA78BFA" android:endColor="#FFFFA6C9" />
+        </shape>
+    </item>
+    <item android:gravity="top|start" android:width="180dp" android:height="180dp" android:left="-60dp" android:top="80dp">
+        <shape android:shape="oval"><solid android:color="#22FFFFFF" /></shape>
+    </item>
+    <item android:gravity="top|end" android:width="120dp" android:height="120dp" android:right="-30dp" android:top="220dp">
+        <shape android:shape="oval"><solid android:color="#26FFFFFF" /></shape>
+    </item>
+    <item android:gravity="bottom|end" android:width="220dp" android:height="220dp" android:right="-80dp" android:bottom="-60dp">
+        <shape android:shape="oval"><solid android:color="#22FFFFFF" /></shape>
+    </item>
+    <item android:gravity="bottom|start" android:width="90dp" android:height="90dp" android:left="20dp" android:bottom="120dp">
+        <shape android:shape="oval"><solid android:color="#1FFFFFFF" /></shape>
+    </item>
+</layer-list>

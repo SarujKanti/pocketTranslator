@@ -1,0 +1,8 @@
+look: a group of little grey mice, a big orange cat, a small silver bell on a ribbon, a cosy old house
+sound: home
+page 1-2: a meeting of little grey mice in a corner of an old house
+page 3-4: one young mouse standing up holding a small silver bell on a ribbon, the other mice clapping
+act: Clap your hands like the happy mice! | 👏
+page 5-7: one old grey mouse speaking and all the mice looking at the floor, a big orange cat sleeping far away
+count: Count the mice! | 🐭 | 5
+quiz: What was the problem with the plan? | Nobody could tie the bell | The bell was lost | The cat was gone

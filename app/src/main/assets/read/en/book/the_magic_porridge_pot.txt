@@ -1,0 +1,9 @@
+look: a little girl and her mother, a kind old woman, a magic black pot, a small village
+sound: calm
+page 1-2: the girl meeting a kind old woman in the forest who gives her a pot
+page 3-4: the girl at home and the pot making porridge
+act: Say the magic words: Cook, little pot, cook! | 🍲
+page 5-6: porridge spilling out of the house into the street
+page 7-9: the girl saying stop and villagers happily eating porridge
+pick: What are the words to stop the pot? | Stop, little pot, stop! | Cook, little pot, cook! | Hello, pot!
+quiz: What did the pot make? | Porridge | Pizza | Ice cream

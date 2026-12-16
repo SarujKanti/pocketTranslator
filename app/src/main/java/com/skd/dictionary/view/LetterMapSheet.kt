@@ -48,6 +48,7 @@ class LetterMapSheet(
         dialog.behavior.skipCollapsed = true
         // The map scrolls up and down, so dragging the sheet would fight with it.
         dialog.behavior.isDraggable = false
+        com.skd.dictionary.utils.VersionLook.dialog(dialog)
         dialog.show()
     }
 

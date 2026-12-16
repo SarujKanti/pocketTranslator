@@ -4,6 +4,12 @@ plugins {
     id("kotlin-kapt")
 }
 
+// Gmail sign-in needs the Firebase file of the app's own Firebase project. Until it is added, the
+// app builds without it: sign-in is turned off and the coins stay on the phone.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.skd.dictionary"
     compileSdk = 36
@@ -17,9 +23,40 @@ android {
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // The on-phone storyteller voice (sherpa-onnx) ships for ARM phones only
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            // Screen checks on old Android emulators need x86_64 too: ./gradlew -PwithX86 ...
+            if (project.hasProperty("withX86")) abiFilters += "x86_64"
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Keep the voice's libraries compressed inside the APK, so the download stays smaller
+            useLegacyPackaging = true
+        }
+    }
+
+    signingConfigs {
+        // One fixed key for the preview builds, so a new preview installs over the old one and
+        // Gmail sign-in knows the app (its SHA-1 is registered in Firebase). Not the Play Store key.
+        getByName("debug") {
+            storeFile = file("preview-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+            // Installs beside the Play Store app instead of clashing with it.
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -41,6 +78,8 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    // Newer emoji (coin, superhero, kite...) as pictures on old Android, which lacks them
+    implementation(libs.androidx.emoji2.bundled)
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
@@ -65,6 +104,14 @@ dependencies {
 
         implementation ("com.squareup.retrofit2:retrofit:2.11.0")
         implementation ("com.squareup.retrofit2:converter-gson:2.11.0")
+
+        // Gmail sign-in (Google's account picker) and the coins kept with the account
+        implementation ("androidx.credentials:credentials:1.3.0")
+        implementation ("androidx.credentials:credentials-play-services-auth:1.3.0")
+        implementation ("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+        implementation (platform("com.google.firebase:firebase-bom:33.7.0"))
+        implementation ("com.google.firebase:firebase-auth")
+        implementation ("com.google.firebase:firebase-firestore")
     }
 
 }

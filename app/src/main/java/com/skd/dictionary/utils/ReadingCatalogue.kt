@@ -40,6 +40,16 @@ object ReadingCatalogue {
                 The Little Red Hen
                 The Three Little Pigs
                 The Little Rabbit
+                The Kind Elephant
+                The Lost Duckling
+                The Sleepy Bear
+                The Little Seed
+                The Busy Bee
+                The Moon and the Little Owl
+                The Two Goats
+                The Kind Squirrel
+                The Sun and the Wind
+                The Little Lost Star
                 """
             ),
             poems = titles(
@@ -54,6 +64,16 @@ object ReadingCatalogue {
                 Little Miss Muffet
                 One, Two, Buckle My Shoe
                 Mary Had a Little Lamb
+                Hey Diddle Diddle
+                Little Bo-Peep
+                Hot Cross Buns
+                Pussy Cat, Pussy Cat
+                Little Boy Blue
+                Polly Put the Kettle On
+                Star Light, Star Bright
+                Jack Be Nimble
+                Diddle, Diddle, Dumpling
+                Round and Round the Garden
                 """
             )
         ),
@@ -71,6 +91,16 @@ object ReadingCatalogue {
                 The Gingerbread Man
                 The Elves and the Shoemaker
                 Little Red Riding Hood
+                Goldilocks and the Three Bears
+                The Enormous Turnip
+                The Fox and the Stork
+                Chicken Little
+                The Bear and the Two Friends
+                The Peacock and the Crane
+                The Tortoise and the Two Ducks
+                The Honest Woodcutter
+                The Crab and Its Mother
+                The Frog and the Ox
                 """
             ),
             poems = titles(
@@ -85,6 +115,16 @@ object ReadingCatalogue {
                 Here We Go Round the Mulberry Bush
                 One, Two, Three, Four, Five
                 Two Little Dicky Birds
+                Three Little Kittens
+                Hickety Pickety, My Black Hen
+                Little Jack Horner
+                Pease Porridge Hot
+                The Muffin Man
+                This Little Piggy
+                Doctor Foster
+                Sing a Song of Sixpence
+                Old Mother Hubbard
+                Little Tommy Tucker
                 """
             )
         ),
@@ -102,6 +142,16 @@ object ReadingCatalogue {
                 The Magic Porridge Pot
                 The Emperor's New Clothes
                 The Boy and the Nut
+                Belling the Cat
+                The Milkmaid and Her Pail
+                Jack and the Beanstalk
+                The Bremen Town Musicians
+                Androcles and the Lion
+                The Princess and the Pea
+                Stone Soup
+                Birbal's Khichdi
+                The Elephants and the Mice
+                The Four Friends
                 """
             ),
             poems = titles(
@@ -110,12 +160,22 @@ object ReadingCatalogue {
                 Row, Row, Row Your Boat
                 Ring-a-Ring o' Roses
                 The Grand Old Duke of York
-                I'm a Little Teapot
+                Good Morning, Sun
                 Cobbler, Cobbler
                 London Bridge Is Falling Down
                 Ten Little Fingers
                 Teddy Bear, Teddy Bear
                 See-Saw, Margery Daw
+                Simple Simon
+                The North Wind Doth Blow
+                Mary, Mary, Quite Contrary
+                Wee Willie Winkie
+                Rub-a-Dub-Dub
+                Lavender's Blue
+                The Owl and the Pussycat
+                Over in the Meadow
+                Thirty Days Hath September
+                Bed in Summer
                 """
             )
         ),

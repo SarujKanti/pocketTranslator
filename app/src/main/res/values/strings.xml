@@ -105,6 +105,15 @@
     <string name="close">Close</string>
     <string name="next_letter">Next letter</string>
     <string name="try_again">Play again</string>
+    <string name="play_build_hint">Build the word</string>
+    <string name="play_read_hint">Read, then tap</string>
+    <string name="play_find_hint">Listen, then tap</string>
+    <string name="play_letter_hint">First letter?</string>
+    <string name="play_rhyme_hint">Rhymes with</string>
+    <string name="play_feed_hint">Feed me the word!</string>
+    <string name="play_feed_letter_hint">Feed me the first letter!</string>
+    <string name="play_feed_rhyme_hint">Find the rhyme!</string>
+    <string name="play_feed_friend">Hungry friend</string>
     <string name="all_done">You finished every letter!</string>
     <string name="letter_for_word">%1$s for %2$s</string>
     <string name="star">\u2605</string>
@@ -127,4 +136,137 @@
     <string name="read_numbered">%1$d. %2$s</string>
     <string name="back">Back</string>
     <string name="translate_switch">Show the Translate tab</string>
+    <string name="read_to_me">Read to me</string>
+    <string name="read_pause">Pause</string>
+    <string name="read_again">Start again</string>
+    <string name="read_next">Next</string>
+    <string name="read_volume_low">Your phone is very quiet. Turn the volume up to hear the story.</string>
+    <string name="quiz_hear">Hear it again</string>
+    <string name="quiz_done">You got %1$d of %2$d stars!</string>
+    <string name="play_score">📖 %1$d / %2$d</string>
+    <string name="play_done">You read %1$d words!</string>
+    <string name="play_again">Play again</string>
+    <string name="read_all_done">All done</string>
+    <string name="game_quiz_title">Picture quiz</string>
+    <string name="game_quiz_about">Listen, look, and tap the right picture. Ten questions, a star for each.</string>
+    <string name="game_play_title">Word games</string>
+    <string name="game_play_about_nursery">Hear a word and find its picture, then pop the balloon that shows it.</string>
+    <string name="game_play_about_lkg">Find the letter a word starts with, build little words and read them.</string>
+    <string name="game_play_about_ukg">Pop little words, build longer ones, read short phrases and find rhymes.</string>
+    <string name="game_start">Let\'s play!</string>
+    <string name="read_music_on">Music on</string>
+    <string name="read_music_off">Music off</string>
+    <string name="read_mode_music">🎵 Music</string>
+    <string name="read_mode_plain">🗣️ Plain voice</string>
+    <string name="read_mode_music_poem">🎵 Sung with music</string>
+
+    <!-- Story books: pages, things to do, and the end -->
+    <string name="book_page_back">Back a page</string>
+    <string name="book_page_next">Next page</string>
+    <string name="book_hear_again">Hear it again</string>
+    <string name="book_page_count">Page %1$d of %2$d</string>
+    <string name="book_quiz_count">Question %1$d of %2$d</string>
+    <string name="book_stars">⭐ %1$d</string>
+    <string name="book_did_it">I did it! 🎉</string>
+    <string name="book_great">Great job! ⭐</string>
+    <string name="book_try_again">Try again!</string>
+    <string name="book_counted">%1$d! Well counted! ⭐</string>
+    <string name="book_found">You found it! ⭐</string>
+    <string name="book_quiz_time">🎉 Quiz time!</string>
+    <string name="book_award_title">🏆 Well done, reader!</string>
+    <string name="book_award_stars">You earned %1$d stars in this story.</string>
+    <string name="book_read_again">Read it again</string>
+
+    <!-- Create my story -->
+    <string name="create_open">✨ Create my story</string>
+    <string name="create_open_about">Your name, your hero, your own story</string>
+    <string name="create_title">Create my story</string>
+    <string name="create_name">1️⃣ What is your name?</string>
+    <string name="create_name_hint">Your name</string>
+    <string name="create_boy">👦 Boy</string>
+    <string name="create_girl">👧 Girl</string>
+    <string name="create_who">2️⃣ Are you a boy or a girl?</string>
+    <string name="create_kind">3️⃣ What kind of story?</string>
+    <string name="create_pick">4️⃣ What is it about?</string>
+    <string name="create_make">✨ Make my story</string>
+    <string name="create_making">Writing your story…</string>
+    <string name="create_tell">🔊 Tell my story</string>
+    <string name="create_stop">⏸ Stop</string>
+    <string name="create_new">Make a new story</string>
+    <string name="create_need_name">Type your name first</string>
+    <string name="create_need_boy_girl">Are you a boy or a girl?</string>
+    <string name="create_need_kind">Pick a kind of story</string>
+    <string name="create_need_choice">Pick what your story is about</string>
+    <string name="create_try_again">Oops, that story got lost. Tap Make my story again.</string>
+    <string name="create_painting">🎨 Painting your picture…</string>
+    <string name="create_ready_offline">Here is your story!</string>
+    <string name="play_pick_game">Pick a game!</string>
+    <string name="play_more_games">🎮 More games</string>
+    <string name="play_fish_hint">Catch it!</string>
+    <string name="play_memory_hint">Find the pairs</string>
+    <string name="play_missing_hint">Fill the gap</string>
+    <string name="play_train_hint">Tap the words in order</string>
+    <string name="play_peek_hint">Who is hiding?</string>
+    <string name="play_letter_pop_hint">Pop the first letter</string>
+    <string name="play_bunny_hint">Feed the bunny</string>
+    <string name="quiz_streak">🔥 %1$d in a row!</string>
+
+    <!-- Coins: earned by tracing letters, spent on the extra stories and rhymes -->
+    <string name="coins_title">Coins</string>
+    <string name="coins_chip">🪙 %1$d</string>
+    <plurals name="coin_lock">
+        <item quantity="one">🔒 %1$d coin</item>
+        <item quantity="other">🔒 %1$d coins</item>
+    </plurals>
+    <plurals name="coins_balance">
+        <item quantity="one">You have %1$d coin</item>
+        <item quantity="other">You have %1$d coins</item>
+    </plurals>
+    <string name="coins_how_earn">Trace any letter 10 times to earn 1 coin. You can earn up to 20 coins a day.</string>
+    <string name="coins_how_spend">The first 10 stories and 10 rhymes of every level are free. Open more with coins: a story costs 1 coin and a rhyme costs 2.</string>
+    <string name="coins_signed_in">Saved with %1$s</string>
+    <string name="coins_on_phone">Your coins are saved on this phone. Sign in with Gmail to keep them on every phone.</string>
+    <string name="coins_sign_in_soon">Gmail sign-in is coming soon. Your coins are saved on this phone until then.</string>
+    <string name="coins_sign_in">Login / Sign up</string>
+    <string name="coins_sign_out">Sign out</string>
+    <string name="coins_ok">OK</string>
+    <string name="coins_login_title">How coins work</string>
+    <string name="coins_login_message">🪙 Trace any letter 10 times to earn 1 coin. You can earn up to 20 coins a day.\n\n📚 The first 10 stories and 10 rhymes of every level are free.\n\n🔓 To open more, a story costs 1 coin and a rhyme costs 2.\n\n⭐ Log in with Gmail to use your coins and keep them safe on every phone. Ask a grown-up to help.</string>
+    <string name="coins_login">Login / Sign up</string>
+    <string name="coins_not_now">Not now</string>
+    <string name="coins_see">My coins</string>
+    <plurals name="coin_earned">
+        <item quantity="one">+1 coin! You have %1$d coin now.</item>
+        <item quantity="other">+1 coin! You have %1$d coins now.</item>
+    </plurals>
+    <plurals name="coin_progress">
+        <item quantity="one">%1$d more time to earn a coin</item>
+        <item quantity="other">%1$d more times to earn a coin</item>
+    </plurals>
+    <string name="coin_daily_limit">Great tracing! That\'s all the coins for today. Come back tomorrow for more.</string>
+    <string name="unlock_login_title">Ask a grown-up to log in</string>
+    <string name="unlock_login_message">Log in with Gmail first, so the coins you spend stay safe.</string>
+    <string name="unlock_title">Open \"%1$s\"?</string>
+    <plurals name="unlock_message">
+        <item quantity="one">It costs %1$d coin. You have %2$d.</item>
+        <item quantity="other">It costs %1$d coins. You have %2$d.</item>
+    </plurals>
+    <string name="unlock_yes">Open it</string>
+    <string name="unlock_not_now">Not now</string>
+    <plurals name="unlock_short">
+        <item quantity="one">You need %1$d coin to open this. Trace any letter 10 times to earn a coin!</item>
+        <item quantity="other">You need %1$d coins to open this. Trace any letter 10 times to earn a coin!</item>
+    </plurals>
+
+    <!-- The sign-in screen after the splash -->
+    <string name="login_title">Welcome to Wordbloom!</string>
+    <string name="login_message">Sign in with Gmail so your coins are safe and the stories you opened stay open on every phone.</string>
+    <string name="login_required">Please sign in with Gmail to use coins.</string>
+    <string name="login_google">Continue with Google</string>
+    <string name="login_skip">Skip for now</string>
+    <string name="login_back">Back</string>
+    <string name="login_parent_note">For grown-ups: only the Gmail address is used, to keep the coins.</string>
+    <string name="login_not_set_up">Gmail sign-in is coming soon. You can use the app and earn coins now.</string>
+    <string name="login_failed">Sign-in didn\'t work. Please try again.</string>
+    <string name="login_no_account">No Google account is on this phone. Add one in the phone\'s settings and try again.</string>
 </resources>

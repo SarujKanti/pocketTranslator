@@ -4,7 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/home_side_padding"
+    android:paddingStart="@dimen/home_side_padding"
+    android:paddingEnd="@dimen/home_side_padding"
     android:paddingTop="12dp"
     android:paddingBottom="8dp"
     android:theme="@style/ThemeOverlay.Dictionary">
@@ -43,7 +44,8 @@
         android:id="@+id/letterGrid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginVertical="8dp" />
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp" />
 
     <include
         layout="@layout/learn_board"

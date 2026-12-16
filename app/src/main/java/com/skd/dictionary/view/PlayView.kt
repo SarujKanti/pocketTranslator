@@ -378,6 +378,13 @@ class PlayView @JvmOverloads constructor(
     // ---- drawing ----
 
     /** A toy is about 74dp wide, but never more than about a quarter of a short board. */
+    /** Where the toy's middle may go so the whole toy, turned any way, stays on the board. */
+    private fun keepInside(): RectF {
+        val m = TOY_HALF * toyScale()
+        return if (width > 2 * m && height > 2 * m) RectF(m, m, width - m, height - m)
+        else RectF(width / 2f, height / 2f, width / 2f, height / 2f)
+    }
+
     private fun toyScale() = min(density * TOY_DP_PER_UNIT, min(width, height) * TOY_BOARD_SHARE / TOY_UNITS)
 
     override fun onDraw(canvas: Canvas) {
@@ -607,6 +614,9 @@ class PlayView @JvmOverloads constructor(
     private fun follow(p: Pt) {
         val tracker = tracker ?: return
         tracker.carry(p)
+        // Off the line the toy goes where the finger goes, but never past the edge of the board,
+        // so it can't be dragged out of sight.
+        if (!tracker.onLine && !tracker.isDone) keepInside().let { tracker.keepIn(it.left, it.top, it.right, it.bottom) }
         tipX = tracker.tip.x
         tipY = tracker.tip.y
         angle = tracker.angle
@@ -629,8 +639,9 @@ class PlayView @JvmOverloads constructor(
         lastX = p.x
         lastY = p.y
         hasLast = true
-        tipX = p.x
-        tipY = p.y
+        val box = keepInside()
+        tipX = p.x.coerceIn(box.left, box.right)
+        tipY = p.y.coerceIn(box.top, box.bottom)
         share = min(1f, mask.progress / CoverageMask.DONE_AT)
         if (mask.isDone) finish()
     }
@@ -664,6 +675,8 @@ class PlayView @JvmOverloads constructor(
         const val GRID_CELL = 3f
 
         /** How far a finger may stray from a line, and how close to the toy it picks it up (board units). */
+        /** Half the length of the longest toy, in toy units, so a turned toy still fits. */
+        const val TOY_HALF = 46f
         const val NEAR = 29f
         const val GRAB = 58f
 

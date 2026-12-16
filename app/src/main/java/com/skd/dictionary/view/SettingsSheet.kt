@@ -52,6 +52,7 @@ class SettingsSheet(
         // Fully open at once: a half-open sheet would hide the lower rows in landscape.
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
+        com.skd.dictionary.utils.VersionLook.dialog(dialog)
         dialog.show()
     }
 

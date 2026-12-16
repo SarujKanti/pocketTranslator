@@ -1,0 +1,82 @@
+# Records the 20 extra stories and 20 extra rhymes (the ones opened with coins) and keeps the
+# sound files on the audio-new branch. Runs on pushes to audio/** branches only.
+name: Make audio for the new titles
+
+on:
+  push:
+    branches: ["audio/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  MODEL: https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [s0, s1, s2, s3, p0, p1, p2, p3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet "setuptools<81" wheel numpy cython
+          pip install --quiet kokoro-onnx soundfile
+          pip install --quiet --no-build-isolation pyworld
+          mkdir -p model
+          curl -sSL -o model/kokoro-v1.0.onnx "$MODEL/kokoro-v1.0.onnx"
+          curl -sSL -o model/voices-v1.0.bin "$MODEL/voices-v1.0.bin"
+      - name: Tell a quarter of the new stories, with soft music
+        if: startsWith(matrix.part, 's')
+        run: |
+          n=${{ matrix.part }}; n=${n#s}
+          names=$(awk '$1=="story"{print $2}' tools/read_aloud/new_titles_2.txt | awk "NR % 4 == $n")
+          echo $names
+          python tools/read_aloud/make_audio.py model $names
+          python tools/read_aloud/make_story_music.py $names
+          mkdir -p /tmp/out/story
+          for x in $names; do cp app/src/main/assets/read/en/audio/story/$x.* app/src/main/assets/read/en/audio/story/${x}_music.* /tmp/out/story/ 2>/dev/null || true; done
+          ls /tmp/out/story
+      - name: Say and sing a quarter of the new rhymes
+        if: startsWith(matrix.part, 'p')
+        run: |
+          n=${{ matrix.part }}; n=${n#p}
+          names=$(awk '$1=="poem"{print $2}' tools/read_aloud/new_titles_2.txt | awk "NR % 4 == $n")
+          echo $names
+          python tools/read_aloud/make_poems.py model $names
+          python tools/read_aloud/make_songs.py model $names
+          mkdir -p /tmp/out/poem
+          for x in $names; do cp app/src/main/assets/read/en/audio/poem/$x.* app/src/main/assets/read/en/audio/poem/${x}_music.* /tmp/out/poem/; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-${{ matrix.part }}
+          path: /tmp/out
+
+  save:
+    needs: record
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audio-*
+          merge-multiple: true
+          path: /tmp/out/audio
+      - name: Save to the audio-new branch
+        run: |
+          cd /tmp/out
+          find audio -type f | wc -l
+          git init -q -b audio-new-2
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add audio
+          git commit -qm "Audio for the new titles from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" audio-new-2

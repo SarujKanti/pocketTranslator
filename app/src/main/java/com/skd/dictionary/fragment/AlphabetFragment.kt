@@ -24,6 +24,7 @@ import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
@@ -411,6 +412,26 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         showStars()
         showCelebration(letter)
         speakWords(letter)
+        countForCoins(letter)
+    }
+
+    /** Every 10 tracings of one letter earn a coin; says how many more the next one needs. */
+    private fun countForCoins(letter: Letter) {
+        // The tracing can finish just as the child leaves this screen.
+        val context = context ?: return
+        val coins = Coins.get(context)
+        val earned = coins.recordTrace(alphabet.name, letter.glyph)
+        val message = if (earned) {
+            resources.getQuantityString(R.plurals.coin_earned, coins.balance, coins.balance)
+        } else if (coins.reachedDailyLimit() &&
+            coins.tracesToNextCoin(alphabet.name, letter.glyph) == Coins.TRACES_PER_COIN
+        ) {
+            getString(R.string.coin_daily_limit)
+        } else {
+            val left = coins.tracesToNextCoin(alphabet.name, letter.glyph)
+            resources.getQuantityString(R.plurals.coin_progress, left, left)
+        }
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun showCelebration(letter: Letter) {

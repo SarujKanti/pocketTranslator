@@ -1,0 +1,78 @@
+# Draws the pictures in tools/pictures/horde_list.txt with the open FLUX.1-schnell model (Apache 2.0)
+# on the runners' own CPUs, 20 machines at once. No account, no key. Results go to the pictures-local branch.
+name: Redraw pictures that came out wrong (FLUX on the runner)
+
+on:
+  push:
+    branches: ["redo/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draw-local-redo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          nproc; free -g
+          pip install --quiet pillow
+          mkdir -p stub/torch stub/diffusers
+          echo "" > stub/torch/__init__.py
+          printf "DiffusionPipeline = None\nLCMScheduler = None\n" > stub/diffusers/__init__.py
+      - name: Get stable-diffusion.cpp
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/leejet/stable-diffusion.cpp/releases/latest > rel.json || curl -s https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest > rel.json
+          URL=$(python3 -c "import json;d=json.load(open('rel.json'));c=[a['browser_download_url'] for a in d['assets'] if a['name'].endswith('Linux-Ubuntu-24.04-x86_64.zip')];print(c[0])")
+          mkdir sd && cd sd && curl -sL "$URL" -o sd.zip && unzip -q sd.zip
+          SD=$(find "$PWD" -type f \( -name sd -o -name sd-cli \) | head -1); chmod +x "$SD"; echo "SD=$SD" >> $GITHUB_ENV
+          echo "LD_LIBRARY_PATH=$(dirname $SD):$LD_LIBRARY_PATH" >> $GITHUB_ENV
+      - name: Get the model
+        run: |
+          mkdir m && cd m
+          B=https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main
+          curl -s https://huggingface.co/api/models/second-state/FLUX.1-schnell-GGUF > list.json
+          T5=$(python3 -c "
+          import json;s=[x['rfilename'] for x in json.load(open('list.json'))['siblings']]
+          print(next(n for n in ['t5xxl-Q4_K_M.gguf','t5xxl-Q4_0.gguf','t5xxl-Q5_0.gguf','t5xxl-Q3_K.gguf','t5xxl-Q2_K.gguf'] if n in s))")
+          echo "$T5" > t5name
+          curl -sfL -o flux.gguf "$B/flux1-schnell-Q4_0.gguf"
+          for f in ae.safetensors clip_l.safetensors "$T5"; do curl -sfL -o "$f" "$B/$f"; done
+          ls -la
+      - name: Start from the pictures already drawn
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out && git init -q -b pictures-redo
+          mkdir -p /tmp/out/pictures
+      - name: Draw
+        run: |
+          # Each machine keeps its pictures on a branch of its own, so no push waits on another
+          cat > /tmp/save.sh <<'SH'
+          cd /tmp/out && git add pictures && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "FLUX pictures" \
+            && for i in 1 2 3 4 5; do
+                 git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/pictures-${OUT_NAME}-${SHARD} && break
+                 sleep 10
+               done || true
+          SH
+          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures ${{ matrix.shard }} 1 tools/pictures/redo_list.txt "bash /tmp/save.sh"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEED_SHIFT: "71"
+          SHARD: ${{ matrix.shard }}
+          OUT_NAME: new6
+          VARIANTS: "3"

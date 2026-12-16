@@ -47,7 +47,8 @@
             android:background="@drawable/bg_map_pill"
             android:gravity="center"
             android:minHeight="36dp"
-            android:paddingHorizontal="14dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:paddingBottom="3dp"
             android:textColor="@color/play_on_sun"
             android:textSize="14sp"
@@ -65,14 +66,16 @@
         layout="@layout/learn_group_switch"
         android:layout_width="match_parent"
         android:layout_height="@dimen/segment_height"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginTop="10dp" />
 
     <ScrollView
         android:id="@+id/scrollMap"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
         android:layout_marginTop="10dp"
         android:layout_marginBottom="12dp"
         android:layout_weight="1"

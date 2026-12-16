@@ -65,4 +65,15 @@
     <color name="play_scrim">#CC0F1B33</color>
     <color name="play_blue_text">#006194</color>
     <color name="play_tangerine_text">#C2410C</color>
+    <!-- The sentence or line being read aloud on the Read tab -->
+    <color name="read_highlight">#FFE49A</color>
+    <color name="read_word_tap">#BFE4FF</color>
+    <color name="read_hook">#B3471F</color>
+    <color name="read_now">#A6311D</color>
+    <color name="quiz_right">#2EC27E</color>
+    <color name="quiz_wrong">#F2B8B5</color>
+    <!-- Coins: gold in both themes, with text that stays readable -->
+    <color name="coin_fill">#FFF3C4</color>
+    <color name="coin_edge">#F2B705</color>
+    <color name="coin_text">#5A3E00</color>
 </resources>

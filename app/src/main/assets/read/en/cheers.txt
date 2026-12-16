@@ -1,0 +1,10 @@
+# What the quiz and the game say. Each line: when | words
+right | Well done!
+right | Great job!
+right | You got it!
+right | Yes, that's right!
+right | Super!
+again | Oops! Try again.
+again | Not that one. Have another go!
+quiz_done | You finished the quiz! Great work!
+play_done | You read all the words! Hooray!

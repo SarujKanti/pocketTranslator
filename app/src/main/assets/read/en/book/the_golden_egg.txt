@@ -1,0 +1,9 @@
+look: a poor farmer in a straw hat, his wife, a little brown hen, a small farm
+sound: calm
+page 1-2: the farmer finding a shiny golden egg in the hen's nest
+count: Count the golden eggs! | 🥚 | 3
+page 3: the hen in her nest and the happy farmer
+page 4-5: the farmer frowning and his wife talking calmly
+pick: What should the farmer do? | Be patient | Chase the hen | Shout
+page 6-7: the hen running away and the farmer sad by an empty nest
+quiz: What did the hen give? | A golden egg each day | Milk | Bread

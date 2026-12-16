@@ -1,0 +1,63 @@
+# Word games for UKG (age 5-6): little words in every book, longer words, phrases and rhymes.
+# One round a line: game | word | picture | other words or pictures
+# fish: the word is said; catch the fish that carries it, among words that look alike.
+# build: put the letters of the word in order, under its picture.
+# read: read the words (they are not said), then tap their picture.
+# rhyme: the third cell is the word to rhyme with; feed the bear the word that rhymes with it.
+fish | the | | and, is, can
+build | star | ⭐ |
+read | a red apple | 🍎 | 🍏, 🍌
+rhyme | hat | cat | dog, sun, pen
+build | frog | 🐸 |
+read | a big tree | 🌳 | 🌱, 🌷
+fish | look | | book, took, cook
+rhyme | moon | spoon | star, cup, fish
+build | cake | 🎂 |
+read | two fish | 🐟🐟 | 🐟, 🐟🐟🐟
+fish | is | | it, in, if
+rhyme | cake | lake | bike, cup, ball
+build | fish | 🐟 |
+read | a big cat | 🐱 | 🐶, 🐭
+fish | you | | yes, yet, toy
+rhyme | bee | tree | bat, cup, ship
+build | duck | 🦆 |
+read | three ducks | 🦆🦆🦆 | 🦆, 🦆🦆
+fish | was | | saw, way, wax
+rhyme | ball | wall | bell, fish, door
+build | ship | 🚢 |
+read | a hot sun | ☀️ | 🌙, ⭐
+fish | said | | sad, sail, sand
+rhyme | bed | red | bad, sun, cup
+build | milk | 🥛 |
+read | a blue car | 🚙 | 🚗, 🚌
+fish | they | | then, the, them
+rhyme | goat | boat | cake, bike, dog
+build | bell | 🔔 |
+read | a little bird | 🐦 | 🦅, 🐔
+# memory: four pairs; a picture card and its written word go together.
+memory | duck | 🦆 | 🚢 ~ ship, 🌳 ~ tree, 🔔 ~ bell
+memory | milk | 🥛 | 🐸 ~ frog, ⭐ ~ star, 🐟 ~ fish
+memory | cake | 🎂 | 🚲 ~ bike, ⛵ ~ boat, 🐐 ~ goat
+memory | rain | 🌧️ | 🌈 ~ rainbow, 🌙 ~ moon, 🐝 ~ bee
+# missing: a letter is missing from the word under its picture; tap the letter that fills the gap.
+missing | frog | 🐸 | a, i
+missing | ship | 🚢 | a, o
+missing | duck | 🦆 | a, i
+missing | bell | 🔔 | a, i
+missing | star | ⭐ | o, e
+missing | milk | 🥛 | a, e
+missing | goat | 🐐 | a, u
+missing | cake | 🎂 | o, i
+# train: the sentence is said; tap its words in order to hitch the cars of the train.
+train | I see a cat | 🐱 |
+train | the sun is hot | ☀️ |
+train | a big red bus | 🚌 |
+train | I can run | 🏃 |
+train | the dog can jump | 🐶 |
+train | look at the moon | 🌙 |
+train | we like to read | 📚 |
+train | the fish can swim | 🐟 |
+fish | come | | came, cone, some
+fish | here | | her, hen, there
+rhyme | cat | mat | cup, dog, pen
+rhyme | sun | bun | sit, bed, map

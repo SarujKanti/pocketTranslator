@@ -1,0 +1,9 @@
+look: a big golden lion with a fluffy mane, a tiny grey mouse, a sunny grassland with a tree
+sound: calm
+page 1-2: the lion sleeping under a tree and a tiny mouse under his big paw
+page 3-4: the mouse talking and the lion laughing and letting him go
+act: Roar like a big lion! | 🦁
+page 5: the lion caught in a rope net
+page 6-7: the mouse nibbling the net and the free lion thanking him
+find: Find the little mouse! | 🐭 | 🐸 🐞 🦋
+quiz: How did the mouse help? | He nibbled the net | He called the fox | He sang a song

@@ -34,4 +34,14 @@
     <color name="play_blue_text">#7CC4F2</color>
     <color name="play_tangerine_text">#FF9A62</color>
     <color name="play_on_sun">#3B2600</color>
+    <color name="read_highlight">#5A4700</color>
+    <color name="read_word_tap">#1F4A7A</color>
+    <color name="read_hook">#FFB38A</color>
+    <color name="read_now">#FFD36B</color>
+    <color name="quiz_right">#1F7A50</color>
+    <color name="quiz_wrong">#7A2F2B</color>
+    <!-- Coins: gold in both themes, with text that stays readable -->
+    <color name="coin_fill">#4A3A0A</color>
+    <color name="coin_edge">#F2C94C</color>
+    <color name="coin_text">#FFE9A8</color>
 </resources>

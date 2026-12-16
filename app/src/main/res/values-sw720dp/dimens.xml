@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Big tablets (9 inch and up): a little larger than 7 inch tablets -->
+    <dimen name="header_height">88dp</dimen>
+    <dimen name="home_side_padding">72dp</dimen>
+    <dimen name="result_min_height">180dp</dimen>
+    <dimen name="pencil_length">140dp</dimen>
+    <dimen name="letter_chip_size">56dp</dimen>
+    <dimen name="letter_chip_text">22sp</dimen>
+    <dimen name="hint_text">22sp</dimen>
+    <dimen name="segment_height">60dp</dimen>
+    <dimen name="say_button_size">64dp</dimen>
+    <dimen name="board_card_padding">24dp</dimen>
+    <dimen name="toy_row_height">64dp</dimen>
+    <dimen name="toy_button_height">88dp</dimen>
+    <dimen name="splash_logo_max_width">640dp</dimen>
+    <dimen name="nav_height">76dp</dimen>
+    <dimen name="nav_padding_top">12dp</dimen>
+    <dimen name="nav_padding_bottom">14dp</dimen>
+    <dimen name="nav_indicator_height">36dp</dimen>
+    <dimen name="nav_icon_size">28dp</dimen>
+    <dimen name="read_stage_height">300dp</dimen>
+    <dimen name="login_side_padding">160dp</dimen>
+    <dimen name="game_card_padding">28dp</dimen>
+    <dimen name="game_icon_text">80sp</dimen>
+    <dimen name="game_button_height">64dp</dimen>
+    <dimen name="game_button_margin">22dp</dimen>
+</resources>

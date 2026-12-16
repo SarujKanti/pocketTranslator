@@ -1,0 +1,12 @@
+# One question a line: question | picture shown with it (may be empty) | right answer | two wrong answers
+# An answer is: picture ~ word under it ~ what is said aloud (the word, when left out)
+Which one is the cat? | | 🐱 ~ cat | 🐶 ~ dog | 🐮 ~ cow
+Which one is red? | | 🔴 ~ red | 🔵 ~ blue | ⚫ ~ black
+Which animal says moo? | | 🐮 ~ cow | 🐔 ~ hen | 🐑 ~ sheep
+How many balls can you see? | ⚽⚽ | 2 ~ two | 1 ~ one | 3 ~ three
+Which one is a circle? | | ⚪ ~ circle | 🔺 ~ triangle | ⬛ ~ square
+Which one can fly? | | 🐦 ~ bird | 🐟 ~ fish | 🐢 ~ tortoise
+Which one is a banana? | | 🍌 ~ banana | 🍇 ~ grapes | 🍓 ~ strawberry
+What do we wear on our feet? | | 👟 ~ shoes | 🎩 ~ hat | 👓 ~ glasses
+Which one shines at night? | | 🌙 ~ moon | ☀️ ~ sun | 🌈 ~ rainbow
+Which one has wheels? | | 🚗 ~ car | 🏠 ~ house | 🌳 ~ tree

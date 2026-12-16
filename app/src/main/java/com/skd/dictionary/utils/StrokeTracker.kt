@@ -50,6 +50,12 @@ class StrokeTracker(
         onLine = false
     }
 
+    /** Pulls the toy's middle back inside the given edges, when it is off the line. */
+    fun keepIn(left: Float, top: Float, right: Float, bottom: Float) {
+        if (onLine) return
+        tip = Pt(tip.x.coerceIn(left, right), tip.y.coerceIn(top, bottom))
+    }
+
     /** The toy is in the child's hand at [p]. It rides along the line once it reaches the start. */
     fun carry(p: Pt) {
         if (isDone) return

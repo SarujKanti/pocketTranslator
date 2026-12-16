@@ -47,6 +47,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.widget.SwitchCompat
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.Account
+import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.fragment.AlphabetFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
@@ -66,6 +68,7 @@ import com.skd.dictionary.viewModel.DictionaryViewModel
 import kotlin.math.max
 
 class DictionaryActivity : AppCompatActivity() {
+
     private lateinit var translatorHelper: TranslatorHelper
     private lateinit var savedTranslations: SavedTranslations
     private lateinit var dictionaryViewModel: DictionaryViewModel
@@ -116,6 +119,9 @@ class DictionaryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_dictionary)
+        com.skd.dictionary.utils.VersionLook.applyBars(
+            this, findViewById(R.id.viewHeader), findViewById(R.id.bottomNav)
+        )
         // The input box filters by language, so restore the languages before it gets its text.
         savedInstanceState?.let {
             source = TranslationLanguages.named(it.getString(KEY_SOURCE))
@@ -219,6 +225,7 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
+        setUpCoins()
 
         // Adds the Translate tab to the bottom bar, or takes it away
         val settings = AppSettings(this)
@@ -604,6 +611,9 @@ class DictionaryActivity : AppCompatActivity() {
         sheet.setContentView(view)
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
+        com.skd.dictionary.utils.VersionLook.dialog(sheet)
+        openDialog?.dismiss()
+        openDialog = sheet
         sheet.show()
     }
 
@@ -646,7 +656,7 @@ class DictionaryActivity : AppCompatActivity() {
             .setMessage(R.string.clear_saved_confirm)
             .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────
@@ -735,7 +745,99 @@ class DictionaryActivity : AppCompatActivity() {
         imm.hideSoftInputFromWindow(etInput.windowToken, 0)
     }
 
+    // ── Coins ──
+
+    private val showCoinCount: (Int) -> Unit = { balance ->
+        runOnUiThread {
+            findViewById<TextView>(R.id.tvCoins)?.text = getString(R.string.coins_chip, balance)
+            coinSheet?.findViewById<TextView>(R.id.tvCoinBalance)?.text =
+                resources.getQuantityString(R.plurals.coins_balance, balance, balance)
+        }
+    }
+    private var coinSheet: BottomSheetDialog? = null
+
+    /** The open message box, closed with the screen so it can't leak when the phone is turned. */
+    private var openDialog: android.app.Dialog? = null
+
+    /** Coins need a Gmail account once sign-in is set up; the sheet opens after signing in. */
+    private val loginForCoins =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) showCoinSheet()
+        }
+
+    private fun setUpCoins() {
+        val coins = Coins.get(this)
+        coins.addListener(showCoinCount)
+        showCoinCount(coins.balance)
+        Account.resume(this)
+        findViewById<View>(R.id.tvCoins).setOnClickListener {
+            if (!Account.isSignedIn(this)) askToLogIn() else showCoinSheet()
+        }
+    }
+
+    /** Not signed in: how coins work, with Login / Sign up at the bottom, or Not now to carry on. */
+    private fun askToLogIn() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.coins_login_title)
+            .setMessage(R.string.coins_login_message)
+            .setPositiveButton(R.string.coins_login) { _, _ ->
+                loginForCoins.launch(
+                    Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                )
+            }
+            .setNegativeButton(R.string.coins_not_now, null)
+            .setNeutralButton(R.string.coins_see) { _, _ -> showCoinSheet() }
+            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
+    }
+
+    private fun showCoinSheet() {
+        coinSheet?.dismiss()
+        val view = layoutInflater.inflate(R.layout.sheet_coins, null)
+        val sheet = BottomSheetDialog(this)
+        sheet.setContentView(view)
+        coinSheet = sheet
+        sheet.setOnDismissListener { if (coinSheet === sheet) coinSheet = null }
+        showCoinCount(Coins.get(this).balance)
+        val account = view.findViewById<TextView>(R.id.tvCoinAccount)
+        val button = view.findViewById<TextView>(R.id.btnCoinAccount)
+        val email = Account.email(this)
+        when {
+            !Account.isSetUp(this) -> {
+                account.setText(R.string.coins_sign_in_soon)
+                button.setText(R.string.coins_ok)
+                button.setOnClickListener { sheet.dismiss() }
+            }
+            email != null -> {
+                account.text = getString(R.string.coins_signed_in, email)
+                button.setText(R.string.coins_sign_out)
+                button.setOnClickListener {
+                    Account.signOut(this)
+                    sheet.dismiss()
+                }
+            }
+            else -> {
+                account.setText(R.string.coins_on_phone)
+                button.setText(R.string.coins_sign_in)
+                button.setOnClickListener {
+                    sheet.dismiss()
+                    loginForCoins.launch(
+                        Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                    )
+                }
+            }
+        }
+        // Open fully, so a phone turned sideways shows the whole sheet, not just its top
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
+        com.skd.dictionary.utils.VersionLook.dialog(sheet)
+        sheet.show()
+    }
+
     override fun onDestroy() {
+        Coins.get(this).removeListener(showCoinCount)
+        coinSheet?.dismiss()
+        openDialog?.dismiss()
+        openDialog = null
         // Otherwise the window leaks if the screen is rebuilt while the sheet is open.
         settingsSheet?.dismiss()
         super.onDestroy()

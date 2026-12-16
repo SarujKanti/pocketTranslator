@@ -107,6 +107,32 @@ class PlayTest {
         assertTrue(mask.dab(5f, 5f, 2f))
         assertTrue(mask.progress > 0f)
     }
+    @Test
+    fun `a toy dragged off the board is kept on it`() {
+        val strokes = LetterStrokes.of("A")!!
+        val tracker = StrokeTracker(strokes, near = 29f, grab = 58f, park = Pt(40f, 400f))
+        tracker.carry(Pt(-200f, 900f))
+        tracker.keepIn(30f, 30f, 270f, 470f)
+        assertEquals(30f, tracker.tip.x, 0.01f)
+        assertEquals(470f, tracker.tip.y, 0.01f)
+    }
+
+    @Test
+    fun `on the line the toy never leaves the line, wherever the finger goes`() {
+        for (letter in english) {
+            val strokes = LetterStrokes.of("$letter")!!
+            val tracker = StrokeTracker(strokes, near = 29f, grab = 58f, park = Pt(40f, 400f))
+            tracker.carry(strokes[0].first())
+            for (p in strokes[0]) {
+                tracker.carry(p)
+                tracker.carry(Pt(p.x + 400f, p.y + 400f))
+                if (tracker.onLine) {
+                    assertTrue("$letter toy left its line", strokes.flatten().any { it.x == tracker.tip.x && it.y == tracker.tip.y })
+                }
+            }
+        }
+    }
+
 }
 
 class ExampleWordsTest {

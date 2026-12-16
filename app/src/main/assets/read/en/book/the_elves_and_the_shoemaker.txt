@@ -1,0 +1,10 @@
+look: a kind old shoemaker and his wife, two tiny elves with pointy hats, a cosy shoe shop
+sound: home
+page 1-2: the shoemaker finding beautiful new shoes on his table in the morning
+page 3-4: the shoemaker and his wife peeking at two tiny elves sewing shoes at night
+find: Find the tiny elf! | 🧝 | 🐭 🐈 🦉
+page 5-6: the tiny elves dancing in their new little clothes
+act: Dance like the happy elves! | 💃
+page 7: the shoemaker and his wife smiling in their shop
+quiz: Who made the shoes at night? | Two tiny elves | A cat | The baker
+quiz: What did the wife make for the elves? | Tiny clothes | Bread | A boat

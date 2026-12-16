@@ -1,0 +1,9 @@
+look: a black crow, a clay pot with a little water, small pebbles, a hot sunny day
+sound: calm
+page 1-2: the crow flying on a hot day and finding a clay pot
+page 3: the crow looking into the pot with little water at the bottom
+page 4-5: the crow dropping pebbles into the pot
+count: Count the stones! | ⚫ | 4
+act: Flap your wings and fly like the crow! | 👐
+page 6: the happy crow drinking the water
+quiz: How did the water come up? | The crow dropped stones | It rained | A boy poured it
