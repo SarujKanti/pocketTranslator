@@ -1,0 +1,1 @@
+{ \key g \major \time 6/8 g'8 g' g' g'4 b'8 | d''4 b'8 g'4 g'8 | a'4 a'8 a'4 g'8 | fis'4 e'8 d'4. | g'8 g' g' g'4 b'8 | d''4 b'8 g'4 g'8 | a'4 a'8 d'4 d'8 | g'4. g' | \bar "|." } \addlyrics { Here we go round the mul -- b'ry bush, The mul -- b'ry bush, The mul -- b'ry bush. Here we go round the mul -- b'ry bush So ear -- ly in the mor -- ning. }
