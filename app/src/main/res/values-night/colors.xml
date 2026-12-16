@@ -36,8 +36,6 @@
     <color name="play_on_sun">#3B2600</color>
     <color name="read_highlight">#5A4700</color>
     <color name="read_word_tap">#1F4A7A</color>
-    <color name="read_hook">#FFB38A</color>
-    <color name="read_now">#FFD36B</color>
     <color name="quiz_right">#1F7A50</color>
     <color name="quiz_wrong">#7A2F2B</color>
     <!-- Coins: gold in both themes, with text that stays readable -->

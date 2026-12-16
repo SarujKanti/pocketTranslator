@@ -43,26 +43,6 @@
                 android:textColor="@color/text_primary"
                 android:textSize="19sp"
                 android:textStyle="bold" />
-            <!-- Two ways to listen: with music (sung, for poems) or plain voice -->
-            <RadioGroup
-                android:id="@+id/readMode"
-                android:layout_width="300dp"
-                android:layout_height="@dimen/segment_height"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_segment_group"
-                android:orientation="horizontal"
-                android:padding="3dp">
-                <RadioButton
-                    android:id="@+id/btnModeMusic"
-                    style="@style/Widget.Dictionary.Segment"
-                    android:saveEnabled="false"
-                    android:text="@string/read_mode_music" />
-                <RadioButton
-                    android:id="@+id/btnModePlain"
-                    style="@style/Widget.Dictionary.Segment"
-                    android:saveEnabled="false"
-                    android:text="@string/read_mode_plain" />
-            </RadioGroup>
         </LinearLayout>
         <!-- Sideways: the picture on the left, the words and buttons on the right -->
         <LinearLayout
@@ -190,6 +170,9 @@
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
+
+    <!-- An opened poem has a screen of its own -->
+    <include layout="@layout/poem_player" />
 
     <include layout="@layout/read_quiz" />
 

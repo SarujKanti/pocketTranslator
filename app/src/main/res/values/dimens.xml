@@ -32,6 +32,9 @@
     <dimen name="nav_indicator_height">30dp</dimen>
     <dimen name="nav_icon_size">22dp</dimen>
     <dimen name="read_stage_height">150dp</dimen>
+    <!-- A poem's picture grows with the screen's width up to this; its words are this big -->
+    <dimen name="poem_picture_max">240dp</dimen>
+    <dimen name="poem_text_size">19sp</dimen>
     <dimen name="login_side_padding">28dp</dimen>
     <!-- Play and Quiz start card -->
     <dimen name="game_card_padding">24dp</dimen>

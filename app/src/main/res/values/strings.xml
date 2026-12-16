@@ -140,6 +140,14 @@
     <string name="read_pause">Pause</string>
     <string name="read_again">Start again</string>
     <string name="read_next">Next</string>
+    <string name="poem_read_along">Read Along</string>
+    <string name="poem_repeat">Repeat</string>
+    <string name="poem_play">Play the song</string>
+    <string name="poem_pause">Pause the song</string>
+    <string name="poem_previous">Previous poem</string>
+    <string name="poem_next">Next poem</string>
+    <string name="poem_favourite">Add to favourites</string>
+    <string name="poem_unfavourite">Remove from favourites</string>
     <string name="read_volume_low">Your phone is very quiet. Turn the volume up to hear the story.</string>
     <string name="quiz_hear">Hear it again</string>
     <string name="quiz_done">You got %1$d of %2$d stars!</string>
@@ -156,9 +164,6 @@
     <string name="game_start">Let\'s play!</string>
     <string name="read_music_on">Music on</string>
     <string name="read_music_off">Music off</string>
-    <string name="read_mode_music">🎵 Music</string>
-    <string name="read_mode_plain">🗣️ Plain voice</string>
-    <string name="read_mode_music_poem">🎵 Sung with music</string>
 
     <!-- Story books: pages, things to do, and the end -->
     <string name="book_page_back">Back a page</string>
