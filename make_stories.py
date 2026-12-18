@@ -42,10 +42,10 @@ audio = {}
 for split in splits:
     tgz = hf_hub_download("google/fleurs", f"data/{code}/audio/{split}.tar.gz", repo_type="dataset")
     with tarfile.open(tgz) as tf:
-        names = {c[1] for c in cands if c[0] == split}
+        want = {c[1] for c in cands if c[0] == split}
         for m in tf:
             base = os.path.basename(m.name)
-            if base in names:
+            if base in want:
                 audio[base] = tf.extractfile(m).read()
 
 def quality(wav, sr):
