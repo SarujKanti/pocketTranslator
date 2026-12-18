@@ -10,6 +10,10 @@ mkdir -p spoken out/$short work
 for s in $(seq 0 19); do
   git fetch -q origin "rhymes-out-$L-$s" && git archive FETCH_HEAD | tar -x -C spoken || echo "missing shard $s"
 done
+# Lines that were said again more clearly replace the first try
+for s in $(seq 0 7); do
+  git fetch -q origin "rhymes-fix-$L-$s" 2>/dev/null && git archive FETCH_HEAD | tar -x -C spoken || true
+done
 for txt in poems/$short/*.txt; do
   n=$(basename "$txt" .txt)
   if [ ! -f "spoken/$n.mp3" ]; then echo "NO SPOKEN $n"; continue; fi
