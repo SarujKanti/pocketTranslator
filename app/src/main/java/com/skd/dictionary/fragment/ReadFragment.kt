@@ -305,7 +305,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         if (com.skd.dictionary.utils.Account.isSetUp(context) &&
             !com.skd.dictionary.utils.Account.isSignedIn(context)
         ) {
-            AlertDialog.Builder(context)
+            com.skd.dictionary.utils.Glass.alert(context)
                 .setTitle(R.string.unlock_login_title)
                 .setMessage(R.string.unlock_login_message)
                 .setPositiveButton(R.string.coins_login) { _, _ ->
@@ -315,20 +315,20 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                     )
                 }
                 .setNegativeButton(R.string.coins_not_now, null)
-                .show().also { unlockDialog = it }
+                .create().also { com.skd.dictionary.utils.Glass.style(it); unlockDialog = it }.show()
             return
         }
         val coins = Coins.get(context)
         val cost = cost()
         if (coins.balance < cost) {
-            AlertDialog.Builder(context)
+            com.skd.dictionary.utils.Glass.alert(context)
                 .setTitle(getString(R.string.unlock_title, title))
                 .setMessage(resources.getQuantityString(R.plurals.unlock_short, cost, cost))
                 .setPositiveButton(R.string.coins_ok, null)
-                .show().also { unlockDialog = it }
+                .create().also { com.skd.dictionary.utils.Glass.style(it); unlockDialog = it }.show()
             return
         }
-        AlertDialog.Builder(context)
+        com.skd.dictionary.utils.Glass.alert(context)
             .setTitle(getString(R.string.unlock_title, title))
             .setMessage(resources.getQuantityString(R.plurals.unlock_message, cost, cost, coins.balance))
             .setPositiveButton(R.string.unlock_yes) { _, _ ->
@@ -338,7 +338,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                 }
             }
             .setNegativeButton(R.string.unlock_not_now, null)
-            .show().also { unlockDialog = it }
+            .create().also { com.skd.dictionary.utils.Glass.style(it); unlockDialog = it }.show()
     }
 
     /** The quiz or play file of this age group, when it has one. */
