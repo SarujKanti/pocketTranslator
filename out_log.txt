@@ -1,0 +1,9 @@
+candidates 41
+reference 17200254077660506160.wav 'హస్తకళా ఉత్పత్తులను పురాతన వస్తువులుగా నిర్వచించవచ్చు, అయితే అవి ఎక్కువ సంఖ్యలో   ఉత్పత్తి చేయబడిన వస్తువుల కంటే చిన్నవి.'
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:15<00:15, 15.26s/it]Fetching 2 files: 100%|██████████| 2/2 [00:36<00:00, 18.01s/it]Fetching 2 files: 100%|██████████| 2/2 [00:36<00:00, 18.01s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 180.18it/s]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/snac/snac.py:108: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state_dict = torch.load(model_path, map_location="cpu")
+loaded in 42 s
+'అ, అమ్మ.' 210 tokens 2.56 s audio in 2707 s
+'ఆ, ఆవు.' 357 tokens 4.35 s audio in 4836 s
