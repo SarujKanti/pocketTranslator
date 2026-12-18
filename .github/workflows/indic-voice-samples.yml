@@ -1,0 +1,35 @@
+name: indic-voice-samples
+on:
+  push:
+    branches: ['voice-samples/indic**']
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [Hindi, Telugu]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q coqui-tts huggingface_hub
+      - name: Speak
+        run: python make_samples.py ${{ matrix.lang }} 2>&1 | tee out_log.txt
+      - name: Save results
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r out/* /tmp/out/ 2>/dev/null || true; cp out_log.txt /tmp/out/ || true
+          git config user.name "wordbloom-bot"; git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan voice-output-${{ matrix.lang }}
+          git rm -rq --cached . ; rm -rf ./* .github
+          cp -r /tmp/out/* . 2>/dev/null || echo none > empty.txt
+          git add -A && git commit -qm "Hindi Telugu voice samples run ${{ github.run_number }}"
+          git push -f origin voice-output-${{ matrix.lang }}
