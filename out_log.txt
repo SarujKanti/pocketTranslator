@@ -1,0 +1,57 @@
+poems ['atkan_batkan.txt', 'sardi_aayi.txt']
+HF_TOKEN ok, IndicF5 access granted
+candidates 113
+reference 1295622493382165331.wav 'मोल्दोवा में प्रमुख धर्म रूढ़िवादी ईसाई धर्म है।'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.489 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 14 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+  try 1: 0.75 अटकन-बटकन दही चटाकन, ->  पटकन दही चटाकन
+  try 2: 0.61 अटकन-बटकन दही चटाकन, ->  तकन दही चताकन
+  try 3: 0.93 अटकन-बटकन दही चटाकन, ->  अटकन बटकन दही चताकन
+  try 1: 0.18 बन फूले बंगाले फूले। ->  पूले
+  try 2: 1.00 बन फूले बंगाले फूले। ->  बन फूले बंगाले फूले।
+  try 1: 0.89 बाबा लाए सात कटोरी, ->  बाबा लाए साथ कटोरी
+  try 1: 1.00 एक कटोरी फूटी। ->  एक कटोरी फूटी
+  try 1: 0.67 उँगली गिनो, एक, दो, तीन, ->  एक, दो, तीन
+  try 2: 0.67 उँगली गिनो, एक, दो, तीन, ->  एक, दो, तीन
+  try 3: 0.59 उँगली गिनो, एक, दो, तीन, ->  दिनो इक दो तीन
+  try 4: 0.64 उँगली गिनो, एक, दो, तीन, ->  इंगली गिनो, दो, तीन, प्राइज़ू
+  try 1: 0.00 किसकी बारी आई आज? ->  यह अच्ट।
+  try 2: 0.94 किसकी बारी आई आज? ->  किसकी बारी आईज।
+  try 1: 0.86 अटकन-बटकन दही चटाकन, ->  अटकन बतकन दही चताकन
+  try 1: 1.00 तुम ही हो खेल के राजा आज! ->  तुम ही हो खेल के राजा आज।
+atkan_batkan 8 lines in 3028 s
+  try 1: 0.82 सर्दी आई, सर्दी आई, ->  आई, सर्दी आई
+  try 2: 0.67 सर्दी आई, सर्दी आई, ->  सर्दी आई
+  try 3: 0.67 सर्दी आई, सर्दी आई, ->  सर्दी आई
+  try 4: 0.67 सर्दी आई, सर्दी आई, ->  सर्दी आई
+  try 1: 0.67 ठंडी-ठंडी हवा चलाई। ->  तंडी तंडी हवा चलाइ।
+  try 2: 0.56 ठंडी-ठंडी हवा चलाई। ->  तंदी तंदी हवा चलाई
+  try 3: 0.47 ठंडी-ठंडी हवा चलाई। ->  तंदी तंदी हवा चले।
+  try 4: 0.75 ठंडी-ठंडी हवा चलाई। ->  तंडी हवा चलाई।
+  try 1: 0.47 स्वेटर पहनो, टोपी पहनो, ->  तोपी पहनो।
+  try 2: 0.70 स्वेटर पहनो, टोपी पहनो, ->  पहनो, तोपी पहनो
+  try 3: 0.47 स्वेटर पहनो, टोपी पहनो, ->  तोपी पहनो।
+  try 4: 0.35 स्वेटर पहनो, टोपी पहनो, ->  तोफी पहनो।
+  try 1: 0.92 ओढ़ लो अपनी गरम रज़ाई। ->  ओड लो अपनी गरम रजाई
+  try 1: 0.92 गरम-गरम चाय की प्याली, ->  गरम गरम चाइ की प्याली
+  try 1: 0.71 मूँगफली की भरी थाली। ->  मुंपली की बरी थली।
+  try 2: 0.59 मूँगफली की भरी थाली। ->  मुंपफली की बहली
+  try 3: 0.94 मूँगफली की भरी थाली। ->  मुंफली की भरी थाली
+  try 1: 0.89 धूप में बैठें दादा-दादी, ->  दूप में बैठे दादा दादी
+  try 1: 1.00 सर्दी लगती कितनी प्यारी। ->  सर्दी लगती कितनी प्यारी।
+sardi_aayi 8 lines in 3803 s
+done in 6860 s
