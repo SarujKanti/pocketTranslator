@@ -42,4 +42,23 @@
     <color name="coin_fill">#4A3A0A</color>
     <color name="coin_edge">#F2C94C</color>
     <color name="coin_text">#FFE9A8</color>
+
+    <color name="login_bg_top">#0A0F1C</color>
+    <color name="login_bg_bottom">#16203A</color>
+    <color name="login_orb_blue">#664D86F7</color>
+    <color name="login_orb_yellow">#4DFFC203</color>
+    <color name="login_orb_violet">#609B6BFF</color>
+    <color name="glass_fill">#9E1B2233</color>
+    <color name="glass_rim">#33FFFFFF</color>
+    <color name="glass_sheen">#22FFFFFF</color>
+    <color name="google_button_bg">#131314</color>
+    <color name="google_button_text">#E3E3E3</color>
+    <color name="google_button_stroke">#8E918F</color>
+    <color name="language_card_edge">#4A4578</color>
+    <color name="language_chip">#20263A</color>
+    <color name="language_chip_edge">#353D5C</color>
+    <color name="language_name_plain">#DCE2F4</color>
+    <color name="language_badge_plain">#2C416E</color>
+    <color name="language_badge_ink">#E4EDFF</color>
+    <color name="language_picked">#2C62D6</color>
 </resources>
