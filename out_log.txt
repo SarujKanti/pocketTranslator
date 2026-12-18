@@ -1,0 +1,66 @@
+poems ['ka_se_kabutar.txt', 'jugnu.txt']
+HF_TOKEN ok, IndicF5 access granted
+candidates 113
+reference 1295622493382165331.wav 'मोल्दोवा में प्रमुख धर्म रूढ़िवादी ईसाई धर्म है।'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.362 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 13 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+  try 1: 0.73 क से कबूतर, गुटर-गूँ गाए, ->  कबूतर, गुतर, गुंगाई
+  try 2: 0.83 क से कबूतर, गुटर-गूँ गाए, ->  कसे कबूतर गूतर गूंगाई
+  try 3: 0.75 क से कबूतर, गुटर-गूँ गाए, ->  इसे कबूतर गूतर गूंगाई
+  try 4: 0.73 क से कबूतर, गुटर-गूँ गाए, ->  कबूतर, गृतर, गुंगाई
+  try 1: 0.67 ख से खरगोश, उछलता जाए। ->  सिक हर्गोश उच्छलता हैं
+  try 2: 0.67 ख से खरगोश, उछलता जाए। ->  कर्गोशु उचलताए।
+  try 3: 0.64 ख से खरगोश, उछलता जाए। ->  करगोस उचलता जाए
+  try 4: 0.63 ख से खरगोश, उछलता जाए। ->  उच्छलता जाएं
+  try 1: 0.27 ग से गमला, फूल खिलाए, ->  पूल किलाई
+  try 2: 0.67 ग से गमला, फूल खिलाए, ->  गमला फूल किलाई
+  try 3: 0.74 ग से गमला, फूल खिलाए, ->  से गमला पूल किलाए।
+  try 4: 0.27 ग से गमला, फूल खिलाए, ->  पूल किलाई
+  try 1: 0.87 घ से घड़ी, टिक-टिक बजाए। ->  गक से घड़ी टिक-टिक बजाएं।
+  try 1: 0.82 च से चम्मच, खीर खिलाए, ->  चसे चम्मच कीर किलाए
+  try 2: 0.25 च से चम्मच, खीर खिलाए, ->  कीर किलाई
+  try 3: 0.64 च से चम्मच, खीर खिलाए, ->  जब च़म्मच कीर किलाए
+  try 4: 0.80 च से चम्मच, खीर खिलाए, ->  चम्मच कीर खिलाए
+  try 1: 0.40 छ से छतरी, धूप बचाए। ->  दूप बचाई
+  try 2: 0.53 छ से छतरी, धूप बचाए। ->  दूप बचाए
+  try 3: 0.31 छ से छतरी, धूप बचाए। ->  बचाई
+  try 4: 0.53 छ से छतरी, धूप बचाए। ->  दूप बचाए।
+  try 1: 0.78 ज से जहाज़, दूर ले जाए, ->  जहास दूर ले जाए।
+  try 2: 0.67 ज से जहाज़, दूर ले जाए, ->  दूर ले जाए।
+  try 3: 1.00 ज से जहाज़, दूर ले जाए, ->  जिसे जहाज दोर ले जाए।
+  try 1: 0.91 आओ बच्चो, सब पढ़ जाएँ! ->  आओ बच्छों सब पढ़ जाएं
+ka_se_kabutar 8 lines in 4177 s
+  try 1: 0.29 रात हुई, अँधेरा छाया, ->  अंदेरा चाया
+  try 2: 0.57 रात हुई, अँधेरा छाया, ->  अंधेरा चाया
+  try 3: 0.53 रात हुई, अँधेरा छाया, ->  अंध्यरा चाया
+  try 4: 0.75 रात हुई, अँधेरा छाया, ->  हुई अंधेरा चाया
+  try 1: 1.00 जुगनू अपनी बत्ती लाया। ->  जुगनू अपनी बत्ति लाया
+  try 1: 0.78 टिम-टिम, टिम-टिम चमके, ->  टिम टिम चम्के
+  try 2: 0.78 टिम-टिम, टिम-टिम चमके, ->  टिम टिम चम्के
+  try 3: 0.29 टिम-टिम, टिम-टिम चमके, ->  इंटिम।
+  try 4: 1.00 टिम-टिम, टिम-टिम चमके, ->  टिम टिम टिम टिम चम्के
+  try 1: 0.88 पेड़ों में वह दमके। ->  बेडों में वह दमके।
+  try 1: 0.90 जुगनू भैया, कहाँ से आए, ->  जुगनू भैया कहां से आय?
+  try 1: 0.82 छोटी-सी यह बत्ती लाए। ->  यह बत्ती लाए।
+  try 2: 0.84 छोटी-सी यह बत्ती लाए। ->  चोटी सी यह बत्तिला
+  try 3: 0.84 छोटी-सी यह बत्ती लाए। ->  चोटी सी या बत्ती लाएं।
+  try 4: 0.43 छोटी-सी यह बत्ती लाए। ->  चोटी सी है।
+  try 1: 1.00 हमको भी रास्ता दिखाना, ->  हमको भी रस्ता दिखाना।
+  try 1: 0.00 रात को घर तक पहुँचाना। -> 
+  try 2: 1.00 रात को घर तक पहुँचाना। ->  रात को घर तक पहुँचाना
+jugnu 8 lines in 3000 s
+done in 7204 s
