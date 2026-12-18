@@ -1,7 +1,7 @@
 name: indic-voice-samples
 on:
   push:
-    branches: ['voice-samples/indic**']
+    branches: ['voice-samples/syspin-only**']
 permissions:
   contents: write
 jobs:
