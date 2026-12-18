@@ -17,7 +17,6 @@ import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -28,7 +27,6 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.skd.dictionary.R
-import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.ReadTitleAdapter
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.AgeGroup
@@ -122,7 +120,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.read_columns))
             adapter = titleAdapter
         }
-        setUpLanguages(view.findViewById(R.id.spinnerRead))
         setUpAges(view)
         view.findViewById<RadioGroup>(R.id.sectionGroup).apply {
             check(sectionButtons[section])
@@ -149,15 +146,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             val titles = if (section == SECTION_POEM) group.poems else group.stories
             if (isLocked(titles.indexOf(title), title)) openTitle = null else open(title)
         }
-    }
-
-    /** Every language the Learn tab has is listed; the ones with nothing to read are dimmed. */
-    private fun setUpLanguages(spinner: Spinner) {
-        val items = Alphabets.all.map {
-            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName, enabled = it.name == READY_LANGUAGE)
-        }
-        spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
-        spinner.setSelection(items.indexOfFirst { it.enabled }, false)
     }
 
     private fun setUpAges(view: View) {
@@ -671,7 +659,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         const val SECTION_PLAY = 2
         const val SECTION_QUIZ = 3
         const val GAME_ROUNDS = 10
-        const val READY_LANGUAGE = "English"
         const val KEY_AGE = "read_age"
         const val KEY_SECTION = "read_section"
         const val KEY_TITLE = "read_title"
