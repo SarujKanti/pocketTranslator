@@ -1,0 +1,11 @@
+look: a little boy in a yellow shirt, a glass jar full of nuts on a kitchen table, his smiling mother
+sound: home
+page 1-2: the boy reaching into a jar full of nuts on a high shelf
+page 3-4: the boy pulling and pulling his hand stuck in the jar
+act: मुट्ठी बाँधो और खींचो, खींचो, खींचो! | ✊
+page 5-7: the mother kindly smiling and talking to the boy
+page 8-9: the happy boy eating a few nuts
+count: मूँगफली गिनो! | 🥜 | 3
+page 10: the boy smiling with a small bowl of nuts
+quiz: उसका हाथ क्यों फँसा? | उसने बहुत ज़्यादा मूँगफली ले लीं | मटका गरम था | वह थका था
+quiz: लड़के की मदद किसने की? | उसकी माँ ने | कुत्ते ने | टीचर ने

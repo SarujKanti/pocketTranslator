@@ -1,0 +1,10 @@
+look: three billy goats, small, middle and big, a grumpy green troll under a wooden bridge, a green hill
+sound: stream
+page 1-3: three goats looking at a grassy hill across a bridge
+page 4-6: the little goat on the bridge and the troll popping up
+act: టప్, టప్! చిన్న మేకలా కాళ్ళు తట్టు! | 🐐
+page 7: the middle goat on the bridge
+count: మేకలను లెక్కపెట్టు! | 🐐 | 3
+page 8-10: the big goat facing the troll on the bridge
+page 11-12: the three goats eating grass on the hill
+quiz: వంతెన మీద ముందు ఎవరు వెళ్ళారు? | చిన్న మేక | పెద్ద మేక | రాక్షసుడు

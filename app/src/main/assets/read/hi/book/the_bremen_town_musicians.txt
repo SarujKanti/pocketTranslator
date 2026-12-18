@@ -1,0 +1,8 @@
+look: a grey donkey, a brown dog, a striped cat, a red rooster, a road through the woods, a little cottage with a lit window
+sound: home
+page 1-2: a grey donkey, a brown dog, a striped cat and a red rooster walking together on a woodland road
+page 3-4: the four animals standing on top of each other at a lit cottage window
+act: गधे की तरह बोलो: ढेंचू, ढेंचू! | 🫏
+page 5-7: the four animals eating dinner happily in the cosy cottage
+count: जानवर दोस्त गिनो! | 🐾 | 4
+quiz: दोस्त कहाँ जाना चाहते थे? | ब्रेमेन शहर | समुद्र | चाँद

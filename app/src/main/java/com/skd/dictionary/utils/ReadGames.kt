@@ -150,6 +150,23 @@ object ReadGames {
         }
     }
 
+    /** The short hint under a game's picture, in the language being read; null means the app's English hint. */
+    fun hint(game: String): String? = when (ReadLanguage.code) {
+        "hi" -> mapOf(
+            POP to "मुझे शब्द खिलाओ!", LETTER to "मुझे पहला अक्षर खिलाओ!", RHYME to "तुक वाला शब्द ढूँढो!",
+            FIND to "सुनो, फिर छुओ", BUILD to "शब्द बनाओ", FISH to "पकड़ो!", MEMORY to "जोड़ियाँ ढूँढो",
+            MISSING to "छूटा अक्षर भरो", TRAIN to "शब्द क्रम से छुओ", PEEK to "कौन छिपा है?",
+            LETTER_POP to "पहला अक्षर फोड़ो", FEED_PICTURE to "खरगोश को खिलाओ", READ to "पढ़ो, फिर छुओ",
+        )[game]
+        "te" -> mapOf(
+            POP to "నాకు పదం తినిపించు!", LETTER to "నాకు మొదటి అక్షరం తినిపించు!", RHYME to "ప్రాస పదం కనిపెట్టు!",
+            FIND to "విను, తర్వాత తాకు", BUILD to "పదం కట్టు", FISH to "పట్టు!", MEMORY to "జతలు కనిపెట్టు",
+            MISSING to "తప్పిన అక్షరం నింపు", TRAIN to "మాటలను వరుసగా తాకు", PEEK to "ఎవరు దాక్కున్నారు?",
+            LETTER_POP to "మొదటి అక్షరం పగలగొట్టు", FEED_PICTURE to "కుందేలుకు తినిపించు", READ to "చదివి, తర్వాత తాకు",
+        )[game]
+        else -> null
+    }
+
     /** The games that move across the screen: balloons float up and fish swim by. */
     val BALLOONS = listOf(PICTURE_POP, LETTER_POP, FISH)
 
