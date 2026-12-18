@@ -1,0 +1,44 @@
+name: indicf5-stories-batch
+on:
+  push:
+    branches: ['storybatch/**']
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        lang: [Hindi, Telugu]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q git+https://github.com/ai4bharat/IndicF5.git
+          pip install -q "transformers==4.49.0" "accelerate<1.5" huggingface_hub faster-whisper soundfile
+          pip install -q --force-reinstall torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<=1.26.4" "pyarrow<17" "datasets==2.21.0"
+          python -c "import torch, torchaudio, datasets, f5_tts, f5_tts.model, f5_tts.infer.utils_infer; print(torch.__version__, datasets.__version__)"
+      - name: Speak
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        shell: bash
+        run: set -o pipefail; python make_stories.py ${{ matrix.lang }} f1 ${{ matrix.shard }} 20 2>&1 | tee out_log.txt
+      - name: Save results
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r out/* /tmp/out/ 2>/dev/null || true; cp out_log.txt /tmp/out/ || true
+          git config user.name "wordbloom-bot"; git config user.email "bot@users.noreply.github.com"
+          B=stories-out-${{ matrix.lang }}-${{ matrix.shard }}
+          git checkout --orphan $B
+          git rm -rq --cached . ; rm -rf ./* .github
+          cp -r /tmp/out/* . 2>/dev/null || echo none > empty.txt
+          git add -A && git commit -qm "Stories spoken run ${{ github.run_number }}"
+          git push -f origin $B
