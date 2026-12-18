@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/runner/work/pocketTranslator/pocketTranslator/make_svara.py", line 6, in <module>
+    from snac import SNAC
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/snac/__init__.py", line 1, in <module>
+    from .snac import SNAC
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/snac/snac.py", line 10, in <module>
+    from .layers import Encoder, Decoder
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/snac/layers.py", line 169, in <module>
+    @torch.jit.script
+     ^^^^^^^^^^^^^^^^
+AttributeError: module 'torch.jit' has no attribute 'script'. Did you mean: '_script'?
