@@ -24,4 +24,8 @@
     <dimen name="game_icon_text">40sp</dimen>
     <dimen name="game_button_height">50dp</dimen>
     <dimen name="game_button_margin">10dp</dimen>
+    <dimen name="advance_switch_height">32dp</dimen>
+    <dimen name="language_tab_height">36dp</dimen>
+    <dimen name="language_card_padding">4dp</dimen>
+    <dimen name="learn_button_height">38dp</dimen>
 </resources>
