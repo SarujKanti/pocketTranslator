@@ -70,7 +70,7 @@ open(f"out/{lang} {voice} reference.txt", "w", encoding="utf-8").write(f"FLEURS 
 
 # ---- IndicF5 ----
 t0 = time.time()
-model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, token=TOKEN)
+model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, token=TOKEN, low_cpu_mem_usage=False, device_map=None)
 print("loaded in", round(time.time() - t0), "s", flush=True)
 ref_path = f"out/{lang} {voice} reference (Google FLEURS, CC BY 4.0).wav"
 who = {"f1": "woman 1", "f2": "woman 2", "m1": "man"}[voice]

@@ -21,14 +21,15 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q git+https://github.com/ai4bharat/IndicF5.git
-          pip install -q "transformers>=4.45,<4.56" huggingface_hub faster-whisper soundfile
+          pip install -q "transformers==4.49.0" "accelerate<1.5" huggingface_hub faster-whisper soundfile
           pip install -q --force-reinstall torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           pip install -q "numpy<=1.26.4" "pyarrow<17" "datasets==2.21.0"
           python -c "import torch, torchaudio, datasets, f5_tts, f5_tts.model, f5_tts.infer.utils_infer; print(torch.__version__, datasets.__version__)"
       - name: Speak
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python make_indicf5.py ${{ matrix.lang }} ${{ matrix.voice }} 2>&1 | tee out_log.txt
+        shell: bash
+        run: set -o pipefail; python make_indicf5.py ${{ matrix.lang }} ${{ matrix.voice }} 2>&1 | tee out_log.txt
       - name: Save results
         if: always()
         run: |
