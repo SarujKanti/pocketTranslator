@@ -1,0 +1,45 @@
+lines 6
+HF_TOKEN ok, IndicF5 access granted
+candidates 41
+reference 16518950545221000854.wav 'జపాన్ ప్రపంచంలో 7వ అతిపెద్ద ద్వీపంగా నిలుస్తూ, జపాన్ దాదాపు 7,000 ద్వీపాలను కలిగి ఉంది (అతిపెద్దది హోన్షు).'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.597 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 10 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+ try 0 0.0 ఇ్యుాపికంట్త పాప్ల్ resume
+ try 1 0.0 
+ try 2 0.0 
+u42e44197eb8d7121 ౠ 0.0 950 s
+ try 0 0.0 ㅏ
+ try 1 0.0 आप
+ try 2 0.0 మాకన్ డామలు సిస్తు కారు ముండి పులుల రారికాల మాని కారెసిటి కోరోడి ఆవకాండిటు కారుండికి కలోలండిటు వరిట్లు...
+ubc48a38c69d79677 అః 0.0 835 s
+ try 0 0.0 ????
+ try 1 0.29 జామాలి
+ try 2 0.0 जा
+ub6655bdfcd8e7c7f జ 0.29 800 s
+ try 0 0.0 ताक।
+ try 1 0.0 ता
+ try 2 0.0 ស្្្្្្
+u84dafbc9fd921bbe త 0.0 640 s
+ try 0 0.0 వాముంపక్ మానలికంట్ మంధుండిలి వాన్ను ముంపక్ వాముతుకలికో ముఖిలుల అతరుపంపు మానిలు వేర్క్ వికార్లి.
+ try 1 0.0 बा
+ try 2 0.0 बा
+u9839d7bf29995eb1 భ 0.0 840 s
+ try 0 0.03 సంపిలిలి కవారంది ఉపిడిలి ఆధికారం పార విలిసింది కాలిటిక౾లిం ఏకే నింది కొరి పారంది కే.
+ try 1 0.02 గారండికి ప్రమావా చనినిక ఉప్న్ సండికాలి పోషావిక యర్లు మికు చండిగ్సి డికి ఎంచ మాచి కోతరాక్ మికంచి పరిపాలు మతరండిక్ సండి ఎ�
+ try 2 0.0 सा
+u40b5fec17a456aeb స 0.03 893 s
+done in 4976 s
