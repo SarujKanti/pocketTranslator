@@ -1,0 +1,22 @@
+4 spoken lines for 4 written lines
+chant te_rhyme chant 16.6s, bar 1.90s
+4 spoken lines for 4 written lines
+chant hi_rhyme chant 22.7s, bar 2.77s
+4 spoken lines for 4 written lines
+recite te_rhyme recite 16.6s, bar 1.90s
+4 spoken lines for 4 written lines
+recite hi_rhyme recite 19.4s, bar 2.30s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+out/hi_rhyme chant - voice only.mp3 heard:  मच्छली जल की रानी है, जीवन उसका पानी है.  हाच लगाउ दर जाएगी, बाहर निकालो मर जाएगी.
+out/hi_rhyme recite - voice only.mp3 heard:  मच्छली जल की रानी है, जीवन उसका पानी है,  हात लगाओ दर जाएगी, बाहर निकालो मर जाएगी.
+out/te_rhyme chant - voice only.mp3 heard:  चन्दमामर रावे, जाविलि रावे, कोंदेक्कि रावे, गोगुपूल। तेवे
+out/te_rhyme recite - voice only.mp3 heard:  चन्दमामा रावे, जाबिल्ली रावे,  कोंदेकी रावे, गोगुपूलू तेवे
+in/hi_rhyme.mp3 heard (medium hi):  मच्ली जल की रानी हैं  जीवन उसका पानी हैं  हाथ लगाओ डर जाएगी  बाहर निकालो मर जाएगी
+in/te_rhyme.mp3 heard (medium te):  चन्दमाम रावे। जाबिल्लि रावे।  कुण्डक्की रावे।  गोगुपूल।
+in/te_rhyme.mp3 heard (medium hi):  चन्दमाम रावे। जाबिल्ली रावे।  कुण्डक्की रावे।  गोगुपूल।
+out/hi_rhyme chant - voice only.mp3 heard (medium hi):  मचली जल की रानी हैं, जीवन उसका पानी हैं,  हाथ लगाओ डर जाएगी, बाहर निकालो मर जाएगी.
+out/hi_rhyme recite - voice only.mp3 heard (medium hi):  मचली जल की रानी हैं, जीवन उसका पानी हैं,  हाथ लगाओ डर जाएगी, बाहर निकालो मर जाएगी.
+out/te_rhyme chant - voice only.mp3 heard (medium te):  చందమామ రావి జాబిలి రావి కాండికి రావి గాగిపలి తావి
+out/te_rhyme chant - voice only.mp3 heard (medium hi):  चन्दमामा रावे  जाबिल्लि रावे  कोंड़ेक्कि रावे  गोगृपूलू तेवे
+out/te_rhyme recite - voice only.mp3 heard (medium te):  चंदमाम रावे, जाबिल्लि रावे, कोंड़ेक्कि रावे, गोगुपूलू तेवे
+out/te_rhyme recite - voice only.mp3 heard (medium hi):  चन्दमाम रावे, जाबिल्लि रावे,  कौन्डेक्कि रावे, गोगुपूलू तेवे
