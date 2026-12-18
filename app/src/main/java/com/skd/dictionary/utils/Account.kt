@@ -109,7 +109,10 @@ object Account {
                     Log.w(TAG, "Google sign-in did not finish", e)
                     done(
                         when (e) {
-                            is GetCredentialCancellationException -> Result.CANCELLED
+                            // A sign-in Firebase is not set up for also arrives as a "cancel", with a reason
+                            is GetCredentialCancellationException ->
+                                if (e.errorMessage?.contains("reauth", ignoreCase = true) == true) Result.FAILED
+                                else Result.CANCELLED
                             is NoCredentialException -> Result.NO_ACCOUNT
                             else -> Result.FAILED
                         }

@@ -276,6 +276,6 @@
     <string name="login_back">Back</string>
     <string name="login_parent_note">For grown-ups: only the Gmail address is used, to keep the coins.</string>
     <string name="login_not_set_up">Gmail sign-in is coming soon. You can use the app and earn coins now.</string>
-    <string name="login_failed">Sign-in didn\'t work. Please try again.</string>
+    <string name="login_failed">Sign-in didn\'t work. Please check the internet and try again.</string>
     <string name="login_no_account">No Google account is on this phone. Add one in the phone\'s settings and try again.</string>
 </resources>
