@@ -3,16 +3,23 @@ package com.skd.dictionary.view
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Profile
 import kotlin.math.roundToInt
 
 /** The settings, as a sheet rising from the bottom of the screen. */
@@ -21,7 +28,11 @@ class SettingsSheet(
     private val settings: AppSettings,
     private val onPencilChanged: (Int) -> Unit,
     private val onVoiceSettings: () -> Unit,
-    private val onClearSaved: () -> Unit
+    private val onClearSaved: () -> Unit,
+    private val onPickPhoto: () -> Unit,
+    private val onSignIn: () -> Unit,
+    private val onSignOut: () -> Unit,
+    private val onProfileChanged: () -> Unit
 ) {
 
     private val dialog = BottomSheetDialog(context)
@@ -36,9 +47,11 @@ class SettingsSheet(
         R.id.btnPencil1, R.id.btnPencil2, R.id.btnPencil3, R.id.btnPencil4, R.id.btnPencil5
     )
 
-    fun show() {
+    fun show(openProfile: Boolean = false) {
         setUpTheme()
         setUpPencil()
+        setUpProfile()
+        if (openProfile) view.findViewById<View>(R.id.rowProfile).performClick()
         view.findViewById<View>(R.id.rowVoice).setOnClickListener {
             dialog.dismiss()
             onVoiceSettings()
@@ -57,6 +70,54 @@ class SettingsSheet(
     }
 
     fun dismiss() = dialog.dismiss()
+
+    private fun setUpProfile() {
+        val context = view.context
+        expandable(R.id.rowProfile, R.id.optionsProfile, R.id.ivProfileChevron)
+        val name = view.findViewById<EditText>(R.id.etProfileName)
+        name.setText(Profile.name(context).orEmpty())
+        val save = {
+            Profile.setName(context, name.text.toString())
+            name.setText(Profile.name(context).orEmpty())
+            name.clearFocus()
+            context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(name.windowToken, 0)
+            Toast.makeText(context, R.string.profile_saved, Toast.LENGTH_SHORT).show()
+            refreshProfile()
+            onProfileChanged()
+        }
+        view.findViewById<View>(R.id.btnProfileSave).setOnClickListener { save() }
+        name.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_DONE) save()
+            action == EditorInfo.IME_ACTION_DONE
+        }
+        view.findViewById<View>(R.id.btnProfilePhoto).setOnClickListener { onPickPhoto() }
+        view.findViewById<View>(R.id.ivProfilePhoto).setOnClickListener { onPickPhoto() }
+
+        val account = view.findViewById<TextView>(R.id.tvProfileAccount)
+        val button = view.findViewById<Button>(R.id.btnProfileAccount)
+        val email = Account.email(context)
+        account.text = if (email != null) context.getString(R.string.profile_signed_in, email)
+        else context.getString(R.string.profile_signed_out)
+        button.setText(if (email != null) R.string.coins_sign_out else R.string.login_google)
+        button.isVisible = Account.isSetUp(context)
+        button.setOnClickListener {
+            dialog.dismiss()
+            if (email != null) onSignOut() else onSignIn()
+        }
+        refreshProfile()
+    }
+
+    /** Draws the name and picture again, after either has changed. */
+    fun refreshProfile() {
+        val context = view.context
+        val density = context.resources.displayMetrics.density
+        view.findViewById<TextView>(R.id.tvProfileValue).text =
+            Profile.name(context) ?: context.getString(R.string.profile_add_name)
+        view.findViewById<ImageView>(R.id.ivProfileRow)
+            .setImageDrawable(Profile.avatar(context, (40 * density).toInt()))
+        view.findViewById<ImageView>(R.id.ivProfilePhoto)
+            .setImageDrawable(Profile.avatar(context, (84 * density).toInt()))
+    }
 
     private fun setUpTheme() {
         val current = themes.firstOrNull { it.mode == settings.themeMode } ?: themes.first()

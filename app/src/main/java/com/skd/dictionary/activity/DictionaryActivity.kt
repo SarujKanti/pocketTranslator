@@ -27,6 +27,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -49,6 +50,8 @@ import com.skd.dictionary.fragment.AlphabetFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.view.SettingsSheet
+import com.skd.dictionary.utils.Profile
+import kotlin.concurrent.thread
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.SavedTranslationAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
@@ -619,7 +622,7 @@ class DictionaryActivity : AppCompatActivity() {
         showTranslation(saved)
     }
 
-    private fun showSettings() {
+    private fun showSettings(openProfile: Boolean = false) {
         hideKeyboard()
         SettingsSheet(
             this,
@@ -629,8 +632,57 @@ class DictionaryActivity : AppCompatActivity() {
                 (learn as? AlphabetFragment)?.setPencilThickness(level)
             },
             onVoiceSettings = ::openVoiceSettings,
-            onClearSaved = ::confirmClearSaved
-        ).also { settingsSheet = it }.show()
+            onClearSaved = ::confirmClearSaved,
+            onPickPhoto = {
+                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onSignIn = {
+                loginForProfile.launch(
+                    Intent(this, LoginActivity::class.java)
+                        .putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                        .putExtra(LoginActivity.EXTRA_FOR_PROFILE, true)
+                )
+            },
+            onSignOut = {
+                Account.signOut(this)
+                showProfile()
+            },
+            onProfileChanged = ::showProfile
+        ).also { settingsSheet = it }.show(openProfile)
+    }
+
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        // A large photo takes a moment to shrink, so it is done away from the screen's thread
+        thread {
+            val saved = Profile.setPhoto(applicationContext, uri)
+            runOnUiThread {
+                if (!saved) Toast.makeText(this, R.string.profile_photo_failed, Toast.LENGTH_LONG).show()
+                showProfile()
+            }
+        }
+    }
+
+    private val loginForProfile =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                showProfile()
+                showSettings(openProfile = true)
+            }
+        }
+
+    /** Puts the profile's picture in the header, and in Settings if that is open. */
+    private fun showProfile() {
+        val size = (34 * resources.displayMetrics.density).toInt()
+        findViewById<ImageButton>(R.id.btnProfile).setImageDrawable(Profile.avatar(this, size))
+        settingsSheet?.refreshProfile()
+        Profile.fetchGooglePhoto(this) { if (!isDestroyed) showProfile() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Signing in or out happens on other screens
+        showProfile()
     }
 
     private fun openVoiceSettings() {
@@ -761,6 +813,7 @@ class DictionaryActivity : AppCompatActivity() {
         coins.addListener(showCoinCount)
         showCoinCount(coins.balance)
         Account.resume(this)
+        findViewById<View>(R.id.btnProfile).setOnClickListener { showSettings(openProfile = true) }
         findViewById<View>(R.id.tvCoins).setOnClickListener {
             if (!Account.isSignedIn(this)) askToLogIn() else showCoinSheet()
         }
@@ -808,6 +861,7 @@ class DictionaryActivity : AppCompatActivity() {
                 button.setText(R.string.coins_sign_out)
                 button.setOnClickListener {
                     Account.signOut(this)
+                    showProfile()
                     sheet.dismiss()
                 }
             }
