@@ -265,8 +265,8 @@
     </plurals>
 
     <!-- The sign-in screen after the splash -->
-    <string name="login_title">Welcome to Wordbloom!</string>
-    <string name="login_message">Sign in with Gmail so your coins are safe and the stories you opened stay open on every phone.</string>
+    <string name="login_title">Welcome!</string>
+    <string name="login_message">Sign in with your Gmail so your coins stay safe and the stories you opened stay open on every phone.</string>
     <string name="login_required">Please sign in with Gmail to use coins.</string>
     <string name="login_google">Continue with Google</string>
     <string name="login_skip">Skip for now</string>

@@ -14,6 +14,8 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
+import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Brand
 
 /**
  * The grown-up's Gmail sign-in. After the splash it can be skipped; opened from the coins
@@ -29,13 +31,23 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
-        val root = findViewById<android.view.View>(R.id.loginRoot)
+        // The glass backdrop fills the screen behind the system bars; only the card keeps clear of them
+        val root = findViewById<android.view.View>(R.id.loginScroll)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.updatePadding(top = bars.top, bottom = bars.bottom)
             insets
         }
 
+        findViewById<TextView>(R.id.tvLoginName).text = Brand.name(this)
+        if (savedInstanceState == null) {
+            // The card rises into place and fades in
+            findViewById<android.view.View>(R.id.loginCard).apply {
+                alpha = 0f
+                translationY = 24 * resources.displayMetrics.density
+                animate().alpha(1f).translationY(0f).setDuration(420).setStartDelay(80).start()
+            }
+        }
         val skip = findViewById<TextView>(R.id.btnLoginSkip)
         if (required) {
             findViewById<TextView>(R.id.tvLoginMessage).setText(R.string.login_required)
