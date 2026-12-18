@@ -19,6 +19,7 @@ import com.skd.dictionary.utils.CoverageMask
 import com.skd.dictionary.utils.LetterStrokes
 import com.skd.dictionary.utils.Pt
 import com.skd.dictionary.utils.Stroke
+import com.skd.dictionary.utils.ScriptStrokes
 import com.skd.dictionary.utils.SkeletonStrokes
 import com.skd.dictionary.utils.StrokeTracker
 import kotlin.math.PI
@@ -236,6 +237,7 @@ class PlayView @JvmOverloads constructor(
      */
     private fun buildTraced(): Boolean {
         val alphabet = alphabet ?: return false
+        if (ScriptStrokes.covers(alphabet.name) && buildSchoolLines(alphabet.name)) return true
 
         // The letter gets a board the shape of the view, so a wide letter can use the width and
         // is not squeezed into the tall board the English letters are drawn on.
@@ -294,6 +296,44 @@ class PlayView @JvmOverloads constructor(
     }
 
 
+
+    /**
+     * Hindi and Telugu: the lines are drawn by hand in the order schools teach, on the letter as
+     * the bundled font draws it. Returns false when the letter has none, so it is found from its shape.
+     */
+    private fun buildSchoolLines(alphabetName: String): Boolean {
+        val percent = ScriptStrokes.of(context, alphabetName, letter) ?: return false
+        val face = ScriptStrokes.typeface(context, alphabetName) ?: return false
+        val side = SIDE_DP * density
+        val boardWidth = SCRIPT_BOARD_WIDTH
+        val boardHeight = (boardWidth * (height - 2 * side) / (width - 2 * side)).coerceIn(SCRIPT_BOARD_MIN, SCRIPT_BOARD_MAX)
+
+        val font = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = face
+            textSize = REFERENCE_SIZE
+        }
+        val shape = Path()
+        font.getTextPath(letter, 0, letter.length, 0f, 0f, shape)
+        val bounds = RectF()
+        shape.computeBounds(bounds, true)
+        if (bounds.isEmpty) return false
+
+        val room = RectF(GLYPH_MARGIN, GLYPH_MARGIN, boardWidth - GLYPH_MARGIN, boardHeight - GLYPH_MARGIN)
+        val scale = SCHOOL_FILL * min(room.width() / bounds.width(), room.height() / bounds.height())
+        val matrix = Matrix()
+        matrix.setScale(scale, scale)
+        matrix.postTranslate(room.centerX() - bounds.centerX() * scale, room.centerY() - bounds.centerY() * scale)
+        shape.transform(matrix)
+        val ink = RectF()
+        shape.computeBounds(ink, true)
+
+        val strokes = percent.map { line ->
+            ScriptStrokes.spaced(line.map { Pt(ink.left + it.x / 100f * ink.width(), ink.top + it.y / 100f * ink.height()) })
+        }
+        trailWidth = max(TRAIL_WIDTH, ScriptStrokes.THICKNESS_SHARE * REFERENCE_SIZE * scale * 1.25f)
+        buildStrokes(strokes, shape, boardWidth, boardHeight)
+        return true
+    }
 
     private fun startDemo() {
         if (flat.isEmpty() || held) return
@@ -670,6 +710,8 @@ class PlayView @JvmOverloads constructor(
         const val SCRIPT_BOARD_MAX = 560f
         const val GLYPH_MARGIN = 16f
         const val GLYPH_GROWTH = 1.5f
+        /** How much of the board a Hindi or Telugu letter fills, leaving room for the toy. */
+        const val SCHOOL_FILL = 0.92f
 
         /** Board units to a cell of the picture the lines are found from. */
         const val GRID_CELL = 3f
