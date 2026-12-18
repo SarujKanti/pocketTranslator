@@ -23,8 +23,8 @@ jobs:
           pip install -q git+https://github.com/ai4bharat/IndicF5.git
           pip install -q "transformers>=4.45,<4.56" huggingface_hub faster-whisper soundfile
           pip install -q --force-reinstall torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "numpy<=1.26.4" "pyarrow<17"
-          python -c "import torch, torchaudio, f5_tts; print(torch.__version__)"
+          pip install -q "numpy<=1.26.4" "pyarrow<17" "datasets==2.21.0"
+          python -c "import torch, torchaudio, datasets, f5_tts, f5_tts.model, f5_tts.infer.utils_infer; print(torch.__version__, datasets.__version__)"
       - name: Speak
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
