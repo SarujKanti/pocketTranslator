@@ -1,0 +1,46 @@
+name: sing-indic-rhymes
+on:
+  push:
+    branches: ['sing/**']
+permissions:
+  contents: write
+jobs:
+  sing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "numpy<2" soundfile pyworld faster-whisper
+      - name: Sing
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p out
+          for r in in/*.mp3; do
+            n=$(basename "$r" .mp3); tune=$(cat "in/$n.tune" 2>/dev/null || echo machli)
+            python sing_indic.py "$r" "in/$n.txt" "$tune" "$n sung" 2>&1 | tee -a out/log.txt
+          done
+          python - <<'P' 2>&1 | tee -a out/log.txt
+          import glob
+          from faster_whisper import WhisperModel
+          ear = WhisperModel("small", device="cpu", compute_type="int8")
+          for f in sorted(glob.glob("out/*voice only.mp3")):
+              lang = "te" if "te_" in f else "hi"
+              segs, _ = ear.transcribe(f, language=lang)
+              print(f, "heard:", " ".join(s.text for s in segs))
+          P
+      - name: Save results
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r out/* /tmp/out/ 2>/dev/null || true
+          git config user.name "wordbloom-bot"; git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan sing-output
+          git rm -rq --cached . ; rm -rf ./* .github
+          cp -r /tmp/out/* . 2>/dev/null || echo none > empty.txt
+          git add -A && git commit -qm "Sung rhymes run ${{ github.run_number }}"
+          git push -f origin sing-output
