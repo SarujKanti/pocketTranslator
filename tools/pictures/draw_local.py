@@ -16,7 +16,16 @@ sd, models, out, shard, count, listfile, save = sys.argv[1:8]
 shard, count = int(shard), int(count)
 wanted = [l.strip() for l in open(listfile, encoding="utf-8") if l.strip() and not l.startswith("#")]
 mine = wanted[shard::count]
-prompts = {name: (p, s) for name, p, s in df.prompts()}
+if os.environ.get("PROMPTS_FILE"):
+    # A list of "file | what it shows" lines, such as the Hindi and Telugu rhymes
+    prompts = {}
+    for line in open(os.environ["PROMPTS_FILE"], encoding="utf-8"):
+        if line.startswith("#") or "|" not in line:
+            continue
+        file, scene = (x.strip() for x in line.split("|", 1))
+        prompts[file] = (f"{scene}. {df.STYLE}. {df.RULES}", sum(map(ord, file)) % 100000)
+else:
+    prompts = {name: (p, s) for name, p, s in df.prompts()}
 t5 = open(os.path.join(models, "t5name")).read().strip()
 shift = int(os.environ.get("SEED_SHIFT", "0"))
 
