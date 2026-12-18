@@ -7,7 +7,7 @@ plain waves and noise so they are ours to ship, with Hindi and Telugu words for 
 It needs only numpy and ffmpeg. The timing file stays the same, so it is copied as
 <name>_music.timing.
 
-  python3 tools/read_aloud/make_story_music_indic.py <hi|te> <folder with name.ogg, name.timing> <text folder>
+  python3 tools/indic_audio/make_story_music_indic.py <hi|te> <folder with name.ogg, name.timing> <text folder>
 """
 import hashlib
 import os

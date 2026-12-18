@@ -182,7 +182,7 @@ object Alphabets {
         ),
         topSample = "క",
         fitEachLetter = true,
-        saying = "%1\$s, %2\$s"
+        saying = "%1\$s అంటే %2\$s"
     )
 
     private val kannada = Alphabet(

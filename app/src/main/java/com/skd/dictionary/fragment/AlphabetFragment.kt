@@ -28,6 +28,7 @@ import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
+import com.skd.dictionary.utils.LetterVoice
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.LetterMapSheet
 import com.skd.dictionary.view.PlayView
@@ -69,6 +70,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
+    private var letterVoice: LetterVoice? = null
     private val warnedNoVoice = mutableSetOf<String>()
     private var volumeWarned = false
     private var volumeBar: Snackbar? = null
@@ -468,8 +470,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         star.animate().rotation(0f).setDuration(520).setInterpolator(OvershootInterpolator()).start()
     }
 
+    private fun teacher(): LetterVoice =
+        letterVoice ?: LetterVoice(requireContext()).also { letterVoice = it }
+
     private fun hideCelebrate() {
         tts?.stop()
+        letterVoice?.stop()
         celebrate?.animate()?.cancel()
         celebrate?.visibility = View.GONE
         boardCorner?.visibility = View.VISIBLE
@@ -497,6 +503,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun sayLetter() {
+        // The teacher's recording when there is one, so Hindi and Telugu need no phone voice
+        if (teacher().play(alphabet.name, listOf(letters[letterIndex].spoken))) {
+            warnIfQuiet { sayLetter() }
+            return
+        }
         if (!isTtsReady) {
             Toast.makeText(requireContext(), R.string.speech_not_ready, Toast.LENGTH_SHORT).show()
             return
@@ -517,6 +528,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
      * With [only] it says just that word. Stays quiet when the phone has no voice for the language.
      */
     private fun speakWords(letter: Letter, only: Example? = null) {
+        if (teacher().play(alphabet.name, alphabet.sayings(letter, only))) {
+            warnIfQuiet { speakWords(letter, only) }
+            return
+        }
         val engine = tts ?: return
         if (!isTtsReady) return
         if (!hasVoice) applyVoice()
@@ -581,6 +596,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         mapSheet = null
         tts?.shutdown()
         tts = null
+        letterVoice?.stop()
+        letterVoice = null
         isTtsReady = false
         hasVoice = false
         toggleGroup = null
