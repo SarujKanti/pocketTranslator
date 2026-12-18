@@ -1,0 +1,37 @@
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.5.1+cpu
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  8.70it/s]Fetching 4 files: 100%|██████████| 4/4 [00:08<00:00,  2.15s/it]Fetching 4 files: 100%|██████████| 4/4 [00:08<00:00,  2.00s/it]
+SYSPIN/vits_Hindi_Female ['README.md', 'best_model.pth', 'config.json']
+Dataset `` has no language specified.
+Female Story 'एक दिन बहुत गर्मी थी' 2.25 s
+Female Story 'एक प्यासा कौआ पानी ढूँढ रहा था' 4.44 s
+Female Story 'तभी उसे एक घड़ा दिखाई दिया' 2.91 s
+made Female Story
+Female Rhyme 'मछली जल की रानी है' 2.35 s
+Female Rhyme 'जीवन उसका पानी है' 2.69 s
+Female Rhyme 'हाथ लगाओ डर जाएगी' 0.85 s
+Female Rhyme 'बाहर निकालो मर जाएगी' 2.73 s
+made Female Rhyme
+Female Letters 'अ से अनार' 2.02 s
+Female Letters 'आ से आम' 2.16 s
+Female Letters 'इ से इमली' 2.04 s
+Female Letters 'क से कबूतर' 2.06 s
+made Female Letters
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  8.04it/s]Fetching 4 files: 100%|██████████| 4/4 [00:07<00:00,  2.15s/it]Fetching 4 files: 100%|██████████| 4/4 [00:07<00:00,  2.00s/it]
+SYSPIN/vits_Hindi_Male ['README.md', 'best_model.pth', 'config.json']
+Dataset `` has no language specified.
+Male Story 'एक दिन बहुत गर्मी थी' 2.39 s
+Male Story 'एक प्यासा कौआ पानी ढूँढ रहा था' 3.05 s
+Male Story 'तभी उसे एक घड़ा दिखाई दिया' 2.51 s
+made Male Story
+Male Rhyme 'मछली जल की रानी है' 3.17 s
+Male Rhyme 'जीवन उसका पानी है' 2.4 s
+Male Rhyme 'हाथ लगाओ डर जाएगी' 2.46 s
+Male Rhyme 'बाहर निकालो मर जाएगी' 2.69 s
+made Male Rhyme
+Male Letters 'अ से अनार' 1.75 s
+Male Letters 'आ से आम' 1.23 s
+Male Letters 'इ से इमली' 2.04 s
+Male Letters 'क से कबूतर' 1.75 s
+made Male Letters
