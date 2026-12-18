@@ -1,0 +1,64 @@
+poems ['naav_chali.txt', 'nanha_tota.txt']
+HF_TOKEN ok, IndicF5 access granted
+candidates 113
+reference 1295622493382165331.wav 'मोल्दोवा में प्रमुख धर्म रूढ़िवादी ईसाई धर्म है।'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.456 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 18 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+  try 1: 0.84 काग़ज़ की एक नाव बनाई, ->  की एक नाव बनाई।
+  try 2: 0.87 काग़ज़ की एक नाव बनाई, ->  कागस की एक नाव बनाईग।
+  try 1: 0.90 बारिश के पानी में चलाई। ->  बारिस के पानी में चलाई
+  try 1: 0.83 डगमग-डगमग नाव चली, ->  दगमग दगमग नाव चली
+  try 2: 0.70 डगमग-डगमग नाव चली, ->  दगमग नाव चली।
+  try 3: 0.70 डगमग-डगमग नाव चली, ->  दगमग नाव चली।
+  try 4: 0.70 डगमग-डगमग नाव चली, ->  दगगंग नाव चली
+  try 1: 1.00 गली-गली में नाव चली। ->  गली गली में नाव चली।
+  try 1: 0.50 मेंढक बोला, टर्र-टर्र, ->  मेंदग बोला तर तर।
+  try 2: 0.47 मेंढक बोला, टर्र-टर्र, ->  बोला तर तर。
+  try 3: 0.47 मेंढक बोला, टर्र-टर्र, ->  बोला तर तर।
+  try 4: 0.47 मेंढक बोला, टर्र-टर्र, ->  बोला तर तर।
+  try 1: 0.00 मुझको भी ले चलो उधर। -> 
+  try 2: 1.00 मुझको भी ले चलो उधर। ->  मुझको भी ले चलो उधर।
+  try 1: 0.67 नाव चली, नाव चली, ->  नाव चली।
+  try 2: 0.33 नाव चली, नाव चली, ->  अब चली।
+  try 3: 0.67 नाव चली, नाव चली, ->  नाव चली
+  try 4: 0.86 नाव चली, नाव चली, ->  चली नाव चली
+  try 1: 0.89 छोटी-सी मेरी नाव चली। ->  चोटी सी मेरी नाव चली
+naav_chali 8 lines in 2303 s
+  try 1: 0.62 नन्हा तोता, हरा-हरा, ->  तो ता, रः रः।
+  try 2: 0.62 नन्हा तोता, हरा-हरा, ->  तोता, रा रा
+  try 3: 0.71 नन्हा तोता, हरा-हरा, ->  तोता  हरा रा
+  try 4: 0.62 नन्हा तोता, हरा-हरा, ->  तोता, रः रः
+  try 1: 0.75 चोंच है उसकी लाल। ->  जोज है उसकी लाल।
+  try 2: 0.67 चोंच है उसकी लाल। ->  जो चे उसकी लाज।
+  try 3: 0.00 चोंच है उसकी लाल। -> 
+  try 4: 0.94 चोंच है उसकी लाल। ->  चोच है उसकी लाल्ड।
+  try 1: 0.83 मिट्ठू-मिट्ठू बोले हरदम, ->  मिट्थु मिट्थु बोले हरदम।
+  try 2: 0.83 मिट्ठू-मिट्ठू बोले हरदम, ->  मिट्टू मिट्टू बोले हर दम।
+  try 3: 0.83 मिट्ठू-मिट्ठू बोले हरदम, ->  मिट्टू मिट्टू बोले हर्दम।
+  try 4: 0.83 मिट्ठू-मिट्ठू बोले हरदम, ->  मिट्टु मिट्टु बोले हरदम।
+  try 1: 0.77 करता खूब कमाल। ->  खुब कमाल।
+  try 2: 0.31 करता खूब कमाल। ->  पुप्कमाद।
+  try 3: 0.88 करता खूब कमाल। ->  करता खुब कमाज।
+  try 1: 0.95 हरी मिर्च वह खाता है, ->  हरी मिर्चवा खाता है।
+  try 1: 0.71 राम-राम वह गाता है। ->  राम गाता है।
+  try 2: 0.82 राम-राम वह गाता है। ->  राम राम भह गाता।
+  try 3: 1.00 राम-राम वह गाता है। ->  राम राम वह गाता है।
+  try 1: 0.82 नन्हा तोता, प्यारा तोता, ->  तोता प्यारा तोता
+  try 2: 1.00 नन्हा तोता, प्यारा तोता, ->  नन्हा तोता, प्यारा तोता
+  try 1: 1.00 सबके मन को भाता है। ->  सब के मन को भाता हैं।
+nanha_tota 8 lines in 2765 s
+done in 5108 s
