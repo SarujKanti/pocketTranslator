@@ -19,6 +19,9 @@
     <string name="group_consonants">Consonants</string>
     <string name="group_letters">Letters</string>
     <string name="choose_language">Choose a language to learn</string>
+    <string name="learn_advance">Other Regional languages</string>
+    <string name="learn_english">English</string>
+    <string name="language_card_title">Choose Language</string>
     <string name="hint_trace">Trace the letter inside the box</string>
     <string name="hint_write">Write \"%1$s\" inside the box</string>
     <string name="hint_trace_reading">%1$s = %2$s · trace inside the box</string>
