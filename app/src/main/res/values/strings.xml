@@ -263,8 +263,8 @@
     <string name="unlock_yes">Open it</string>
     <string name="unlock_not_now">Not now</string>
     <plurals name="unlock_short">
-        <item quantity="one">You need %1$d coin to open this. Trace any letter 10 times to earn a coin!</item>
-        <item quantity="other">You need %1$d coins to open this. Trace any letter 10 times to earn a coin!</item>
+        <item quantity="one">You need %1$d coin to open this. Trace any English letter 10 times to earn a coin!</item>
+        <item quantity="other">You need %1$d coins to open this. Trace any English letter 10 times to earn a coin!</item>
     </plurals>
 
     <!-- The sign-in screen after the splash -->
