@@ -18,7 +18,7 @@ import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Brand
 
 /**
- * The grown-up's Gmail sign-in. After the splash it can be skipped; opened from the coins
+ * The grown-up's Gmail sign-in. It shows once, after the first splash, and can be skipped; opened from the coins
  * ([EXTRA_REQUIRED]) it can only be left with Back, since coins need an account.
  */
 class LoginActivity : AppCompatActivity() {
@@ -91,6 +91,8 @@ class LoginActivity : AppCompatActivity() {
         if (required) {
             setResult(if (signedIn) Activity.RESULT_OK else Activity.RESULT_CANCELED)
         } else {
+            // Shown once: from now on the splash goes straight to the app
+            AppSettings(this).welcomeSeen = true
             startActivity(Intent(this, DictionaryActivity::class.java))
         }
         finish()
@@ -99,9 +101,12 @@ class LoginActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_REQUIRED = "required"
 
-        /** After the splash: the sign-in screen while nobody is signed in, else the app. */
+        /** After the splash: the welcome screen on the first launch only, then always the app. */
         fun afterSplash(context: Context): Intent =
-            if (Account.isSignedIn(context)) Intent(context, DictionaryActivity::class.java)
-            else Intent(context, LoginActivity::class.java)
+            if (AppSettings(context).welcomeSeen || Account.isSignedIn(context)) {
+                Intent(context, DictionaryActivity::class.java)
+            } else {
+                Intent(context, LoginActivity::class.java)
+            }
     }
 }
