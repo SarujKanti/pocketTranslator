@@ -1,0 +1,69 @@
+poems ['barish_aayi.txt', 'chanda_aur_suraj.txt']
+HF_TOKEN ok, IndicF5 access granted
+candidates 113
+reference 1295622493382165331.wav 'मोल्दोवा में प्रमुख धर्म रूढ़िवादी ईसाई धर्म है।'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.558 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 14 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+  try 1: 0.35 बारिश आई छम-छम-छम, ->  मच्चम्चम्
+  try 2: 0.15 बारिश आई छम-छम-छम, ->  जब
+  try 3: 0.35 बारिश आई छम-छम-छम, ->  च़म च़म च़म।
+  try 4: 0.27 बारिश आई छम-छम-छम, ->  चम्चम्
+  try 1: 0.90 छाता लेकर निकले हम। ->  चाता लेकर निकले हम।
+  try 1: 0.82 पैर फिसला, गिर गए हम, ->  पैर फिसला, घिर गई हम।
+  try 2: 0.90 पैर फिसला, गिर गए हम, ->  पैर फिसला गए हम।
+  try 1: 0.67 ऊपर छाता, नीचे हम! ->  उपर चाता निजे हम।
+  try 2: 0.62 ऊपर छाता, नीचे हम! ->  उपर चचे हम।
+  try 3: 0.71 ऊपर छाता, नीचे हम! ->  पर चाता निजे हम।
+  try 4: 0.67 ऊपर छाता, नीचे हम! ->  उप्छात्ता निजे हम।
+  try 1: 0.86 कागज़ की इक नाव बनाई, ->  कागस की कनाव बनाई।
+  try 1: 0.93 पानी में वह तैराई। ->  पानी में वो ते राई।
+  try 1: 0.48 बारिश आई छम-छम-छम, ->  बारी साइ चेम्चेम्चेम्..
+  try 2: 0.27 बारिश आई छम-छम-छम, ->  चुम चुम।
+  try 3: 0.13 बारिश आई छम-छम-छम, ->  जब जब।
+  try 4: 0.40 बारिश आई छम-छम-छम, ->  बारी साइ चम्चम्ट।
+  try 1: 0.57 नाव के पीछे भागे हम! ->  नाओ के भगे।
+  try 2: 0.88 नाव के पीछे भागे हम! ->  नाव के पिछे भागें।
+barish_aayi 8 lines in 2726 s
+  try 1: 0.95 सूरज दादा सुबह आते, ->  सुरज दादा सुबै आते।
+  try 1: 0.17 सबको धूप से जगाते। ->  जुटुट।
+  try 2: 0.67 सबको धूप से जगाते। ->  सब को धूब से।
+  try 3: 0.95 सबको धूप से जगाते। ->  सब को धूप से जगाते हैं।
+  try 1: 0.82 दिन भर चमकें, गरम-गरम, ->  चमकें गरम गरम।
+  try 2: 0.82 दिन भर चमकें, गरम-गरम, ->  चमकें गरम गरम
+  try 3: 0.83 दिन भर चमकें, गरम-गरम, ->  बर चमकें गर्मगर्म।
+  try 4: 0.82 दिन भर चमकें, गरम-गरम, ->  चम्के गरम गरम
+  try 1: 0.60 शाम को जाते धीरे, नरम। ->  को जाते दीरे रम्च ले ले
+  try 2: 0.71 शाम को जाते धीरे, नरम। ->  साम को जाते धीरे
+  try 3: 0.00 शाम को जाते धीरे, नरम। -> 
+  try 4: 0.46 शाम को जाते धीरे, नरम। ->  नरम।
+  try 1: 0.89 फिर आते हैं चंदा मामा, ->  फिर आते हैं चंड़ा मामा
+  try 1: 0.80 पहने चाँदी का पजामा। ->  चांदी का पजामा
+  try 2: 0.88 पहने चाँदी का पजामा। ->  पे चांदी का पजामा
+  try 1: 1.00 तारे उनके साथी प्यारे, ->  तारे उनके साथी प्यारे।
+  try 1: 1.00 टिम-टिम करते सारे-सारे। ->  टिम टिम करते सारे सारे
+  try 1: 0.74 दिन में सूरज, रात में चंदा, ->  सूरज रात में चंड़
+  try 2: 0.74 दिन में सूरज, रात में चंदा, ->  सूरज रात में चंड़
+  try 3: 0.91 दिन में सूरज, रात में चंदा, ->  दिन में सूरज, रात में चंड़,
+  try 1: 0.84 बारी-बारी करते धंधा। ->  बारी बारी करते धन्दा
+  try 2: 0.84 बारी-बारी करते धंधा। ->  बारी बारी करते दन्धा
+  try 3: 0.78 बारी-बारी करते धंधा। ->  बारी बारी करते दंदा
+  try 4: 0.84 बारी-बारी करते धंधा। ->  बारी बारी करते दणधा
+  try 1: 0.70 हम भी समय पर काम करें, ->  भी समय खाम करें.
+  try 2: 1.00 हम भी समय पर काम करें, ->  हम भी समय पर काम करें।
+  try 1: 1.00 खेलें, पढ़ें और आराम करें। ->  खेले पढें और आराम करें
+chanda_aur_suraj 12 lines in 4297 s
+done in 7054 s
