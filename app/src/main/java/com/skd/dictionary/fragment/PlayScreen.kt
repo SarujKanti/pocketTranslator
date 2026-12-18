@@ -114,12 +114,12 @@ class PlayScreen(
     val isOpen get() = root.isVisible
 
     /** Opens the game picker of an age group, with all its rounds of every game. */
-    fun open(level: String, rounds: List<WordRound>) {
-
     /** The cheers of the language now being read. */
     fun setCheers(said: Map<String, List<String>>) {
         cheers = said
     }
+
+    fun open(level: String, rounds: List<WordRound>) {
         this.level = level
         all = rounds
         root.isVisible = true
