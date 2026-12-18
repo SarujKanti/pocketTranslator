@@ -80,7 +80,7 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
      */
     fun load(folder: String, name: String, title: String, text: String, music: Boolean = false) {
         stop()
-        val base = "$AUDIO/$folder/$name"
+        val base = ReadLanguage.path("audio/$folder/$name")
         val withMusic = music && exists("${base}_music.ogg")
         val audio = if (withMusic) "${base}_music.ogg" else "$base.ogg"
         // A sung poem keeps its own time; a story with music keeps the reading's
@@ -102,7 +102,7 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
     }
 
     /** True when [folder]/[name] has a version with music to switch to. */
-    fun hasMusic(folder: String, name: String) = exists("$AUDIO/$folder/${name}_music.ogg")
+    fun hasMusic(folder: String, name: String) = exists(ReadLanguage.path("audio/$folder/${name}_music.ogg"))
 
     private fun exists(path: String) = try {
         context.assets.openFd(path).close()
@@ -275,12 +275,19 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
         }
     }
 
-    /** The most natural English voice the phone has, preferring one that needs no network. */
+    /** Reads in the language the Read tab now shows, from the next text on. */
+    fun setLanguage() {
+        stop()
+        tts?.let { chooseVoice(it) }
+    }
+
+    /** The most natural voice the phone has in the language being read, preferring one that needs no network. */
     private fun chooseVoice(engine: TextToSpeech) {
-        engine.language = Locale.US
+        val wanted = ReadLanguage.locale
+        engine.language = wanted
         val voices: Set<Voice> = try { engine.voices } catch (e: Exception) { null } ?: return
         val best = voices
-            .filter { it.locale.language == "en" }
+            .filter { it.locale.language == wanted.language }
             .filter { it.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true }
             .maxWithOrNull(
                 compareBy<Voice>(
@@ -329,8 +336,7 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
     }
 
     private companion object {
-        const val AUDIO = "read/en/audio"
-        const val TICK_MS = 80L
+                const val TICK_MS = 80L
         const val VOICE_RATE = 0.85f
         const val VOICE_PITCH = 1.05f
         const val TITLE_PAUSE_MS = 700L

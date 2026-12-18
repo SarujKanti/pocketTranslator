@@ -1,0 +1,8 @@
+look: a hungry orange fox, a vine with bunches of purple grapes high up, a vineyard
+sound: calm
+page 1-2: the fox looking up at purple grapes hanging high
+count: ద్రాక్షపళ్లను లెక్కపెట్టు! | 🍇 | 4
+page 3-4: the fox jumping high and missing the grapes
+act: నక్కలా ఎత్తుకు ఎగురు! | 🦊
+page 5-6: the fox walking away grumpily
+quiz: నక్కకు ద్రాక్షపళ్లు అందాయా? | లేదు | అవును | అన్నీ తినేసింది

@@ -38,6 +38,7 @@ import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.ReadAloudPlayer
 import com.skd.dictionary.utils.ReadingCatalogue
+import com.skd.dictionary.utils.ReadLanguage
 import com.skd.dictionary.utils.SpokenPart
 import com.skd.dictionary.utils.StoryBookPlan
 import com.skd.dictionary.utils.StoryBooks
@@ -66,7 +67,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     )
 
     private val group: AgeGroup
-        get() = ReadingCatalogue.groups[ageIndex]
+        get() = levels()[ageIndex.coerceIn(levels().indices)]
 
     private var list: RecyclerView? = null
     private var soon: View? = null
@@ -95,7 +96,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.let {
-            ageIndex = it.getInt(KEY_AGE).coerceIn(ReadingCatalogue.groups.indices)
+            ageIndex = it.getInt(KEY_AGE).coerceAtLeast(0)
             section = it.getInt(KEY_SECTION)
             openTitle = it.getString(KEY_TITLE)
         }
@@ -154,11 +155,39 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** Every language the Learn tab has is listed; the ones with nothing to read are dimmed. */
     private fun setUpLanguages(spinner: Spinner) {
         val items = Alphabets.all.map {
-            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName, enabled = it.name == READY_LANGUAGE)
+            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName, enabled = ReadLanguage.isReady(it.name))
         }
         spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
-        spinner.setSelection(items.indexOfFirst { it.enabled }, false)
+        val chosen = items.indexOfFirst { it.name == ReadLanguage.nameOf(ReadLanguage.code) }
+        spinner.setSelection(if (chosen >= 0) chosen else items.indexOfFirst { it.enabled }, false)
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, v: View?, position: Int, id: Long) {
+                val item = items.getOrNull(position) ?: return
+                if (!item.enabled || ReadLanguage.nameOf(ReadLanguage.code) == item.name) return
+                switchLanguage(item.name)
+            }
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+        }
     }
+
+    /** Shows the stories, rhymes and games of another language, from its first level. */
+    private fun switchLanguage(name: String) {
+        val view = view ?: return
+        closeGame()
+        if (openTitle != null) close()
+        ReadLanguage.select(name)
+        clips?.setLanguage()
+        player?.setLanguage()
+        ageIndex = 0
+        play?.setCheers(readCheers())
+        quiz?.setCheers(readCheers())
+        setUpAges(view)
+        showSection()
+    }
+
+    /** The levels of the language being read. */
+    private fun levels(): List<AgeGroup> = ReadingCatalogue.groupsFor(requireContext(), ReadLanguage.code)
 
     private fun setUpAges(view: View) {
         val ages = view.findViewById<RadioGroup>(R.id.ageGroups)
@@ -166,7 +195,9 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val gap = (6 * resources.displayMetrics.density).toInt()
         // Every chip gets the width of the widest name, so no name wraps and they line up.
         val chipWidth = chipWidth()
-        ReadingCatalogue.groups.forEachIndexed { index, age ->
+        ages.removeAllViews()
+        ageIndex = ageIndex.coerceIn(levels().indices)
+        levels().forEachIndexed { index, age ->
             val chip = layoutInflater.inflate(R.layout.item_age_group, ages, false) as RadioButton
             chip.tag = index
             chip.id = View.generateViewId()
@@ -236,7 +267,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun chipWidth(): Int {
         val probe = layoutInflater.inflate(R.layout.item_age_group, null, false) as RadioButton
         val paint = probe.paint
-        val widest = ReadingCatalogue.groups.maxOf { age ->
+        val widest = levels().maxOf { age ->
             maxOf(
                 paint.measureText(age.name),
                 paint.measureText(getString(R.string.read_ages, age.ages)) * 0.75f,
@@ -262,7 +293,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
         soon?.isVisible = titles.isEmpty() && game == null
         gameCard?.isVisible = game != null
-        view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY
+        view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY && ReadLanguage.isEnglish
         if (game != null) showGameCard()
     }
 
@@ -288,7 +319,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
      * Nursery, LKG and UKG lists have extra titles past the 10 free ones.
      */
     private fun isLocked(position: Int, title: String): Boolean =
-        Coins.LOCKS_ON && ageIndex < COIN_LEVELS && (section == SECTION_STORY || section == SECTION_POEM) &&
+        Coins.LOCKS_ON && ReadLanguage.isEnglish && ageIndex < COIN_LEVELS && (section == SECTION_STORY || section == SECTION_POEM) &&
             Coins.get(requireContext()).isLocked(position, ReadingCatalogue.slug(title))
 
     private fun cost() = if (section == SECTION_POEM) Coins.POEM_COST else Coins.STORY_COST
@@ -345,8 +376,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun gameFile(): String? {
         val kind = if (section == SECTION_QUIZ) "quiz" else "play"
         val file = ReadGames.level(group) + ".txt"
-        val files = requireContext().assets.list("read/en/$kind").orEmpty()
-        return if (file in files) "read/en/$kind/$file" else null
+        val files = requireContext().assets.list(ReadLanguage.path(kind)).orEmpty()
+        return if (file in files) ReadLanguage.path("$kind/$file") else null
     }
 
     private fun showGameCard() {
@@ -387,7 +418,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     /** What is said for a right answer, a wrong one, and at the end. */
     private fun readCheers(): Map<String, List<String>> = try {
-        ReadGames.parseCheers(requireContext().assets.open("read/en/cheers.txt").bufferedReader().use { it.readText() })
+        ReadGames.parseCheers(requireContext().assets.open(ReadLanguage.withFallback(requireContext(), "cheers.txt")).bufferedReader().use { it.readText() })
     } catch (e: Exception) {
         emptyMap()
     }
@@ -408,7 +439,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         updateBack()
     }
 
-    private fun folder() = "read/en/" + folderName()
+    private fun folder() = ReadLanguage.path(folderName())
 
     private fun fileName(title: String) = ReadingCatalogue.slug(title) + ".txt"
 
@@ -452,7 +483,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     /** How story [name] is laid out as a picture book, when it has a plan. */
     private fun bookPlan(name: String): StoryBookPlan? = try {
-        StoryBooks.parse(requireContext().assets.open("read/en/book/$name.txt").bufferedReader().use { it.readText() })
+        StoryBooks.parse(requireContext().assets.open(ReadLanguage.path("book/$name.txt")).bufferedReader().use { it.readText() })
     } catch (e: Exception) {
         null
     }

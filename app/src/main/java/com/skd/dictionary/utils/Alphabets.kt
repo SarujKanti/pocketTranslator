@@ -121,7 +121,6 @@ object Alphabets {
 
     private val hindi = Alphabet(
         name = StringConstant.HINDI,
-        kidsComingSoon = true,
         nativeName = "हिंदी",
         locales = indian(StringConstant.SHORT_HINDI),
         groups = listOf(
@@ -163,7 +162,6 @@ object Alphabets {
 
     private val telugu = Alphabet(
         name = StringConstant.TELUGU,
-        kidsComingSoon = true,
         nativeName = "తెలుగు",
         locales = indian(StringConstant.SHORT_TELUGU),
         groups = listOf(

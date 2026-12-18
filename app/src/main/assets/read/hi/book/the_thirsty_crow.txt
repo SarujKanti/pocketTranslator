@@ -1,0 +1,9 @@
+look: a black crow, a clay pot with a little water, small pebbles, a hot sunny day
+sound: calm
+page 1-2: the crow flying on a hot day and finding a clay pot
+page 3: the crow looking into the pot with little water at the bottom
+page 4-5: the crow dropping pebbles into the pot
+count: कंकड़ गिनो! | ⚫ | 4
+act: कौए की तरह पंख फड़फड़ाओ और उड़ो! | 👐
+page 6: the happy crow drinking the water
+quiz: पानी ऊपर कैसे आया? | कौए ने कंकड़ डाले | बारिश हुई | एक लड़के ने डाला

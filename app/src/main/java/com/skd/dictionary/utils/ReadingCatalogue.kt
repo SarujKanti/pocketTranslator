@@ -5,7 +5,9 @@ data class AgeGroup(
     val name: String,
     val ages: String,
     val stories: List<String>,
-    val poems: List<String>
+    val poems: List<String>,
+    /** The level's key for its game files ("nursery", "lkg", "ukg"); the shown name may be in another script. */
+    val key: String = name.lowercase().replace(" ", "")
 )
 
 /**
@@ -17,13 +19,69 @@ data class AgeGroup(
  */
 object ReadingCatalogue {
 
+    /** File names of titles in other scripts, read from each language's titles.txt. */
+    private val ids = mutableMapOf<String, String>()
+    private val loaded = mutableMapOf<String, List<AgeGroup>>()
+
     /** The file name, without ".txt", that holds the text of [title]. */
-    fun slug(title: String): String = title.lowercase()
+    fun slug(title: String): String = ids[title] ?: title.lowercase()
         .replace("'", "")
         .replace(Regex("[^a-z0-9]+"), "_")
         .trim('_')
 
     private fun titles(list: String) = list.trimIndent().lines()
+
+    /**
+     * The levels of the language with folder [code]. English is listed here in the code; other
+     * languages list theirs in assets/read/<code>/titles.txt:
+     *
+     *     == nursery | 3–4 | नर्सरी
+     *     story: the_thirsty_crow = प्यासा कौआ
+     *     poem: machli_jal_ki_rani = मछली जल की रानी
+     *
+     * The part before "=" is the file name, the part after it is the title shown.
+     */
+    fun groupsFor(context: android.content.Context, code: String): List<AgeGroup> {
+        if (code == ReadLanguage.ENGLISH) return groups
+        loaded[code]?.let { return it }
+        val text = try {
+            context.assets.open("read/$code/titles.txt").bufferedReader().use { it.readText() }
+        } catch (e: Exception) {
+            return groups
+        }
+        val result = mutableListOf<AgeGroup>()
+        var name = ""
+        var key = ""
+        var ages = ""
+        var stories = mutableListOf<String>()
+        var poems = mutableListOf<String>()
+        fun close() {
+            if (name.isNotEmpty()) result += AgeGroup(name, ages, stories, poems, key)
+        }
+        for (raw in text.lines()) {
+            val line = raw.trim()
+            if (line.isEmpty() || line.startsWith("#")) continue
+            if (line.startsWith("==")) {
+                close()
+                val parts = line.removePrefix("==").split("|").map { it.trim() }
+                key = parts[0].lowercase().replace(" ", "")
+                ages = parts.getOrElse(1) { "" }
+                name = parts.getOrNull(2)?.takeIf { it.isNotEmpty() } ?: parts[0]
+                stories = mutableListOf()
+                poems = mutableListOf()
+                continue
+            }
+            val kind = line.substringBefore(":").trim()
+            val rest = line.substringAfter(":")
+            val id = rest.substringBefore("=").trim()
+            val title = rest.substringAfter("=").trim()
+            if (id.isEmpty() || title.isEmpty()) continue
+            ids[title] = id
+            if (kind == "story") stories += title else if (kind == "poem") poems += title
+        }
+        close()
+        return result.ifEmpty { groups }.also { loaded[code] = it }
+    }
 
     val groups: List<AgeGroup> = listOf(
         AgeGroup(

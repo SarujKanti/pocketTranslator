@@ -1,0 +1,8 @@
+look: a tiny smiling yellow star, a wise brown owl, a dark blue night sky full of stars, a green hill
+sound: calm
+page 1-2: one tiny smiling yellow star sitting on a green hill at night, looking up at the sky
+page 3-4: one brown owl flying up into the night sky with the tiny yellow star sitting on his back
+act: उल्लू की तरह पंख फड़फड़ाओ! | 🦉
+page 5-6: the tiny yellow star twinkling brightly among the other stars, the owl waving from below
+find: Find the little star! | ⭐ | 🌙 ☁️ 🦉
+quiz: नन्हे तारे की मदद किसने की? | उल्लू ने | चाँद ने | बिल्ली ने

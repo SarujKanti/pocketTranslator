@@ -147,7 +147,10 @@ class StoryStageView @JvmOverloads constructor(
         artView.setImageDrawable(null)
         art = if (name.isEmpty()) emptyList() else (0 until MOST_PICTURES).mapNotNull { i ->
             // A hand-made JPEG picture takes the place of the drawn WebP one.
-            picture("read/en/pictures/$kind/${name}_$i.jpg") ?: picture("read/en/pictures/$kind/${name}_$i.webp")
+            // A language without pictures of its own for a retold story shows the English ones.
+            listOf(com.skd.dictionary.utils.ReadLanguage.root, "read/en").distinct().firstNotNullOfOrNull { root ->
+                picture("$root/pictures/$kind/${name}_$i.jpg") ?: picture("$root/pictures/$kind/${name}_$i.webp")
+            }
         }
         artShown = -1
         artView.visibility = if (art.isEmpty()) View.GONE else View.VISIBLE
@@ -189,7 +192,9 @@ class StoryStageView @JvmOverloads constructor(
         val whole = art
         art = (0 until pages).mapNotNull { i ->
             try {
-                context.assets.open("read/en/pictures/story/${name}_p${i + 1}.webp").use { BitmapFactory.decodeStream(it) }
+                val own = com.skd.dictionary.utils.ReadLanguage.path("pictures/story/${name}_p${i + 1}.webp")
+                val path = if (com.skd.dictionary.utils.ReadLanguage.exists(context, own)) own else "read/en/pictures/story/${name}_p${i + 1}.webp"
+                context.assets.open(path).use { BitmapFactory.decodeStream(it) }
             } catch (e: Exception) {
                 whole.getOrNull(i * whole.size / pages.coerceAtLeast(1))
             }

@@ -1,0 +1,9 @@
+look: a little white rabbit, a yellow butterfly, a green frog, a mother rabbit, a meadow
+sound: calm
+page 1-2: the little rabbit hopping after a yellow butterfly
+page 3: the rabbit hopping after a green frog
+act: मेंढक की तरह उछलो! | 🐸
+page 4-5: sunset, the little rabbit sitting and crying, the mother rabbit coming
+find: Find the mother rabbit! | 🐰 | 🦊 🦋 🐢
+page 6: the rabbits hugging and hopping home together
+quiz: तितली किस रंग की थी? | पीली | नीली | लाल

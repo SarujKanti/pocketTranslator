@@ -45,7 +45,7 @@ import com.skd.dictionary.view.ConfettiView
 class PlayScreen(
     private val root: View,
     private val clips: ClipPlayer,
-    private val cheers: Map<String, List<String>>,
+    private var cheers: Map<String, List<String>>,
     private val onClose: () -> Unit,
 ) : BalloonPopView.Listener {
 
@@ -115,6 +115,11 @@ class PlayScreen(
 
     /** Opens the game picker of an age group, with all its rounds of every game. */
     fun open(level: String, rounds: List<WordRound>) {
+
+    /** The cheers of the language now being read. */
+    fun setCheers(said: Map<String, List<String>>) {
+        cheers = said
+    }
         this.level = level
         all = rounds
         root.isVisible = true
@@ -853,7 +858,7 @@ class PlayScreen(
                     clips.sound(ClipPlayer.CHIME)
                     party(friend)
                     val r = current
-                    val then = { clips.say("Yum yum!") { won() } }
+                    val then = { clips.say(cheers["yum"].orEmpty().randomOrNull() ?: "Yum yum!") { won() } }
                     when (r.game) {
                         ReadGames.LETTER -> clips.say(r.target) { clips.say(r.word) { then() } }
                         // The rhyme game is about sounds, not food: say the two rhyming words, then a cheer.
