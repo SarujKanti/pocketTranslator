@@ -1,0 +1,36 @@
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.5.1+cpu
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Traceback (most recent call last):
+  File "/home/runner/work/pocketTranslator/pocketTranslator/make_natural.py", line 13, in <module>
+    pipe = KPipeline(lang_code="h")
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kokoro/pipeline.py", line 99, in __init__
+    self.model = KModel(repo_id=repo_id).to(device).eval()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kokoro/model.py", line 51, in __init__
+    self.bert = CustomAlbert(AlbertConfig(vocab_size=config['n_token'], **config['plbert']))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/utils/import_utils.py", line 2717, in __init__
+    requires_backends(self, missing_backends)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/utils/import_utils.py", line 2546, in requires_backends
+    raise ImportError("".join(failed))
+ImportError: 
+CustomAlbert requires PyTorch >= 2.6, but PyTorch was not found or an older version is installed.
+Please install or upgrade PyTorch by following the instructions on the installation page:
+https://pytorch.org/get-started/locally/
+Please note that you may need to restart your runtime after installation.
+
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+OPEN ai4bharat/indic-parler-tts --- library_name: transformers tags: - text-to-speech - annotation license: apache-2.0 language: - en - as - bn - gu - hi - kn - ks - or - ml - mr - ne - pa - sa - sd - ta - te - ur - om pipeline_tag: text-to-speech inference: false datasets: - ai4b-hf/GLOBE-annotated ---  <img src="https://huggingface.co/datasets/parler-tts/images/resolve/main/Indic%20Parler-TTS.png" alt="Indic Parler Logo" width="800" style="margin-left:'auto' margin-right:'auto' display:'block'"/>  # Indic Parler-TTS  <a target="_blank" href="https://huggingface.co/spaces/ai4bharat/indic-parler-tts">   <img src="https://hug
+CLOSED ai4bharat/indic-parler-tts GatedRepoError 401 Client Error. (Request ID: Root=1-6b24ff3b-10b4c090303fe2ae01f33c4a;9b68e8c2-c6c9-4843-ad2d-996fbafe4a04)
+
+Cannot access gated repo for url https://huggingface.co/ai4bharat/indic-parler-tts/resolv
+OPEN ai4bharat/IndicF5 --- datasets: - ai4bharat/indicvoices_r - ai4bharat/Rasa language: - as - bn - gu - mr - hi - kn - ml - or - pa - ta - te pipeline_tag: text-to-speech license: mit --- # **IndicF5: High-Quality Text-to-Speech for Indian Languages**   We release **IndicF5**, a **near-human polyglot** **Text-to-Speech (TTS)** model trained on **1417 hours** of high-quality speech from **[Rasa](https://huggingface.co/datasets/ai4bharat/Rasa), [IndicTTS](https://www.iitm.ac.in/donlab/indictts/database), [LIMMITS](https://sites.google.com/view/limmits24/), and [IndicVoices-R](https://huggingface.co/datasets/ai4bhar
+CLOSED ai4bharat/IndicF5 GatedRepoError 401 Client Error. (Request ID: Root=1-6b24ff3b-30fa0824708ff646736a9ea4;7a5e3a25-e507-4a14-a533-66c721ed892b)
+
+Cannot access gated repo for url https://huggingface.co/ai4bharat/IndicF5/resolve/main/co
+OPEN ai4bharat/indic-parler-tts-pretrained --- library_name: transformers tags: - text-to-speech - annotation license: apache-2.0 language: - en - as - bn - gu - hi - kn - ks - or - ml - mr - ne - pa - sa - sd - ta - te - ur - om pipeline_tag: text-to-speech inference: false datasets: - ai4b-hf/GLOBE-annotated ---  <img src="https://huggingface.co/datasets/parler-tts/images/resolve/main/Indic%20Parler-TTS.png" alt="Indic Parler Logo" width="800" style="margin-left:'auto' margin-right:'auto' display:'block'"/>  # Indic Parler-TTS Pretrained  <a target="_blank" href="https://huggingface.co/spaces/ai4bharat/indic-parler-tts">   <img src="
+CLOSED ai4bharat/indic-parler-tts-pretrained GatedRepoError 401 Client Error. (Request ID: Root=1-6b24ff3b-1b2b3e6d231e3810238a7a5b;b23d17c1-1ec8-4dca-8a2b-a72beb66e682)
+
+Cannot access gated repo for url https://huggingface.co/ai4bharat/indic-parler-tts-pretra
