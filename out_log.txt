@@ -1,0 +1,79 @@
+poems ['meri_gudiya.txt', 'rang_birange.txt', 'rail_gaadi.txt']
+HF_TOKEN ok, IndicF5 access granted
+candidates 113
+reference 1295622493382165331.wav 'मोल्दोवा में प्रमुख धर्म रूढ़िवादी ईसाई धर्म है।'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.561 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 45 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+  try 1: 1.00 मेरी गुड़िया, प्यारी गुड़िया, ->  मेरी गुडिया, प्यारी गुडिया
+  try 1: 1.00 लाल-लाल है उसकी चुनरिया। ->  लाल लाल है उसकी चुन्रिया।
+  try 1: 0.78 आँखें उसकी नीली-नीली, ->  अके उसकी निली निली
+  try 2: 0.88 आँखें उसकी नीली-नीली, ->  उसकी निली निली
+  try 1: 1.00 बाल हैं उसके काले-काले। ->  बाल हैं उसके काले-काले
+  try 1: 0.90 गुड़िया को मैं खाना खिलाऊँ, ->  गूडिया को मैं खाना खिलाओ।
+  try 1: 0.86 गुड़िया को मैं गाना सुनाऊँ। ->  गूडिया को मैं गाना सुनाउग।
+  try 1: 0.50 रात हुई तो लोरी गाऊँ, ->  वूइ तो लोरिगाउ।
+  try 2: 0.78 रात हुई तो लोरी गाऊँ, ->  राथ हुई तो लोरी गाउं।
+  try 3: 0.20 रात हुई तो लोरी गाऊँ, ->  तुु।
+  try 4: 0.78 रात हुई तो लोरी गाऊँ, ->  राथ हुई तो लोरी गाउ।
+  try 1: 0.90 गुड़िया को मैं रोज़ सुलाऊँ। ->  गुडिया को मैं रोज सुलाओं
+meri_gudiya 8 lines in 1836 s
+  try 1: 0.63 लाल टमाटर, हरा मटर, ->  तमाटर, रामतर
+  try 2: 0.63 लाल टमाटर, हरा मटर, ->  तमाटर रामतर
+  try 3: 0.74 लाल टमाटर, हरा मटर, ->  टमाटर, रामतर
+  try 4: 0.63 लाल टमाटर, हरा मटर, ->  तमाटर, रामतर
+  try 1: 0.71 पीला केला, पेड़ के ऊपर। ->  पेला केला उपर.
+  try 2: 0.80 पीला केला, पेड़ के ऊपर। ->  बीला केला पेड के उपर
+  try 3: 0.56 पीला केला, पेड़ के ऊपर। ->  पेड के उपीड करें
+  try 4: 0.57 पीला केला, पेड़ के ऊपर। ->  पेडु केर।
+  try 1: 0.92 नीला आसमान, सफ़ेद बादल, ->  निला अस्मान, सफेद बादल
+  try 1: 0.90 काली कोयल, कूके हर पल। ->  कोयल कुके हर पल
+  try 1: 1.00 नारंगी संतरा, गुलाबी फूल, ->  नारंगी संत्रा, गुलाबी फूल,
+  try 1: 0.89 भूरी मिट्टी, उड़ती धूल। ->  मिट्टी, उड़ती धूल
+  try 1: 0.90 रंग-बिरंगी दुनिया सारी, ->  रंग भी रंगी दुनिया सारी
+  try 1: 1.00 हमको लगती प्यारी-प्यारी। ->  हमको लगती प्यारी प्यारी
+rang_birange 8 lines in 2374 s
+  try 1: 0.00 छुक-छुक करती रेल चली, -> 
+  try 2: 0.00 छुक-छुक करती रेल चली, -> 
+  try 3: 0.73 छुक-छुक करती रेल चली, ->  चुक चुक करती रेल चाइँ
+  try 4: 0.82 छुक-छुक करती रेल चली, ->  चुक चुक करती रेल चली।
+  try 1: 0.80 सीटी बजाती, गली-गली। ->  सीटी गली गली
+  try 2: 0.94 सीटी बजाती, गली-गली। ->  सिटिबती गली गली
+  try 1: 0.67 पहला डिब्बा, दूसरा डिब्बा, ->  दिबबा  दूसरा दिबबा
+  try 2: 0.78 पहला डिब्बा, दूसरा डिब्बा, ->  पेला दिबबा, दुस्रा दिबबा
+  try 3: 0.80 पहला डिब्बा, दूसरा डिब्बा, ->  है पहला दिबबा दुसरा दिबबा
+  try 4: 0.83 पहला डिब्बा, दूसरा डिब्बा, ->  पहला दिबबा, दुस्रा दिबबा
+  try 1: 1.00 तीसरे में बैठा मेरा अब्बा। ->  तीसरे में बैठा मेरा अबबा।
+  try 1: 0.91 पुल के ऊपर, नदी के पार, ->  पुल के उपर नदी के पार.
+  try 1: 0.91 खेतों से होकर जाए हज़ार। ->  खेटों से होकर जाए हजार।
+  try 1: 1.00 पेड़ भागते पीछे-पीछे, ->  पेड भागते पिछे पिछे।
+  try 1: 0.78 हम बैठे खिड़की के नीचे। ->  बैठे खिड़की के निजे
+  try 2: 0.80 हम बैठे खिड़की के नीचे। ->  हम बैठे खिर्की के निजे।
+  try 3: 0.90 हम बैठे खिड़की के नीचे। ->  हम बैठे खिर्ड़ी के निचे।
+  try 1: 0.57 स्टेशन आया, रेल रुकी, ->  रेल रूकी
+  try 2: 0.57 स्टेशन आया, रेल रुकी, ->  रेल रूकी
+  try 3: 0.33 स्टेशन आया, रेल रुकी, ->  रेल,ॉ।।।।।।।
+  try 4: 1.00 स्टेशन आया, रेल रुकी, ->  स्टेशन आया रेल रूकी
+  try 1: 0.90 चाय वाले की आवाज़ उठी। ->  चाई वाले की आवाज उठी
+  try 1: 0.84 नानी के घर पहुँचे हम, ->  नानी के घर पोछे हम।
+  try 2: 0.00 नानी के घर पहुँचे हम, ->  जी
+  try 3: 0.95 नानी के घर पहुँचे हम, ->  निके घर पहुचे हम।
+  try 1: 0.80 छुक-छुक रेल, धन्यवाद तुम। ->  चुक चुक रेल धन्यवा दुम।
+  try 2: 0.80 छुक-छुक रेल, धन्यवाद तुम। ->  चुक चुक रेल धन्यवा तुम।
+  try 3: 0.78 छुक-छुक रेल, धन्यवाद तुम। ->  चुक रेल धनिवाद तुम।
+  try 4: 0.75 छुक-छुक रेल, धन्यवाद तुम। ->  चुकचुक रेल धन्यवाद।
+rail_gaadi 12 lines in 4780 s
+done in 9058 s
