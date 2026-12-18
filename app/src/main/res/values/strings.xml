@@ -227,8 +227,10 @@
         <item quantity="one">You have %1$d coin</item>
         <item quantity="other">You have %1$d coins</item>
     </plurals>
-    <string name="coins_how_earn">Trace any letter 10 times to earn 1 coin. You can earn up to 20 coins a day.</string>
-    <string name="coins_how_spend">The first 10 stories and 10 rhymes of every level are free. Open more with coins: a story costs 1 coin and a rhyme costs 2.</string>
+    <string name="coins_rule_earn">Only English letters give coins. Trace one 10 times to earn 1 coin, up to 20 coins a day.</string>
+    <string name="coins_rule_free">The first 10 stories and 10 rhymes of every level are free.</string>
+    <string name="coins_rule_open">To open more, a story costs 1 coin and a rhyme costs 2.</string>
+    <string name="coins_rule_login">Log in with Gmail to use your coins and keep them safe on every phone. Ask a grown-up to help.</string>
     <string name="coins_signed_in">Saved with %1$s</string>
     <string name="coins_on_phone">Your coins are saved on this phone. Sign in with Gmail to keep them on every phone.</string>
     <string name="coins_sign_in_soon">Gmail sign-in is coming soon. Your coins are saved on this phone until then.</string>
