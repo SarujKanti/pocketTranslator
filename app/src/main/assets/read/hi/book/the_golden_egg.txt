@@ -1,0 +1,9 @@
+look: a poor farmer in a straw hat, his wife, a little brown hen, a small farm
+sound: calm
+page 1-2: the farmer finding a shiny golden egg in the hen's nest
+count: सोने के अंडे गिनो! | 🥚 | 3
+page 3: the hen in her nest and the happy farmer
+page 4-5: the farmer frowning and his wife talking calmly
+pick: What should the farmer do? | Be patient | Chase the hen | Shout
+page 6-7: the hen running away and the farmer sad by an empty nest
+quiz: मुर्गी रोज़ क्या देती थी? | एक सोने का अंडा | दूध | रोटी

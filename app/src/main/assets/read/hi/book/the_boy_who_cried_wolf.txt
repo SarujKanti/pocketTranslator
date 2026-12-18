@@ -1,0 +1,11 @@
+look: a shepherd boy with a wooden stick, fluffy white sheep on a green hill, a little village below
+sound: wind
+page 1: the boy sitting with his sheep on a green hill
+count: भेड़ें गिनो! | 🐑 | 5
+page 2: the boy shouting with hands round his mouth and villagers running up the hill
+page 3: the villagers running up the hill again, frowning
+act: मुँह पर हाथ रखकर धीरे से बोलो: भेड़िया! | 📣
+page 4-5: a grey wolf near the sheep, the boy calling, nobody coming
+page 6: the boy sitting sadly on the hill
+quiz: क्या पहली बार भेड़िया आया था? | नहीं | हाँ | दो भेड़िये
+quiz: हमें हमेशा क्या बोलना चाहिए? | सच | मज़ाक | झूठ

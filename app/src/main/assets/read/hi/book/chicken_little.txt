@@ -1,0 +1,8 @@
+look: a small yellow chick, a brown hen, a white duck, a grey goose, a wise old owl, a farmyard and an oak tree
+sound: calm
+page 1-2: one small yellow chick under an oak tree with one acorn falling near her
+page 3-4: the yellow chick, a brown hen, a white duck and a grey goose running in a line across the farm
+act: चूँचूँ की तरह एक जगह पर दौड़ो! | 🐥
+page 5-7: a wise old owl holding up one acorn while the four birds look and laugh
+find: Find the wise owl! | 🦉 | 🐥 🦆 🐔
+quiz: चूँचूँ के सिर पर असल में क्या गिरा? | एक फल | आसमान | एक पत्ता
