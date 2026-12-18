@@ -1,0 +1,3 @@
+Hindi IndicF5 man - Letters (app-safe, MIT)
+  want: अ से अनार। आ से आम। इ से इमली। क से कबूतर।
+  heard:  आसे आनार  आसे आम  इसे इमली  कसे कबुतर
