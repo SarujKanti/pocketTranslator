@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -50,7 +51,10 @@ class LoginActivity : AppCompatActivity() {
         }
         val skip = findViewById<TextView>(R.id.btnLoginSkip)
         if (required) {
-            findViewById<TextView>(R.id.tvLoginMessage).setText(R.string.login_required)
+            // Opened from the profile, the usual welcome words suit better than the ones about coins
+            if (!intent.getBooleanExtra(EXTRA_FOR_PROFILE, false)) {
+                findViewById<TextView>(R.id.tvLoginMessage).setText(R.string.login_required)
+            }
             skip.setText(R.string.login_back)
         }
         skip.setOnClickListener { leave(signedIn = false) }
@@ -88,6 +92,10 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun leave(signedIn: Boolean) {
+        if (signedIn) {
+            val email = Account.email(this).orEmpty()
+            Toast.makeText(this, getString(R.string.login_done, email), Toast.LENGTH_LONG).show()
+        }
         if (required) {
             setResult(if (signedIn) Activity.RESULT_OK else Activity.RESULT_CANCELED)
         } else {
@@ -100,6 +108,7 @@ class LoginActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_REQUIRED = "required"
+        const val EXTRA_FOR_PROFILE = "for_profile"
 
         /** After the splash: the welcome screen on the first launch only, then always the app. */
         fun afterSplash(context: Context): Intent =
