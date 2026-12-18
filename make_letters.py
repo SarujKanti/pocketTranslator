@@ -8,9 +8,9 @@ from transformers import AutoModel
 import glob
 lang, voice, shard, nshards = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 code = {"Hindi": "hi_in", "Telugu": "te_in"}[lang]
-folder = {"Hindi": "poems/hi", "Telugu": "poems/te"}[lang]
-poems = sorted(glob.glob(folder + "/*.txt"))[shard::nshards]
-print("poems", [os.path.basename(p) for p in poems], flush=True)
+items = [l.rstrip("\n").split("\t") for l in open({"Hindi": "letters/hi.tsv", "Telugu": "letters/te.tsv"}[lang], encoding="utf-8") if l.strip()]
+items = items[shard::nshards]
+print("lines", len(items), flush=True)
 torch.set_num_threads(os.cpu_count())
 os.makedirs("out", exist_ok=True)
 TOKEN = os.environ.get("HF_TOKEN", "").strip()
@@ -88,7 +88,7 @@ ear = WhisperModel("small", device="cpu", compute_type="int8")
 heard = open("out/heard.txt", "a", encoding="utf-8")
 
 def speak(line):
-    want = len(line) * 0.11
+    want = max(len(line) * 0.16, 0.7)
     a = None
     if infer_process is not None and ema is not None:
         try:
@@ -112,26 +112,20 @@ def speak(line):
     if len(idx): a = a[max(0, idx[0] - 1200): idx[-1] + 2400]
     return a
 
-for p in poems:
-    name = os.path.splitext(os.path.basename(p))[0]
-    lines = [l.strip() for l in open(p, encoding="utf-8") if l.strip()]
-    pieces = []
+for name, line in items:
     t1 = time.time()
-    for line in lines:
-        try:
-            pieces += [speak(line), np.zeros(int(24000 * 0.6), np.float32)]
-        except Exception:
-            traceback.print_exc()
-            pieces += [np.zeros(int(24000 * 1.0), np.float32)]
-    wav = np.concatenate(pieces)
-    wav = wav / (np.abs(wav).max() + 1e-9) * 0.9
-    sf.write(f"out/{name}.wav", wav, 24000)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"out/{name}.wav", "-b:a", "160k", f"out/{name}.mp3"])
+    try:
+        a = speak(line)
+    except Exception:
+        traceback.print_exc(); continue
+    a = np.concatenate([np.zeros(int(24000 * 0.08), np.float32), a, np.zeros(int(24000 * 0.15), np.float32)])
+    a = a / (np.abs(a).max() + 1e-9) * 0.9
+    sf.write(f"out/{name}.wav", a, 24000)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"out/{name}.wav", "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", f"out/{name}.ogg"], check=True)
     os.remove(f"out/{name}.wav")
-    open(f"out/{name}.txt", "w", encoding="utf-8").write("\n".join(lines) + "\n")
-    segs, _ = ear.transcribe(f"out/{name}.mp3", language={"Hindi": "hi", "Telugu": "te"}[lang])
-    heard.write(f"{name}\n  want: {' '.join(lines)}\n  heard: {' '.join(s.text for s in segs)}\n")
+    segs, _ = ear.transcribe(f"out/{name}.ogg", language={"Hindi": "hi", "Telugu": "te"}[lang])
+    heard.write(f"{name}\t{line}\t{' '.join(s.text for s in segs).strip()}\n")
     heard.flush()
-    print(name, len(lines), "lines in", round(time.time() - t1), "s", flush=True)
+    print(name, line, round(time.time() - t1), "s", flush=True)
 heard.close()
 print("done in", round(time.time() - t0), "s", flush=True)
