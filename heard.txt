@@ -1,0 +1,3 @@
+Telugu IndicF5 man - Letters (app-safe, MIT)
+  want: అ, అమ్మ. ఆ, ఆవు. ఇ, ఇల్లు. క, కలం.
+  heard:  आ आमा  आ आव  इ इलु  का कलम
