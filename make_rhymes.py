@@ -5,16 +5,12 @@ import numpy as np, soundfile as sf, torch, torchaudio
 from huggingface_hub import hf_hub_download, HfApi
 from transformers import AutoModel
 
-lang, voice = sys.argv[1], sys.argv[2]          # voice: f1, f2, m1
+import glob
+lang, voice, shard, nshards = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 code = {"Hindi": "hi_in", "Telugu": "te_in"}[lang]
-texts = {
- "Hindi": {"Letters": ["अ से अनार।", "आ से आम।", "इ से इमली।", "क से कबूतर।"],
-           "Story": ["एक दिन बहुत गर्मी थी।", "एक प्यासा कौआ पानी ढूँढ रहा था।", "तभी उसे एक घड़ा दिखाई दिया।"],
-           "Rhyme": ["मछली जल की रानी है,", "जीवन उसका पानी है।", "हाथ लगाओ डर जाएगी,", "बाहर निकालो मर जाएगी।"]},
- "Telugu": {"Letters": ["అ, అమ్మ.", "ఆ, ఆవు.", "ఇ, ఇల్లు.", "క, కలం."],
-            "Story": ["ఒక రోజు బాగా ఎండగా ఉంది.", "ఒక కాకికి చాలా దాహం వేసింది.", "దానికి ఒక కుండ కనిపించింది."],
-            "Rhyme": ["చందమామ రావే,", "జాబిల్లి రావే.", "కొండెక్కి రావే,", "గోగుపూలు తేవే."]},
-}[lang]
+folder = {"Hindi": "poems/hi", "Telugu": "poems/te"}[lang]
+poems = sorted(glob.glob(folder + "/*.txt"))[shard::nshards]
+print("poems", [os.path.basename(p) for p in poems], flush=True)
 torch.set_num_threads(os.cpu_count())
 os.makedirs("out", exist_ok=True)
 TOKEN = os.environ.get("HF_TOKEN", "").strip()
@@ -90,48 +86,52 @@ print("own length control:", infer_process is not None and ema is not None, flus
 from faster_whisper import WhisperModel
 ear = WhisperModel("small", device="cpu", compute_type="int8")
 heard = open("out/heard.txt", "a", encoding="utf-8")
-for kind, lines in texts.items():
-    if voice == "m1" and kind != "Letters":
-        continue
-    pieces = []
-    for line in lines:
+
+def speak(line):
+    want = len(line) * 0.11
+    a = None
+    if infer_process is not None and ema is not None:
         try:
-            t1 = time.time()
-            want = len(line) * {"Letters": 0.16, "Rhyme": 0.11, "Story": 0.085}[kind]
-            a = None
-            if infer_process is not None and ema is not None:
-                # Set the spoken length ourselves: IndicF5's own guess copies the fast
-                # reading pace of the reference, which squashes short lines into a blur.
-                try:
-                    a, _, _ = infer_process(pre_audio, pre_text, line, ema, voc, mel_spec_type="vocos",
-                                            fix_duration=ref_len + max(want, 1.2), device="cpu")
-                except Exception:
-                    traceback.print_exc()
-            if a is None:
-                a = model(line, ref_audio_path=ref_path, ref_text=ref_text)
-            a = np.asarray(a)
-            if a.dtype == np.int16: a = a.astype(np.float32) / 32768.0
-            a = a.astype(np.float32).reshape(-1)
-            print(kind, repr(line), round(len(a) / 24000, 1), "s audio in", round(time.time() - t1), "s", flush=True)
-            # Teacher pace: stretch short lines so a child can follow (pitch kept, WSOLA via ffmpeg atempo)
-            if len(a) / 24000 < want:
-                tempo = max(0.6, (len(a) / 24000) / want)
-                sf.write("tmp_in.wav", a, 24000)
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "tmp_in.wav", "-af", f"atempo={tempo:.3f}", "tmp_out.wav"])
-                a, _ = sf.read("tmp_out.wav", dtype="float32")
-                print("  slowed to", round(len(a) / 24000, 1), "s", flush=True)
-            pieces += [a, np.zeros(int(24000 * (0.55 if kind == "Letters" else 0.3)), np.float32)]
+            a, _, _ = infer_process(pre_audio, pre_text, line, ema, voc, mel_spec_type="vocos",
+                                    fix_duration=ref_len + max(want, 1.2), device="cpu")
         except Exception:
             traceback.print_exc()
-    if not pieces: continue
+    if a is None:
+        a = model(line, ref_audio_path=ref_path, ref_text=ref_text)
+    a = np.asarray(a)
+    if a.dtype == np.int16: a = a.astype(np.float32) / 32768.0
+    a = a.astype(np.float32).reshape(-1)
+    if len(a) / 24000 < want:
+        tempo = max(0.6, (len(a) / 24000) / want)
+        sf.write("tmp_in.wav", a, 24000)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "tmp_in.wav", "-af", f"atempo={tempo:.3f}", "tmp_out.wav"])
+        a, _ = sf.read("tmp_out.wav", dtype="float32")
+    # trim leading and trailing quiet so the line pauses below are the only gaps
+    env = np.abs(a) > 0.02 * (np.abs(a).max() + 1e-9)
+    idx = np.where(env)[0]
+    if len(idx): a = a[max(0, idx[0] - 1200): idx[-1] + 2400]
+    return a
+
+for p in poems:
+    name = os.path.splitext(os.path.basename(p))[0]
+    lines = [l.strip() for l in open(p, encoding="utf-8") if l.strip()]
+    pieces = []
+    t1 = time.time()
+    for line in lines:
+        try:
+            pieces += [speak(line), np.zeros(int(24000 * 0.6), np.float32)]
+        except Exception:
+            traceback.print_exc()
+            pieces += [np.zeros(int(24000 * 1.0), np.float32)]
     wav = np.concatenate(pieces)
     wav = wav / (np.abs(wav).max() + 1e-9) * 0.9
-    base = f"out/{lang} IndicF5 {who} - {kind} (app-safe, MIT)"
-    sf.write(base + ".wav", wav, 24000)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", base + ".wav", "-b:a", "128k", base + ".mp3"])
-    os.remove(base + ".wav")
-    segs, _ = ear.transcribe(base + ".mp3", language={"Hindi": "hi", "Telugu": "te"}[lang])
-    heard.write(f"{os.path.basename(base)}\n  want: {' '.join(lines)}\n  heard: {' '.join(s.text for s in segs)}\n")
+    sf.write(f"out/{name}.wav", wav, 24000)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"out/{name}.wav", "-b:a", "160k", f"out/{name}.mp3"])
+    os.remove(f"out/{name}.wav")
+    open(f"out/{name}.txt", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    segs, _ = ear.transcribe(f"out/{name}.mp3", language={"Hindi": "hi", "Telugu": "te"}[lang])
+    heard.write(f"{name}\n  want: {' '.join(lines)}\n  heard: {' '.join(s.text for s in segs)}\n")
     heard.flush()
+    print(name, len(lines), "lines in", round(time.time() - t1), "s", flush=True)
 heard.close()
 print("done in", round(time.time() - t0), "s", flush=True)
