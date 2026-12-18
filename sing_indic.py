@@ -157,6 +157,20 @@ def syllable_edges(db, f0, n):
     return edges
 
 
+NUCLEUS = False
+
+
+def slow_to(x, seconds):
+    """Stretch a spoken line to the given length, pitch kept (ffmpeg atempo)."""
+    import subprocess, tempfile, soundfile as sfile
+    tempo = max(0.5, len(x) / RATE / seconds)
+    with tempfile.TemporaryDirectory() as d:
+        sfile.write(d + '/a.wav', x, RATE)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', d + '/a.wav', '-af', f'atempo={tempo:.3f}', d + '/b.wav'], check=True)
+        y, _ = sfile.read(d + '/b.wav', dtype='float64')
+    return y
+
+
 def sing_line(x, notes, beat):
     f0, t = pw.harvest(x, RATE, frame_period=FRAME, f0_floor=80, f0_ceil=700)
     sp = pw.cheaptrick(x, f0, t, RATE)
@@ -172,6 +186,10 @@ def sing_line(x, notes, beat):
         if len(v) >= 3 and want > len(sf0):
             # hold the vowel, keep the consonants as they were said
             a, b = v[0], v[-1] + 1
+            if NUCLEUS:
+                # Telugu runs voiced sounds together: hold only the vowel in the middle,
+                # so the consonant before it and the glide after it stay as she said them
+                a, b = a + int(0.35 * (b - a)), a + max(int(0.8 * (b - a)), int(0.35 * (b - a)) + 2)
             hold = want - (len(sf0) - (b - a))
             idx = np.concatenate([np.arange(a), a + np.floor(np.arange(hold) * (b - a) / hold).astype(int),
                                   np.arange(b, len(sf0))])
@@ -404,10 +422,15 @@ def main():
 
     intro_bars = 2
     start = intro_bars * bar + 0.3
+    global NUCLEUS
+    NUCLEUS = not hindi
     plan, clock = [], start
     for n, (line, piece) in enumerate(zip(lines, spoken)):
         words = [w.strip(",.।!?") for w in line.split()]
         counts = [syllables(w, hindi) for w in words]
+        if not hindi and len(piece) / RATE < 0.26 * sum(counts):
+            # fast Telugu lines: give each syllable room before finding its edges
+            piece = slow_to(piece, 0.26 * sum(counts))
         notes = fit(parse(patterns[n % len(patterns)]), sum(counts))
         plan.append((clock, piece, notes, words, counts))
         clock += 2 * bar
