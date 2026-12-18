@@ -23,17 +23,9 @@ jobs:
       - name: Sing
         shell: bash
         run: ./sing_all.sh ${{ matrix.lang }} 2>&1 | tee sing_log.txt
-      - name: Listen
+      - name: Keep only the sung rhymes that come out clear
         shell: bash
-        run: |
-          python - <<'P' 2>&1 | tee -a sing_log.txt
-          import glob
-          from faster_whisper import WhisperModel
-          big = WhisperModel("medium", device="cpu", compute_type="int8")
-          for f in sorted(glob.glob("work/*.mp3"))[::6]:
-              segs, _ = big.transcribe(f, language="hi", vad_filter=False)
-              print(f, "heard:", " ".join(s.text for s in segs))
-          P
+        run: python judge_sung.py ${{ matrix.lang }} 2>&1 | tee -a sing_log.txt
       - name: Save results
         if: always()
         run: |
