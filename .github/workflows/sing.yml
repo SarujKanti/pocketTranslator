@@ -21,9 +21,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out
-          for r in in/te_*.mp3; do
+          for r in in/*.mp3; do
             n=$(basename "$r" .mp3); tune=$(cat "in/$n.tune" 2>/dev/null || echo machli)
-            python sing_indic.py "$r" "in/$n.txt" "$tune" "$n sung" tabla 2>&1 | tee -a out/log.txt
+            for m in plain slow nucleus both; do
+              SING_MODE=$m python sing_indic.py "$r" "in/$n.txt" "$tune" "$n $m" tabla 2>&1 | tee -a out/log.txt
+            done
           done
           python - <<'P' 2>&1 | tee -a out/log.txt
           import glob
@@ -34,9 +36,10 @@ jobs:
               segs, _ = ear.transcribe(f, language=lang)
               print(f, "heard:", " ".join(s.text for s in segs))
           big = WhisperModel("medium", device="cpu", compute_type="int8")
-          for f in sorted(glob.glob("out/te_*voice only.mp3")):
-              segs, _ = big.transcribe(f, language="te" if "te_" in f else "hi")
-              print(f, "heard (medium):", " ".join(s.text for s in segs))
+          for f in sorted(glob.glob("in/*.mp3")) + sorted(glob.glob("out/*voice only.mp3")):
+              for lg in (["te", "hi"] if "te_" in f else ["hi"]):
+                  segs, _ = big.transcribe(f, language=lg, vad_filter=False)
+                  print(f, "heard (medium", lg + "):", " ".join(s.text for s in segs))
           P
       - name: Save results
         if: always()

@@ -423,12 +423,15 @@ def main():
     intro_bars = 2
     start = intro_bars * bar + 0.3
     global NUCLEUS
-    NUCLEUS = not hindi
+    import os
+    mode = os.environ.get("SING_MODE", "auto")   # auto, plain, slow, nucleus, both
+    NUCLEUS = (not hindi) if mode == "auto" else mode in ("nucleus", "both")
+    slow_on = (not hindi) if mode == "auto" else mode in ("slow", "both")
     plan, clock = [], start
     for n, (line, piece) in enumerate(zip(lines, spoken)):
         words = [w.strip(",.।!?") for w in line.split()]
         counts = [syllables(w, hindi) for w in words]
-        if not hindi and len(piece) / RATE < 0.26 * sum(counts):
+        if slow_on and len(piece) / RATE < 0.26 * sum(counts):
             # fast Telugu lines: give each syllable room before finding its edges
             piece = slow_to(piece, 0.26 * sum(counts))
         notes = fit(parse(patterns[n % len(patterns)]), sum(counts))
