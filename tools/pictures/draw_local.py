@@ -31,7 +31,8 @@ shift = int(os.environ.get("SEED_SHIFT", "0"))
 
 # VARIANTS=2 draws a second try of each picture (name__v1.webp) with another seed, to pick the better one.
 variants = int(os.environ.get("VARIANTS", "1"))
-jobs = [(name, k) for name in mine for k in range(variants)]
+# Every picture's first try comes before any second try, so each one has a picture if time runs out
+jobs = [(name, k) for k in range(variants) for name in mine]
 
 for name, k in jobs:
     path = os.path.join(out, name if k == 0 else name.replace(".webp", f"__v{k}.webp"))

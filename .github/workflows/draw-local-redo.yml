@@ -58,7 +58,11 @@ jobs:
       - name: Start from the pictures already drawn
         run: |
           mkdir -p /tmp/out && cd /tmp/out && git init -q -b pictures-redo
-          mkdir -p /tmp/out/pictures
+          git fetch -q "https://github.com/${GITHUB_REPOSITORY}" "pictures-${OUT_NAME}-${SHARD}" 2>/dev/null && git reset -q --hard FETCH_HEAD || true
+          mkdir -p /tmp/out/pictures; find /tmp/out/pictures -name '*.webp' | wc -l
+        env:
+          SHARD: ${{ matrix.shard }}
+          OUT_NAME: indic
       - name: Draw
         run: |
           # Each machine keeps its pictures on a branch of its own, so no push waits on another
