@@ -41,7 +41,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.widget.SwitchCompat
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
@@ -603,7 +602,7 @@ class DictionaryActivity : AppCompatActivity() {
         sheet.setContentView(view)
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
-        com.skd.dictionary.utils.VersionLook.dialog(sheet)
+        com.skd.dictionary.utils.Glass.style(sheet)
         openDialog?.dismiss()
         openDialog = sheet
         sheet.show()
@@ -643,12 +642,12 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun confirmClearSaved() {
-        MaterialAlertDialogBuilder(this)
+        com.skd.dictionary.utils.Glass.alert(this)
             .setTitle(R.string.clear_saved)
             .setMessage(R.string.clear_saved_confirm)
             .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
             .setNegativeButton(R.string.cancel, null)
-            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
+            .create().also { com.skd.dictionary.utils.Glass.style(it); openDialog?.dismiss(); openDialog = it }.show()
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────
@@ -826,7 +825,7 @@ class DictionaryActivity : AppCompatActivity() {
         // Open fully, so a phone turned sideways shows the whole sheet, not just its top
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
-        com.skd.dictionary.utils.VersionLook.dialog(sheet)
+        com.skd.dictionary.utils.Glass.style(sheet)
         sheet.show()
     }
 
