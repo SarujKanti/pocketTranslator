@@ -9,7 +9,9 @@ import glob
 lang, voice, shard, nshards = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 code = {"Hindi": "hi_in", "Telugu": "te_in"}[lang]
 folder = {"Hindi": "poems/hi", "Telugu": "poems/te"}[lang]
-poems = sorted(glob.glob(folder + "/*.txt"))[shard::nshards]
+# Only the rhymes that the first round said unclearly (fix.txt: "<Lang> <name>" per line)
+fix = [l.split()[1] for l in open("fix.txt", encoding="utf-8") if l.split() and l.split()[0] == lang]
+poems = [f"{folder}/{n}.txt" for n in fix][shard::nshards]
 print("poems", [os.path.basename(p) for p in poems], flush=True)
 torch.set_num_threads(os.cpu_count())
 os.makedirs("out", exist_ok=True)
@@ -85,6 +87,15 @@ except Exception:
 print("own length control:", infer_process is not None and ema is not None, flush=True)
 from faster_whisper import WhisperModel
 ear = WhisperModel("small", device="cpu", compute_type="int8")
+judge = WhisperModel("medium", device="cpu", compute_type="int8")
+import difflib, unicodedata
+def letters_of(t):
+    return "".join(c for c in t if unicodedata.category(c) == "Lo")
+def clarity(a, line):
+    sf.write("judge.wav", a, 24000)
+    segs, _ = judge.transcribe("judge.wav", language={"Hindi": "hi", "Telugu": "te"}[lang], beam_size=1)
+    got = " ".join(s.text for s in segs)
+    return difflib.SequenceMatcher(None, letters_of(line), letters_of(got)).ratio(), got
 heard = open("out/heard.txt", "a", encoding="utf-8")
 
 def speak(line):
@@ -119,7 +130,16 @@ for p in poems:
     t1 = time.time()
     for line in lines:
         try:
-            pieces += [speak(line), np.zeros(int(24000 * 0.6), np.float32)]
+            best = None
+            for attempt in range(4):
+                a = speak(line)
+                score, got = clarity(a, line)
+                print(f"  try {attempt + 1}: {score:.2f} {line} -> {got}", flush=True)
+                if best is None or score > best[0]:
+                    best = (score, a)
+                if score >= 0.85:
+                    break
+            pieces += [best[1], np.zeros(int(24000 * 0.6), np.float32)]
         except Exception:
             traceback.print_exc()
             pieces += [np.zeros(int(24000 * 1.0), np.float32)]
