@@ -84,7 +84,18 @@ except Exception:
     traceback.print_exc(); infer_process = None
 print("own length control:", infer_process is not None and ema is not None, flush=True)
 from faster_whisper import WhisperModel
-ear = WhisperModel("small", device="cpu", compute_type="int8")
+TRIES = int(os.environ.get("TRIES", "1"))
+# With several tries, a bigger ear judges each one and the clearest is kept
+ear = WhisperModel("medium" if TRIES > 1 else "small", device="cpu", compute_type="int8")
+import difflib, unicodedata
+def letters_of(t):
+    return "".join(c for c in t if unicodedata.category(c) in ("Lo", "Mn", "Mc"))
+def score(line, got):
+    a, b = letters_of(line), letters_of(got)
+    r = difflib.SequenceMatcher(None, a, b).ratio()
+    if len(a) <= 3 and a and a in b and len(b) <= 3 * len(a):
+        r = max(r, 0.9)
+    return r
 heard = open("out/heard.txt", "a", encoding="utf-8")
 
 def speak(line):
@@ -112,20 +123,39 @@ def speak(line):
     if len(idx): a = a[max(0, idx[0] - 1200): idx[-1] + 2400]
     return a
 
-for name, line in items:
-    t1 = time.time()
-    try:
-        a = speak(line)
-    except Exception:
-        traceback.print_exc(); continue
+def finish(name, a):
     a = np.concatenate([np.zeros(int(24000 * 0.08), np.float32), a, np.zeros(int(24000 * 0.15), np.float32)])
     a = a / (np.abs(a).max() + 1e-9) * 0.9
     sf.write(f"out/{name}.wav", a, 24000)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"out/{name}.wav", "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", f"out/{name}.ogg"], check=True)
     os.remove(f"out/{name}.wav")
-    segs, _ = ear.transcribe(f"out/{name}.ogg", language={"Hindi": "hi", "Telugu": "te"}[lang])
-    heard.write(f"{name}\t{line}\t{' '.join(s.text for s in segs).strip()}\n")
+    segs, _ = ear.transcribe(f"out/{name}.ogg", language={"Hindi": "hi", "Telugu": "te"}[lang], vad_filter=False)
+    return " ".join(s.text for s in segs).strip()
+
+for name, line in items:
+    t1 = time.time()
+    best = None
+    for k in range(TRIES):
+        try:
+            a = speak(line)
+        except Exception:
+            traceback.print_exc(); continue
+        got = finish(f"{name}__try{k}", a)
+        sc = score(line, got)
+        print(" try", k, round(sc, 2), got, flush=True)
+        if best is None or sc > best[0]:
+            best = (sc, k, got)
+        if sc >= 0.85:
+            break
+    if best is None:
+        continue
+    sc, k, got = best
+    os.replace(f"out/{name}__try{k}.ogg", f"out/{name}.ogg")
+    for f in os.listdir("out"):
+        if f.startswith(name + "__try"):
+            os.remove(os.path.join("out", f))
+    heard.write(f"{name}\t{line}\t{got}\t{sc:.2f}\n")
     heard.flush()
-    print(name, line, round(time.time() - t1), "s", flush=True)
+    print(name, line, round(sc, 2), round(time.time() - t1), "s", flush=True)
 heard.close()
 print("done in", round(time.time() - t0), "s", flush=True)

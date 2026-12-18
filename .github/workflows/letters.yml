@@ -1,7 +1,7 @@
-name: indicf5-letters-batch
+name: indicf5-letters-redo
 on:
   push:
-    branches: ['letterbatch/**']
+    branches: ['letterredo/**']
 permissions:
   contents: write
 jobs:
@@ -29,6 +29,7 @@ jobs:
       - name: Speak
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TRIES: "3"
         shell: bash
         run: set -o pipefail; python make_letters.py ${{ matrix.lang }} f1 ${{ matrix.shard }} 8 2>&1 | tee out_log.txt
       - name: Save results
@@ -36,7 +37,7 @@ jobs:
         run: |
           mkdir -p /tmp/out && cp -r out/* /tmp/out/ 2>/dev/null || true; cp out_log.txt /tmp/out/ || true
           git config user.name "wordbloom-bot"; git config user.email "bot@users.noreply.github.com"
-          B=letters-out-${{ matrix.lang }}-${{ matrix.shard }}
+          B=letters-redo-${{ matrix.lang }}-${{ matrix.shard }}
           git checkout --orphan $B
           git rm -rq --cached . ; rm -rf ./* .github
           cp -r /tmp/out/* . 2>/dev/null || echo none > empty.txt
