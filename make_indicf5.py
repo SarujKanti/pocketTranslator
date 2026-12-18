@@ -60,7 +60,10 @@ for split, name, text, n, g in cands:
     if name not in audio: continue
     wav, sr = sf.read(io.BytesIO(audio[name]), dtype="float32")
     if wav.ndim > 1: wav = wav.mean(1)
-    scored.append((quality(wav, sr), name, text, wav, sr))
+    dur = len(wav) / sr
+    rate = len(text) / max(dur, 0.1)  # characters per second: lower is calmer
+    if not (5 <= dur <= 11): continue  # IndicF5 works best with a short, clean reference
+    scored.append((quality(wav, sr) - 1.5 * rate, name, text, wav, sr))
 scored.sort(key=lambda s: -s[0])
 pick = scored[0 if voice in ("f1", "m1") else 1]
 _, ref_name, ref_text, ref_wav, ref_sr = pick
@@ -74,6 +77,16 @@ model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, t
 print("loaded in", round(time.time() - t0), "s", flush=True)
 ref_path = f"out/{lang} {voice} reference (Google FLEURS, CC BY 4.0).wav"
 who = {"f1": "woman 1", "f2": "woman 2", "m1": "man"}[voice]
+print("model parts:", [k for k in dir(model) if not k.startswith("__")][:60], flush=True)
+ema = getattr(model, "ema_model", None)
+voc = getattr(model, "vocoder", None)
+try:
+    from f5_tts.infer.utils_infer import infer_process, preprocess_ref_audio_text
+    pre_audio, pre_text = preprocess_ref_audio_text(ref_path, ref_text)
+    ref_len = sf.info(pre_audio).duration
+except Exception:
+    traceback.print_exc(); infer_process = None
+print("own length control:", infer_process is not None and ema is not None, flush=True)
 from faster_whisper import WhisperModel
 ear = WhisperModel("small", device="cpu", compute_type="int8")
 heard = open("out/heard.txt", "a", encoding="utf-8")
@@ -84,11 +97,29 @@ for kind, lines in texts.items():
     for line in lines:
         try:
             t1 = time.time()
-            a = model(line, ref_audio_path=ref_path, ref_text=ref_text)
+            want = len(line) * {"Letters": 0.16, "Rhyme": 0.11, "Story": 0.085}[kind]
+            a = None
+            if infer_process is not None and ema is not None:
+                # Set the spoken length ourselves: IndicF5's own guess copies the fast
+                # reading pace of the reference, which squashes short lines into a blur.
+                try:
+                    a, _, _ = infer_process(pre_audio, pre_text, line, ema, voc, mel_spec_type="vocos",
+                                            fix_duration=ref_len + max(want, 1.2), device="cpu")
+                except Exception:
+                    traceback.print_exc()
+            if a is None:
+                a = model(line, ref_audio_path=ref_path, ref_text=ref_text)
             a = np.asarray(a)
             if a.dtype == np.int16: a = a.astype(np.float32) / 32768.0
             a = a.astype(np.float32).reshape(-1)
             print(kind, repr(line), round(len(a) / 24000, 1), "s audio in", round(time.time() - t1), "s", flush=True)
+            # Teacher pace: stretch short lines so a child can follow (pitch kept, WSOLA via ffmpeg atempo)
+            if len(a) / 24000 < want:
+                tempo = max(0.6, (len(a) / 24000) / want)
+                sf.write("tmp_in.wav", a, 24000)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "tmp_in.wav", "-af", f"atempo={tempo:.3f}", "tmp_out.wav"])
+                a, _ = sf.read("tmp_out.wav", dtype="float32")
+                print("  slowed to", round(len(a) / 24000, 1), "s", flush=True)
             pieces += [a, np.zeros(int(24000 * (0.55 if kind == "Letters" else 0.3)), np.float32)]
         except Exception:
             traceback.print_exc()
