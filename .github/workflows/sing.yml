@@ -24,7 +24,7 @@ jobs:
           for r in in/*.mp3; do
             n=$(basename "$r" .mp3); tune=$(cat "in/$n.tune" 2>/dev/null || echo machli)
             for m in plain slow nucleus both; do
-              SING_MODE=$m python sing_indic.py "$r" "in/$n.txt" "$tune" "$n $m" tabla 2>&1 | tee -a out/log.txt
+              SING_MODE=$m python sing_indic.py "$r" "in/$n.txt" "$tune" "$n $m" tabla 2>&1 | tee -a out/log.txt || echo "FAILED $n $m" | tee -a out/log.txt
             done
           done
           python - <<'P' 2>&1 | tee -a out/log.txt

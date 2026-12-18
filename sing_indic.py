@@ -135,7 +135,7 @@ def syllable_edges(db, f0, n):
     smooth = np.convolve(db, np.ones(7) / 7, mode="same")
     cands = []
     for i in range(a + 10, b - 10):
-        w = smooth[i - 12:i + 13]
+        w = smooth[max(0, i - 12):i + 13]
         if smooth[i] <= w.min() + 1e-9:
             left = smooth[max(a, i - 30):i].max()
             right = smooth[i:min(b, i + 30)].max()
@@ -433,7 +433,7 @@ def main():
         counts = [syllables(w, hindi) for w in words]
         if slow_on and len(piece) / RATE < 0.26 * sum(counts):
             # fast Telugu lines: give each syllable room before finding its edges
-            piece = slow_to(piece, 0.26 * sum(counts))
+            piece = np.concatenate([np.zeros(1200), slow_to(piece, 0.26 * sum(counts)), np.zeros(1200)])
         notes = fit(parse(patterns[n % len(patterns)]), sum(counts))
         plan.append((clock, piece, notes, words, counts))
         clock += 2 * bar
