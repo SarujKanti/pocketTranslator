@@ -118,6 +118,17 @@
             style="@style/Widget.Dictionary.IconButton"
             android:contentDescription="@string/saved_translations"
             android:src="@drawable/ic_bookmark" />
+
+        <!-- The profile's picture; opens the Profile section of Settings -->
+        <ImageButton
+            android:id="@+id/btnProfile"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/profile"
+            android:padding="3dp"
+            android:scaleType="fitCenter" />
     </LinearLayout>
 
     <!-- ── Translate tab ── -->
