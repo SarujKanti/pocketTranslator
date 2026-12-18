@@ -1,0 +1,74 @@
+poems ['chhota_hathi.txt', 'daakiya.txt']
+HF_TOKEN ok, IndicF5 access granted
+candidates 113
+reference 1295622493382165331.wav 'मोल्दोवा में प्रमुख धर्म रूढ़िवादी ईसाई धर्म है।'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.615 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 12 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+  try 1: 0.67 एक था छोटा हाथी, भोला, ->  एक चोटा भोला
+  try 2: 0.53 एक था छोटा हाथी, भोला, ->  चोटा हाथी बोला
+  try 3: 0.40 एक था छोटा हाथी, भोला, ->  चोटा हाति, बोला
+  try 4: 0.40 एक था छोटा हाथी, भोला, ->  चोटा हाति, बोला,
+  try 1: 0.91 सूँड़ हिलाकर उसने बोला। ->  सुन हिलाकर उसने बोला
+  try 1: 1.00 मुझको भी नहलाओ ना, ->  मुझको भी नहलाओ ना
+  try 1: 1.00 पानी में ले जाओ ना। ->  पानी में ले जाओ ना।
+  try 1: 0.76 माँ हथिनी ने सूँड़ बढ़ाई, ->  मा रतिनी ने सुणड बढ़ाई
+  try 2: 0.90 माँ हथिनी ने सूँड़ बढ़ाई, ->  मा अथिनी ने सूंड बढ़ाई ...
+  try 1: 0.80 छप-छप पानी में ले आई। ->  चपचप पानी में ले आई।
+  try 2: 0.80 छप-छप पानी में ले आई। ->  चपचप पानी में ले आई।
+  try 3: 0.80 छप-छप पानी में ले आई। ->  चपचप पानी में ले आई।
+  try 4: 0.75 छप-छप पानी में ले आई। ->  पानी में ले आई।
+  try 1: 0.17 छोटा हाथी पानी उड़ाए, ->  उराई
+  try 2: 0.78 छोटा हाथी पानी उड़ाए, ->  चोटा हाथी पानी उड़ाय।
+  try 3: 0.89 छोटा हाथी पानी उड़ाए, ->  चोटा हाथी पानी उड़ाए
+  try 1: 0.70 फ़व्वारा-सा खेल दिखाए। ->  पूँवारा सा खेल दिकाएग।
+  try 2: 0.95 फ़व्वारा-सा खेल दिखाए। ->  फवारा सा खेल दिखाएं।
+  try 1: 1.00 नहा-धोकर बाहर आया, ->  नहा धोकर बाहर आया।
+  try 1: 0.86 केले का गुच्छा खाया। ->  केले का गुच्छा
+  try 1: 0.33 छोटा हाथी, मोटा हाथी, ->  चोटा हाति
+  try 2: 0.57 छोटा हाथी, मोटा हाथी, ->  अथी, मोटा अथी
+  try 3: 0.67 छोटा हाथी, मोटा हाथी, ->  मोटा हाथी
+  try 4: 0.50 छोटा हाथी, मोटा हाथी, ->  मोटा हाति
+  try 1: 0.67 सबका प्यारा, सबका साथी। ->  सब काका प्यारा
+  try 2: 0.95 सबका प्यारा, सबका साथी। ->  सबका प्यारा, सबका सा
+chhota_hathi 12 lines in 6160 s
+  try 1: 0.84 खाकी कपड़े, थैला भारी, ->  खाकी कपड़े तहला भारी
+  try 2: 0.62 खाकी कपड़े, थैला भारी, ->  पडे तहला भारी।
+  try 3: 0.74 खाकी कपड़े, थैला भारी, ->  अक्की पडे तहला भारी।
+  try 4: 0.71 खाकी कपड़े, थैला भारी, ->  कपडे तहला भारी
+  try 1: 0.89 डाकिया आया, बारी-बारी। ->  दाकिया आया बारी बारी
+  try 1: 0.93 घंटी बजाई, ट्रिन-ट्रिन-ट्रिन, ->  गंटी बजाई  ट्रिन्ट्रिन्ट्रिन्
+  try 1: 0.86 चिट्ठी लाया वह हर दिन। ->  चिट्छी लाया वा हर दिन।
+  try 1: 0.83 नानी की चिट्ठी, मामा का प्यार, ->  नानी की चिथ्थी, मामा का प्यार,
+  try 2: 0.83 नानी की चिट्ठी, मामा का प्यार, ->  नानी की चिथ्थी  मामा का प्यार
+  try 3: 0.83 नानी की चिट्ठी, मामा का प्यार, ->  नानी की चिथ्थी  मामा का प्यार
+  try 4: 0.78 नानी की चिट्ठी, मामा का प्यार, ->  नानी की थी मामा का प्यार्थ
+  try 1: 0.82 दूर-दूर से आए समाचार। ->  दूर दूर से आय समाचाटि
+  try 2: 0.86 दूर-दूर से आए समाचार। ->  दूर दूर से ऐसा माचार।
+  try 1: 0.67 धूप हो चाहे, बारिश हो, ->  दूप हो चाहें भारिस हो।
+  try 2: 0.31 धूप हो चाहे, बारिश हो, ->  हु बादिस।
+  try 3: 0.71 धूप हो चाहे, बारिश हो, ->  दूप चाहें बारिस हो
+  try 4: 0.78 धूप हो चाहे, बारिश हो, ->  दूप हो चाए, बारीश हो
+  try 1: 0.82 डाकिया चलता, थके न वो। ->  चलता थके नवो
+  try 2: 0.86 डाकिया चलता, थके न वो। ->  दाक किया चलता था के नवो।
+  try 1: 0.90 डाकिया भैया, धन्यवाद, ->  दाकिया भैया धन्यवाद।
+  try 1: 1.00 तुम लाते हो सबकी याद। ->  तुम लाते हो सब की याद
+  try 1: 1.00 पानी पी लो, थोड़ा बैठो, ->  पानी पी लो, थोड़ा बैठो।
+  try 1: 0.58 फिर चिट्ठी लेकर निकलो। ->  फिर चिथ्थी लेकर निजा रहे हैं।
+  try 2: 0.82 फिर चिट्ठी लेकर निकलो। ->  फिर चिथ्थी लेकर निकलो।
+  try 3: 0.91 फिर चिट्ठी लेकर निकलो। ->  फिर चिठ्थी लेकर निकलो
+daakiya 12 lines in 6093 s
+done in 12276 s
