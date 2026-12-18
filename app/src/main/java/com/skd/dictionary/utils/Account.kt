@@ -56,6 +56,12 @@ object Account {
     fun email(context: Context): String? =
         if (isSetUp(context)) FirebaseAuth.getInstance().currentUser?.email else null
 
+    fun name(context: Context): String? =
+        if (isSetUp(context)) FirebaseAuth.getInstance().currentUser?.displayName?.takeIf { it.isNotBlank() } else null
+
+    fun photoUrl(context: Context): String? =
+        if (isSetUp(context)) FirebaseAuth.getInstance().currentUser?.photoUrl?.toString() else null
+
     /** Made from google-services.json by the Google services plugin; absent without that file. */
     private fun webClientId(context: Context): String? {
         val id = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
@@ -148,6 +154,7 @@ object Account {
         FirebaseAuth.getInstance().signOut()
         context.getSharedPreferences("account", Context.MODE_PRIVATE).edit().remove("merged_uid").apply()
         Coins.get(context).reset()
+        Profile.clear(context)
     }
 
     /** Called when the app opens: keeps the coins of a signed-in grown-up in step with the account. */
