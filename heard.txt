@@ -1,0 +1,9 @@
+chitti_chilakamma
+  want: చిట్టి చిలకమ్మా, అమ్మ కొట్టిందా? తోట కెళ్లావా, పండు తెచ్చావా? గూట్లో పెట్టావా, గుటుక్కున మింగావా? చిట్టి చిలకమ్మా, అమ్మ కొట్టిందా?
+  heard:  Chitti chilakkumma amma kottinda  Tota kellava pandu tadchava  Goot lo pettaava  Gootukku na mingava  Chitti chilakkumma amma kottinda
+naa_bharatam
+  want: నా భారతదేశం గొప్పది, పచ్చని పొలాలు, నీలి ఆకాశం. ఎత్తైన కొండలు, పెద్ద నదులు, అందమైన ఊళ్ళు, చక్కని వీధులు. మూడు రంగుల జెండా మనది, కాషాయం, తెలుపు, పచ్చ రంగది. మధ్యలో నీలి చక్రం తిరిగె, గాలిలో జెండా ఎగిరె ఎగిరె. వేరు వేరు భాషలు మనవి, అయినా మనసులు ఒక్కటి అన్నీ. మనమంతా అన్నదమ్ములం, నా భారతమా, నీకు వందనం.
+  heard:  ना बारत देशम गबबदि  पच्चनी पोलालु  नीली अकासम  यत्तेंन कुंडलु  पट्दनधुलु  अंदमाइना उलु  चकनी वीदुलु  मुडु रंगुल जंदा मनदि  काशायम, खिलुपु  पच्चरंगदि  मद्यलो नीली चकरम तिरिगे  जंदा एगिरे एगिरे  वेरु वेरु बाशलु मनवी  आइना मनसुलु उक्कती अन्नी  मनम अंता अन्ना दमुलम  ना बारतमा नीकु वंदनम
+vaana_chinukulu
+  want: టప టప టప చినుకులు పడె, నల్లని మబ్బులు ఆకాశం నిండె. మెరుపు మెరిసె, చమ చమ చమ, ఉరుము ఉరిమె, ధమ ధమ ధమ. గొడుగు పట్టి బయటికి వెళ్ళాం, నీళ్ళలో దూకి చిందులు వేశాం. కాగితం పడవ వదిలాం మేము, కప్ప కూడా పరుగెత్తె చూడు. వాన ఆగె, ఎండ వచ్చె, ఇంద్రధనుస్సు అందంగా విరిసె. ఏడు రంగుల వంతెన కట్టె, అందరి మనసు ఆనందంతో నిండె.
+  heard:   KIRESHAUS  Nallani, mabbulu, aakasham ninde  Meruppu merise, chamma chamma chamma  Urmu, urime, dhamma dhamma dhamma  Golukuppatti, bayti ki vellam  Neelalao, duki chindulu vesam  Kagitham, padava, vadilam, memu  Kappakoda, parugethe choodu  Vaana, aage, enda vachche  Indra, dhanushu, andhanga, virise  Yadu, rangula, vanthana, katte  Andhari manasu anandamtho ninde
