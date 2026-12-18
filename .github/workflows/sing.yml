@@ -33,6 +33,10 @@ jobs:
               lang = "te" if "te_" in f else "hi"
               segs, _ = ear.transcribe(f, language=lang)
               print(f, "heard:", " ".join(s.text for s in segs))
+          big = WhisperModel("medium", device="cpu", compute_type="int8")
+          for f in sorted(glob.glob("check/*.mp3")):
+              segs, _ = big.transcribe(f, language="te" if "te_" in f else "hi")
+              print(f, "heard (medium):", " ".join(s.text for s in segs))
           P
       - name: Save results
         if: always()
