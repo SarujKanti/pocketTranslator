@@ -17,7 +17,10 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
@@ -90,7 +93,9 @@ object Account {
                     FirebaseAuth.getInstance()
                         .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
                         .addOnCompleteListener { task ->
-                            if (task.isSuccessful) {
+                            val user = FirebaseAuth.getInstance().currentUser
+                            if (task.isSuccessful && user != null) {
+                                saveProfile(user)
                                 startSync(activity.applicationContext)
                                 done(Result.SIGNED_IN)
                             } else {
@@ -112,6 +117,22 @@ object Account {
                 }
             }
         )
+    }
+
+    /**
+     * Adds the grown-up to the app's own list of users, beside the sign-in Firebase keeps: just the
+     * Gmail address, when the account was made and when it last signed in, the same address the
+     * sign-in screen says is kept for the coins.
+     */
+    private fun saveProfile(user: FirebaseUser) {
+        val profile = mutableMapOf<String, Any>("lastLoginAt" to FieldValue.serverTimestamp())
+        user.email?.let { profile["email"] = it }
+        user.metadata?.creationTimestamp?.takeIf { it > 0 }?.let {
+            profile["createdAt"] = Timestamp(java.util.Date(it))
+        }
+        FirebaseFirestore.getInstance().collection("users").document(user.uid)
+            .set(profile, SetOptions.merge())
+            .addOnFailureListener { Log.w(TAG, "Could not save the account's details", it) }
     }
 
     /**
