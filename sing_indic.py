@@ -10,6 +10,7 @@ Usage: python sing_indic.py in.mp3 lines.txt tune_name out_name [tabla,dholak,gu
 Makes out/<out_name> - with <band>.mp3 for each band asked for, and out/<out_name> - voice only.mp3.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -29,6 +30,28 @@ TUNES = {
     "machli": (112, ["0 0 2 2 4 4 2-", "4 4 2 2 1 1 0-", "4 4 5 5 4 4 2-", "2 2 1 1 2 1 0-"]),
     "chandamama": (108, ["4 4 2 2 4 4 2-", "5 5 4 4 2 1 0-", "4 4 2 2 4 4 2-", "5 5 4 4 2 1 0-"]),
 }
+# Simple new tunes of our own for every other rhyme, picked by the rhyme's name so each keeps its tune
+MORE_TUNES = [
+    (110, ["0 2 4 4 5 4 2-", "4 4 2 2 1 1 0-", "0 2 4 4 5 4 2-", "2 2 1 1 2 1 0-"]),
+    (104, ["4 4 4 2 4 5 4-", "2 2 2 1 2 1 0-", "4 4 4 2 4 5 4-", "5 4 2 1 2 1 0-"]),
+    (114, ["0 0 4 4 5 5 4-", "2 2 1 1 0 1 2-", "0 0 4 4 5 5 4-", "2 2 1 1 2 1 0-"]),
+    (108, ["2 4 4 2 1 2 0-", "2 4 5 4 2 1 2-", "2 4 4 2 1 2 0-", "4 2 1 2 1 0 0-"]),
+    (100, ["4 2 4 2 5 4 2-", "1 2 4 2 1 0 1-", "4 2 4 2 5 4 2-", "1 2 1 0 1 0 0-"]),
+    (112, ["0 1 2 2 4 2 4-", "5 4 2 4 2 1 0-", "0 1 2 2 4 2 4-", "5 4 2 1 2 1 0-"]),
+    (106, ["7 5 4 4 5 4 2-", "4 2 1 2 4 2 1-", "7 5 4 4 5 4 2-", "4 2 1 2 1 0 0-"]),
+    (116, ["4 4 5 4 2 2 4-", "1 1 2 1 0 0 1-", "4 4 5 4 2 2 4-", "2 2 1 2 1 0 0-"]),
+]
+
+
+ALIASES = {"machli_jal_ki_rani": "machli", "chandamama_rave": "chandamama"}
+
+
+def tune_for(name):
+    name = ALIASES.get(name, name)
+    if name in TUNES:
+        return TUNES[name]
+    import hashlib
+    return MORE_TUNES[int(hashlib.md5(name.encode()).hexdigest(), 16) % len(MORE_TUNES)]
 
 VIRAMA = {"\u094d", "\u0c4d"}
 SIGNS = set("\u0901\u0902\u0903\u093c\u0c00\u0c01\u0c02\u0c03")
@@ -414,7 +437,7 @@ def main():
     src, text_file, tune_name, out_name = sys.argv[1:5]
     lines = [l.strip() for l in open(text_file, encoding="utf-8") if l.strip()]
     hindi = any("\u0900" <= c <= "\u097f" for c in "".join(lines))
-    tempo, patterns = TUNES[tune_name]
+    tempo, patterns = tune_for(tune_name)
     beat = 60 / tempo
     bar = 4 * beat
     spoken = split_lines(load(src), len(lines))
@@ -423,7 +446,6 @@ def main():
     intro_bars = 2
     start = intro_bars * bar + 0.3
     global NUCLEUS
-    import os
     mode = os.environ.get("SING_MODE", "auto")   # auto, plain, slow, nucleus, both
     NUCLEUS = (not hindi) if mode == "auto" else mode in ("nucleus", "both")
     slow_on = (not hindi) if mode == "auto" else mode in ("slow", "both")
@@ -485,6 +507,23 @@ def main():
         mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
         save(mixed, f"out/{out_name} - {LABEL[style]}.mp3")
     save(voice[int((start - 0.4) * RATE):], f"out/{out_name} - voice only.mp3")
+    poem = os.environ.get("TIMING_TEXT")
+    if poem:
+        # The app highlights each line as it is sung: "startMs endMs from to", title first
+        text = open(poem, encoding="utf-8").read().strip()
+        ranges = []
+        for m in re.finditer(r"[^\n]+", text):
+            words = m.group(0).strip()
+            if words:
+                a = m.start() + m.group(0).index(words)
+                ranges.append((a, a + len(words)))
+        assert len(ranges) == len(plan), (poem, len(ranges), len(plan))
+        for label, shift in (("music", 0.0), ("voice", start - 0.4)):
+            with open(f"out/{out_name} - {label}.timing", "w") as f:
+                f.write(f"0 {round((start - shift) * 1000) - 200} -1 -1\n")
+                for (at, _, notes, _, _), (a, b) in zip(plan, ranges):
+                    length = sum(n[1] for n in notes) * beat
+                    f.write(f"{round((at - shift) * 1000)} {round((at - shift + length) * 1000)} {a} {b}\n")
     print("sung", out_name, f"{total:.1f}s")
 
 
