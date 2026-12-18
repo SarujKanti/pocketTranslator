@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A language's pill: its letter in a round badge, then its name -->
+<RadioButton xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/language_tab_height"
+    android:background="@drawable/bg_language_chip"
+    android:button="@null"
+    android:drawablePadding="5dp"
+    android:gravity="center_vertical"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textColor="@color/language_name"
+    android:textSize="13.5sp"
+    android:textStyle="bold" />
