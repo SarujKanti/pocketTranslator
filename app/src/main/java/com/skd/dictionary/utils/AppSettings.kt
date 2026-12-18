@@ -24,11 +24,20 @@ class AppSettings(context: Context) {
         get() = prefs.getInt(KEY_MODE, MODE_PLAY).coerceIn(MODE_PLAY, MODE_WRITE)
         set(value) = prefs.edit().putInt(KEY_MODE, value).apply()
 
-    /**
-     * The Learn tab is always the kids section, which is all Play. Tracing and writing, and the
-     * languages that are not ready in Play, are kept in the code but cannot be reached.
-     */
-    val kidsMode = true
+    /** True once the welcome screen has been left, by signing in or skipping. */
+    var welcomeSeen: Boolean
+        get() = prefs.getBoolean("welcome_seen", false)
+        set(value) = prefs.edit().putBoolean("welcome_seen", value).apply()
+
+    /** True while the Learn tab's Advance switch is on: the Indian languages, with Trace and Write. */
+    var advanceLearn: Boolean
+        get() = prefs.getBoolean("advance_learn", false)
+        set(value) = prefs.edit().putBoolean("advance_learn", value).apply()
+
+    /** The Indian language last picked there, as its place in the list of alphabets. */
+    var advanceLanguage: Int
+        get() = prefs.getInt("advance_language", 1)
+        set(value) = prefs.edit().putInt("advance_language", value).apply()
 
     /** True when the Translate tab has been switched on from the title bar. */
     var translateTab: Boolean

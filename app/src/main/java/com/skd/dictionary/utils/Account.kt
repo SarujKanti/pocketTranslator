@@ -17,7 +17,10 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
@@ -52,6 +55,12 @@ object Account {
     /** The signed-in Gmail address, if any. */
     fun email(context: Context): String? =
         if (isSetUp(context)) FirebaseAuth.getInstance().currentUser?.email else null
+
+    fun name(context: Context): String? =
+        if (isSetUp(context)) FirebaseAuth.getInstance().currentUser?.displayName?.takeIf { it.isNotBlank() } else null
+
+    fun photoUrl(context: Context): String? =
+        if (isSetUp(context)) FirebaseAuth.getInstance().currentUser?.photoUrl?.toString() else null
 
     /** Made from google-services.json by the Google services plugin; absent without that file. */
     private fun webClientId(context: Context): String? {
@@ -90,7 +99,9 @@ object Account {
                     FirebaseAuth.getInstance()
                         .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
                         .addOnCompleteListener { task ->
-                            if (task.isSuccessful) {
+                            val user = FirebaseAuth.getInstance().currentUser
+                            if (task.isSuccessful && user != null) {
+                                saveProfile(user)
                                 startSync(activity.applicationContext)
                                 done(Result.SIGNED_IN)
                             } else {
@@ -104,7 +115,10 @@ object Account {
                     Log.w(TAG, "Google sign-in did not finish", e)
                     done(
                         when (e) {
-                            is GetCredentialCancellationException -> Result.CANCELLED
+                            // A sign-in Firebase is not set up for also arrives as a "cancel", with a reason
+                            is GetCredentialCancellationException ->
+                                if (e.errorMessage?.contains("reauth", ignoreCase = true) == true) Result.FAILED
+                                else Result.CANCELLED
                             is NoCredentialException -> Result.NO_ACCOUNT
                             else -> Result.FAILED
                         }
@@ -112,6 +126,22 @@ object Account {
                 }
             }
         )
+    }
+
+    /**
+     * Adds the grown-up to the app's own list of users, beside the sign-in Firebase keeps: just the
+     * Gmail address, when the account was made and when it last signed in, the same address the
+     * sign-in screen says is kept for the coins.
+     */
+    private fun saveProfile(user: FirebaseUser) {
+        val profile = mutableMapOf<String, Any>("lastLoginAt" to FieldValue.serverTimestamp())
+        user.email?.let { profile["email"] = it }
+        user.metadata?.creationTimestamp?.takeIf { it > 0 }?.let {
+            profile["createdAt"] = Timestamp(java.util.Date(it))
+        }
+        FirebaseFirestore.getInstance().collection("users").document(user.uid)
+            .set(profile, SetOptions.merge())
+            .addOnFailureListener { Log.w(TAG, "Could not save the account's details", it) }
     }
 
     /**
@@ -124,6 +154,7 @@ object Account {
         FirebaseAuth.getInstance().signOut()
         context.getSharedPreferences("account", Context.MODE_PRIVATE).edit().remove("merged_uid").apply()
         Coins.get(context).reset()
+        Profile.clear(context)
     }
 
     /** Called when the app opens: keeps the coins of a signed-in grown-up in step with the account. */

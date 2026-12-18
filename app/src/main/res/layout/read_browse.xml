@@ -9,22 +9,12 @@
     android:paddingEnd="@dimen/home_side_padding"
     android:paddingTop="8dp">
 
-    <Spinner
-        android:id="@+id/spinnerRead"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@drawable/bg_spinner"
-        android:contentDescription="@string/choose_language"
-        android:popupBackground="@drawable/bg_spinner_dropdown"
-        android:saveEnabled="false"
-        android:spinnerMode="dropdown" />
-
     <!-- Upright and sideways use different scrollers, so neither may restore the other's state -->
         <HorizontalScrollView
         android:id="@+id/ageScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="2dp"
         android:saveEnabled="false"
         android:scrollbars="none">
 

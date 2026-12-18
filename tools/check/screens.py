@@ -3,7 +3,7 @@ Usage: python3 screens.py OUT_DIR. Taps by view id or text, read from uiautomato
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-PKG = "com.saruj.dictionary.preview"
+PKG = "com.saruj.dictionary"
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 log = open(os.path.join(OUT, "walk.txt"), "w")

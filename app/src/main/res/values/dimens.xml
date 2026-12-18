@@ -44,4 +44,12 @@
     <!-- Room kept clear at the bottom of a game for the reading buddy, and the buddy's size -->
     <dimen name="play_buddy_room">72dp</dimen>
     <dimen name="play_buddy_size">48sp</dimen>
+    <!-- The Learn tab's top row: the other-languages switch and the map button -->
+    <dimen name="advance_row_height">42dp</dimen>
+    <!-- How tall Trace, Write, Vowels and Consonants are -->
+    <dimen name="advance_switch_height">40dp</dimen>
+    <dimen name="language_tab_height">42dp</dimen>
+    <dimen name="language_card_padding">9dp</dimen>
+    <!-- Previous, Clear and Next -->
+    <dimen name="learn_button_height">42dp</dimen>
 </resources>

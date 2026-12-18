@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How coins are earned and spent, one short rule to a line. Used by the message box and the sheet. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/Widget.Dictionary.CoinRule">
+
+        <TextView
+            style="@style/Widget.Dictionary.CoinRuleIcon"
+            android:text="🪙" />
+
+        <TextView
+            style="@style/Widget.Dictionary.CoinRuleText"
+            android:text="@string/coins_rule_earn" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/Widget.Dictionary.CoinRule">
+
+        <TextView
+            style="@style/Widget.Dictionary.CoinRuleIcon"
+            android:text="📚" />
+
+        <TextView
+            style="@style/Widget.Dictionary.CoinRuleText"
+            android:text="@string/coins_rule_free" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/Widget.Dictionary.CoinRule">
+
+        <TextView
+            style="@style/Widget.Dictionary.CoinRuleIcon"
+            android:text="🔓" />
+
+        <TextView
+            style="@style/Widget.Dictionary.CoinRuleText"
+            android:text="@string/coins_rule_open" />
+    </LinearLayout>
+</LinearLayout>

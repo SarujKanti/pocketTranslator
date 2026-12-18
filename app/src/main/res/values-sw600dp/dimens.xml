@@ -28,4 +28,8 @@
     <!-- Room kept clear at the bottom of a game for the reading buddy, and the buddy's size -->
     <dimen name="play_buddy_room">100dp</dimen>
     <dimen name="play_buddy_size">64sp</dimen>
+    <dimen name="advance_switch_height">42dp</dimen>
+    <dimen name="language_tab_height">42dp</dimen>
+    <dimen name="language_card_padding">9dp</dimen>
+    <dimen name="learn_button_height">44dp</dimen>
 </resources>

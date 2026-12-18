@@ -219,6 +219,14 @@
             android:layout_marginStart="76dp"
             android:background="@color/card_border" />
 
+        <include layout="@layout/settings_profile" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="76dp"
+            android:background="@color/card_border" />
+
         <LinearLayout
             android:id="@+id/rowVoice"
             style="@style/Widget.Dictionary.SettingsRow">

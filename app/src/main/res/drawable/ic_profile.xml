@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A person in a soft circle, shown until there is a name or a photo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="@color/primary_container"
+        android:pathData="M24,24m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M24,23.5c4.14,0 7.5,-3.36 7.5,-7.5S28.14,8.5 24,8.5s-7.5,3.36 -7.5,7.5S19.86,23.5 24,23.5zM24,27.500c-5.500,0 -15,2.750 -15,8.250V39h30v-3.250c0,-5.500 -9.500,-8.250 -15,-8.250z" />
+</vector>

@@ -33,15 +33,11 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <Spinner
-                    android:id="@+id/spinnerAlphabet"
+                <include
+                    layout="@layout/learn_advance_switch"
                     android:layout_width="0dp"
-                    android:layout_height="@dimen/segment_height"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_spinner"
-                    android:contentDescription="@string/choose_language"
-                    android:popupBackground="@drawable/bg_spinner_dropdown"
-                    android:spinnerMode="dropdown" />
+                    android:layout_height="@dimen/advance_row_height"
+                    android:layout_weight="1" />
 
             </LinearLayout>
 
@@ -68,11 +64,23 @@
         </LinearLayout>
     </ScrollView>
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="8dp"
-        android:layout_weight="72">
+        android:layout_weight="72"
+        android:orientation="vertical">
+
+        <include
+            layout="@layout/learn_language_tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
         <include
             layout="@layout/learn_board"
@@ -102,5 +110,7 @@
                 android:layout_height="@dimen/segment_height" />
         </LinearLayout>
     </FrameLayout>
+
+    </LinearLayout>
 
 </LinearLayout>

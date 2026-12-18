@@ -6,4 +6,8 @@
     <dimen name="result_min_height">100dp</dimen>
     <dimen name="read_stage_height">170dp</dimen>
     <dimen name="login_side_padding">220dp</dimen>
+    <dimen name="advance_switch_height">42dp</dimen>
+    <dimen name="language_tab_height">42dp</dimen>
+    <dimen name="language_card_padding">9dp</dimen>
+    <dimen name="learn_button_height">44dp</dimen>
 </resources>

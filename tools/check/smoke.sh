@@ -3,7 +3,7 @@
 # monkey tap around. Fails if the app crashes or stops responding.
 set -u
 APK=$1
-PKG=com.saruj.dictionary.preview
+PKG=com.saruj.dictionary
 mkdir -p /tmp/smoke
 adb install -r "$APK" || exit 1
 adb logcat -c
