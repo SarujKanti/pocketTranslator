@@ -1,0 +1,87 @@
+poems ['barish_ki_boondein.txt', 'meri_kitaab.txt']
+HF_TOKEN ok, IndicF5 access granted
+candidates 113
+reference 1295622493382165331.wav 'मोल्दोवा में प्रमुख धर्म रूढ़िवादी ईसाई धर्म है।'
+A new version of the following files was downloaded from https://huggingface.co/ai4bharat/IndicF5:
+- model.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+Building prefix dict from the default dictionary ...
+Loading model from cache /tmp/jieba.cache
+Loading model cost 0.454 seconds.
+Prefix dict has been built successfully.
+Word segmentation module jieba initialized.
+
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /home/runner/.cache/huggingface/hub/models--ai4bharat--IndicF5/snapshots/fb652a96e508091045890dae5bb99fe511facbcf/checkpoints/vocab.txt
+token :  custom
+loaded in 13 s
+model parts: ['T_destination', '_apply', '_assisted_decoding', '_auto_class', '_autoset_attn_implementation', '_backward_compatibility_gradient_checkpointing', '_backward_hooks', '_backward_pre_hooks', '_beam_search', '_buffers', '_call_impl', '_check_and_enable_flash_attn_2', '_check_and_enable_flex_attn', '_check_and_enable_sdpa', '_compiled_call_impl', '_constrained_beam_search', '_contrastive_search', '_convert_head_mask_to_5d', '_copy_lm_head_original_to_resized', '_create_repo', '_dispatch_accelerate_model', '_dola_decoding', '_expand_inputs_for_generation', '_fix_state_dict_key_on_load', '_fix_state_dict_key_on_save', '_fix_state_dict_keys_on_load', '_fix_state_dict_keys_on_save', '_forward_hooks', '_forward_hooks_always_called', '_forward_hooks_with_kwargs', '_forward_pre_hooks', '_forward_pre_hooks_with_kwargs', '_from_config', '_get_backward_hooks', '_get_backward_pre_hooks', '_get_cache', '_get_candidate_generator', '_get_files_timestamps', '_get_initial_cache_position', '_get_logits_processor', '_get_name', '_get_no_split_modules', '_get_resized_embeddings', '_get_resized_lm_head', '_get_stopping_criteria', '_group_beam_search', '_has_unfinished_sequences', '_hf_peft_config_loaded', '_hook_rss_memory_post_forward', '_hook_rss_memory_pre_forward', '_init_added_embeddings_weights_with_mean', '_init_added_lm_head_bias_with_mean', '_init_added_lm_head_weights_with_mean', '_init_weights', '_initialize_weights', '_is_full_backward_hook', '_is_hf_initialized', '_is_stateful', '_keep_in_fp32_modules', '_keep_in_fp32_modules']
+own length control: True
+  try 1: 0.55 टप-टप-टप-टप बूँदें आईं, ->  तप तप तप बून देई
+  try 2: 0.64 टप-टप-टप-टप बूँदें आईं, ->  तप तप तप बोंदे आई।
+  try 3: 0.56 टप-टप-टप-टप बूँदें आईं, ->  तप तप तप तप बुन्दे हाई
+  try 4: 0.52 टप-टप-टप-टप बूँदें आईं, ->  तप तप तप तप बून्दे।
+  try 1: 0.70 काली घटा आसमान पे छाई। ->  लटा असमान पे चाई
+  try 2: 0.70 काली घटा आसमान पे छाई। ->  घता आस्मान पे चाई
+  try 3: 0.56 काली घटा आसमान पे छाई। ->  अस्मान पे चाई
+  try 4: 0.56 काली घटा आसमान पे छाई। ->  असमान पे चाई
+  try 1: 0.44 बिजली चमकी, चम-चम-चम, ->  जम जम जम।
+  try 2: 0.50 बिजली चमकी, चम-चम-चम, ->  जम जम जम जम
+  try 3: 0.74 बिजली चमकी, चम-चम-चम, ->  की चम्चम्चम्
+  try 4: 0.22 बिजली चमकी, चम-चम-चम, ->  जब जब जब।
+  try 1: 0.74 बादल गरजे, धम-धम-धम। ->  गर्जे धमधम।
+  try 2: 0.44 बादल गरजे, धम-धम-धम। ->  दम दम दम।
+  try 3: 0.57 बादल गरजे, धम-धम-धम। ->  गर्जी  दम दम दम
+  try 4: 0.57 बादल गरजे, धम-धम-धम। ->  गर्जी दमदमदम।
+  try 1: 0.90 छाता लेकर निकले हम, ->  चाता लेकर निकले हम।
+  try 1: 0.73 पानी में कूदे छम-छम-छम। ->  पानी में कूदे चम्चम्चम्
+  try 2: 0.70 पानी में कूदे छम-छम-छम। ->  गुदेच्छम्छम्छम्
+  try 3: 0.73 पानी में कूदे छम-छम-छम। ->  पानी में कूदे चम्चम्चम्
+  try 4: 0.70 पानी में कूदे छम-छम-छम। ->  खूदेच्छम्छम्छम्
+  try 1: 1.00 काग़ज़ की नाव चलाई, ->  काग्ज की नाव चलाई
+  try 1: 0.70 मेंढक ने भी दौड़ लगाई। ->  मेंडख ने भी डोल लगाई।
+  try 2: 0.70 मेंढक ने भी दौड़ लगाई। ->  मेंडख ने भी दोल लगाई।
+  try 3: 0.70 मेंढक ने भी दौड़ लगाई। ->  मेंडख ने भी दोर लगाई।
+  try 4: 0.70 मेंढक ने भी दौड़ लगाई। ->  मेंडख ने भी दोर लगाई।
+  try 1: 0.59 बारिश थमी, धूप निकली, ->  तमी दूप निकली
+  try 2: 0.53 बारिश थमी, धूप निकली, ->  दोप निकली।
+  try 3: 0.53 बारिश थमी, धूप निकली, ->  दूप निकली
+  try 4: 0.53 बारिश थमी, धूप निकली, ->  दोप निकली
+  try 1: 0.73 इंद्रधनुष की छटा खिली। ->  इंद्र दनुश की चटा खिली
+  try 2: 0.64 इंद्रधनुष की छटा खिली। ->  इंद्र दनुश की चटा किलि
+  try 3: 0.55 इंद्रधनुष की छटा खिली। ->  इंद्र दनुश्की चता किलि
+  try 4: 0.82 इंद्रधनुष की छटा खिली। ->  इंद्र धनुश की चटा खिली।
+  try 1: 0.67 सात रंग का पुल बनाया, ->  रंख खा पूल बनाया
+  try 2: 0.90 सात रंग का पुल बनाया, ->  साथ रंग का पूल बनाया
+  try 1: 0.90 सबके मन को खूब भाया। ->  सब के मन को खूब आया।
+barish_ki_boondein 12 lines in 7471 s
+  try 1: 0.90 मेरी किताब रंग-बिरंगी, ->  मेरी किताब रंगभी रंगी
+  try 1: 1.00 चित्रों वाली, प्यारी-सी। ->  चित्रोंवाली प्यारी सी।
+  try 1: 0.78 खोलूँ पन्ना, पढ़ूँ कहानी, ->  पन्ना पढ़ूं कहाणी
+  try 2: 0.78 खोलूँ पन्ना, पढ़ूँ कहानी, ->  पन्ना पढ़ूं कहाणी
+  try 3: 0.90 खोलूँ पन्ना, पढ़ूँ कहानी, ->  खोलू पन्ना पढू कहाणी
+  try 1: 0.88 राजा, रानी, परी सयानी। ->  रानी, परी सयानी
+  try 1: 0.83 अक्षर जोड़ूँ, शब्द बनाऊँ, ->  अक्षर जोनु शब्द बनाओ।
+  try 2: 0.92 अक्षर जोड़ूँ, शब्द बनाऊँ, ->  अक्षर जोडू, शब्द बनाउ
+  try 1: 0.61 कमल, मटर, नमक पढ़ जाऊँ। ->  मतर नमक पड़ जाओं
+  try 2: 0.61 कमल, मटर, नमक पढ़ जाऊँ। ->  मतर नमक पड़ जाओं
+  try 3: 0.61 कमल, मटर, नमक पढ़ जाऊँ। ->  मतर नमक पड़ जाओं
+  try 4: 0.61 कमल, मटर, नमक पढ़ जाऊँ। ->  मतर नमक पड़ जाओं
+  try 1: 0.78 धीरे-धीरे पढ़ना सीखूँ, ->  दिरे दिरे पढ़ना सीखूं।
+  try 2: 0.67 धीरे-धीरे पढ़ना सीखूँ, ->  दिरे दिरे पढ़ना सीच।
+  try 3: 0.67 धीरे-धीरे पढ़ना सीखूँ, ->  दिरे दिरे परना सीखूं।
+  try 4: 0.78 धीरे-धीरे पढ़ना सीखूँ, ->  दिरे दिरे पढ़ना सीखूं।
+  try 1: 0.83 सुंदर-सुंदर लिखना सीखूँ। ->  सुन्दर सुन्दर लिखना सीकु
+  try 2: 0.80 सुंदर-सुंदर लिखना सीखूँ। ->  सुन्दर सुन्दर लिखना सीकुव।
+  try 3: 0.71 सुंदर-सुंदर लिखना सीखूँ। ->  सुंदर लिखना
+  try 4: 0.00 सुंदर-सुंदर लिखना सीखूँ। -> 
+  try 1: 1.00 किताब को मैं साफ़ रखूँगा, ->  किताब को मैं साफ रखूगा।
+  try 1: 0.73 फटने न दूँ, ध्यान रखूँगा। ->  पतने नदूं द्यान रखुगा।
+  try 2: 0.91 फटने न दूँ, ध्यान रखूँगा। ->  फटने नदू, द्यान रखुँगा।
+  try 1: 1.00 किताब मेरी सच्ची साथी, ->  किताब मेरी सच्ची साथी
+  try 1: 0.67 ज्ञान का दीया, ज्ञान की बाती। ->  ग्यान का दिया ग्यान की बाती
+  try 2: 0.83 ज्ञान का दीया, ज्ञान की बाती। ->  ज्यान का दिया ज्यान की बाति.
+  try 3: 0.96 ज्ञान का दीया, ज्ञान की बाती। ->  ज्ञान का दिया, ज्ञान की बात्ति
+meri_kitaab 12 lines in 5687 s
+done in 13186 s
