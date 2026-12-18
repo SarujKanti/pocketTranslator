@@ -21,11 +21,9 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out
-          for r in in/*.mp3; do
-            n=$(basename "$r" .mp3); tune=$(cat "in/$n.tune" 2>/dev/null || echo machli)
-            for m in plain slow nucleus both; do
-              SING_MODE=$m python sing_indic.py "$r" "in/$n.txt" "$tune" "$n $m" tabla 2>&1 | tee -a out/log.txt || echo "FAILED $n $m" | tee -a out/log.txt
-            done
+          for st in chant recite; do
+            SING_STYLE=$st python sing_indic.py in/te_rhyme.mp3 in/te_rhyme.txt chandamama "te_rhyme $st" tabla 2>&1 | tee -a out/log.txt || echo "FAILED te $st" | tee -a out/log.txt
+            SING_STYLE=$st python sing_indic.py in/hi_rhyme.mp3 in/hi_rhyme.txt machli "hi_rhyme $st" tabla 2>&1 | tee -a out/log.txt || echo "FAILED hi $st" | tee -a out/log.txt
           done
           python - <<'P' 2>&1 | tee -a out/log.txt
           import glob

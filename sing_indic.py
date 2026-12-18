@@ -433,10 +433,110 @@ def save(samples, path):
     os.remove(tmp)
 
 
+def trim(x):
+    loud = np.flatnonzero(np.abs(x) > 0.03 * (np.max(np.abs(x)) or 1))
+    return x[max(0, loud[0] - 600): loud[-1] + 1200] if len(loud) else x
+
+
+def chant_line(x, notes, length, hindi):
+    """Her own spoken line, slowed a little and drawn toward the tune word by word: the natural
+    rise and fall of her voice stays, nothing is held or bent hard."""
+    f0, t = pw.harvest(x, RATE, frame_period=FRAME, f0_floor=80, f0_ceil=700)
+    sp = pw.cheaptrick(x, f0, t, RATE)
+    ap = pw.d4c(x, f0, t, RATE)
+    db = frame_db(x)[:len(f0)]
+    edges = syllable_edges(db, f0, len(notes))
+    factor = np.ones(len(f0))
+    for k, (step, _) in enumerate(notes):
+        seg = f0[edges[k]:edges[k + 1]]
+        v = seg[seg > 0]
+        if len(v) >= 2:
+            factor[edges[k]:edges[k + 1]] = (freq(step) / np.median(v)) ** PULL
+    factor = np.exp(np.convolve(np.log(factor), np.ones(19) / 19, mode="same"))
+    f0 = np.where(f0 > 0, f0 * factor, 0)
+    want = int(length * 1000 / FRAME)
+    idx = np.floor(np.arange(want) * len(f0) / max(want, 1)).astype(int)
+    y = pw.synthesize(f0[idx].copy(order="C"), sp[idx].copy(order="C"), ap[idx].copy(order="C"), RATE, FRAME)
+    return y.astype(np.float32)
+
+
+PULL = 0.5
+
+
+def main_soft(style, src, lines, tune_name, out_name, hindi):
+    """chant: a gentle sing-song in her own voice; recite: said to the beat, exactly as she said it."""
+    tempo, patterns = tune_for(tune_name)
+    spoken = [trim(p) for p in split_lines(load(src), len(lines))]
+    print(f"{len(spoken)} spoken lines for {len(lines)} written lines")
+    d = float(np.median([len(p) / RATE for p in spoken]))
+    stretch = 1.3 if style == "chant" else 1.08
+    bar = float(np.clip(d * stretch / 0.9, 1.9, 3.2))
+    beat = bar / 4
+    intro_bars = 2
+    start = intro_bars * bar + 0.3
+    plan, clock = [], start
+    for n, (line, piece) in enumerate(zip(lines, spoken)):
+        words = [w.strip(",.।!?") for w in line.split()]
+        counts = [syllables(w, hindi) for w in words]
+        notes = [[st, b / 2] for st, b in fit(parse(patterns[n % len(patterns)]), sum(counts))]
+        length = min(len(piece) / RATE * stretch, bar * 0.95)
+        plan.append((clock, piece, notes, words, length))
+        clock += bar
+        if n % 2 == 1:
+            clock += bar * 0.5
+    total = clock + 3.0
+    voice = np.zeros(int(total * RATE) + RATE, np.float32)
+    for at, piece, notes, words, length in plan:
+        if style == "chant":
+            y = chant_line(piece, notes, length, hindi)
+        else:
+            y = slow_to(piece, length).astype(np.float32) if abs(length - len(piece) / RATE) > 0.03 else piece.astype(np.float32)
+        i = int(at * RATE)
+        voice[i:i + len(y)] += y[:len(voice) - i]
+    voice *= 0.85 / (np.max(np.abs(voice)) or 1)
+    bars = [(0.3 + b * bar, []) for b in range(intro_bars)] + [(at, notes) for at, _, notes, _, _ in plan]
+    melody = []
+    for at, _, notes, _, _ in plan:
+        x = at
+        for st, b in notes:
+            melody.append((x, st, b * beat)); x += b * beat
+    x = 0.3
+    for st, b in plan[0][2] * 2:
+        melody.append((x, st, b * beat)); x += b * beat
+    end = plan[-1][0] + bar
+    styles = sys.argv[5].split(",") if len(sys.argv) > 5 else ["tabla"]
+    for band_style in styles:
+        band = BANDS[band_style](len(voice), bars, melody, beat, bar, end)
+        band *= GAIN.get(band_style, 0.24) * 0.85 / (np.max(np.abs(band)) or 1)
+        mixed = voice + band
+        mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
+        save(mixed, f"out/{out_name} - {LABEL[band_style]}.mp3")
+    save(voice[int((start - 0.4) * RATE):], f"out/{out_name} - voice only.mp3")
+    poem = os.environ.get("TIMING_TEXT")
+    if poem:
+        text = open(poem, encoding="utf-8").read().strip()
+        ranges = []
+        for m in re.finditer(r"[^\n]+", text):
+            words = m.group(0).strip()
+            if words:
+                a = m.start() + m.group(0).index(words)
+                ranges.append((a, a + len(words)))
+        assert len(ranges) == len(plan), (poem, len(ranges), len(plan))
+        for label, shift in (("music", 0.0), ("voice", start - 0.4)):
+            with open(f"out/{out_name} - {label}.timing", "w") as f:
+                f.write(f"0 {round((start - shift) * 1000) - 200} -1 -1\n")
+                for (at, _, _, _, length), (a, b) in zip(plan, ranges):
+                    f.write(f"{round((at - shift) * 1000)} {round((at - shift + length) * 1000)} {a} {b}\n")
+    print(style, out_name, f"{total:.1f}s, bar {bar:.2f}s")
+
+
 def main():
     src, text_file, tune_name, out_name = sys.argv[1:5]
     lines = [l.strip() for l in open(text_file, encoding="utf-8") if l.strip()]
     hindi = any("\u0900" <= c <= "\u097f" for c in "".join(lines))
+    style = os.environ.get("SING_STYLE", "sing")
+    if style in ("chant", "recite"):
+        return main_soft(style, src, lines, tune_name, out_name, hindi)
     tempo, patterns = tune_for(tune_name)
     beat = 60 / tempo
     bar = 4 * beat
