@@ -238,7 +238,6 @@
     <string name="coins_sign_out">Sign out</string>
     <string name="coins_ok">OK</string>
     <string name="coins_login_title">How coins work</string>
-    <string name="coins_login_message">🪙 Trace any letter 10 times to earn 1 coin. You can earn up to 20 coins a day.\n\n📚 The first 10 stories and 10 rhymes of every level are free.\n\n🔓 To open more, a story costs 1 coin and a rhyme costs 2.\n\n⭐ Log in with Gmail to use your coins and keep them safe on every phone. Ask a grown-up to help.</string>
     <string name="coins_login">Login / Sign up</string>
     <string name="coins_not_now">Not now</string>
     <string name="coins_see">My coins</string>

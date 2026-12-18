@@ -769,17 +769,22 @@ class DictionaryActivity : AppCompatActivity() {
 
     /** Not signed in: how coins work, with Login / Sign up at the bottom, or Not now to carry on. */
     private fun askToLogIn() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.coins_login_title)
-            .setMessage(R.string.coins_login_message)
-            .setPositiveButton(R.string.coins_login) { _, _ ->
-                loginForCoins.launch(
-                    Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
-                )
-            }
-            .setNegativeButton(R.string.coins_not_now, null)
-            .setNeutralButton(R.string.coins_see) { _, _ -> showCoinSheet() }
-            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
+        val view = layoutInflater.inflate(R.layout.dialog_coins, null)
+        val box = com.skd.dictionary.utils.Glass.alert(this).setView(view).create()
+        view.findViewById<View>(R.id.btnCoinsLogin).setOnClickListener {
+            box.dismiss()
+            loginForCoins.launch(
+                Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+            )
+        }
+        view.findViewById<View>(R.id.btnCoinsMine).setOnClickListener {
+            box.dismiss()
+            showCoinSheet()
+        }
+        com.skd.dictionary.utils.Glass.style(box)
+        openDialog?.dismiss()
+        openDialog = box
+        box.show()
     }
 
     private fun showCoinSheet() {
