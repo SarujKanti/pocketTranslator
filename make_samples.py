@@ -26,7 +26,13 @@ for g in ["Female", "Male"]:
             print("config not plain json:", e)
         syn = Synthesizer(tts_checkpoint=ckpt, tts_config_path=cfg, use_cuda=False)
         for title, text in texts.items():
-            wav = syn.tts(text)
+            import re
+            pieces = [x.strip() for x in re.split(r"[।.,]", text) if x.strip()]
+            wav = []
+            for piece in pieces:
+                got = list(syn.tts(piece + "।" if lang == "Hindi" else piece + "."))
+                print(g, title, repr(piece), round(len(got) / syn.output_sample_rate, 2), "s", flush=True)
+                wav += got + [0.0] * int(syn.output_sample_rate * 0.35)
             p = f"out/{lang}_{g}_{title}.wav"
             syn.save_wav(wav, p)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-b:a", "128k",
