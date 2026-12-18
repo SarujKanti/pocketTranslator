@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [Hindi, Telugu]
+        lang: [Hindi]
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
