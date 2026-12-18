@@ -23,7 +23,7 @@ jobs:
           mkdir -p out
           for r in in/*.mp3; do
             n=$(basename "$r" .mp3); tune=$(cat "in/$n.tune" 2>/dev/null || echo machli)
-            python sing_indic.py "$r" "in/$n.txt" "$tune" "$n sung" 2>&1 | tee -a out/log.txt
+            python sing_indic.py "$r" "in/$n.txt" "$tune" "$n sung" tabla,dholak,guitar 2>&1 | tee -a out/log.txt
           done
           python - <<'P' 2>&1 | tee -a out/log.txt
           import glob

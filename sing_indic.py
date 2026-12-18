@@ -6,8 +6,8 @@ keeps that voice as it is, but holds each syllable for its note and sets it to t
 with a little vibrato and gentle glides between notes, so it sounds like her singing. Under it
 plays a soft music box, bass, claps and a shaker on chords that fit the tune.
 
-Usage: python sing_indic.py in.mp3 lines.txt tune_name out_name
-Makes out/<out_name> - with music.mp3 and out/<out_name> - voice only.mp3.
+Usage: python sing_indic.py in.mp3 lines.txt tune_name out_name [tabla,dholak,guitar,musicbox]
+Makes out/<out_name> - with <band>.mp3 for each band asked for, and out/<out_name> - voice only.mp3.
 """
 import os
 import subprocess
@@ -227,6 +227,164 @@ def chord_for(notes):
     return max(weight, key=lambda c: (weight[c], c == 0, c == 4))
 
 
+# ---- the backing bands ---------------------------------------------------------------------
+
+def pluck(f, seconds, bright=0.5, seed=0):
+    """A plucked string (Karplus-Strong), like a nylon guitar."""
+    n = int(seconds * RATE)
+    period = max(2, int(RATE / f))
+    rng = np.random.default_rng(seed)
+    buf = rng.uniform(-1, 1, period)
+    buf = np.convolve(buf, np.ones(3) / 3, mode="same")
+    out = np.zeros(n, np.float32)
+    for i in range(n):
+        j = i % period
+        out[i] = buf[j]
+        buf[j] = 0.996 * (bright * buf[j] + (1 - bright) * buf[j - 1])
+    return out
+
+
+def reed(f, seconds):
+    """A harmonium reed: rich, two reeds a little apart, soft start and end."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    wave = np.zeros_like(t)
+    for detune in (1.0, 1.003):
+        for h in range(1, 9):
+            wave += np.sin(2 * np.pi * f * detune * h * t) / h ** 1.2
+    env = np.minimum(1, t / 0.06) * np.minimum(1, (seconds - t) / 0.12).clip(0, 1)
+    return (wave * env).astype(np.float32)
+
+
+def flute(f, seconds):
+    """A bansuri note: soft, breathy, with a little vibrato after it starts."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.5 * t) * np.clip((t - 0.15) / 0.15, 0, 1)
+    phase = 2 * np.pi * np.cumsum(f * vib) / RATE
+    wave = np.sin(phase) + 0.18 * np.sin(2 * phase) + 0.05 * np.sin(3 * phase)
+    breath = noise(seconds, seconds, 1500, 6000, int(f)) * 0.06
+    env = np.minimum(1, t / 0.07) * np.minimum(1, (seconds - t) / 0.08).clip(0, 1)
+    return ((wave + breath[:len(t)]) * env).astype(np.float32)
+
+
+def drum(f0, f1, seconds, decay, harmonics=((1, 1.0),)):
+    """A tuned drum whose pitch slides from f0 to f1 (the tabla's bayan, the dholak's bass)."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    f = f1 + (f0 - f1) * np.exp(-t / 0.05)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    wave = sum(a * np.sin(h * phase) for h, a in harmonics)
+    return (wave * np.minimum(1, t / 0.002) * np.exp(-t / decay)).astype(np.float32)
+
+
+def bell(seconds, seed):
+    """Manjira: two small cymbals, bright and ringing."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    rng = np.random.default_rng(seed)
+    wave = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) for f in (3120, 4370, 5230, 6890, 8150))
+    return (wave / 5 * np.exp(-t / 0.35)).astype(np.float32)
+
+
+def chord_steps(inside):
+    return CHORDS[chord_for(inside) if inside else 0]
+
+
+def band_musicbox(n, bars, melody, beat, bar, end):
+    band = np.zeros(n, np.float32)
+    shaker = noise(0.08, 0.025, 5000, 11000, 1)
+    clap = noise(0.12, 0.03, 900, 3000, 2)
+    for at, inside in bars:
+        chord = chord_steps(inside)
+        for i in range(4):
+            x = at + i * beat
+            add(band, tone(freq(chord[[0, 1, 2, 1][i]] + 7), 1.0, 0.3), x, 0.16)
+            if i in (0, 2):
+                add(band, tone(freq(chord[0] - 14), 1.5, 0.5, ((1, 1.0), (2, 0.15))), x, 0.3 if i == 0 else 0.2)
+            if i in (1, 3):
+                add(band, clap, x, 0.06)
+            add(band, shaker, x + beat / 2, 0.03)
+    for x, step, length in melody:
+        add(band, tone(freq(step + 7), 0.9, 0.35, ((1, 1.0), (2, 0.1), (3, 0.05))), x, 0.1)
+    for st in (0, 2, 4, 7):
+        add(band, tone(freq(st + 7), 2.5, 0.8), end, 0.1)
+    return band
+
+
+def band_tabla(n, bars, melody, beat, bar, end):
+    """Tabla in keherwa (dha ge na ti, na ka dhi na), harmonium chords and a bansuri."""
+    band = np.zeros(n, np.float32)
+    sa = freq(7)
+    na = lambda: tone(sa, 0.5, 0.12, ((1, 1.0), (2.01, 0.5), (3.0, 0.3), (4.1, 0.1)))
+    ti = lambda: tone(sa * 1.5, 0.15, 0.04, ((1, 1.0), (2.3, 0.4)))
+    ge = lambda: drum(140, 95, 0.6, 0.28, ((1, 1.0), (2, 0.2)))
+    ka = lambda: noise(0.06, 0.015, 150, 900, 7)
+    pattern = [("dha",), ("ge",), ("na",), ("ti",), ("na",), ("ka",), ("dhi",), ("na",)]
+    sounds = {"na": [(na, 0.5)], "ti": [(ti, 0.35)], "ge": [(ge, 0.7)], "ka": [(ka, 0.25)],
+              "dha": [(na, 0.5), (ge, 0.8)], "dhi": [(ti, 0.3), (ge, 0.6)]}
+    for at, inside in bars:
+        for k, (bol,) in enumerate(pattern):
+            for make, g in sounds[bol]:
+                add(band, make(), at + k * beat / 2, g * 0.55)
+        chord = chord_steps(inside)
+        for st in chord:
+            add(band, reed(freq(st), bar * 0.98), at, 0.05)
+    for x, step, length in melody:
+        add(band, flute(freq(step + 7), length * 0.95), x, 0.11)
+    for st in (0, 2, 4):
+        add(band, reed(freq(st), 2.5), end, 0.06)
+    add(band, na(), end, 0.5)
+    add(band, ge(), end, 0.8)
+    return band
+
+
+def band_dholak(n, bars, melody, beat, bar, end):
+    """Dholak, manjira and a bansuri: a village fair, quick and happy."""
+    band = np.zeros(n, np.float32)
+    dhin = lambda: drum(120, 70, 0.7, 0.3, ((1, 1.0), (2, 0.15)))
+    ta = lambda: noise(0.1, 0.035, 700, 4000, 3) * 0.7 + tone(320, 0.1, 0.03)
+    for at, inside in bars:
+        for k, (what, g) in enumerate([(dhin, 1.0), (ta, 0.5), (ta, 0.35), (dhin, 0.7),
+                                       (ta, 0.5), (dhin, 0.6), (ta, 0.5), (ta, 0.35)]):
+            add(band, what(), at + k * beat / 2, g * 0.6)
+        for i in (1, 3):
+            add(band, bell(0.6, i), at + i * beat, 0.12)
+        chord = chord_steps(inside)
+        add(band, tone(freq(chord[0] - 7), bar, 0.6, ((1, 1.0), (2, 0.3))), at, 0.12)
+    for x, step, length in melody:
+        add(band, flute(freq(step + 14), length * 0.9), x, 0.08)
+    add(band, dhin(), end, 0.8)
+    add(band, bell(1.5, 9), end, 0.15)
+    return band
+
+
+def band_guitar(n, bars, melody, beat, bar, end):
+    """A gentle nylon guitar picking the chords, soft shaker, a little piano on the tune."""
+    band = np.zeros(n, np.float32)
+    shaker = noise(0.08, 0.025, 5000, 11000, 1)
+    cache = {}
+    def pl(f, sec):
+        key = (round(f, 1), sec)
+        if key not in cache:
+            cache[key] = pluck(f, sec, 0.5, int(f))
+        return cache[key]
+    for at, inside in bars:
+        chord = chord_steps(inside)
+        order = [chord[0] - 7, chord[1], chord[2], chord[1], chord[0], chord[1], chord[2], chord[1]]
+        for k, st in enumerate(order):
+            add(band, pl(freq(st), 1.6), at + k * beat / 2, 0.22 if k == 0 else 0.13)
+        for i in range(4):
+            add(band, shaker, at + i * beat + beat / 2, 0.025)
+    for x, step, length in melody:
+        add(band, tone(freq(step + 7), 1.2, 0.5, ((1, 1.0), (2, 0.2), (3, 0.05))), x, 0.05)
+    for st in (-7, 0, 2, 4):
+        add(band, pl(freq(st), 3.0), end + 0.04 * (st + 7) / 7, 0.18)
+    return band
+
+
+BANDS = {"musicbox": band_musicbox, "tabla": band_tabla, "dholak": band_dholak, "guitar": band_guitar}
+LABEL = {"musicbox": "with music box", "tabla": "with tabla, harmonium and flute",
+         "dholak": "with dholak, manjira and flute", "guitar": "with soft guitar"}
+GAIN = {"musicbox": 0.24, "tabla": 0.3, "dholak": 0.3, "guitar": 0.28}
+
+
 def save(samples, path):
     tmp = path + ".wav"
     sf.write(tmp, samples, RATE)
@@ -274,9 +432,6 @@ def main():
     voice = pw.synthesize(f0, sp, ap, RATE, FRAME).astype(np.float32)
     voice *= 0.85 / (np.max(np.abs(voice)) or 1)
 
-    band = np.zeros_like(voice)
-    shaker = noise(0.08, 0.025, 5000, 11000, 1)
-    clap = noise(0.12, 0.03, 900, 3000, 2)
     bars = [(0.3 + b * bar, []) for b in range(intro_bars)]
     for at, _, notes, _, _ in plan:
         x, first, second = 0.0, [], []
@@ -284,29 +439,25 @@ def main():
             (first if x < 4 else second).append((step, beats))
             x += beats
         bars += [(at, first), (at + bar, second)]
-    for at, inside in bars:
-        chord = CHORDS[chord_for(inside) if inside else 0]
-        for i in range(4):
-            x = at + i * beat
-            add(band, tone(freq(chord[[0, 1, 2, 1][i]] + 7), 1.0, 0.3), x, 0.16)
-            if i in (0, 2):
-                add(band, tone(freq(chord[0] - 14), 1.5, 0.5, ((1, 1.0), (2, 0.15))), x, 0.3 if i == 0 else 0.2)
-            if i in (1, 3):
-                add(band, clap, x, 0.06)
-            add(band, shaker, x + beat / 2, 0.03)
+    melody = []
     for at, _, notes, _, _ in plan:
         x = at
         for step, beats in notes:
-            add(band, tone(freq(step + 7), 0.9, 0.35, ((1, 1.0), (2, 0.1), (3, 0.05))), x, 0.1)
+            melody.append((x, step, beats * beat))
             x += beats * beat
+    # the intro plays the first line's tune
+    x = 0.3
+    for step, beats in plan[0][2]:
+        melody.append((x, step, beats * beat))
+        x += beats * beat
     end = plan[-1][0] + 2 * bar
-    for st in (0, 2, 4, 7):
-        add(band, tone(freq(st + 7), 2.5, 0.8), end, 0.1)
-    add(band, tone(freq(-14), 2.5, 0.9, ((1, 1.0), (2, 0.15))), end, 0.3)
-    band *= 0.24 / (np.max(np.abs(band)) or 1)
-    mixed = voice + band
-    mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
-    save(mixed, f"out/{out_name} - with music.mp3")
+    styles = sys.argv[5].split(",") if len(sys.argv) > 5 else ["musicbox"]
+    for style in styles:
+        band = BANDS[style](len(voice), bars, melody, beat, bar, end)
+        band *= GAIN.get(style, 0.24) / (np.max(np.abs(band)) or 1)
+        mixed = voice + band
+        mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
+        save(mixed, f"out/{out_name} - {LABEL[style]}.mp3")
     save(voice[int((start - 0.4) * RATE):], f"out/{out_name} - voice only.mp3")
     print("sung", out_name, f"{total:.1f}s")
 
