@@ -1,0 +1,9 @@
+8 spoken lines for 8 written lines
+sung gubbare_wala 44.7s
+8 spoken lines for 8 written lines
+sung mor_nacha 47.7s
+8
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+gubbare_wala	spoken 0.92	sung 0.84	KEEP	 गुबारे वाला आया, रंग भी रंगे गुबारे लाया  हरा, भीला, निला, गोल, कोई लंबा धिला  
+mor_nacha	spoken 0.88	sung 0.79	KEEP	 काले वदल अस्मान में रिम्जिम रिम्जिम बर्सा पान्नी  पंक पहला कर मुर नाच्छा  सब से
+Hindi: sung kept 2, spoken only 0
