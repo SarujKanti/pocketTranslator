@@ -94,7 +94,20 @@ class SettingsActivity : AppCompatActivity() {
         setUpProfile()
         findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
         findViewById<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
+
+        // Sections stay as they were when the screen is rebuilt, as after a change of theme
+        val open = savedInstanceState?.getIntArray(KEY_OPEN)
+        when {
+            open != null -> sections.filter { it.row in open }.forEach { show(it, true) }
+        }
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val open = sections.filter { findViewById<View>(it.options).isVisible }.map { it.row }
+        outState.putIntArray(KEY_OPEN, open.toIntArray())
+    }
+
     override fun onResume() {
         super.onResume()
         refreshProfile()
@@ -259,6 +272,8 @@ class SettingsActivity : AppCompatActivity() {
     private class Section(val row: Int, val options: Int, val chevron: Int)
 
     companion object {
+        private const val KEY_OPEN = "open_sections"
+
         /** Height of the preview line at the middle thickness. */
         private const val PREVIEW_DP = 12f
     }
