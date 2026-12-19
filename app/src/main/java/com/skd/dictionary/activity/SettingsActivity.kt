@@ -89,6 +89,7 @@ class SettingsActivity : AppCompatActivity() {
         setUpTheme()
         setUpPencil()
         setUpProfile()
+        findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
     }
     override fun onResume() {
         super.onResume()
@@ -224,6 +225,14 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.ivProfilePhoto)
             .setImageDrawable(Profile.avatar(this, (84 * density).toInt()))
         Profile.fetchGooglePhoto(this) { if (!isDestroyed) refreshProfile() }
+    }
+
+    private fun openVoiceSettings() {
+        try {
+            startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.voice_settings_unavailable, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private class Theme(val button: Int, val label: Int, val mode: Int)
