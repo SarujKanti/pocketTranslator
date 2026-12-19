@@ -1,0 +1,182 @@
+8 spoken lines for 8 written lines
+chant aavu_amma 33.5s, bar 2.52s
+12 spoken lines for 12 written lines
+chant adavi_vihaaram 56.5s, bar 3.13s
+12 spoken lines for 12 written lines
+chant amma_chethi_mudda 45.6s, bar 2.49s
+8 spoken lines for 8 written lines
+chant ammamma 37.0s, bar 2.81s
+12 spoken lines for 12 written lines
+chant ammamma_illu 56.7s, bar 3.14s
+8 spoken lines for 8 written lines
+chant arati_pandu 33.0s, bar 2.48s
+8 spoken lines for 8 written lines
+chant balloon_vadu 34.3s, bar 2.59s
+8 spoken lines for 8 written lines
+chant bujji_meka 41.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant chali_kalam 41.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant chandamama_rave 41.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant chemma_chekka 29.0s, bar 2.14s
+12 spoken lines for 12 written lines
+chant chetlu_naatudaam 49.5s, bar 2.72s
+8 spoken lines for 8 written lines
+chant chilaka_pacha_chilaka 28.9s, bar 2.13s
+12 spoken lines for 12 written lines
+chant chinni_enugu 54.7s, bar 3.02s
+8 spoken lines for 8 written lines
+chant chitti_cheemalu 34.4s, bar 2.59s
+4 spoken lines for 4 written lines
+chant chitti_chilakamma 25.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant chuk_chuk_railu 31.9s, bar 2.38s
+12 spoken lines for 12 written lines
+chant chukka_chukka 53.6s, bar 2.96s
+12 spoken lines for 12 written lines
+chant deepavali 44.1s, bar 2.40s
+8 spoken lines for 8 written lines
+chant enda_vachindi 39.2s, bar 2.99s
+8 spoken lines for 8 written lines
+chant enugamma_enugu 29.4s, bar 2.17s
+8 spoken lines for 8 written lines
+chant galipatam 40.4s, bar 3.09s
+8 spoken lines for 8 written lines
+chant gudu_gudu_gunjam 26.1s, bar 1.90s
+7 spoken lines for 7 written lines
+chant jo_achyutananda 36.9s, bar 3.20s
+8 spoken lines for 8 written lines
+chant ka_kha_ga 41.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant kagitham_padava 37.0s, bar 2.81s
+8 spoken lines for 8 written lines
+chant kaki_kaki 37.2s, bar 2.82s
+8 spoken lines for 8 written lines
+chant konte_kothi 41.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant kooragayalu 41.7s, bar 3.20s
+12 spoken lines for 12 written lines
+chant lekkala_puvvulu 57.7s, bar 3.20s
+12 spoken lines for 12 written lines
+chant maa_badi 51.8s, bar 2.85s
+8 spoken lines for 8 written lines
+chant mamidi_pandu 35.5s, bar 2.69s
+12 spoken lines for 12 written lines
+chant mana_pallu 57.7s, bar 3.20s
+12 spoken lines for 12 written lines
+chant manchi_pillalu 50.0s, bar 2.75s
+8 spoken lines for 8 written lines
+chant minuguru 34.8s, bar 2.63s
+12 spoken lines for 12 written lines
+chant naa_bharatam 54.4s, bar 3.00s
+8 spoken lines for 8 written lines
+chant naa_bomma 34.4s, bar 2.59s
+8 spoken lines for 8 written lines
+chant naa_cycle 41.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant naa_mukku 41.7s, bar 3.20s
+12 spoken lines for 12 written lines
+chant naa_pusthakam 57.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant nemali_natyam 41.4s, bar 3.18s
+8 spoken lines for 8 written lines
+chant okati_rendu 39.8s, bar 3.04s
+8 spoken lines for 8 written lines
+chant pichuka 39.3s, bar 3.00s
+12 spoken lines for 12 written lines
+chant post_man 57.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant puvvula_tota 41.7s, bar 3.20s
+12 spoken lines for 12 written lines
+chant railu_bandi 54.7s, bar 3.02s
+12 spoken lines for 12 written lines
+chant raithanna 51.9s, bar 2.86s
+8 spoken lines for 8 written lines
+chant rangula_pata 41.7s, bar 3.20s
+12 spoken lines for 12 written lines
+chant ruthuvulu 52.7s, bar 2.90s
+8 spoken lines for 8 written lines
+chant sankranti 41.7s, bar 3.20s
+12 spoken lines for 12 written lines
+chant shubhram_shubhram 48.8s, bar 2.68s
+12 spoken lines for 12 written lines
+chant suryudu_chandrudu 55.6s, bar 3.08s
+8 spoken lines for 8 written lines
+chant suryudu_vachadu 41.7s, bar 3.20s
+8 spoken lines for 8 written lines
+chant tarangam 29.8s, bar 2.21s
+8 spoken lines for 8 written lines
+chant udata_udata_ooch 27.6s, bar 2.03s
+12 spoken lines for 12 written lines
+chant vaana_chinukulu 51.5s, bar 2.84s
+8 spoken lines for 8 written lines
+chant vaaram_rojulu 35.5s, bar 2.69s
+8 spoken lines for 8 written lines
+chant vana_vachindi 38.8s, bar 2.95s
+8 spoken lines for 8 written lines
+chant vana_vana_vallappa 30.2s, bar 2.24s
+8 spoken lines for 8 written lines
+chant vennela 41.7s, bar 3.20s
+240
+aavu_amma	cost 2.50 (limit 2.55)	length x1.30	KEEP
+adavi_vihaaram	cost 2.45 (limit 2.55)	length x1.36	KEEP
+amma_chethi_mudda	cost 2.38 (limit 2.55)	length x1.23	KEEP
+ammamma	cost 2.30 (limit 2.55)	length x1.24	KEEP
+ammamma_illu	cost 2.19 (limit 2.55)	length x1.34	KEEP
+arati_pandu	cost 2.31 (limit 2.55)	length x1.15	KEEP
+balloon_vadu	cost 2.41 (limit 2.55)	length x1.18	KEEP
+bujji_meka	cost 2.41 (limit 2.55)	length x1.16	KEEP
+chali_kalam	cost 2.31 (limit 2.55)	length x1.25	KEEP
+chandamama_rave	cost 2.65 (limit 2.55)	length x1.13	DROP
+chemma_chekka	cost 2.38 (limit 2.55)	length x1.18	KEEP
+chetlu_naatudaam	cost 2.25 (limit 2.55)	length x1.24	KEEP
+chilaka_pacha_chilaka	cost 2.28 (limit 2.55)	length x1.20	KEEP
+chinni_enugu	cost 2.29 (limit 2.55)	length x1.33	KEEP
+chitti_cheemalu	cost 2.51 (limit 2.55)	length x1.20	KEEP
+chitti_chilakamma	cost 2.67 (limit 2.55)	length x1.14	DROP
+chuk_chuk_railu	cost 2.21 (limit 2.55)	length x1.17	KEEP
+chukka_chukka	cost 2.43 (limit 2.55)	length x1.33	KEEP
+deepavali	cost 2.39 (limit 2.55)	length x1.19	KEEP
+enda_vachindi	cost 2.37 (limit 2.55)	length x1.25	KEEP
+enugamma_enugu	cost 2.34 (limit 2.55)	length x1.23	KEEP
+galipatam	cost 2.32 (limit 2.55)	length x1.29	KEEP
+gudu_gudu_gunjam	cost 2.20 (limit 2.55)	length x1.36	KEEP
+jo_achyutananda	cost 2.48 (limit 2.55)	length x1.27	KEEP
+ka_kha_ga	cost 2.38 (limit 2.55)	length x1.08	KEEP
+kagitham_padava	cost 2.32 (limit 2.55)	length x1.31	KEEP
+kaki_kaki	cost 2.49 (limit 2.55)	length x1.29	KEEP
+konte_kothi	cost 2.48 (limit 2.55)	length x1.29	KEEP
+kooragayalu	cost 2.46 (limit 2.55)	length x1.21	KEEP
+lekkala_puvvulu	cost 2.57 (limit 2.55)	length x1.33	DROP
+maa_badi	cost 2.50 (limit 2.55)	length x1.32	KEEP
+mamidi_pandu	cost 2.38 (limit 2.55)	length x1.19	KEEP
+mana_pallu	cost 2.42 (limit 2.55)	length x1.31	KEEP
+manchi_pillalu	cost 2.34 (limit 2.55)	length x1.24	KEEP
+minuguru	cost 2.38 (limit 2.55)	length x1.19	KEEP
+naa_bharatam	cost 2.56 (limit 2.55)	length x1.29	DROP
+naa_bomma	cost 2.23 (limit 2.55)	length x1.33	KEEP
+naa_cycle	cost 2.59 (limit 2.55)	length x1.23	DROP
+naa_mukku	cost 2.45 (limit 2.55)	length x1.19	KEEP
+naa_pusthakam	cost 2.39 (limit 2.55)	length x1.28	KEEP
+nemali_natyam	cost 2.28 (limit 2.55)	length x1.26	KEEP
+okati_rendu	cost 2.40 (limit 2.55)	length x1.30	KEEP
+pichuka	cost 2.45 (limit 2.55)	length x1.23	KEEP
+post_man	cost 2.41 (limit 2.55)	length x1.32	KEEP
+puvvula_tota	cost 2.40 (limit 2.55)	length x1.22	KEEP
+railu_bandi	cost 2.51 (limit 2.55)	length x1.30	KEEP
+raithanna	cost 2.42 (limit 2.55)	length x1.29	KEEP
+rangula_pata	cost 2.50 (limit 2.55)	length x1.27	KEEP
+ruthuvulu	cost 2.23 (limit 2.55)	length x1.33	KEEP
+sankranti	cost 2.25 (limit 2.55)	length x1.25	KEEP
+shubhram_shubhram	cost 2.40 (limit 2.55)	length x1.30	KEEP
+suryudu_chandrudu	cost 2.41 (limit 2.55)	length x1.32	KEEP
+suryudu_vachadu	cost 2.29 (limit 2.55)	length x1.33	KEEP
+tarangam	cost 2.34 (limit 2.55)	length x1.22	KEEP
+udata_udata_ooch	cost 2.31 (limit 2.55)	length x1.19	KEEP
+vaana_chinukulu	cost 2.36 (limit 2.55)	length x1.31	KEEP
+vaaram_rojulu	cost 2.18 (limit 2.55)	length x1.33	KEEP
+vana_vachindi	cost 2.43 (limit 2.55)	length x1.32	KEEP
+vana_vana_vallappa	cost 2.33 (limit 2.55)	length x1.18	KEEP
+vennela	cost 2.50 (limit 2.55)	length x1.33	KEEP
+Telugu: sung kept 55, spoken only 5
