@@ -99,6 +99,7 @@ class SettingsActivity : AppCompatActivity() {
         val open = savedInstanceState?.getIntArray(KEY_OPEN)
         when {
             open != null -> sections.filter { it.row in open }.forEach { show(it, true) }
+            intent.getBooleanExtra(EXTRA_OPEN_PROFILE, false) -> show(sections.last(), true)
         }
     }
 
@@ -272,6 +273,8 @@ class SettingsActivity : AppCompatActivity() {
     private class Section(val row: Int, val options: Int, val chevron: Int)
 
     companion object {
+        /** True to arrive with the Profile section already open. */
+        const val EXTRA_OPEN_PROFILE = "open_profile"
         private const val KEY_OPEN = "open_sections"
 
         /** Height of the preview line at the middle thickness. */
