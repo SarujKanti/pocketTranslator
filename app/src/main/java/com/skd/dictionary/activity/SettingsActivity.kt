@@ -56,6 +56,18 @@ class SettingsActivity : AppCompatActivity() {
         Section(R.id.rowProfile, R.id.optionsProfile, R.id.ivProfileChevron)
     )
 
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        // A large photo takes a moment to shrink, so it is done away from the screen's thread
+        thread {
+            val saved = Profile.setPhoto(applicationContext, uri)
+            runOnUiThread {
+                if (!saved) Toast.makeText(this, R.string.profile_photo_failed, Toast.LENGTH_LONG).show()
+                refreshProfile()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -164,6 +176,11 @@ class SettingsActivity : AppCompatActivity() {
             if (action == EditorInfo.IME_ACTION_DONE) save()
             action == EditorInfo.IME_ACTION_DONE
         }
+        val choosePhoto = View.OnClickListener {
+            pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+        findViewById<View>(R.id.btnProfilePhoto).setOnClickListener(choosePhoto)
+        findViewById<View>(R.id.ivProfilePhoto).setOnClickListener(choosePhoto)
         name.setText(Profile.name(this).orEmpty())
         refreshProfile()
     }
