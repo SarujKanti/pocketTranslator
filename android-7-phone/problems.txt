@@ -1,0 +1,145 @@
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: Process: com.android.music, PID: 23310
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.music.MediaPlaybackService: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3172)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ActivityThread.-wrap5(ActivityThread.java)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1550)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:154)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6077)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:866)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:756)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: Caused by: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ContextImpl.checkMode(ContextImpl.java:2162)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:363)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:358)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.content.ContextWrapper.getSharedPreferences(ContextWrapper.java:164)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at com.android.music.MediaPlaybackService.onCreate(MediaPlaybackService.java:338)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3162)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	... 8 more
+12-19 05:58:52.982  1617  1670 W ActivityManager: Force-killing crashed app com.android.music at watcher's request
+12-19 05:58:52.982 23310 23310 I Process : Sending signal. PID: 23310 SIG: 9
+12-19 05:58:52.987  1617  1629 I ActivityManager: Process com.android.music (pid 23310) has died
+12-19 05:58:52.987  1617  1629 D ActivityManager: cleanUpApplicationRecord -- 23310
+12-19 05:58:52.987  1617  1629 W ActivityManager: Scheduling restart of crashed service com.android.music/.MediaPlaybackService in 1000ms
+12-19 05:58:53.115 22533 22552 I chatty  : uid=10062(com.saruj.dictionary.preview) RenderThread expire 10 lines
+12-19 05:58:53.155  1617  1638 I WindowManager: Destroying surface Surface(name=com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2014 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:881 com.android.server.wm.WindowState.destroyOrSaveSurface:2073 com.android.server.wm.AppWindowToken.destroySurfaces:363 com.android.server.wm.WindowStateAnimator.finishExit:565 com.android.server.wm.WindowStateAnimator.stepAnimationLocked:491 com.android.server.wm.WindowAnimator.updateWindowsLocked:303 com.android.server.wm.WindowAnimator.animateLocked:704 
+12-19 05:58:53.675  1305  1305 E SurfaceFlinger: size mismatch (384, 739) > (320, 640)
+12-19 05:58:53.675  1617  1629 W WindowManager: Screenshot failure taking screenshot for (640x1280) to layer 21010
+12-19 05:58:53.696  2481  2499 I OpenGLRenderer: Initialized EGL, version 1.4
+
+-----
+
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: Process: com.android.music, PID: 23328
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.music.MediaPlaybackService: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3172)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ActivityThread.-wrap5(ActivityThread.java)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1550)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:154)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6077)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:866)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:756)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: Caused by: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ContextImpl.checkMode(ContextImpl.java:2162)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:363)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:358)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.content.ContextWrapper.getSharedPreferences(ContextWrapper.java:164)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at com.android.music.MediaPlaybackService.onCreate(MediaPlaybackService.java:338)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3162)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	... 8 more
+12-19 05:58:54.009  1617  1629 W ActivityManager: Force-killing crashed app com.android.music at watcher's request
+12-19 05:58:54.010 23328 23328 I Process : Sending signal. PID: 23328 SIG: 9
+12-19 05:58:54.055  1617  1670 I ActivityManager: Process com.android.music (pid 23328) has died
+12-19 05:58:54.055  1617  1670 D ActivityManager: cleanUpApplicationRecord -- 23328
+12-19 05:58:54.056  1617  1670 W ActivityManager: Service crashed 2 times, stopping: ServiceRecord{cdbedb6 u0 com.android.music/.MediaPlaybackService}
+12-19 05:58:54.120  1617  1629 I WindowManager: Destroying surface Surface(name=com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2014 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:881 com.android.server.wm.WindowState.removeLocked:1449 com.android.server.wm.WindowManagerService.removeWindowInnerLocked:2478 com.android.server.wm.WindowManagerService.removeWindowLocked:2436 com.android.server.wm.WindowManagerService.removeWindowLocked:2305 com.android.server.wm.WindowManagerService.removeWindow:2300 com.android.server.wm.Session.remove:193 
+12-19 05:58:54.222  2481  2499 W OpenGLRenderer: Incorrectly called buildLayer on View: ShortcutAndWidgetContainer, destroying layer...
+12-19 05:58:54.536  1617  1923 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 pkg=com.android.gallery3d cmp=com.android.gallery3d/.app.GalleryActivity bnds=[164,850][320,1072] (has extras)} from uid 10014 on display 0
+12-19 05:58:54.688  1617  1628 I ActivityManager: START u0 {act=android.search.action.GLOBAL_SEARCH flg=0x10000000 cmp=com.android.quicksearchbox/.SearchActivity bnds=[8,48][632,184] (has extras)} from uid 10014 on display 0
+12-19 05:58:54.841  1617  1629 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 pkg=com.android.email cmp=com.android.email/.activity.Welcome bnds=[8,850][164,1072] (has extras)} from uid 10014 on display 0
+
+-----
+
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: Process: com.android.music, PID: 23470
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.music.MediaPlaybackService: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3172)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ActivityThread.-wrap5(ActivityThread.java)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1550)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:154)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6077)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:866)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:756)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: Caused by: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ContextImpl.checkMode(ContextImpl.java:2162)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:363)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:358)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.content.ContextWrapper.getSharedPreferences(ContextWrapper.java:164)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at com.android.music.MediaPlaybackService.onCreate(MediaPlaybackService.java:338)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3162)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	... 8 more
+12-19 05:59:34.887  1617  1889 W ActivityManager: Force-killing crashed app com.android.music at watcher's request
+12-19 05:59:34.887  1617  1889 W ActivityManager: Process com.android.music has crashed too many times: killing!
+12-19 05:59:34.887  1617  1889 I ActivityManager: Killing 23470:com.android.music/u0a44 (adj 0): crash
+12-19 05:59:34.887  1617  1889 D ActivityManager: cleanUpApplicationRecord -- 23470
+12-19 05:59:35.372  1617  1638 I WindowManager: Destroying surface Surface(name=com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2014 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:881 com.android.server.wm.WindowState.destroyOrSaveSurface:2073 com.android.server.wm.AppWindowToken.destroySurfaces:363 com.android.server.wm.WindowStateAnimator.finishExit:565 com.android.server.wm.WindowStateAnimator.stepAnimationLocked:491 com.android.server.wm.WindowAnimator.updateWindowsLocked:303 com.android.server.wm.WindowAnimator.animateLocked:704 
+12-19 05:59:35.630  1617  1654 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.android.launcher3/.Launcher (has extras)} from uid 1000 on display 0
+12-19 05:59:38.077  1305  1307 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 819200
+12-19 05:59:38.089  1617  1655 I InputReader: Reconfiguring input devices.  changes=0x00000004
+12-19 05:59:38.089  1617  1655 I InputReader: Device reconfigured: id=0, name='qwerty2', size 640x1280, orientation 3, mode 1, display id 0
+12-19 05:59:38.089  1617  1629 I ActivityManager: Config changes=480 {1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 320dpi nrml long land finger -keyb/v/h tball/v s.23}
+
+-----
+
+12-19 06:01:14.048 22533 22533 E WindowManager: android.view.WindowLeaked: Activity com.skd.dictionary.activity.DictionaryActivity has leaked window android.widget.PopupWindow$PopupDecorView{c7868e0 V.E...... ......ID 0,0-385,472} that was originally added here
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:417)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.WindowManagerGlobal.addView(WindowManagerGlobal.java:331)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.WindowManagerImpl.addView(WindowManagerImpl.java:93)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.widget.PopupWindow.invokePopup(PopupWindow.java:1380)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.widget.PopupWindow.showAsDropDown(PopupWindow.java:1236)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.appcompat.widget.AppCompatPopupWindow.showAsDropDown(AppCompatPopupWindow.java:77)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.core.widget.PopupWindowCompat$Api19Impl.showAsDropDown(PopupWindowCompat.java:247)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.core.widget.PopupWindowCompat.showAsDropDown(PopupWindowCompat.java:71)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.appcompat.widget.ListPopupWindow.show(ListPopupWindow.java:757)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.appcompat.widget.AppCompatSpinner$DropdownPopup.show(AppCompatSpinner.java:1056)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.appcompat.widget.AppCompatSpinner.showPopup(AppCompatSpinner.java:616)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.appcompat.widget.AppCompatSpinner.performClick(AppCompatSpinner.java:460)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.View.onKeyUp(View.java:10581)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.KeyEvent.dispatch(KeyEvent.java:2700)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.View.dispatchKeyEvent(View.java:9880)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1662)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1667)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at com.android.internal.policy.DecorView.superDispatchKeyEvent(DecorView.java:403)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at com.android.internal.policy.PhoneWindow.superDispatchKeyEvent(PhoneWindow.java:1800)
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at androidx.core.view.KeyEventDispatcher.activitySuperDispatchKeyEventPre28(KeyEventDispatcher.java:135)
+
+===== warnings and errors =====
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.music.MediaPlaybackService: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:58:52.979 23310 23310 E AndroidRuntime: Caused by: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.music.MediaPlaybackService: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:58:54.009 23328 23328 E AndroidRuntime: Caused by: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.music.MediaPlaybackService: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:59:34.886 23470 23470 E AndroidRuntime: Caused by: java.lang.SecurityException: MODE_WORLD_READABLE no longer supported
+12-19 06:01:14.044  1617  2102 W WindowManager: Force-removing child win Window{6afd23a u0 PopupWindow:a1ea6e3} from container Window{12c67a9 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity}
+12-19 06:01:14.048 22533 22533 E WindowManager: android.view.WindowLeaked: Activity com.skd.dictionary.activity.DictionaryActivity has leaked window android.widget.PopupWindow$PopupDecorView{c7868e0 V.E...... ......ID 0,0-385,472} that was originally added here
+12-19 06:01:14.048 22533 22533 E WindowManager: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:01:14.216  1617  1629 W WindowManager: java.lang.IllegalArgumentException: Requested window android.os.BinderProxy@dbad565 does not exist
+12-19 06:01:14.252  1617  1670 W WindowManager: java.lang.IllegalArgumentException: Requested window android.os.BinderProxy@dbad565 does not exist
