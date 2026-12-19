@@ -133,6 +133,129 @@
                     android:layout_marginStart="76dp"
                     android:background="@color/card_border" />
 
+                <LinearLayout
+                    android:id="@+id/rowPencil"
+                    style="@style/Widget.Dictionary.SettingsRow">
+
+                    <ImageView
+                        style="@style/Widget.Dictionary.SettingsIcon"
+                        android:src="@drawable/ic_pencil"
+                        app:tint="@color/text_primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/pencil_thickness"
+                            android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
+
+                        <TextView
+                            android:id="@+id/tvPencilValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Dictionary.SettingsValue" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/ivPencilChevron"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_down" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/optionsPencil"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <!-- Shows how thick the chosen pencil draws -->
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_board"
+                        android:paddingStart="24dp"
+                        android:paddingEnd="24dp">
+
+                        <View
+                            android:id="@+id/viewPencilPreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="12dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_pencil_stroke" />
+                    </FrameLayout>
+
+                    <RadioGroup
+                        android:id="@+id/groupPencil"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/btnPencil1"
+                            style="@style/Widget.Dictionary.Point"
+                            android:text="1" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/btnPencil2"
+                            style="@style/Widget.Dictionary.Point"
+                            android:text="2" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/btnPencil3"
+                            style="@style/Widget.Dictionary.Point"
+                            android:text="3" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/btnPencil4"
+                            style="@style/Widget.Dictionary.Point"
+                            android:text="4" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/btnPencil5"
+                            style="@style/Widget.Dictionary.Point"
+                            android:text="5" />
+                    </RadioGroup>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="76dp"
+                    android:background="@color/card_border" />
+
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
