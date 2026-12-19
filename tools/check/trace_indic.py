@@ -160,5 +160,35 @@ for lang, count in (("Hindi", (14, 37)), ("Telugu", (16, 36))):
             tap(id="btnNextLetter", wait=1.0)
     turn_twice(lang + "-sideways")
 log.write("done\n")
+# ---------------- Hindi and Telugu stories and rhymes ----------------
+# Opens the first and last story and rhyme of every level in each language, plays it,
+# switches the rhyme between music and voice only, and saves screenshots and any crash.
+W, H = size()
+for lang in ("Hindi", "Telugu"):
+    ensure(); tap(id="tabRead", wait=3)
+    mark("read-" + lang)
+    if not tap(id="spinnerRead", wait=2) or not tap(text=lang, wait=4):
+        log.write(f"could not choose {lang} on the Read tab\n"); continue
+    for section, play_id in (("btnSectionStory", "btnReadPlay"), ("btnSectionPoem", "btnPoemPlay")):
+        tap(id=section, wait=2)
+        ages = children_of("ageGroups")
+        for ai in range(max(1, len(ages))):
+            ensure(); tap(id="tabRead", wait=2); tap(id=section, wait=2)
+            ag = children_of("ageGroups")
+            if ag and ai < len(ag):
+                press_xy(*centre(ag[ai]), wait=2)
+            shot(f"{lang}-{section}-age{ai}")
+            titles = children_of("rvReadTitles")
+            for ti in ([0, len(titles) - 1] if titles else []):
+                titles = children_of("rvReadTitles")
+                if ti >= len(titles):
+                    continue
+                press_xy(*centre(titles[ti]), wait=4); shot(f"{lang}-{section}-a{ai}-t{ti}")
+                tap(id=play_id, wait=6); shot(f"{lang}-{section}-a{ai}-t{ti}-playing")
+                if section == "btnSectionPoem":
+                    tap(id="btnReadAlong", wait=4); shot(f"{lang}-poem-a{ai}-t{ti}-switched")
+                back(); ensure()
+    turn_twice("read-" + lang)
+log.write("read walk done\n")
 adb("logcat", "-d", "-v", "brief", "*:E")
 open(os.path.join(OUT, "errors.txt"), "wb").write(adb("logcat", "-d", "-v", "brief", "AndroidRuntime:E", "*:S", out=True))
