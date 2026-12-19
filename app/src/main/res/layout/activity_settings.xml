@@ -280,6 +280,22 @@
                     android:layout_marginStart="76dp"
                     android:background="@color/card_border" />
 
+                <LinearLayout
+                    android:id="@+id/rowClearSaved"
+                    style="@style/Widget.Dictionary.SettingsRow">
+
+                    <ImageView
+                        style="@style/Widget.Dictionary.SettingsIcon"
+                        android:src="@drawable/ic_delete"
+                        app:tint="@color/danger" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/clear_saved"
+                        android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle"
+                        android:textColor="@color/danger" />
+                </LinearLayout>
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
