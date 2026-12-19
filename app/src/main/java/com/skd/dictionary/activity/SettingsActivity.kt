@@ -40,6 +40,16 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var settings: AppSettings
 
+    private val themes = listOf(
+        Theme(R.id.btnThemeDefault, R.string.theme_default, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
+        Theme(R.id.btnThemeLight, R.string.theme_light, AppCompatDelegate.MODE_NIGHT_NO),
+        Theme(R.id.btnThemeDark, R.string.theme_dark, AppCompatDelegate.MODE_NIGHT_YES)
+    )
+    /** The rows that open: the row, what opens under it, and its arrow. */
+    private val sections = listOf(
+        Section(R.id.rowTheme, R.id.optionsTheme, R.id.ivThemeChevron),
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -47,6 +57,13 @@ class SettingsActivity : AppCompatActivity() {
         settings = AppSettings(this)
         setUpWindow()
         findViewById<View>(R.id.btnSettingsBack).setOnClickListener { finish() }
+
+        sections.forEach { section ->
+            findViewById<View>(section.row).setOnClickListener {
+                show(section, !findViewById<View>(section.options).isVisible)
+            }
+        }
+        setUpTheme()
     }
     private fun setUpWindow() {
         // Dark status and navigation bar icons on the light theme, light ones on the dark.
@@ -80,4 +97,26 @@ class SettingsActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
     }
+
+    private fun show(section: Section, open: Boolean) {
+        findViewById<View>(section.options).isVisible = open
+        findViewById<View>(section.chevron).rotation = if (open) 180f else 0f
+    }
+
+    private fun setUpTheme() {
+        val current = themes.firstOrNull { it.mode == settings.themeMode } ?: themes.first()
+        findViewById<TextView>(R.id.tvThemeValue).setText(current.label)
+        val group = findViewById<RadioGroup>(R.id.optionsTheme)
+        group.check(current.button)
+        group.setOnCheckedChangeListener { _, checkedId ->
+            val picked = themes.first { it.button == checkedId }
+            settings.themeMode = picked.mode
+            findViewById<TextView>(R.id.tvThemeValue).setText(picked.label)
+            AppCompatDelegate.setDefaultNightMode(picked.mode)
+        }
+    }
+
+    private class Theme(val button: Int, val label: Int, val mode: Int)
+
+    private class Section(val row: Int, val options: Int, val chevron: Int)
 }
