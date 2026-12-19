@@ -1,0 +1,183 @@
+fatal: unable to access 'https://github.com/SarujKanti/pocketTranslator/': Connection timed out after 300029 milliseconds
+missing shard 4
+8 spoken lines for 8 written lines
+sung aam_paka 51.3s
+12 spoken lines for 12 written lines
+sung achhe_bachche 72.9s
+8 spoken lines for 8 written lines
+sung akkad_bakkad 44.7s
+4 spoken lines for 4 written lines
+sung aloo_kachaloo 28.2s
+8 spoken lines for 8 written lines
+sung atkan_batkan 45.4s
+8 spoken lines for 8 written lines
+sung bandar_mama 44.7s
+8 spoken lines for 8 written lines
+sung barish_aayi 44.7s
+12 spoken lines for 12 written lines
+sung barish_ki_boondein 67.7s
+    assert len(ranges) == len(plan), (poem, len(ranges), len(plan))
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('poems/hi/billi_mausi.txt', 8, 7)
+FAILED billi_mausi
+12 spoken lines for 12 written lines
+sung chaar_mausam 70.2s
+12 spoken lines for 12 written lines
+sung chanda_aur_suraj 64.4s
+8 spoken lines for 8 written lines
+sung chanda_mama_aao 46.9s
+12 spoken lines for 12 written lines
+sung chhota_hathi 63.3s
+8 spoken lines for 8 written lines
+sung chhuk_chhuk_rail 51.3s
+8 spoken lines for 8 written lines
+sung chidiya_rani 44.7s
+12 spoken lines for 12 written lines
+sung daakiya 70.2s
+8 spoken lines for 8 written lines
+sung dadi_amma 47.7s
+8 spoken lines for 8 written lines
+sung dhoop_nikli 44.7s
+8 spoken lines for 8 written lines
+sung diwali_aayi 49.5s
+8 spoken lines for 8 written lines
+sung do_chuhe 45.4s
+8 spoken lines for 8 written lines
+sung ek_do_teen_char 48.6s
+8 spoken lines for 8 written lines
+sung gajar_mooli 48.6s
+12 spoken lines for 12 written lines
+sung ginti_ke_phool 70.2s
+8 spoken lines for 8 written lines
+sung gol_gol_rani 46.9s
+NO SPOKEN gubbare_wala
+12 spoken lines for 12 written lines
+sung hamare_daant 67.7s
+8 spoken lines for 8 written lines
+sung hathi_raja 45.4s
+12 spoken lines for 12 written lines
+sung holi_aayi 66.6s
+8 spoken lines for 8 written lines
+sung jugnu 46.2s
+12 spoken lines for 12 written lines
+sung jungle_ki_sair 65.4s
+8 spoken lines for 8 written lines
+sung ka_se_kabutar 44.7s
+8 spoken lines for 8 written lines
+sung kele_wala 46.2s
+12 spoken lines for 12 written lines
+sung kisan 65.4s
+8 spoken lines for 8 written lines
+sung kukdu_koon 46.9s
+12 spoken lines for 12 written lines
+sung maa_ki_roti 63.3s
+8 spoken lines for 8 written lines
+sung machli_jal_ki_rani 46.2s
+12 spoken lines for 12 written lines
+sung mera_bharat 63.3s
+12 spoken lines for 12 written lines
+sung mera_school 69.0s
+8 spoken lines for 8 written lines
+sung meri_cycle 45.4s
+8 spoken lines for 8 written lines
+sung meri_gaiya 51.3s
+8 spoken lines for 8 written lines
+sung meri_gudiya 46.2s
+12 spoken lines for 12 written lines
+sung meri_kitaab 63.3s
+8 spoken lines for 8 written lines
+sung meri_naak 51.3s
+12 spoken lines for 12 written lines
+sung meri_nani 72.9s
+NO SPOKEN mor_nacha
+8 spoken lines for 8 written lines
+sung naav_chali 44.7s
+8 spoken lines for 8 written lines
+sung nanha_tota 46.2s
+8 spoken lines for 8 written lines
+sung patang 46.2s
+12 spoken lines for 12 written lines
+sung pedon_se_pyaar 64.4s
+8 spoken lines for 8 written lines
+sung phool_khile 45.4s
+8 spoken lines for 8 written lines
+sung posham_pa 48.6s
+12 spoken lines for 12 written lines
+sung rail_gaadi 70.2s
+8 spoken lines for 8 written lines
+sung rang_birange 44.7s
+12 spoken lines for 12 written lines
+sung saaf_safai 65.4s
+8 spoken lines for 8 written lines
+sung saat_din 47.7s
+8 spoken lines for 8 written lines
+sung sardi_aayi 45.4s
+8 spoken lines for 8 written lines
+sung so_ja_munna 45.4s
+8 spoken lines for 8 written lines
+sung suraj_dada 51.3s
+12 spoken lines for 12 written lines
+sung tara_tim_tim 67.7s
+8 spoken lines for 8 written lines
+sung titli_rani 46.9s
+228
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+aam_paka	spoken 0.83	sung 0.70	DROP	 आम पका भ्याम पका आम पका  पीर से टपका दम से गीर  मुन्नी ने उसको जट से उटाया  पील
+achhe_bachche	spoken 0.72	sung 0.25	DROP	 अच्छे बच्चे के नमने  बड़ों का आदर कर ना जाने  सुब उटकर नमस्ते बोले  मीथे मीथे ब
+akkad_bakkad	spoken 0.81	sung 0.68	DROP	 पकडब पकडब में बूरे सो में लगा धागा  जोर निकल कर भागा  कड़ इक तू तीन बजाए जोल और
+aloo_kachaloo	spoken 0.87	sung 0.80	KEEP	 आलू कचलू बिटा कहां गए स्थे  कि तोक्री में सो रहे स्थे  निला तमारी रो रहे स्थे  
+atkan_batkan	spoken 0.94	sung 0.79	DROP	 अटकन बटकन दही चटा  बन फुले बंगले फुले  बाबा लाए साथ कर्टुरी  एक कर्टुरी फूट्टी 
+bandar_mama	spoken 0.88	sung 0.80	KEEP	 बंदर मामा पेन पजाम चले बाजार में केले लेने  तूपी बनी चश्मा पेना  एक केला खाया द
+barish_aayi	spoken 0.81	sung 0.73	KEEP	 मच्छम्छम् चाता लेकर निकले हम  पेर फिसलग गये हम पर चाता निजे हम  कागस की खिनाव ब
+barish_ki_boondein	spoken 0.79	sung 0.68	KEEP	 तप तप तप बून्दे आए  तास्मान पिछ्छाए  की चम्चम्चम्  गर्जे दम्दम्  छाता लिकर निकल
+billi_mausi	no line timing for the spoken rhyme
+chaar_mausam	spoken 0.80	sung 0.72	KEEP	 दू खड़ी आम की तुकरी बड़ी बड़ी  पानी तंडी लस्थी पंख चलाओ हवा है अच्छी  बुन्जे गी
+chanda_aur_suraj	spoken 0.88	sung 0.89	KEEP	 सुरज दाद सुब्याते सब को धूप से जगते  भरचम्कें गर्म गर्म साम को जाते धिरे  फिर आ
+chanda_mama_aao	spoken 0.84	sung 0.75	KEEP	 चन्द मामा आओना दूत कटोरा लाओ  इचुनी कर मीथी लोरी खाओना  चाथ पर बेटे हम सब हाई  
+chhota_hathi	spoken 0.85	sung 0.75	KEEP	 एक छुटा बोल, सुन हिला कर उसने बोल  मुझको भी नेलाओना, पानी में ले जाओना  माहतिनी
+chhuk_chhuk_rail	spoken 0.82	sung 0.74	KEEP	 चुक चुक चुक रेल चली  सीटी बजती रेल चली  आगी आगी इंजन बगी  भीचे दिबे लगे हैं थाग
+chidiya_rani	spoken 0.88	sung 0.82	KEEP	 चुचु करती चिडिया दाना चुबने च्छत पर आई  तू दाना फिर चिडिया को उड़ जाना  तिनका त
+daakiya	spoken 0.09	sung 0.63	KEEP	 खाकी कपड़ी थेला बारी डाकी आया बारी बारी  गंटी बजाई ट्रिन ट्रिन ट्रिन चिथ्थी लाय
+dadi_amma	spoken 0.84	sung 0.78	KEEP	 दादि अम्मा दादि अम्मा एक सुनावना  राजरानी परीयों वाली चंद की बाद बतावना  कर पास
+dhoop_nikli	spoken 0.69	sung 0.58	DROP	 चिरियें बुली, कली खिल्ली  मुर्गा बुला कुक्रुप्टु  दाच्चम् काओ, दूद पी ओस्कुल कज
+diwali_aayi	spoken 0.86	sung 0.75	KEEP	 दिवाई दिवाली ऐई, घर घर में खुशियां लाई, जलाओ रंगोली बनाओ, मिलकर सरे मिट्हाई खाओ
+do_chuhe	spoken 0.80	sung 0.68	KEEP	 दो चुहे थे मुटी मुटी एक था छोटा  दोनों मिलकर लड़ाइट के चुपके बैटकाई  म्याउं बॉल
+ek_do_teen_char	spoken 0.80	sung 0.77	KEEP	 तीन चार भैया हो जाओ तैयार  साथ पाड़ पड़ लो प्ना पूरा पाड  तस बस बस बस ता लेकर च
+gajar_mooli	spoken 0.83	sung 0.66	DROP	 लाल लाल गाजर सफी तुमुली पालक गोबी फुली  गुल लाल लाल बनो खमाल  मानी बनाई गर्म सफ
+ginti_ke_phool	spoken 0.75	sung 0.84	KEEP	 एक फूल लाल बुलब का दो फूल पिले गें देके  तीन फूल निले निले चार फूल सब्वे दे लेक
+gol_gol_rani	spoken 0.59	sung 0.60	DROP	 गुल कुल रनी इत ताइत वानी  इत पानी इत पानी  इत ताइत पानी  बनाओ अमात पुक्रो  दुमो
+hamare_daant	spoken 0.80	sung 0.71	KEEP	 बतीस्टां थे मूथी जैसे  चम्के वे सफित कैसे  रो सूब रात को भाई  ब्रश करो करो सफ़ 
+hathi_raja	spoken 0.89	sung 0.79	KEEP	 हाथी राज़ कहां चले, सुनिला कर कहां चले  मेरे गर पिया, हल्बा पूरी खाओ ना  आओ बेट
+holi_aayi	spoken 0.77	sung 0.76	KEEP	 होली आई रंगो की बोच्छार हैलाई  बुला भी हरा भीला सपका चहरा रंग रंग  पिछकारी में 
+jugnu	spoken 0.86	sung 0.70	DROP	 हुई तेन्देरा चहाए जुग्नु अपनी बत्टिलाए  टिम्टिम्टिम्टिम्टिम्टिम्चम्कि  बिडुमे व
+jungle_ki_sair	spoken 0.79	sung 0.74	KEEP	 चले जंगल की सैर दिरे दिरे रखना पैर  दहाड पहाड पहाड  बंदर कूदे डाल डाल इरन दोडे 
+ka_se_kabutar	spoken 0.83	sung 0.73	KEEP	 कसे कबूटर गूटर गूंगाए से कर्गोश कुछ्छलताए  से कम्ला पूल खिलाए कक से घड़ी टिक-टि
+kele_wala	spoken 0.92	sung 0.89	KEEP	 केले वाला आया है पीले केले लाया है  एक केला दू केले बच्चों सब मिल्के  चिल्का फे
+kisan	spoken 0.79	sung 0.71	KEEP	 सुबा सबेरे किसान उट्टे  हले कर खेतो में चले  मिट्टी पल्टी  बीज किरे तर्थी हस्ती
+kukdu_koon	spoken 0.68	sung 0.54	DROP	 रुकु  कुक्डुकु  बुला  उठ्जा  उठ्जा  उठ्जा  सबीरा  छोडो पिस्तर  उठ्जो मेरा  जम्ख
+maa_ki_roti	spoken 0.28	sung 0.82	KEEP	 मा बनाती गुल गुल रोट्टी कभी बड़ी कभी चोट्टी  पुले गरम गरम नरम नरम  सबस साथ खाना
+machli_jal_ki_rani	spoken 0.85	sung 0.85	KEEP	 मचले जल की रानी हैं जीवन उसका पानी हैं  हाथ लगाओ तर जाएगी बाहर निकालो मर जाएगी 
+mera_bharat	spoken 0.78	sung 0.74	KEEP	 मेरा बारतेश्मान नीला अस्मान  लंबी नदियां सुंदर गाओ प्यारी गलियां  तीन रंग का जं
+mera_school	spoken 0.88	sung 0.85	KEEP	 सुबा सुबा मैं उल्मे जाता  बस्ता लेकर स्कूल खुजाता  टीजर जी को नमस्ते करता  दोस्
+meri_cycle	spoken 0.77	sung 0.69	KEEP	 ट्रेन ट्रेन बच्ती गंटी ल्गुम।  दोपही गुल्म गुल्म खुमेती हैं यह हवा के संग की।  
+meri_gaiya	spoken 0.75	sung 0.70	KEEP	 गई बड़ी बड़ी हैं  तुट पिला थी सब को मिला  माँ जैसी है राखें  चरे हरी हरी वहमा  
+meri_gudiya	spoken 0.91	sung 0.79	KEEP	 प्यारी गुड्या । लाल लाल है उसकी चुंजिया। उसकी निलि निलि बल है उसके काले काले।  
+meri_kitaab	spoken 0.84	sung 0.30	DROP	 मेरी किता वरंग भी रंगी चित्रों वाले प्यारे सी  कुलू पना पडू कहानी रानी परी सयान
+meri_naak	spoken 0.76	sung 0.75	KEEP	 नाक सुंगे फूल ये मेरी आखें देखे स्कूल  ये मेरे सुने गान मेरा कहाए खान  ये मेरे 
+meri_nani	spoken 0.82	sung 0.80	KEEP	 नानी मेरी प्यारी बाते करती न्यारी न्यारी  चश्मा पहने पढे कितावी हर सवाल का जवाब
+naav_chali	spoken 0.85	sung 0.86	KEEP	 कागस की एक नाव बनाई, बारिस के पानी में चलाई  दगमग दगमग नाव चली, गली गली में नाव
+nanha_tota	spoken 0.87	sung 0.78	KEEP	 तो ताम अरा अरा  जोच है उसकी लाल  मिट्टू मिट्टू बोले हर दम  करता खुप कमाल  हरी म
+patang	spoken 0.84	sung 0.75	KEEP	 सर सर सर वूडी  घरी और भीली पत्टं  डोर पड़कर भागा मैं  उपर वूडी  हवा के संग जुमे
+pedon_se_pyaar	spoken 0.78	sung 0.78	KEEP	 लगाओ पीड बच्चाओ धर्थी को हरा भरा बनाओ  पेड हमें दीते चाया थंदी थंदी हवा का साया
+phool_khile	spoken 0.84	sung 0.72	KEEP	 बग्या में पूल खिले पीले नीले आई बूराया पूलो ने सब को बूलाया बूला  चमिली प्यारी 
+posham_pa	spoken 0.86	sung 0.76	KEEP	 पूशम्पा भाई पूशम्पा जो खेले आँ तो पूल बनाओं नीजे से सब निकलते जाओ पूशम्पा भाई प
+rail_gaadi	spoken 0.50	sung 0.24	DROP	 चुक-चुक करती रेल चली  जीड़िवती गली-गली  पहला दिबबा, दुस्रा दिबबा  तिस्रे में बै
+rang_birange	spoken 0.91	sung 0.84	KEEP	 तमाटर, हरा मटर, भीला केला पेड के उपर,  नीला अस्मान, सफेद बादल, कौल कौके हर पल, 
+saaf_safai	spoken 0.82	sung 0.75	KEEP	 सुब वूथ ब्रश करो दान्तो को चम्खी लग करो  तंदे पानी से नहाओ चाफ कप्ड़े पेंकर आओ 
+saat_din	spoken 0.82	sung 0.74	KEEP	 सोंवार को स्कूल चले को खेल भले  बूद्वार को चित्र बनाएं गुर्वार को गान गाएं  सुक
+sardi_aayi	spoken 0.82	sung 0.75	KEEP	 आई सर्दी आई तंदी हवा चलाई  पेनो तूपी पेनो पुडलो अपनी गर्म रजाई  गर्म गर्म चाई क
+so_ja_munna	spoken 0.86	sung 0.75	KEEP	 मुन्ना सुजरे निंदिया रानिया जरे  चन्दा दिखु जांक रहा  तार भी तो ताक रहा  नरम नर
+suraj_dada	spoken 0.87	sung 0.75	KEEP	 सुरज दाता सुब हाँ तुम आते हो  इंदियरे को दूर भागा कर सब को रोज जगाते हो  चिडिया
+tara_tim_tim	spoken 0.07	sung 0.73	KEEP	 जिम जिम तारर जिम  रात में चम्की जिल्मिल जिल्मिल  उन्चे उन्चे आस्मान में  हीरे ज
+titli_rani	spoken 0.86	sung 0.78	KEEP	 तितली रानी रंग भी रंगी बड़ी सयानी  फोल फोल पर उड़ती जाओ  तोड़ा सा रस्म जे भी ला
+Hindi: sung kept 46, spoken only 12
