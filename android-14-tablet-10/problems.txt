@@ -1,0 +1,126 @@
+
+
+===== warnings and errors =====
+12-19 05:27:41.329   520   891 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:41.329   520   891 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:41.329   520   891 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:41.329   520   891 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.530   520   909 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.530   520   909 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.530   520   909 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.530   520   909 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.936   520  1705 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.936   520  1705 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.936   520  1705 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:27:50.936   520  1705 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10172 but it is not
+12-19 05:45:08.213 13647 13659 W MessageQueue: java.lang.IllegalStateException: Handler (android.os.Handler) {1c9ebe8} sending message to a Handler on a dead thread
+12-19 05:59:52.011  5533 20002 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-19 05:59:52.011  5533 20002 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 05:59:52.728  5533  5558 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 05:59:53.035 10873 10940 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 05:59:53.064  5533  5558 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 05:59:53.064  5533  5558 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:00:57.361  1761  1761 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:01:14.057 21720 21735 W MessageQueue: java.lang.IllegalStateException: Handler (android.os.Handler) {b5eb6f6} sending message to a Handler on a dead thread
+12-19 06:14:50.575   520  1683 W InputManager-JNI: Input channel object 'ca484a1 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:16:20.282   520   890 W InputManager-JNI: Input channel object 'f04269a com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:16:20.418  1761  2219 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:16:20.551  1761  2219 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:16:20.578  1761  2219 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:16:20.588  1761  1761 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:16:27.466   520  1654 W InputManager-JNI: Input channel object '1405a7f com.saruj.dictionary.preview/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:16:40.988   520  1771 W InputManager-JNI: Input channel object '9c998b9 com.saruj.dictionary.preview/com.skd.dictionary.activity.LoginActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:17:06.057  1761  2226 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:17:35.562  1761  2219 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:18:14.347   520  2130 W InputManager-JNI: Input channel object 'a90eff9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:14.824   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:18:15.441   520  2132 W InputManager-JNI: Input channel object '8b3bcd6 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:22.549   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:18:25.172  1761  2219 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:18:27.515   520  2364 W InputManager-JNI: Input channel object 'a197d7 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:27.529   520   622 W InputDispatcher: Not creating InputTarget for a197d7 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:18:27.532   520   622 W InputDispatcher: Not creating InputTarget for a197d7 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:18:27.683   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:18:29.058   520   622 W InputDispatcher: Dispatching key to 91d0d33 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-19 06:18:30.134   520  2365 W InputManager-JNI: Input channel object '91d0d33 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:30.191   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:18:31.534   520   622 W InputDispatcher: Dispatching key to 5be8c10 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-19 06:18:32.829   520  2337 W InputManager-JNI: Input channel object '21f271e com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:33.370   520  2132 W InputManager-JNI: Input channel object '4dae1e8 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:34.773   520  2132 W InputManager-JNI: Input channel object 'ba88eb6 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:34.778 30058 30058 W InputEventReceiver: Failed to send outbound event on channel 'ba88eb6 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)'.  status=DEAD_OBJECT(-32)
+12-19 06:18:35.987   520  2337 W InputManager-JNI: Input channel object '7600d97 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:37.894   520  2131 W InputManager-JNI: Input channel object '13ebad9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:42.106   520  2131 W InputManager-JNI: Input channel object '5be8c10 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:42.126   520   622 W InputDispatcher: Not sending touch to 5be8c10 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-19 06:18:42.128   520   622 W InputDispatcher: Not sending touch to 5be8c10 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-19 06:18:42.279   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:18:43.151   520   622 W InputDispatcher: Dispatching key to adde0e9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-19 06:18:50.089   520  2092 W InputManager-JNI: Input channel object 'adde0e9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:18:50.093   520   622 W InputDispatcher: Not creating InputTarget for adde0e9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:18:50.096   520   622 W InputDispatcher: Not creating InputTarget for adde0e9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:18:50.247   520   622 W InputDispatcher: Not sending touch to adde0e9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-19 06:18:50.398   520   622 W InputDispatcher: Not sending touch to adde0e9 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-19 06:18:50.553   520   622 W InputDispatcher: Not sending touch gesture to 5170d88 ActivityRecordInputSink com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because it has config NO_INPUT_CHANNEL
+12-19 06:18:50.554   520   622 W InputDispatcher: Not sending touch gesture to 5170d88 ActivityRecordInputSink com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because it has config NO_INPUT_CHANNEL
+12-19 06:18:51.207   520   622 W InputDispatcher: Dispatching key to 958479e com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-19 06:19:20.860   520  2131 W InputManager-JNI: Input channel object '958479e com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:19:21.003   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:19:21.347  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:19:22.042   520   622 W InputDispatcher: Dispatching key to 74f5cf6 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-19 06:19:22.340  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:19:22.476   520  2363 W InputManager-JNI: Input channel object '74f5cf6 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:19:22.480   520   622 W InputDispatcher: Not creating InputTarget for 74f5cf6 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:19:22.631   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:19:26.618   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:19:30.716   520  2092 W InputManager-JNI: Input channel object '6c2c631 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:19:31.242  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:19:32.296  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:19:32.777  1761  2219 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:32.836 30058 30167 W Binder  : java.lang.NullPointerException: Attempt to invoke virtual method 'android.view.InsetsController android.view.ViewRootImpl.getInsetsController()' on a null object reference
+12-19 06:19:33.079   520   542 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9}
+12-19 06:19:33.093   520  1946 W InputManager-JNI: Input channel object '5bd4c93 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:19:36.979  1761  2226 W A       : java.lang.IllegalArgumentException: Suggestion [2] not found in cache (size: 90)
+12-19 06:19:36.979  1761  2226 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:36.981  1090 31242 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:46.046  1761  2219 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:46.061  1761  2226 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:46.072  1761  1761 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:48.896  1761  2219 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:48.912  1761  2226 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:19:48.926  1761  1761 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-19 06:20:32.560   520  2092 W InputManager-JNI: Input channel object 'c6aa4e5 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:32.613   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:20:32.976  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:20:33.477  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:20:34.144   520  1668 W InputManager-JNI: Input channel object '5d58264 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:34.480   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:20:34.641  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:20:35.147  1510  1510 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:20:41.203   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:20:42.786   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:20:42.914  1583 20018 W FuseDaemon: Long monitor contention with owner com.android.providers.media.internal.modules.utils.BackgroundThread (1861) at android.database.sqlite.SQLiteConnection android.database.sqlite.SQLiteConnectionPool.waitForConnection(java.lang.String, int, android.os.CancellationSignal)(SQLiteConnectionPool.java:726) waiters=0 in void android.database.sqlite.SQLiteConnectionPool.releaseConnection(android.database.sqlite.SQLiteConnection) for 119ms
+12-19 06:20:46.682   520  1677 W InputManager-JNI: Input channel object '9d2c4e com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:47.521   520  1668 W InputManager-JNI: Input channel object '5526245 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:47.530   520   622 W InputDispatcher: Not creating InputTarget for 5526245 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:47.531   520   622 W InputDispatcher: Not creating InputTarget for 5526245 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:47.682   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:20:48.642   520   622 W InputDispatcher: Dispatching key to 9a2d070 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-19 06:20:48.799   520  2092 W InputManager-JNI: Input channel object '9a2d070 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:48.889   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:20:50.006   520   902 W InputManager-JNI: Input channel object 'ef4b354 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:50.009 30058 30058 W InputEventReceiver: Failed to send outbound event on channel 'ef4b354 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)'.  status=DEAD_OBJECT(-32)
+12-19 06:20:50.470   520   622 W InputDispatcher: Not creating InputTarget for 96e8b52 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:50.470   520  2092 W InputManager-JNI: Input channel object '96e8b52 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:50.472   520   622 W InputDispatcher: Not creating InputTarget for 96e8b52 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:50.477   520   622 W InputDispatcher: Not creating InputTarget for 96e8b52 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:50.477   520   622 W InputDispatcher: Not creating InputTarget for 96e8b52 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:50.480   520   622 W InputDispatcher: Not creating InputTarget for 96e8b52 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:50.481   520   622 W InputDispatcher: Not creating InputTarget for 96e8b52 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-19 06:20:50.507   520  2092 W InputManager-JNI: Input channel object '2b414eb com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-19 06:20:50.633   520   622 W InputDispatcher: Not sending touch gesture to 5170d88 ActivityRecordInputSink com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because it has config NO_INPUT_CHANNEL
+12-19 06:20:50.789   520   622 W InputDispatcher: Not sending touch gesture to 5170d88 ActivityRecordInputSink com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because it has config NO_INPUT_CHANNEL
+12-19 06:20:50.945   520   622 W InputDispatcher: Not sending touch gesture to 5170d88 ActivityRecordInputSink com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because it has config NO_INPUT_CHANNEL
+12-19 06:20:50.945   520   622 W InputDispatcher: Not sending touch gesture to 5170d88 ActivityRecordInputSink com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity because it has config NO_INPUT_CHANNEL
+12-19 06:20:51.100   520   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{206321 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t9} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:20:51.695   520  1680 W InputManager-JNI: Input channel object '72d9d3f com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
