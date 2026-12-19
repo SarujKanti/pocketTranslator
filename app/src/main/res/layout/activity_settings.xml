@@ -256,6 +256,8 @@
                     android:layout_marginStart="76dp"
                     android:background="@color/card_border" />
 
+                <include layout="@layout/settings_profile" />
+
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
