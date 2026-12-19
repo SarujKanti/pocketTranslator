@@ -193,7 +193,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
      */
     private fun fitChips(view: View, ages: RadioGroup, least: Int, gap: Int) {
         val scroll = view.findViewById<android.widget.HorizontalScrollView>(R.id.ageScroll) ?: return
-        scroll.post { sizeChips(scroll, ages, least, gap) }
+        // Sized each time the row gets a new width: it may have none yet when the screen is built
+        scroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) scroll.post { sizeChips(scroll, ages, least, gap) }
+        }
     }
 
     private fun sizeChips(scroll: android.widget.HorizontalScrollView, ages: RadioGroup, least: Int, gap: Int) {
