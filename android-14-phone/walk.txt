@@ -1,0 +1,185 @@
+tap Skip: ok
+tap tabLearn: ok
+== Hindi
+tap spinnerAlphabet: ok
+tap Hindi: ok
+tap btnGroupFirst: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnGroupSecond: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+== Telugu
+tap spinnerAlphabet: ok
+tap Telugu: ok
+tap btnGroupFirst: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnGroupSecond: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+done
+tap tabRead: ok
+== read-Hindi
+tap spinnerRead: ok
+tap Hindi: ok
+tap btnSectionStory: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap btnSectionPoem: ok
+tap tabRead: ok
+tap btnSectionPoem: ok
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap tabRead: ok
+tap btnSectionPoem: ok
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap tabRead: ok
+tap btnSectionPoem: ok
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap tabRead: ok
+== read-Telugu
+tap spinnerRead: ok
+tap Telugu: ok
+tap btnSectionStory: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap btnSectionPoem: ok
+tap tabRead: ok
+tap btnSectionPoem: ok
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap tabRead: ok
+tap btnSectionPoem: ok
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap btnPoemPlay: NOT FOUND
+tap btnReadAlong: NOT FOUND
+tap tabRead: ok
+tap btnSectionPoem: ok
+tap btnPoemPlay: NOT FOUND
