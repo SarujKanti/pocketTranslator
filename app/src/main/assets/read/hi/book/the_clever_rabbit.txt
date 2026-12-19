@@ -1,0 +1,8 @@
+look: a little brown rabbit, friendly green crocodiles, a wide blue river, carrots across the river
+sound: stream
+page 1-2: the rabbit at the riverbank talking to the crocodiles
+page 3-4: the crocodiles in a long line across the river and the rabbit hopping on their backs
+count: खरगोश के साथ मगरमच्छ गिनो! | 🐊 | 5
+act: खरगोश की तरह फुदको! | 🐇
+page 5: the rabbit eating carrots on the other side of the river
+quiz: खरगोश क्या खाना चाहता था? | गाजर | मछली | केक

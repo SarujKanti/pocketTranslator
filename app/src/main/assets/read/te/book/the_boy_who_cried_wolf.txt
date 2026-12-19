@@ -1,0 +1,11 @@
+look: a shepherd boy with a wooden stick, fluffy white sheep on a green hill, a little village below
+sound: wind
+page 1: the boy sitting with his sheep on a green hill
+count: గొర్రెలను లెక్కపెట్టు! | 🐑 | 5
+page 2: the boy shouting with hands round his mouth and villagers running up the hill
+page 3: the villagers running up the hill again, frowning
+act: నోటి దగ్గర చేతులు పెట్టి మెల్లగా అను: తోడేలు! | 📣
+page 4-5: a grey wolf near the sheep, the boy calling, nobody coming
+page 6: the boy sitting sadly on the hill
+quiz: మొదటిసారి తోడేలు వచ్చిందా? | లేదు | వచ్చింది | రెండు తోడేళ్ళు
+quiz: మనం ఎప్పుడూ ఏం చెప్పాలి? | నిజం | జోకులు | అబద్ధం

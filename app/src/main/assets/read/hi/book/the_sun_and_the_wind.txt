@@ -1,0 +1,8 @@
+look: a big smiling yellow sun in the sky, a puffy blue cloud face blowing wind, a man in a long red coat walking on a country road
+sound: wind
+page 1-2: a big smiling yellow sun and a puffy blue cloud face high in the sky, one man in a long red coat walking on a road below
+page 3: the blue cloud face blowing hard, the man holding his red coat tight against the wind
+act: हवा की तरह फूँको! सर्र! | 💨
+page 4-6: the big yellow sun shining warm, the man smiling and carrying his red coat over his arm
+pick: Who made the man take off his coat? | The Sun | The Wind | The rain
+quiz: कौन जीता? | सूरज | हवा | आदमी

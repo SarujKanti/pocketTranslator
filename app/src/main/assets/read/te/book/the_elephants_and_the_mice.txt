@@ -1,0 +1,9 @@
+look: a herd of friendly grey elephants walking to a lake, many little brown mice, hunters' rope nets in a jungle
+sound: stream
+page 1-2: a herd of grey elephants walking towards a lake, many tiny brown mice near their small holes in the ground
+page 3: one big grey elephant king bending down to listen to one little brown mouse king
+page 4-5: grey elephants caught in big brown rope nets in the jungle
+act: ఏనుగులా గట్టిగా ఘీంకరించు! | 🐘
+page 6-7: many little brown mice biting the ropes, the elephants stepping free and smiling
+find: Find the little mouse! | 🐭 | 🐘 🐒 🦁
+quiz: ఎలుకలు ఎలా సాయం చేశాయి? | తాళ్ళు కొరికాయి | వేటగాళ్ళను పిలిచాయి | పారిపోయాయి

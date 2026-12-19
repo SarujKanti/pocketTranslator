@@ -1,0 +1,9 @@
+look: a fast brown hare and a slow green tortoise, a race path through a meadow, a finish line with a ribbon
+sound: calm
+page 1-2: the hare laughing at the tortoise
+page 3: the race starting, the hare running far ahead
+act: कछुए की तरह धीरे-धीरे चलो! | 🐢
+page 4: the hare sleeping under a tree
+page 5-6: the tortoise crossing the finish line and the hare waking up surprised
+quiz: दौड़ किसने जीती? | कछुए ने | खरगोश ने | लोमड़ी ने
+quiz: खरगोश क्यों हारा? | वह सो गया | वह गिर गया | वह बहुत धीमा था

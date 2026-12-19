@@ -1,5 +1,6 @@
 package com.skd.dictionary
 
+import com.skd.dictionary.constant.StringConstant
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.LanguageConstants
 import org.junit.Assert.assertEquals
@@ -75,11 +76,11 @@ class AlphabetsTest {
     }
 
     @Test
-    fun `only English is ready for the kids section and it is the first language`() {
+    fun `English, Hindi and Telugu are ready for the kids section and English is the first language`() {
         assertEquals(false, Alphabets.all.first().kidsComingSoon)
         assertEquals("English", Alphabets.all.first().name)
-        val waiting = Alphabets.all.filter { it.kidsComingSoon }.map { it.name }
-        assertEquals(8, waiting.size)
-        assertTrue(waiting.none { it == "English" })
+        val ready = Alphabets.all.filter { !it.kidsComingSoon }.map { it.name }.toSet()
+        assertEquals(setOf("English", StringConstant.HINDI, StringConstant.TELUGU), ready)
+        assertEquals(6, Alphabets.all.count { it.kidsComingSoon })
     }
 }

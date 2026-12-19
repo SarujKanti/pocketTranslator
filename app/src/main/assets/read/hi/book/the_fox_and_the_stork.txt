@@ -1,0 +1,8 @@
+look: a red fox with a bushy tail, a white stork with a long beak and long legs, a forest clearing
+sound: calm
+page 1-2: one red fox licking soup from a flat plate and one white stork with a long beak who cannot drink
+page 3-4: the white stork drinking from a tall thin jar while the red fox looks on
+act: हाथों से सारस जैसी लंबी चोंच बनाओ! | 🐦
+page 5-7: the red fox and the white stork smiling and eating together at a table
+pick: What can friends do? | Share so both can enjoy | Only think of themselves | Run away
+quiz: पहले सारस क्यों नहीं खा सका? | थाली चपटी थी | खीर ठंडी थी | उसे नींद आ रही थी

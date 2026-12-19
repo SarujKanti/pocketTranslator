@@ -1,0 +1,12 @@
+# What the quiz and the game say. Each line: when | words
+right | భలే!
+right | చాలా బాగుంది!
+right | సరైన జవాబు!
+right | అవును, కరెక్ట్!
+right | సూపర్!
+again | అయ్యో! మళ్లీ ప్రయత్నించు.
+again | అది కాదు. ఇంకోసారి చూడు!
+quiz_done | క్విజ్ మొత్తం పూర్తి చేశావు! చాలా బాగుంది!
+play_done | అన్ని పదాలూ చదివేశావు! హుర్రే!
+yum | ఆహా, ఎంత రుచిగా ఉంది!
+yum | యమ్మీ!

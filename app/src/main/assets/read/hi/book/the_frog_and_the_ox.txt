@@ -1,0 +1,8 @@
+look: a big green frog by a pond, three little green frogs, a huge brown ox in a green meadow
+sound: stream
+page 1-2: three little green frogs hopping to a pond, a huge brown ox eating grass in the meadow behind them
+page 3-4: one big green frog puffing himself up round, three little green frogs watching
+act: बड़े मेंढक की तरह गाल फुलाओ! | 🐸
+page 5-7: the big green frog letting out the air and laughing with three little frogs by the pond
+count: छोटे मेंढक गिनो! | 🐸 | 3
+quiz: छोटे मेंढकों ने कौन-सा जानवर देखा? | बैल | बिल्ली | मछली

@@ -45,7 +45,7 @@ import com.skd.dictionary.view.ConfettiView
 class PlayScreen(
     private val root: View,
     private val clips: ClipPlayer,
-    private val cheers: Map<String, List<String>>,
+    private var cheers: Map<String, List<String>>,
     private val onClose: () -> Unit,
 ) : BalloonPopView.Listener {
 
@@ -114,6 +114,11 @@ class PlayScreen(
     val isOpen get() = root.isVisible
 
     /** Opens the game picker of an age group, with all its rounds of every game. */
+    /** The cheers of the language now being read. */
+    fun setCheers(said: Map<String, List<String>>) {
+        cheers = said
+    }
+
     fun open(level: String, rounds: List<WordRound>) {
         this.level = level
         all = rounds
@@ -268,20 +273,20 @@ class PlayScreen(
         sky.fishing = r.game == ReadGames.FISH
         // The prompt shows the picture (never the word, so the child has to read it)
         prompt.text = when (r.game) {
-            ReadGames.POP -> "🍪 " + context.getString(R.string.play_feed_hint)
+            ReadGames.POP -> "🍪 " + (ReadGames.hint(ReadGames.POP) ?: context.getString(R.string.play_feed_hint))
             ReadGames.PICTURE_POP -> "🎈 👂"
-            ReadGames.LETTER -> "🍌 " + context.getString(R.string.play_feed_letter_hint)
-            ReadGames.RHYME -> "🎵 " + context.getString(R.string.play_feed_rhyme_hint)
-            ReadGames.FIND -> "👂 " + context.getString(R.string.play_find_hint)
-            ReadGames.BUILD -> "🧱 " + context.getString(R.string.play_build_hint)
-            ReadGames.FISH -> "🎣 " + context.getString(R.string.play_fish_hint)
-            ReadGames.MEMORY -> "🃏 " + context.getString(R.string.play_memory_hint)
-            ReadGames.MISSING -> "❓ " + context.getString(R.string.play_missing_hint)
-            ReadGames.TRAIN -> "🚂 " + context.getString(R.string.play_train_hint)
-            ReadGames.PEEK -> "🙈 " + context.getString(R.string.play_peek_hint)
-            ReadGames.LETTER_POP -> "🎈 " + context.getString(R.string.play_letter_pop_hint)
-            ReadGames.FEED_PICTURE -> "🥕 " + context.getString(R.string.play_bunny_hint)
-            else -> "👀 " + context.getString(R.string.play_read_hint)
+            ReadGames.LETTER -> "🍌 " + (ReadGames.hint(ReadGames.LETTER) ?: context.getString(R.string.play_feed_letter_hint))
+            ReadGames.RHYME -> "🎵 " + (ReadGames.hint(ReadGames.RHYME) ?: context.getString(R.string.play_feed_rhyme_hint))
+            ReadGames.FIND -> "👂 " + (ReadGames.hint(ReadGames.FIND) ?: context.getString(R.string.play_find_hint))
+            ReadGames.BUILD -> "🧱 " + (ReadGames.hint(ReadGames.BUILD) ?: context.getString(R.string.play_build_hint))
+            ReadGames.FISH -> "🎣 " + (ReadGames.hint(ReadGames.FISH) ?: context.getString(R.string.play_fish_hint))
+            ReadGames.MEMORY -> "🃏 " + (ReadGames.hint(ReadGames.MEMORY) ?: context.getString(R.string.play_memory_hint))
+            ReadGames.MISSING -> "❓ " + (ReadGames.hint(ReadGames.MISSING) ?: context.getString(R.string.play_missing_hint))
+            ReadGames.TRAIN -> "🚂 " + (ReadGames.hint(ReadGames.TRAIN) ?: context.getString(R.string.play_train_hint))
+            ReadGames.PEEK -> "🙈 " + (ReadGames.hint(ReadGames.PEEK) ?: context.getString(R.string.play_peek_hint))
+            ReadGames.LETTER_POP -> "🎈 " + (ReadGames.hint(ReadGames.LETTER_POP) ?: context.getString(R.string.play_letter_pop_hint))
+            ReadGames.FEED_PICTURE -> "🥕 " + (ReadGames.hint(ReadGames.FEED_PICTURE) ?: context.getString(R.string.play_bunny_hint))
+            else -> "👀 " + (ReadGames.hint(ReadGames.READ) ?: context.getString(R.string.play_read_hint))
         }
         prompt.scaleX = 0.6f
         prompt.scaleY = 0.6f
@@ -853,7 +858,7 @@ class PlayScreen(
                     clips.sound(ClipPlayer.CHIME)
                     party(friend)
                     val r = current
-                    val then = { clips.say("Yum yum!") { won() } }
+                    val then = { clips.say(cheers["yum"].orEmpty().randomOrNull() ?: "Yum yum!") { won() } }
                     when (r.game) {
                         ReadGames.LETTER -> clips.say(r.target) { clips.say(r.word) { then() } }
                         // The rhyme game is about sounds, not food: say the two rhyming words, then a cheer.

@@ -19,6 +19,7 @@ import com.skd.dictionary.utils.CoverageMask
 import com.skd.dictionary.utils.LetterStrokes
 import com.skd.dictionary.utils.Pt
 import com.skd.dictionary.utils.Stroke
+import com.skd.dictionary.utils.ScriptStrokes
 import com.skd.dictionary.utils.SkeletonStrokes
 import com.skd.dictionary.utils.StrokeTracker
 import kotlin.math.PI
@@ -89,12 +90,24 @@ class PlayView @JvmOverloads constructor(
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         textSize = REFERENCE_SIZE
     }
+    private val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+        color = 0xFFFFFFFF.toInt()
+    }
 
     // ---- what is on the board ----
 
     /** Strokes in view pixels, or null for a letter that is coloured in. */
     /** The letter's own shape, drawn behind the lines of a script that is not English. */
     private var ghost: Path? = null
+    /**
+     * Hindi and Telugu use the school board: a white letter on a green board, every line dashed
+     * with arrows and a numbered start, and orange filling in one line at a time.
+     */
+    private var school = false
+    /** Where each line's number sits: its start, moved aside when two starts would cover each other. */
+    private var badges: List<Pt> = emptyList()
     private var trailWidth = TRAIL_WIDTH
     private var lines: List<Stroke>? = null
     private var tracker: StrokeTracker? = null
@@ -186,6 +199,8 @@ class PlayView @JvmOverloads constructor(
         angle = 0f
         lines = null
         ghost = null
+        school = false
+        badges = emptyList()
         trailWidth = TRAIL_WIDTH
         tracker = null
         mask = null
@@ -236,6 +251,7 @@ class PlayView @JvmOverloads constructor(
      */
     private fun buildTraced(): Boolean {
         val alphabet = alphabet ?: return false
+        if (ScriptStrokes.covers(alphabet.name) && buildSchoolLines(alphabet.name)) return true
 
         // The letter gets a board the shape of the view, so a wide letter can use the width and
         // is not squeezed into the tall board the English letters are drawn on.
@@ -294,6 +310,72 @@ class PlayView @JvmOverloads constructor(
     }
 
 
+
+    /**
+     * Hindi and Telugu: the lines are drawn by hand in the order schools teach, on the letter as
+     * the bundled font draws it. Returns false when the letter has none, so it is found from its shape.
+     */
+    private fun buildSchoolLines(alphabetName: String): Boolean {
+        val percent = ScriptStrokes.of(context, alphabetName, letter) ?: return false
+        val face = ScriptStrokes.typeface(context, alphabetName) ?: return false
+        val side = SIDE_DP * density
+        val boardWidth = SCRIPT_BOARD_WIDTH
+        val boardHeight = (boardWidth * (height - 2 * side) / (width - 2 * side)).coerceIn(SCRIPT_BOARD_MIN, SCRIPT_BOARD_MAX)
+
+        val font = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = face
+            textSize = REFERENCE_SIZE
+        }
+        val shape = Path()
+        font.getTextPath(letter, 0, letter.length, 0f, 0f, shape)
+        val bounds = RectF()
+        shape.computeBounds(bounds, true)
+        if (bounds.isEmpty) return false
+
+        val room = RectF(GLYPH_MARGIN, GLYPH_MARGIN, boardWidth - GLYPH_MARGIN, boardHeight - GLYPH_MARGIN)
+        val scale = SCHOOL_FILL * min(room.width() / bounds.width(), room.height() / bounds.height())
+        val matrix = Matrix()
+        matrix.setScale(scale, scale)
+        matrix.postTranslate(room.centerX() - bounds.centerX() * scale, room.centerY() - bounds.centerY() * scale)
+        shape.transform(matrix)
+        val ink = RectF()
+        shape.computeBounds(ink, true)
+
+        val strokes = percent.map { line ->
+            ScriptStrokes.spaced(line.map { Pt(ink.left + it.x / 100f * ink.width(), ink.top + it.y / 100f * ink.height()) })
+        }
+        trailWidth = max(TRAIL_WIDTH, ScriptStrokes.THICKNESS_SHARE * REFERENCE_SIZE * scale * 1.25f)
+        buildStrokes(strokes, shape, boardWidth, boardHeight)
+        school = true
+        badges = placeBadges(lines ?: return true)
+        return true
+    }
+
+    /** Each line's number at its start; a start that would cover an earlier one moves back off it. */
+    private fun placeBadges(strokes: List<Stroke>): List<Pt> {
+        val gap = 2.1f * BADGE_RADIUS * unit
+        val placed = ArrayList<Pt>()
+        for (line in strokes) {
+            val start = line[0]
+            val ahead = line[min(3, line.lastIndex)]
+            var dx = start.x - ahead.x
+            var dy = start.y - ahead.y
+            val length = hypot(dx, dy)
+            if (length < 0.01f) {
+                dx = 0f; dy = -1f
+            } else {
+                dx /= length; dy /= length
+            }
+            var p = start
+            var tries = 0
+            while (tries < 6 && placed.any { hypot(it.x - p.x, it.y - p.y) < gap }) {
+                p = Pt(p.x + dx * gap * 0.5f, p.y + dy * gap * 0.5f)
+                tries++
+            }
+            placed += p
+        }
+        return placed
+    }
 
     private fun startDemo() {
         if (flat.isEmpty() || held) return
@@ -402,7 +484,19 @@ class PlayView @JvmOverloads constructor(
         val route = Path()
         paint.pathEffect = null
         paint.color = bodyColor
-        if (shape != null) {
+        if (school && shape != null) {
+            paint.style = Paint.Style.FILL
+            paint.color = BOARD
+            val r = BOARD_CORNER_DP * density
+            canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, paint)
+            paint.style = Paint.Style.STROKE
+            paint.color = OUTLINE
+            paint.strokeWidth = OUTLINE_WIDTH * unit
+            canvas.drawPath(shape, paint)
+            paint.style = Paint.Style.FILL
+            paint.color = 0xFFFFFFFF.toInt()
+            canvas.drawPath(shape, paint)
+        } else if (shape != null) {
             // A script that is not English: the letter itself sits behind the lines.
             paint.style = Paint.Style.FILL
             canvas.drawPath(shape, paint)
@@ -415,11 +509,14 @@ class PlayView @JvmOverloads constructor(
         // The colour the toy leaves behind: faint while it is only being shown, and never
         // outside the letter.
         paint.style = Paint.Style.STROKE
-        paint.color = toy.trail
+        paint.color = if (school) FILL else toy.trail
         paint.strokeWidth = trailWidth * unit
         canvas.save()
         if (shape != null) canvas.clipPath(shape)
-        if (isDemoing) {
+        if (school && finished && shape != null) {
+            paint.style = Paint.Style.FILL
+            canvas.drawPath(shape, paint)
+        } else if (isDemoing) {
             paint.alpha = 90
             var first = 0
             strokes.forEach { line ->
@@ -434,7 +531,105 @@ class PlayView @JvmOverloads constructor(
             }
         }
         canvas.restore()
-        if (!isDemoing && !finished) drawGuide(canvas, strokes, tracker)
+        if (school) {
+            if (!finished) drawSchoolGuide(canvas, strokes, tracker)
+        } else if (!isDemoing && !finished) drawGuide(canvas, strokes, tracker)
+    }
+
+    /**
+     * Every line still to draw, dashed with arrows that show the way, and a numbered circle at
+     * its start. The line the child is on has a glow round its number until they pick up the toy.
+     */
+    private fun drawSchoolGuide(canvas: Canvas, strokes: List<Stroke>, tracker: StrokeTracker) {
+        val first = if (isDemoing) 0 else tracker.current
+        val rest = Path()
+        paint.style = Paint.Style.STROKE
+        paint.color = GUIDE
+        paint.strokeWidth = GUIDE_WIDTH * unit
+        paint.strokeCap = Paint.Cap.BUTT
+        paint.pathEffect = DashPathEffect(floatArrayOf(DASH * unit, DASH * unit), 0f)
+        for (n in first..strokes.lastIndex) {
+            val line = strokes[n]
+            val from = if (!isDemoing && n == tracker.current) tracker.reached[n] else 0
+            if (from >= line.lastIndex) continue
+            rest.reset()
+            rest.moveTo(line[from].x, line[from].y)
+            for (i in from + 1..line.lastIndex) rest.lineTo(line[i].x, line[i].y)
+            canvas.drawPath(rest, paint)
+        }
+        paint.pathEffect = null
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.style = Paint.Style.FILL
+        paint.color = ARROW
+        for (n in first..strokes.lastIndex) {
+            val line = strokes[n]
+            val from = if (!isDemoing && n == tracker.current) tracker.reached[n] else 0
+            drawArrows(canvas, line, from)
+        }
+        if (!isDemoing && !held) {
+            badges.getOrNull(tracker.current)?.let { b ->
+                paint.style = Paint.Style.FILL
+                paint.color = FILL
+                paint.alpha = 110
+                canvas.drawCircle(b.x, b.y, BADGE_RADIUS * 1.9f * unit, paint)
+                paint.alpha = 255
+            }
+        }
+        numberPaint.textSize = BADGE_RADIUS * 1.25f * unit
+        for (n in strokes.lastIndex downTo first) {
+            val b = badges.getOrNull(n) ?: continue
+            if (!isDemoing && n == tracker.current && tracker.reached[n] > 0) continue
+            paint.style = Paint.Style.FILL
+            paint.color = 0xFF000000.toInt()
+            canvas.drawCircle(b.x, b.y, BADGE_RADIUS * unit, paint)
+            paint.style = Paint.Style.STROKE
+            paint.color = 0xFFFFFFFF.toInt()
+            paint.strokeWidth = 2.5f * unit
+            canvas.drawCircle(b.x, b.y, BADGE_RADIUS * unit, paint)
+            val baseline = b.y - (numberPaint.descent() + numberPaint.ascent()) / 2f
+            canvas.drawText((n + 1).toString(), b.x, baseline, numberPaint)
+        }
+        if (!isDemoing && !held) {
+            val line = strokes.getOrNull(tracker.current) ?: return
+            val start = line[tracker.reached[tracker.current]]
+            if (hypot(tipX - start.x, tipY - start.y) > 44f * unit) {
+                paint.style = Paint.Style.STROKE
+                paint.color = FILL
+                paint.alpha = 150
+                paint.strokeWidth = 5f * unit
+                paint.pathEffect = DashPathEffect(floatArrayOf(0.1f, 14f * unit), 0f)
+                canvas.drawLine(tipX, tipY, start.x, start.y, paint)
+                paint.pathEffect = null
+                paint.alpha = 255
+            }
+        }
+    }
+
+    /** Small arrowheads along a line from point [from], pointing the way it is written. */
+    private fun drawArrows(canvas: Canvas, line: Stroke, from: Int) {
+        val head = Path()
+        var travelled = 0f
+        var next = ARROW_FIRST
+        for (i in from + 1..line.lastIndex) {
+            val a = line[i - 1]
+            val b = line[i]
+            val step = hypot(b.x - a.x, b.y - a.y) / unit
+            travelled += step
+            if (travelled < next || i >= line.lastIndex) continue
+            next = travelled + ARROW_EVERY
+            val p = line[max(from, i - 2)]
+            val q = line[min(line.lastIndex, i + 2)]
+            val an = atan2(q.y - p.y, q.x - p.x)
+            val c = b
+            val tip = ARROW_SIZE * unit
+            val back = ARROW_SIZE * 0.75f * unit
+            head.reset()
+            head.moveTo(c.x + tip * cos(an), c.y + tip * sin(an))
+            head.lineTo(c.x - back * cos(an) + back * cos(an + HALF_PI), c.y - back * sin(an) + back * sin(an + HALF_PI))
+            head.lineTo(c.x - back * cos(an) + back * cos(an - HALF_PI), c.y - back * sin(an) + back * sin(an - HALF_PI))
+            head.close()
+            canvas.drawPath(head, paint)
+        }
     }
 
     /** The dots to follow, the star to reach and the glow to start from. */
@@ -670,6 +865,8 @@ class PlayView @JvmOverloads constructor(
         const val SCRIPT_BOARD_MAX = 560f
         const val GLYPH_MARGIN = 16f
         const val GLYPH_GROWTH = 1.5f
+        /** How much of the board a Hindi or Telugu letter fills, leaving room for the toy. */
+        const val SCHOOL_FILL = 0.92f
 
         /** Board units to a cell of the picture the lines are found from. */
         const val GRID_CELL = 3f
@@ -698,6 +895,22 @@ class PlayView @JvmOverloads constructor(
         const val CELL_DP = 4f
         const val MIN_BRUSH_DP = 14f
         const val BRUSH_SHARE = 0.07f
+
+        /** The school board's colours and sizes (board units unless named dp). */
+        const val BOARD = 0xFF1F5448.toInt()
+        const val OUTLINE = 0xFF141414.toInt()
+        const val FILL = 0xFFFF8C00.toInt()
+        const val GUIDE = 0xFF6E6E6E.toInt()
+        const val ARROW = 0xFF5A5A5A.toInt()
+        const val OUTLINE_WIDTH = 9f
+        const val GUIDE_WIDTH = 4f
+        const val DASH = 9f
+        const val ARROW_FIRST = 34f
+        const val ARROW_EVERY = 62f
+        const val ARROW_SIZE = 9f
+        const val BADGE_RADIUS = 15f
+        const val BOARD_CORNER_DP = 20f
+        const val HALF_PI = (PI / 2).toFloat()
 
         const val DEMO_MS = 28L
         const val DEMO_DELAY = 500L

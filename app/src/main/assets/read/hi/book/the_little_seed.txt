@@ -1,0 +1,8 @@
+look: a little girl with two black plaits in a yellow dress, a small garden, a tall sunflower
+sound: calm
+page 1-2: the little girl putting a tiny seed into the soil and watering it with a small can
+act: नन्हा बीज बनो और लंबे हो जाओ! | 🌱
+page 3-4: a green shoot growing taller than the little girl in the garden
+page 5-6: the little girl smiling up at one big yellow sunflower
+count: पत्ते गिनो! | 🍃 | 3
+quiz: बीज से क्या उगा? | सूरजमुखी | पेड़ | गाजर

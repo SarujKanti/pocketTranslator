@@ -1,0 +1,7 @@
+look: a small green tortoise, two white ducks, a long stick, a dry pond and a big blue lake far away
+sound: stream
+page 1-2: one small green tortoise and two white ducks beside a dried-up pond
+page 3-4: two white ducks flying, holding a long stick in their beaks, a green tortoise biting the middle of the stick
+act: कछुए की तरह मुँह कसकर बंद रखो! | 🐢
+page 5-7: the green tortoise splashing into a big blue lake, the two ducks landing beside him
+quiz: कछुआ क्यों गिरा? | उसने मुँह खोला | लकड़ी टूट गई | उसे नींद आ गई

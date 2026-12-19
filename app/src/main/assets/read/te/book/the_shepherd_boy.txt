@@ -1,0 +1,11 @@
+look: a shepherd boy in a brown cap, fluffy white sheep, a green hillside, a little village below
+sound: wind
+page 1-2: the bored boy sitting with his sheep on the hill
+page 3-4: the boy shouting and villagers running up the hill
+count: గొర్రెలను లెక్కపెట్టు! | 🐑 | 6
+page 5-6: the villagers running up again and frowning
+page 7-8: a grey wolf coming out of the trees and the boy shouting
+page 9-10: nobody coming and the boy sitting sadly
+page 11-12: the boy saying sorry to the villagers
+pick: What should the boy do now? | Say sorry and tell the truth | Trick them again | Run away
+quiz: జనం సాయానికి ఎందుకు రాలేదు? | అల్లరి అనుకున్నారు | నిద్రపోతున్నారు | పనిలో ఉన్నారు
