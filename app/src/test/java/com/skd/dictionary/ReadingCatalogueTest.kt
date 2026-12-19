@@ -11,7 +11,8 @@ class ReadingCatalogueTest {
     /** Nursery, LKG and UKG list 20 stories and 20 rhymes: 10 free, then 10 opened with coins. */
     @Test
     fun everyLevelListsTenStoriesAndTenPoems() {
-        assertEquals(8, ReadingCatalogue.groups.size)
+        // Nursery, LKG and UKG for now; 8 when Class 1 to Class 5 are back
+        assertEquals(3, ReadingCatalogue.groups.size)
         ReadingCatalogue.groups.forEachIndexed { i, group ->
             assertEquals(group.name, group.stories.size, group.stories.distinct().size)
             assertEquals(group.name, group.poems.size, group.poems.distinct().size)
