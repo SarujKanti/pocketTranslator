@@ -10,6 +10,7 @@ lang, voice, shard, nshards = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sy
 code = {"Hindi": "hi_in", "Telugu": "te_in"}[lang]
 folder = {"Hindi": "stories/hi", "Telugu": "stories/te"}[lang]
 names = sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(folder + "/*.txt") if not p.endswith("titles.txt"))[shard::nshards]
+if os.environ.get("ONLY"): names = os.environ["ONLY"].split()
 titles = {}
 for l in open(folder + "/titles.txt", encoding="utf-8"):
     m = re.match(r"\s*story:\s*(\S+)\s*=\s*(.+)", l)
