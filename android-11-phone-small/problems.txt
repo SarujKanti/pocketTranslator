@@ -1,0 +1,228 @@
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: PID: 15472
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.CharSequence android.view.accessibility.AccessibilityNodeInfo.getContentDescription()' on a null object reference
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.childNafCheck(AccessibilityNodeInfoDumper.java:296)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.childNafCheck(AccessibilityNodeInfoDumper.java:300)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.childNafCheck(AccessibilityNodeInfoDumper.java:300)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.childNafCheck(AccessibilityNodeInfoDumper.java:300)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.nafCheck(AccessibilityNodeInfoDumper.java:276)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:200)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpWindowToFile(AccessibilityNodeInfoDumper.java:96)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:111)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:399)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: Error reporting crash
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:348)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:306)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:134)
+
+===== warnings and errors =====
+12-19 05:28:18.725  1813  2251 W CPDataMediator: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:28:18.892  1813  2179 W CPDataMediator: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:28:24.968  5935  6069 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:28:55.058  5935  6069 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:28:56.250  1139  2138 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:28:56.293  1139  2138 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:28:56.898  2088  2088 W BugleDataModel: java.lang.IllegalStateException: Not allowed to start service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService (has extras) }: app is in background uid UidRecord{5d49784 u0a146 CEM  bg:+1m54s500ms idle change:idle procs:1 seq(0,0,0)}
+12-19 05:28:56.898  2088  2088 W BugleDataModel: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:30:57.091  1139  2058 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:30:57.131  1139  2058 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:32:22.347  1813  2193 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:32:22.426  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@d5b11d9
+12-19 05:32:22.426  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@78224c
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@5dbdfaa
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@d2b1738
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@7f04c76
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@2166ee4
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@20cba02
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@c3d9550
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@190744e
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.427  2088  2088 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@36eb67c
+12-19 05:32:22.427  2088  2088 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:32:22.474  1813  2168 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:32:22.568  1813  2168 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:33:22.359  9343  9343 W GH.CarClientManager: java.lang.RuntimeException: Current stack
+12-19 05:33:22.359  9343  9343 W GH.CarClientManager: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 05:34:59.970  1139  2058 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:35:00.563  1139  2058 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:43:07.611  1139  2138 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:43:08.216  1139  2138 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:44:08.421 15472 15472 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.CharSequence android.view.accessibility.AccessibilityNodeInfo.getContentDescription()' on a null object reference
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1073)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-19 05:44:08.423 15472 15472 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2203)
+12-19 05:51:27.760  1441 20895 E MS_RegisterService: 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:59:09.733  1139  2138 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 05:59:10.328  1139  2138 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:05:12.556 30318 30353 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:05:53.765 30318 30352 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:06:58.676   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{d38e329 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:07:01.644   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{d38e329 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:07:09.489  1378  1731 E Conv2QueryReflectionHelper: java.lang.NoSuchMethodException: com.google.android.apps.inputmethod.libs.search.sense.Conv2QueryMetadataHelper.getInstance []
+12-19 06:07:09.489  1378  1731 E Conv2QueryReflectionHelper: 	at java.lang.Class.getMethod(Class.java:2072)
+12-19 06:07:09.489  1378  1731 E Conv2QueryReflectionHelper: 	at java.lang.Class.getDeclaredMethod(Class.java:2050)
+12-19 06:07:31.055   708   912 E vol.VolumeDialogControl: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.captions.CaptionsService}
+12-19 06:07:31.056   708   912 E vol.VolumeDialogControl: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.captions.CaptionsService}
+12-19 06:07:31.056   708   912 E vol.VolumeDialogControl: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.captions.CaptionsService}
+12-19 06:07:36.609   499   592 W InputDispatcher: Dispatching key to Window{f966674 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity} even though there are other unprocessed events
+12-19 06:07:48.786   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{d38e329 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:07:49.424   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{d38e329 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:08:06.613   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{d38e329 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:08:07.630   499   592 W InputDispatcher: Dispatching key to Window{9af336b u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity} even though there are other unprocessed events
+12-19 06:08:19.023 30318 30352 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:08:27.405   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{45d616d u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t11} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:08:45.062   499   592 W InputDispatcher: Dispatching key to Window{6f6c940 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity} even though there are other unprocessed events
+12-19 06:08:47.815   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{45d616d u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t11} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:08:48.705 30318 30353 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:08:50.918  1378 31477 W putmethod.lati: Long monitor contention with owner ExUtils-F-P9-5 (31476) at android.content.res.XmlBlock android.content.res.AssetManager.openXmlBlockAsset(int, java.lang.String)(AssetManager.java:1098) waiters=0 in void android.content.res.AssetManager.xmlBlockGone(int) for 113ms
+12-19 06:08:51.365   499   592 W InputDispatcher: Dispatching key to Window{6f6c940 u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity} even though there are other unprocessed events
+12-19 06:08:55.497  1378  1378 E Utils   : java.lang.SecurityException: Failed to find provider com.bitstrips.imoji.provider for user 0; expected to find a valid ContentProvider for this authority
+12-19 06:08:55.497  1378  1378 E Utils   : 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 06:09:00.660   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{45d616d u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t11} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:09:15.790 30318 30352 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:19.965  1139  2138 E angh    : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:19.966  1139  2138 E AsyncOperation: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:19.971  1139  2138 E angh    : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:19.971  1139  2138 E AsyncOperation: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:19.972  1139  2058 E angh    : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:19.972  1139  2058 E AsyncOperation: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:20.046  1139  2138 E angh    : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:20.047  1139  2138 E AsyncOperation: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:21.006  1139  2138 E angh    : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:21.006  1139  2138 E AsyncOperation: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:21.010  1139  2138 E angh    : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:21.010  1139  2138 E AsyncOperation: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:21.011  1139  2138 E angh    : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:21.011  1139  2138 E AsyncOperation: 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.499 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.499 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.499 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.499 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.504 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.504 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.504 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.504 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.515 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.515 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.516 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.516 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.516 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.516 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.517 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.517 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.528   499   592 W InputDispatcher: Waiting because no window has focus but ActivityRecord{45d616d u0 com.saruj.dictionary.preview/com.skd.dictionary.activity.DictionaryActivity t11} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-19 06:09:26.557 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.557 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.558 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.558 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.575 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.575 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.576 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.576 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.578 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.578 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.579 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.579 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.584 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.584 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.586 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.586 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.587 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.587 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.590 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.590 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.591 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.591 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.599 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.599 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.602 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.602 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.603 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.603 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.603 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.603 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.605 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.605 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.616 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.616 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.616 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.616 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.650 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.650 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.658 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.658 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.692 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.692 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.696 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.696 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.697 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.697 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.700 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.700 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.704 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.704 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.706 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.706 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.729 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.729 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.729 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.729 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.731 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.731 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.731 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.731 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.732 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.732 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.733 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.733 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.733 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.733 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.733 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.733 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.733 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.733 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.733 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.733 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.733 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.733 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.733 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.733 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.767 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.767 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.773 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.773 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.773 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.773 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.825 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.825 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.826 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.826 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.845 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.845 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.850 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.850 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
+12-19 06:09:26.858 30318 32287 W c       : java.lang.InterruptedException
+12-19 06:09:26.858 30318 32287 W c       : 	at java.lang.Thread.run(Thread.java:923)
