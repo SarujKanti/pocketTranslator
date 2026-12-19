@@ -68,6 +68,11 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private val login =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) showAccount()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -181,9 +186,34 @@ class SettingsActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btnProfilePhoto).setOnClickListener(choosePhoto)
         findViewById<View>(R.id.ivProfilePhoto).setOnClickListener(choosePhoto)
-        name.setText(Profile.name(this).orEmpty())
+        showAccount()
+    }
+
+    /** The name, and who is signed in with the button to change that. */
+    private fun showAccount() {
+        findViewById<EditText>(R.id.etProfileName).setText(Profile.name(this).orEmpty())
+        val email = Account.email(this)
+        findViewById<TextView>(R.id.tvProfileAccount).text =
+            if (email != null) getString(R.string.profile_signed_in, email)
+            else getString(R.string.profile_signed_out)
+        val button = findViewById<Button>(R.id.btnProfileAccount)
+        button.setText(if (email != null) R.string.coins_sign_out else R.string.login_google)
+        button.isVisible = Account.isSetUp(this)
+        button.setOnClickListener {
+            if (email != null) {
+                Account.signOut(this)
+                showAccount()
+            } else {
+                login.launch(
+                    Intent(this, LoginActivity::class.java)
+                        .putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                        .putExtra(LoginActivity.EXTRA_FOR_PROFILE, true)
+                )
+            }
+        }
         refreshProfile()
     }
+
     /** Draws the name and picture again, after either has changed. */
     private fun refreshProfile() {
         val density = resources.displayMetrics.density
