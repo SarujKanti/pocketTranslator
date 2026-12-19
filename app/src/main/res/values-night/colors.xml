@@ -51,6 +51,7 @@
     <color name="glass_fill">#9E1B2233</color>
     <color name="glass_rim">#33FFFFFF</color>
     <color name="glass_sheen">#22FFFFFF</color>
+    <color name="logo_panel">#F5FFFFFF</color>
     <color name="google_button_bg">#131314</color>
     <color name="google_button_text">#E3E3E3</color>
     <color name="google_button_stroke">#8E918F</color>
