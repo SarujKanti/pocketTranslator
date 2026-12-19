@@ -63,7 +63,7 @@ jobs:
           mkdir -p /tmp/out/pictures; find /tmp/out/pictures -name '*.webp' | wc -l
         env:
           SHARD: ${{ matrix.shard }}
-          OUT_NAME: indicfix
+          OUT_NAME: indicfix2
       - name: Draw
         run: |
           # Each machine keeps its pictures on a branch of its own, so no push waits on another
@@ -80,5 +80,5 @@ jobs:
           SEED_SHIFT: "0"
           PROMPTS_FILE: tools/pictures/indic_poems.txt
           SHARD: ${{ matrix.shard }}
-          OUT_NAME: indicfix
+          OUT_NAME: indicfix2
           VARIANTS: "2"

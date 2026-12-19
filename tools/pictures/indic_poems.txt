@@ -36,7 +36,7 @@ hi/poem/kukdu_koon_0.webp | a colourful rooster crowing loudly on a fence at sun
 hi/poem/maa_ki_roti_0.webp | an Indian mother making round rotis on a hot tawa in a kitchen, one roti puffing up, a child watching happily
 hi/poem/machli_jal_ki_rani_0.webp | a beautiful orange fish swimming happily in clear blue water with green water plants, a child watching from the edge of a pond
 hi/poem/mera_bharat_0.webp | a wide beautiful Indian landscape: green fields, tall snowy mountains, a long river, a small village with lanes, blue sky
-hi/poem/mera_school_0.webp | Indian children with school bags greeting their teacher with namaste in front of a bright school building, friends singing together
+hi/poem/mera_school_0.webp | Indian children with school bags greeting their teacher with namaste in front of a bright school building, friends singing together, with no written words, signs or captions anywhere in the picture
 hi/poem/meri_cycle_0.webp | a happy Indian boy riding a shiny red bicycle down a village road, ringing the bell, wind blowing his hair
 hi/poem/meri_gaiya_0.webp | a gentle brown cow with big eyes standing in a cowshed, a little Indian girl stroking her and holding a pail of milk
 hi/poem/meri_gudiya_0.webp | a little Indian girl hugging her doll that wears a red chunri and has black hair and blue eyes, in a cosy room
@@ -104,7 +104,7 @@ te/poem/okati_rendu_0.webp | South Indian children walking to school counting on
 te/poem/pichuka_0.webp | one small brown sparrow pecking grains on a flat terrace roof, a few grains scattered, blue morning sky
 te/poem/post_man_0.webp | an Indian postman in khaki uniform on a bicycle with a heavy cloth bag, handing a letter to a happy child at a gate, with no written words, captions or signature anywhere in the picture
 te/poem/puvvula_tota_0.webp | a garden full of red, yellow and blue flowers with one butterfly and one bumblebee flying among them, sunny day
-te/poem/railu_bandi_0.webp | a train with an engine and carriages passing a station, a smiling father waving from the third carriage window, a child waving back
+te/poem/railu_bandi_0.webp | a plain red and cream Indian passenger train with an ordinary engine that has no face, passing a small Indian station, a smiling father waving from a carriage window and a child waving back from the platform, with no written words anywhere
 te/poem/raithanna_0.webp | a South Indian farmer ploughing a field at sunrise with two white bullocks, turning brown soil, green paddy fields around
 te/poem/rangula_pata_0.webp | a colourful scene: red tomatoes, green leaves, yellow bananas on a tree, blue sky with white clouds and a black koel bird singing
 te/poem/ruthuvulu_0.webp | a South Indian summer day: a child drinking cold buttermilk under a ceiling fan, a basket of mangoes beside, bright sun outside
