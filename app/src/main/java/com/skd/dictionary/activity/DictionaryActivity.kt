@@ -27,7 +27,6 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -49,9 +48,7 @@ import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.fragment.AlphabetFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
-import com.skd.dictionary.view.SettingsSheet
 import com.skd.dictionary.utils.Profile
-import kotlin.concurrent.thread
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.SavedTranslationAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
@@ -91,7 +88,6 @@ class DictionaryActivity : AppCompatActivity() {
     private lateinit var progressWordDetails: ProgressBar
     private lateinit var rvWordDetails: RecyclerView
     private lateinit var wordDetailAdapter: WordDetailAdapter
-    private var settingsSheet: SettingsSheet? = null
 
     private var source = TranslationLanguages.english
     private var target = TranslationLanguages.named("Hindi")
@@ -624,58 +620,16 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun showSettings(openProfile: Boolean = false) {
         hideKeyboard()
-        SettingsSheet(
-            this,
-            AppSettings(this),
-            onPencilChanged = { level ->
-                val learn = supportFragmentManager.findFragmentById(R.id.learnContainer)
-                (learn as? AlphabetFragment)?.setPencilThickness(level)
-            },
-            onVoiceSettings = ::openVoiceSettings,
-            onClearSaved = ::confirmClearSaved,
-            onPickPhoto = {
-                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            },
-            onSignIn = {
-                loginForProfile.launch(
-                    Intent(this, LoginActivity::class.java)
-                        .putExtra(LoginActivity.EXTRA_REQUIRED, true)
-                        .putExtra(LoginActivity.EXTRA_FOR_PROFILE, true)
-                )
-            },
-            onSignOut = {
-                Account.signOut(this)
-                showProfile()
-            },
-            onProfileChanged = ::showProfile
-        ).also { settingsSheet = it }.show(openProfile)
+        startActivity(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_OPEN_PROFILE, openProfile)
+        )
     }
 
-    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri == null) return@registerForActivityResult
-        // A large photo takes a moment to shrink, so it is done away from the screen's thread
-        thread {
-            val saved = Profile.setPhoto(applicationContext, uri)
-            runOnUiThread {
-                if (!saved) Toast.makeText(this, R.string.profile_photo_failed, Toast.LENGTH_LONG).show()
-                showProfile()
-            }
-        }
-    }
-
-    private val loginForProfile =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == RESULT_OK) {
-                showProfile()
-                showSettings(openProfile = true)
-            }
-        }
-
-    /** Puts the profile's picture in the header, and in Settings if that is open. */
+    /** Puts the profile's picture in the header. */
     private fun showProfile() {
         val size = (34 * resources.displayMetrics.density).toInt()
         findViewById<ImageButton>(R.id.btnProfile).setImageDrawable(Profile.avatar(this, size))
-        settingsSheet?.refreshProfile()
         Profile.fetchGooglePhoto(this) { if (!isDestroyed) showProfile() }
     }
 
@@ -687,29 +641,12 @@ class DictionaryActivity : AppCompatActivity() {
         (learn as? AlphabetFragment)?.setPencilThickness(AppSettings(this).pencilThickness)
     }
 
-    private fun openVoiceSettings() {
-        try {
-            startActivity(Intent("com.android.settings.TTS_SETTINGS"))
-        } catch (e: ActivityNotFoundException) {
-            toast(R.string.voice_settings_unavailable)
-        }
-    }
-
-    private fun confirmClearSaved() {
-        com.skd.dictionary.utils.Glass.alert(this)
-            .setTitle(R.string.clear_saved)
-            .setMessage(R.string.clear_saved_confirm)
-            .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
-            .setNegativeButton(R.string.cancel, null)
-            .create().also { com.skd.dictionary.utils.Glass.style(it); openDialog?.dismiss(); openDialog = it }.show()
-    }
-
     // ── Tabs ────────────────────────────────────────────────────────────────
 
     private fun setupBottomTabs() {
         val tabBar = findViewById<BottomNavigationView>(R.id.bottomNav)
         tabBar.setOnItemSelectedListener { item ->
-            // Settings is a sheet, not a page: returning false leaves the current tab selected.
+            // Settings is its own screen: returning false leaves the current tab selected.
             if (item.itemId == R.id.tabSettings) {
                 showSettings()
                 false
@@ -890,8 +827,6 @@ class DictionaryActivity : AppCompatActivity() {
         coinSheet?.dismiss()
         openDialog?.dismiss()
         openDialog = null
-        // Otherwise the window leaks if the screen is rebuilt while the sheet is open.
-        settingsSheet?.dismiss()
         super.onDestroy()
         requestId++
         handler.removeCallbacks(slowDownloadNotice)
