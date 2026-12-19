@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turns on the lessons in the Indian languages. The whole row can be tapped. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rowAdvance"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/advance_row_height"
+    android:background="@drawable/bg_spinner"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="8dp">
+
+    <!-- On a narrow phone the name shrinks, or takes two lines, so that all of it shows -->
+    <TextView
+        android:id="@+id/tvAdvance"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:maxLines="2"
+        android:text="@string/learn_advance"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:autoSizeMaxTextSize="14sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchAdvance"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:contentDescription="@string/learn_advance"
+        android:saveEnabled="false"
+        android:thumb="@drawable/switch_languages_thumb"
+        app:showText="false"
+        app:switchMinWidth="46dp"
+        app:thumbTint="@null"
+        app:trackTint="@null"
+        app:track="@drawable/switch_languages_track" />
+</LinearLayout>

@@ -5,7 +5,7 @@ Usage: python3 deep.py OUT_DIR SEED"""
 import os, re, subprocess, sys, time, random
 import xml.etree.ElementTree as ET
 
-PKG = "com.saruj.dictionary.preview"
+PKG = "com.saruj.dictionary"
 OUT = sys.argv[1]
 SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 7
 random.seed(SEED)

@@ -147,7 +147,9 @@ tap(id="tabLearn", wait=3)
 for lang, count in (("Hindi", (14, 37)), ("Telugu", (16, 36))):
     ensure()
     mark(lang)
-    if not tap(id="spinnerAlphabet", wait=2) or not tap(text=lang, wait=4):
+    if not nodes_with(id="languageTabs"):
+        tap(id="switchAdvance", wait=3)
+    if not tap(text=lang, wait=4):
         log.write(f"could not open {lang}\n"); continue
     pv = nodes_with(id="playView")
     open(os.path.join(OUT, f"{lang}-board.txt"), "w").write(" ".join(map(str, bounds(pv[0]))) if pv else "none")
@@ -165,10 +167,14 @@ log.write("done\n")
 # switches the rhyme between music and voice only, and saves screenshots and any crash.
 W, H = size()
 for lang in ("Hindi", "Telugu"):
-    ensure(); tap(id="tabRead", wait=3)
+    # The Read tab reads in the language picked on the Learn tab
+    ensure(); tap(id="tabLearn", wait=3)
     mark("read-" + lang)
-    if not tap(id="spinnerRead", wait=2) or not tap(text=lang, wait=4):
-        log.write(f"could not choose {lang} on the Read tab\n"); continue
+    if not nodes_with(id="languageTabs"):
+        tap(id="switchAdvance", wait=3)
+    if not tap(text=lang, wait=3):
+        log.write(f"could not choose {lang} on the Learn tab\n"); continue
+    tap(id="tabRead", wait=3)
     for section, play_id in (("btnSectionStory", "btnReadPlay"), ("btnSectionPoem", "btnPoemPlay")):
         tap(id=section, wait=2)
         ages = children_of("ageGroups")

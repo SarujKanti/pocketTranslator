@@ -74,4 +74,25 @@
     <color name="coin_fill">#FFF3C4</color>
     <color name="coin_edge">#F2B705</color>
     <color name="coin_text">#5A3E00</color>
+
+    <!-- Sign-in screen: a soft glass pane over drifting colour -->
+    <color name="login_bg_top">#E3EEFF</color>
+    <color name="login_bg_bottom">#FFF3D4</color>
+    <color name="login_orb_blue">#663D7BFF</color>
+    <color name="login_orb_yellow">#80FFC203</color>
+    <color name="login_orb_violet">#559B6BFF</color>
+    <color name="glass_fill">#B8FFFFFF</color>
+    <color name="glass_rim">#E6FFFFFF</color>
+    <color name="glass_sheen">#80FFFFFF</color>
+    <color name="google_button_bg">#FFFFFF</color>
+    <color name="google_button_text">#1F1F1F</color>
+    <color name="google_button_stroke">#747775</color>
+    <!-- The language card: a dashed edge, pale pills, and a deep blue one for the picked language -->
+    <color name="language_card_edge">#BCB6E4</color>
+    <color name="language_chip">#F4F4FD</color>
+    <color name="language_chip_edge">#D5D8F0</color>
+    <color name="language_name_plain">#2F3654</color>
+    <color name="language_badge_plain">#CFE4FF</color>
+    <color name="language_badge_ink">#0A2463</color>
+    <color name="language_picked">#0036AC</color>
 </resources>

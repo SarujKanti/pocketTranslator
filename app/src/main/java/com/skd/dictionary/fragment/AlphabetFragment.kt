@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import androidx.core.content.ContextCompat
 import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -7,11 +8,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
-import android.widget.AdapterView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
-import android.widget.Spinner
+import android.widget.CompoundButton
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -19,7 +20,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.skd.dictionary.R
-import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.Alphabets
@@ -29,6 +29,7 @@ import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.utils.LetterVoice
+import com.skd.dictionary.view.LetterBadge
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.LetterMapSheet
 import com.skd.dictionary.view.PlayView
@@ -64,7 +65,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var tvHint: TextView? = null
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
-    private var languageSpinner: Spinner? = null
+    private var languageCard: View? = null
+    private var languageScroll: View? = null
+    private var languageTabs: RadioGroup? = null
     private var letterGrid: LetterGridView? = null
     private var toggleGroup: RadioGroup? = null
     private lateinit var letterAdapter: LetterAdapter
@@ -88,10 +91,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = AppSettings(requireContext())
-        kids = settings.kidsMode
+        kids = !settings.advanceLearn
+        languageIndex = if (kids) 0 else settings.advanceLanguage.coerceIn(1, Alphabets.all.lastIndex)
         mode = modeFor(kids)
         savedInstanceState?.let {
-            languageIndex = it.getInt(KEY_LANGUAGE).takeIf { index -> index in Alphabets.all.indices && !(kids && Alphabets.all[index].kidsComingSoon) } ?: 0
             groupIndex = it.getInt(KEY_GROUP)
             letterIndex = it.getInt(KEY_LETTER)
         }
@@ -99,7 +102,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putInt(KEY_LANGUAGE, languageIndex)
         outState.putInt(KEY_GROUP, groupIndex)
         outState.putInt(KEY_LETTER, letterIndex)
     }
@@ -119,7 +121,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             // The row's width is only known once it is laid out, and changes with the screen.
             addOnLayoutChangeListener { row, left, _, right, _, oldLeft, _, oldRight, _ ->
                 if (right - left != oldRight - oldLeft) row.post {
-                    letterAdapter.fitInto(right - left, resources.displayMetrics.density)
+                    letterAdapter.fitInto(right - left, row.resources.displayMetrics.density)
                     rvLetters?.post { rvLetters?.let { revealAround(it, letterIndex) } }
                 }
             }
@@ -151,8 +153,23 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
+        languageCard = view.findViewById(R.id.languageCard)
+        view.findViewById<View>(R.id.tvChooseLanguage).visibility =
+            if (resources.getBoolean(R.bool.language_card_has_title)) View.VISIBLE else View.GONE
+        languageScroll = view.findViewById(R.id.languageScroll)
+        // The tabs are sized from the width of their row, which is only known once it is laid out
+        languageScroll?.addOnLayoutChangeListener { row, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) row.post { fitTabs(right - left) }
+        }
+        setUpLanguageTabs(view.findViewById(R.id.languageTabs))
+        view.findViewById<CompoundButton>(R.id.switchAdvance).apply {
+            isChecked = !kids
+            setOnCheckedChangeListener { _, checked -> setAdvance(checked) }
+        }
+        view.findViewById<View>(R.id.rowAdvance).setOnClickListener {
+            view.findViewById<CompoundButton>(R.id.switchAdvance).toggle()
+        }
         applyKids()
-        setupLanguagePicker(view.findViewById(R.id.spinnerAlphabet))
 
         view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }
         view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { step(1) }
@@ -171,6 +188,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         }
 
         showAlphabet()
+        sizeSwitches()
         selectLetter(letterIndex)
     }
 
@@ -185,6 +203,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun applyKids() {
         modeSwitch?.visibility = if (kids) View.GONE else View.VISIBLE
         mapButton?.visibility = if (kids) View.VISIBLE else View.GONE
+        languageCard?.visibility = if (kids) View.GONE else View.VISIBLE
+        // The row names what the switch leads to: the other languages, or back to English
+        view?.findViewById<TextView>(R.id.tvAdvance)
+            ?.setText(if (kids) R.string.learn_advance else R.string.learn_english)
         // Alone in its row, the ABC / abc switch has no neighbour to leave a gap for.
         (toggleGroup?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
             if (groupGap < 0) groupGap = params.marginStart
@@ -199,29 +221,118 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView?.thickness = level
     }
 
-    private fun setupLanguagePicker(spinner: Spinner) {
-        languageSpinner = spinner
-        refreshLanguages()
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                if (position != languageIndex) selectLanguage(position)
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>) = Unit
+    /** One tab for each Indian language: its own name, with the English one under it. */
+    private fun setUpLanguageTabs(tabs: RadioGroup) {
+        languageTabs = tabs
+        val density = resources.displayMetrics.density
+        val circle = ContextCompat.getColorStateList(requireContext(), R.color.language_badge)!!
+        val ink = ContextCompat.getColorStateList(requireContext(), R.color.language_badge_letter)!!
+        // English is the everyday lesson, so the tabs are for the others
+        Alphabets.all.withIndex().drop(1).forEach { (index, language) ->
+            val tab = layoutInflater.inflate(R.layout.item_language_tab, tabs, false) as RadioButton
+            tab.id = View.generateViewId()
+            tab.tag = index
+            tab.isSaveEnabled = false
+            tab.text = language.name
+            tab.contentDescription = "${language.name}, ${language.nativeName}"
+            val letter = badgeLetters[language.name] ?: language.nativeName.take(1)
+            val badge = LetterBadge(letter, (28 * density).toInt(), circle, ink)
+            tab.setCompoundDrawablesRelativeWithIntrinsicBounds(badge, null, null, null)
+            tab.setPadding((4 * density).toInt(), 0, (10 * density).toInt(), 0)
+            tab.layoutParams = (tab.layoutParams as ViewGroup.MarginLayoutParams)
+                .apply { marginEnd = (6 * density).toInt() }
+            tabs.addView(tab)
+            if (index == languageIndex) tabs.check(tab.id)
         }
+        tabs.setOnCheckedChangeListener { group, checkedId ->
+            val index = group.findViewById<View>(checkedId)?.tag as? Int ?: return@setOnCheckedChangeListener
+            if (index != languageIndex) {
+                settings.advanceLanguage = index
+                selectLanguage(index)
+            }
+        }
+        showPickedTab()
     }
 
     /**
-     * Lists every language. In the kids section the ones that are not ready are dimmed, tagged
-     * "Coming soon" and cannot be picked; outside it every language works.
+     * Pads the tabs so that the row ends half way along one of them, which shows there are more to
+     * swipe to. Where they all fit, they share the row instead.
      */
-    private fun refreshLanguages() {
-        val spinner = languageSpinner ?: return
-        val items = Alphabets.all.map {
-            LanguageSpinnerAdapter.LanguageItem(it.name, "", it.nativeName, enabled = !(kids && it.kidsComingSoon))
+    private fun fitTabs(width: Int) {
+        val tabs = languageTabs ?: return
+        val count = tabs.childCount
+        if (width <= 0 || count == 0) return
+        val density = tabs.resources.displayMetrics.density
+        val gap = (6 * density).toInt()
+        val start = (4 * density).toInt()
+        val end = (10 * density).toInt()
+        val chips = (0 until count).map { tabs.getChildAt(it) as RadioButton }
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val natural = chips.map { chip ->
+            chip.setPadding(start, 0, end, 0)
+            chip.measure(free, free)
+            chip.measuredWidth
         }
-        spinner.adapter = LanguageSpinnerAdapter(requireContext(), items)
-        spinner.setSelection(languageIndex, false)
+        val total = natural.sum() + gap * (count - 1)
+        val extra = if (total <= width) {
+            (width - total) / count
+        } else {
+            // The most whole tabs that still leave half of the next, each padded to suit
+            fun extraFor(whole: Int) =
+                ((width - natural.take(whole).sum() - gap * whole - natural[whole] / 2) / (whole + 0.5f)).toInt()
+            val tightest = -(4 * density).toInt()
+            val whole = (count - 1 downTo 1).firstOrNull { extraFor(it) >= tightest } ?: 1
+            extraFor(whole).coerceAtLeast(tightest)
+        }
+        chips.forEachIndexed { i, chip ->
+            chip.setPadding(start + extra / 2, 0, end + extra - extra / 2, 0)
+            chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams)
+                .apply { marginEnd = if (i == count - 1) 0 else gap }
+        }
+        showPickedTab()
+    }
+
+    /** The lessons in the other languages have more to fit, so their switches are a little lower. */
+    private fun sizeSwitches() {
+        val height = resources.getDimensionPixelSize(
+            if (kids) R.dimen.segment_height else R.dimen.advance_switch_height
+        )
+        listOfNotNull(modeSwitch, toggleGroup).forEach { switch ->
+            switch.layoutParams = switch.layoutParams.apply { this.height = height }
+        }
+    }
+
+    /** Scrolls the tabs so the picked language is in view. */
+    private fun showPickedTab() {
+        val tabs = languageTabs ?: return
+        // Switching the other languages on changes the language without a tap on its tab
+        tabs.findViewWithTag<RadioButton>(languageIndex)?.let { tabs.check(it.id) }
+        tabs.post {
+            val picked = tabs.findViewById<View>(tabs.checkedRadioButtonId) ?: return@post
+            val scroller = tabs.parent as? HorizontalScrollView ?: return@post
+            // Stays at the start while the picked tab shows there; otherwise the one before it leads
+            val before = tabs.getChildAt(tabs.indexOfChild(picked) - 1)
+            scroller.scrollTo(if (picked.right <= scroller.width) 0 else before?.left ?: 0, 0)
+        }
+    }
+
+    /** Swaps between the English games and the advanced lessons in the Indian languages. */
+    private fun setAdvance(on: Boolean) {
+        settings.advanceLearn = on
+        kids = !on
+        mode = modeFor(kids)
+        tts?.stop()
+        mapSheet?.dismiss()
+        languageIndex = if (on) settings.advanceLanguage.coerceIn(1, Alphabets.all.lastIndex) else 0
+        groupIndex = 0
+        letterIndex = 0
+        applyKids()
+        showAlphabet()
+        sizeSwitches()
+        applyVoice()
+        selectLetter(0)
+        rvLetters?.scrollToPosition(0)
+        if (on) showPickedTab() else playView?.post { playView?.restart() }
     }
 
     /** Switches language and starts again from its first letter. */
@@ -229,6 +340,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         languageIndex = index
         groupIndex = 0
         showAlphabet()
+        sizeSwitches()
         applyVoice()
         selectLetter(0)
         rvLetters?.scrollToPosition(0)
@@ -611,13 +723,19 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         clearButton = null
         tvHint = null
         rvLetters = null
-        languageSpinner = null
+        languageCard = null
+        languageScroll = null
+        languageTabs = null
         letterGrid = null
     }
 
     private companion object {
+        /** The letter in each language's badge; any other shows the first of its own name. */
+        val badgeLetters = mapOf(
+            "Hindi" to "अ", "Tamil" to "த", "Telugu" to "తె", "Kannada" to "ಕ",
+            "Bengali" to "বা", "Marathi" to "म", "Gujarati" to "ગુ", "Urdu" to "ا"
+        )
         const val LETTERS_AHEAD = 3
-        const val KEY_LANGUAGE = "language_index"
         const val KEY_GROUP = "group_index"
         const val KEY_LETTER = "letter_index"
         const val WORD_GAP_MS = 350L

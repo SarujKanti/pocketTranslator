@@ -22,20 +22,16 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
     
-            <Spinner
-                android:id="@+id/spinnerAlphabet"
+            <include
+                layout="@layout/learn_advance_switch"
                 android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_spinner"
-                android:contentDescription="@string/choose_language"
-                android:popupBackground="@drawable/bg_spinner_dropdown"
-                android:spinnerMode="dropdown" />
+                android:layout_height="@dimen/advance_row_height"
+                android:layout_weight="1" />
     
             <include
                 layout="@layout/learn_map_button"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/segment_height"
+                android:layout_height="@dimen/advance_row_height"
                 android:layout_marginStart="12dp" />
         </LinearLayout>
 
@@ -43,6 +39,12 @@
             layout="@layout/learn_mode_switch"
             android:layout_width="match_parent"
             android:layout_height="@dimen/segment_height"
+            android:layout_marginTop="8dp" />
+
+        <include
+            layout="@layout/learn_language_tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp" />
 
         <com.skd.dictionary.view.LetterGridView

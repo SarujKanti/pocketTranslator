@@ -53,8 +53,6 @@ android {
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
-            // Installs beside the Play Store app instead of clashing with it.
-            applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview"
         }
         release {

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wordbloom Preview</string>
+    <bool name="language_card_has_title">false</bool>
 </resources>

@@ -14,10 +14,7 @@ import android.speech.tts.TextToSpeech
 import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
-import android.text.SpannableString
-import android.text.Spanned
 import android.text.TextWatcher
-import android.text.style.ForegroundColorSpan
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -30,6 +27,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -44,7 +42,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.widget.SwitchCompat
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
@@ -53,6 +50,8 @@ import com.skd.dictionary.fragment.AlphabetFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.view.SettingsSheet
+import com.skd.dictionary.utils.Profile
+import kotlin.concurrent.thread
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.SavedTranslationAdapter
 import com.skd.dictionary.adapter.WordDetailAdapter
@@ -216,12 +215,7 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun setupHeader() {
-        // The name in the logo's two colours: "Word" in blue, "Bloom" in yellow
-        val name = getString(R.string.app_name)
-        findViewById<TextView>(R.id.tvTitle).text = SpannableString(name).apply {
-            val bloom = ForegroundColorSpan(ContextCompat.getColor(this@DictionaryActivity, R.color.brand_bloom))
-            setSpan(bloom, name.indexOf("Bloom").coerceAtLeast(0), length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
+        findViewById<TextView>(R.id.tvTitle).text = com.skd.dictionary.utils.Brand.name(this)
         findViewById<View>(R.id.tvTagline).isVisible =
             resources.getBoolean(R.bool.show_header_subtitle)
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
@@ -611,7 +605,7 @@ class DictionaryActivity : AppCompatActivity() {
         sheet.setContentView(view)
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
-        com.skd.dictionary.utils.VersionLook.dialog(sheet)
+        com.skd.dictionary.utils.Glass.style(sheet)
         openDialog?.dismiss()
         openDialog = sheet
         sheet.show()
@@ -628,7 +622,7 @@ class DictionaryActivity : AppCompatActivity() {
         showTranslation(saved)
     }
 
-    private fun showSettings() {
+    private fun showSettings(openProfile: Boolean = false) {
         hideKeyboard()
         SettingsSheet(
             this,
@@ -638,8 +632,57 @@ class DictionaryActivity : AppCompatActivity() {
                 (learn as? AlphabetFragment)?.setPencilThickness(level)
             },
             onVoiceSettings = ::openVoiceSettings,
-            onClearSaved = ::confirmClearSaved
-        ).also { settingsSheet = it }.show()
+            onClearSaved = ::confirmClearSaved,
+            onPickPhoto = {
+                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onSignIn = {
+                loginForProfile.launch(
+                    Intent(this, LoginActivity::class.java)
+                        .putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                        .putExtra(LoginActivity.EXTRA_FOR_PROFILE, true)
+                )
+            },
+            onSignOut = {
+                Account.signOut(this)
+                showProfile()
+            },
+            onProfileChanged = ::showProfile
+        ).also { settingsSheet = it }.show(openProfile)
+    }
+
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        // A large photo takes a moment to shrink, so it is done away from the screen's thread
+        thread {
+            val saved = Profile.setPhoto(applicationContext, uri)
+            runOnUiThread {
+                if (!saved) Toast.makeText(this, R.string.profile_photo_failed, Toast.LENGTH_LONG).show()
+                showProfile()
+            }
+        }
+    }
+
+    private val loginForProfile =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                showProfile()
+                showSettings(openProfile = true)
+            }
+        }
+
+    /** Puts the profile's picture in the header, and in Settings if that is open. */
+    private fun showProfile() {
+        val size = (34 * resources.displayMetrics.density).toInt()
+        findViewById<ImageButton>(R.id.btnProfile).setImageDrawable(Profile.avatar(this, size))
+        settingsSheet?.refreshProfile()
+        Profile.fetchGooglePhoto(this) { if (!isDestroyed) showProfile() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Signing in or out happens on other screens
+        showProfile()
     }
 
     private fun openVoiceSettings() {
@@ -651,12 +694,12 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun confirmClearSaved() {
-        MaterialAlertDialogBuilder(this)
+        com.skd.dictionary.utils.Glass.alert(this)
             .setTitle(R.string.clear_saved)
             .setMessage(R.string.clear_saved_confirm)
             .setPositiveButton(R.string.delete_all) { _, _ -> savedTranslations.clear() }
             .setNegativeButton(R.string.cancel, null)
-            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
+            .create().also { com.skd.dictionary.utils.Glass.style(it); openDialog?.dismiss(); openDialog = it }.show()
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────
@@ -770,6 +813,7 @@ class DictionaryActivity : AppCompatActivity() {
         coins.addListener(showCoinCount)
         showCoinCount(coins.balance)
         Account.resume(this)
+        findViewById<View>(R.id.btnProfile).setOnClickListener { showSettings(openProfile = true) }
         findViewById<View>(R.id.tvCoins).setOnClickListener {
             if (!Account.isSignedIn(this)) askToLogIn() else showCoinSheet()
         }
@@ -777,17 +821,22 @@ class DictionaryActivity : AppCompatActivity() {
 
     /** Not signed in: how coins work, with Login / Sign up at the bottom, or Not now to carry on. */
     private fun askToLogIn() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.coins_login_title)
-            .setMessage(R.string.coins_login_message)
-            .setPositiveButton(R.string.coins_login) { _, _ ->
-                loginForCoins.launch(
-                    Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
-                )
-            }
-            .setNegativeButton(R.string.coins_not_now, null)
-            .setNeutralButton(R.string.coins_see) { _, _ -> showCoinSheet() }
-            .create().also { com.skd.dictionary.utils.VersionLook.dialog(it); openDialog?.dismiss(); openDialog = it }.show()
+        val view = layoutInflater.inflate(R.layout.dialog_coins, null)
+        val box = com.skd.dictionary.utils.Glass.alert(this).setView(view).create()
+        view.findViewById<View>(R.id.btnCoinsLogin).setOnClickListener {
+            box.dismiss()
+            loginForCoins.launch(
+                Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+            )
+        }
+        view.findViewById<View>(R.id.btnCoinsMine).setOnClickListener {
+            box.dismiss()
+            showCoinSheet()
+        }
+        com.skd.dictionary.utils.Glass.style(box)
+        openDialog?.dismiss()
+        openDialog = box
+        box.show()
     }
 
     private fun showCoinSheet() {
@@ -812,6 +861,7 @@ class DictionaryActivity : AppCompatActivity() {
                 button.setText(R.string.coins_sign_out)
                 button.setOnClickListener {
                     Account.signOut(this)
+                    showProfile()
                     sheet.dismiss()
                 }
             }
@@ -829,7 +879,7 @@ class DictionaryActivity : AppCompatActivity() {
         // Open fully, so a phone turned sideways shows the whole sheet, not just its top
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
-        com.skd.dictionary.utils.VersionLook.dialog(sheet)
+        com.skd.dictionary.utils.Glass.style(sheet)
         sheet.show()
     }
 

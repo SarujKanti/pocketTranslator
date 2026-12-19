@@ -1,19 +1,15 @@
 package com.skd.dictionary.utils
 
 import android.app.Activity
-import android.app.Dialog
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
-import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.skd.dictionary.R
 
 /**
@@ -77,26 +73,4 @@ object VersionLook {
                 setStroke((context.resources.displayMetrics.density).toInt().coerceAtLeast(1), edge)
             }
         }
-
-    /** Call just before a dialog or a sheet is shown. */
-    fun dialog(dialog: Dialog) {
-        if (tier != Tier.GLASS || Build.VERSION.SDK_INT < 31) return
-        val window = dialog.window ?: return
-        val wm = dialog.context.getSystemService(WindowManager::class.java)
-        if (wm?.isCrossWindowBlurEnabled != true) return
-        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-        window.attributes = window.attributes.also { it.blurBehindRadius = 40 }
-        window.setDimAmount(0.25f)
-        if (dialog is BottomSheetDialog) {
-            dialog.setOnShowListener {
-                val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-                sheet?.backgroundTintList = android.content.res.ColorStateList.valueOf(
-                    ColorUtils.setAlphaComponent(barColor(dialog.context), 0xEB)
-                )
-            }
-        }
-    }
-
-    /** The window background of a dialog, kept for tests. */
-    internal fun solid(color: Int) = ColorDrawable(color)
 }
