@@ -1,0 +1,96 @@
+tap Skip: ok
+== coins
+tap tvCoins: ok
+tap My coins: ok
+== learn
+tap tabLearn: ok
+tap btnModeTrace: NOT FOUND
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnPrevLetter: ok
+tap btnSayLetter: ok
+tap btnModeWrite: NOT FOUND
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnPrevLetter: ok
+tap btnSayLetter: ok
+tap btnModePlay: NOT FOUND
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnPrevLetter: ok
+tap btnSayLetter: ok
+tap btnGroupSecond: ok
+tap btnMap: ok
+tap btnToyCar: ok
+tap btnToyRocket: ok
+tap btnToyPencil: ok
+== stories
+tap tabRead: ok
+tap btnSectionStory: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+== rhymes
+tap tabRead: ok
+tap btnSectionPoem: ok
+== create
+tap tabRead: ok
+tap btnSectionStory: ok
+tap readCreateCard: ok
+tap btnCreateMake: ok
+tap btnCreateBoy: ok
+tap btnCreateMake: ok
+tap btnCreateTell: ok
+tap btnCreateNext: ok
+tap btnCreateNext: ok
+tap btnCreateNext: ok
+tap btnCreatePrev: ok
+tap btnCreateNew: ok
+== play
+tap tabRead: ok
+tap btnSectionPlay: ok
+tap tabRead: ok
+tap btnSectionPlay: ok
+tap btnGameStart: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap tabRead: ok
+tap btnSectionPlay: ok
+tap btnGameStart: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap tabRead: ok
+tap btnSectionPlay: ok
+tap btnGameStart: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
+tap btnPlayBack: ok
