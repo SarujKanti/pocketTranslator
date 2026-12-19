@@ -179,6 +179,7 @@ object ReadingCatalogue {
                 """
             )
         ),
+        /* Class 1 to Class 5 are held back for the next release; remove the comment marks to add them.
         AgeGroup(
             "Class 1", "6–7",
             stories = titles(
@@ -334,5 +335,6 @@ object ReadingCatalogue {
                 """
             )
         )
+        */
     )
 }

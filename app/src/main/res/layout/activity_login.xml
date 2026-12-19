@@ -37,31 +37,21 @@
                 android:paddingHorizontal="24dp"
                 android:paddingVertical="28dp">
 
-                <ImageView
-                    android:layout_width="84dp"
-                    android:layout_height="84dp"
-                    android:background="@drawable/bg_glass_tile"
-                    android:importantForAccessibility="no"
-                    android:padding="10dp"
-                    android:src="@mipmap/ic_launcher_round" />
-
-                <TextView
-                    android:id="@+id/tvLoginName"
+                <!-- The same logo as the splash screen, standing still. It has its own light panel,
+                     so its blue letters also read on the dark theme. -->
+                <FrameLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:textColor="@color/brand_word"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
+                    android:background="@drawable/bg_logo_panel"
+                    android:padding="6dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:gravity="center"
-                    android:text="@string/app_tagline"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    <!-- It shrinks to the height given here, so it leaves room for the button sideways -->
+                    <com.skd.dictionary.view.SplashLogoView
+                        android:id="@+id/loginLogo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/login_logo_height"
+                        android:contentDescription="@string/splash_logo" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvLoginTitle"

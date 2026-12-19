@@ -79,6 +79,13 @@ class SplashLogoView @JvmOverloads constructor(context: Context, attrs: Attribut
         }
     }
 
+    /** Shows the finished logo, with its eyes open, without any movement. */
+    fun showStill() {
+        animator?.cancel()
+        time = SplashTimeline.DURATION
+        invalidate()
+    }
+
     override fun onDetachedFromWindow() {
         animator?.cancel()
         animator = null
