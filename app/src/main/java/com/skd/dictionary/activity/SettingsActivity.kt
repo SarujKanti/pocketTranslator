@@ -53,6 +53,7 @@ class SettingsActivity : AppCompatActivity() {
     private val sections = listOf(
         Section(R.id.rowTheme, R.id.optionsTheme, R.id.ivThemeChevron),
         Section(R.id.rowPencil, R.id.optionsPencil, R.id.ivPencilChevron),
+        Section(R.id.rowProfile, R.id.optionsProfile, R.id.ivProfileChevron)
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,7 +71,13 @@ class SettingsActivity : AppCompatActivity() {
         }
         setUpTheme()
         setUpPencil()
+        setUpProfile()
     }
+    override fun onResume() {
+        super.onResume()
+        refreshProfile()
+    }
+
     private fun setUpWindow() {
         // Dark status and navigation bar icons on the light theme, light ones on the dark.
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
@@ -140,6 +147,36 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.viewPencilPreview).updateLayoutParams {
             this.height = height.roundToInt()
         }
+    }
+
+    private fun setUpProfile() {
+        val name = findViewById<EditText>(R.id.etProfileName)
+        val save = {
+            Profile.setName(this, name.text.toString())
+            name.setText(Profile.name(this).orEmpty())
+            name.clearFocus()
+            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(name.windowToken, 0)
+            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show()
+            refreshProfile()
+        }
+        findViewById<View>(R.id.btnProfileSave).setOnClickListener { save() }
+        name.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_DONE) save()
+            action == EditorInfo.IME_ACTION_DONE
+        }
+        name.setText(Profile.name(this).orEmpty())
+        refreshProfile()
+    }
+    /** Draws the name and picture again, after either has changed. */
+    private fun refreshProfile() {
+        val density = resources.displayMetrics.density
+        findViewById<TextView>(R.id.tvProfileValue).text =
+            Profile.name(this) ?: getString(R.string.profile_add_name)
+        findViewById<ImageView>(R.id.ivProfileRow)
+            .setImageDrawable(Profile.avatar(this, (40 * density).toInt()))
+        findViewById<ImageView>(R.id.ivProfilePhoto)
+            .setImageDrawable(Profile.avatar(this, (84 * density).toInt()))
+        Profile.fetchGooglePhoto(this) { if (!isDestroyed) refreshProfile() }
     }
 
     private class Theme(val button: Int, val label: Int, val mode: Int)
