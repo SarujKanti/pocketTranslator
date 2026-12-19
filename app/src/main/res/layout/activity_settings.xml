@@ -258,6 +258,28 @@
 
                 <include layout="@layout/settings_profile" />
 
+                <LinearLayout
+                    android:id="@+id/rowVoice"
+                    style="@style/Widget.Dictionary.SettingsRow">
+
+                    <ImageView
+                        style="@style/Widget.Dictionary.SettingsIcon"
+                        android:src="@drawable/ic_speaker"
+                        app:tint="@color/text_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/voice_settings"
+                        android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="76dp"
+                    android:background="@color/card_border" />
+
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
