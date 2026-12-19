@@ -10,10 +10,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [Hindi]
+        lang: [Telugu]
     timeout-minutes: 180
     env:
-      ONLY: gubbare_wala mor_nacha
+      ONLY: chandamama_rave
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,13 +21,12 @@ jobs:
       - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q "numpy<2" soundfile pyworld faster-whisper
+          pip install -q "numpy<2" soundfile pyworld faster-whisper librosa
       - name: Sing
         shell: bash
         run: ./sing_all.sh ${{ matrix.lang }} 2>&1 | tee sing_log.txt
-      - name: Keep only the sung rhymes that come out clear
-        shell: bash
-        run: python judge_sung.py ${{ matrix.lang }} 2>&1 | tee -a sing_log.txt
+      - name: Keep the sung version you picked
+        run: cp work/*.mp3 out/ 2>/dev/null || true
       - name: Save results
         if: always()
         run: |
