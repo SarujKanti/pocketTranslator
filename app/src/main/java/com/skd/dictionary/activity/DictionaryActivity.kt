@@ -681,8 +681,10 @@ class DictionaryActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Signing in or out happens on other screens
+        // The profile, the sign-in and the pencil are changed on other screens
         showProfile()
+        val learn = supportFragmentManager.findFragmentById(R.id.learnContainer)
+        (learn as? AlphabetFragment)?.setPencilThickness(AppSettings(this).pencilThickness)
     }
 
     private fun openVoiceSettings() {
