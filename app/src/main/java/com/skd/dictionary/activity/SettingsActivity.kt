@@ -40,6 +40,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var settings: AppSettings
 
+    /** The open message box, closed with the screen so it can't leak when the phone is turned. */
+    private var openDialog: Dialog? = null
+
     private val themes = listOf(
         Theme(R.id.btnThemeDefault, R.string.theme_default, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
         Theme(R.id.btnThemeLight, R.string.theme_light, AppCompatDelegate.MODE_NIGHT_NO),
@@ -90,10 +93,17 @@ class SettingsActivity : AppCompatActivity() {
         setUpPencil()
         setUpProfile()
         findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
+        findViewById<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
     }
     override fun onResume() {
         super.onResume()
         refreshProfile()
+    }
+
+    override fun onDestroy() {
+        openDialog?.dismiss()
+        openDialog = null
+        super.onDestroy()
     }
 
     private fun setUpWindow() {
@@ -233,6 +243,15 @@ class SettingsActivity : AppCompatActivity() {
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(this, R.string.voice_settings_unavailable, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun confirmClearSaved() {
+        Glass.alert(this)
+            .setTitle(R.string.clear_saved)
+            .setMessage(R.string.clear_saved_confirm)
+            .setPositiveButton(R.string.delete_all) { _, _ -> SavedTranslations(this).clear() }
+            .setNegativeButton(R.string.cancel, null)
+            .create().also { Glass.style(it); openDialog?.dismiss(); openDialog = it }.show()
     }
 
     private class Theme(val button: Int, val label: Int, val mode: Int)
