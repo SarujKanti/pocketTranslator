@@ -45,9 +45,14 @@ class SettingsActivity : AppCompatActivity() {
         Theme(R.id.btnThemeLight, R.string.theme_light, AppCompatDelegate.MODE_NIGHT_NO),
         Theme(R.id.btnThemeDark, R.string.theme_dark, AppCompatDelegate.MODE_NIGHT_YES)
     )
+    private val pencilButtons = intArrayOf(
+        R.id.btnPencil1, R.id.btnPencil2, R.id.btnPencil3, R.id.btnPencil4, R.id.btnPencil5
+    )
+
     /** The rows that open: the row, what opens under it, and its arrow. */
     private val sections = listOf(
         Section(R.id.rowTheme, R.id.optionsTheme, R.id.ivThemeChevron),
+        Section(R.id.rowPencil, R.id.optionsPencil, R.id.ivPencilChevron),
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,6 +69,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         setUpTheme()
+        setUpPencil()
     }
     private fun setUpWindow() {
         // Dark status and navigation bar icons on the light theme, light ones on the dark.
@@ -116,7 +122,32 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun setUpPencil() {
+        val group = findViewById<RadioGroup>(R.id.groupPencil)
+        group.check(pencilButtons[settings.pencilThickness - 1])
+        group.setOnCheckedChangeListener { _, checkedId ->
+            val level = pencilButtons.indexOf(checkedId) + 1
+            settings.pencilThickness = level
+            showPencil(level)
+        }
+        showPencil(settings.pencilThickness)
+    }
+
+    private fun showPencil(level: Int) {
+        findViewById<TextView>(R.id.tvPencilValue).text =
+            getString(R.string.pencil_level, level, AppSettings.PENCIL_LEVELS)
+        val height = PREVIEW_DP * AppSettings.pencilScale(level) * resources.displayMetrics.density
+        findViewById<View>(R.id.viewPencilPreview).updateLayoutParams {
+            this.height = height.roundToInt()
+        }
+    }
+
     private class Theme(val button: Int, val label: Int, val mode: Int)
 
     private class Section(val row: Int, val options: Int, val chevron: Int)
+
+    companion object {
+        /** Height of the preview line at the middle thickness. */
+        private const val PREVIEW_DP = 12f
+    }
 }
