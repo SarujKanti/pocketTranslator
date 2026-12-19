@@ -214,7 +214,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         if (!kids) (modeSwitch as? RadioGroup)?.check(modeButtons[mode])
     }
 
-    /** Applies a pencil thickness picked on the settings sheet. */
+    /** Applies a pencil thickness picked in Settings. */
     fun setPencilThickness(level: Int) {
         tracingView?.thickness = level
     }
