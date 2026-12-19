@@ -1,7 +1,7 @@
 name: sing-all-rhymes
 on:
   push:
-    branches: ['singall/**']
+    branches: ['singone/**']
 permissions:
   contents: write
 jobs:
@@ -10,8 +10,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [Telugu]
+        lang: [Hindi]
     timeout-minutes: 180
+    env:
+      ONLY: gubbare_wala mor_nacha
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +34,7 @@ jobs:
           S=$([ "${{ matrix.lang }}" = Hindi ] && echo hi || echo te)
           mkdir -p /tmp/out && cp -r out/$S/* /tmp/out/ 2>/dev/null || true; cp sing_log.txt /tmp/out/ || true
           git config user.name "wordbloom-bot"; git config user.email "bot@users.noreply.github.com"
-          B=sung-out-${{ matrix.lang }}
+          B=sung-extra-${{ matrix.lang }}
           git checkout --orphan $B
           git rm -rq --cached . ; rm -rf ./* .github
           cp -r /tmp/out/* . 2>/dev/null || echo none > empty.txt

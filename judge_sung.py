@@ -54,6 +54,8 @@ def spoken_timing(mp3, poem, out):
 kept = dropped = 0
 for poem in sorted(glob.glob(f"poems/{short}/*.txt")):
     n = os.path.basename(poem)[:-4]
+    if os.environ.get("ONLY") and n not in os.environ["ONLY"].split():
+        continue
     spoken, sung = f"spoken/{n}.mp3", f"work/{n}.mp3"
     if not os.path.exists(spoken):
         continue

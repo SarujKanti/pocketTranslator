@@ -14,8 +14,12 @@ done
 for s in $(seq 0 7); do
   git fetch -q origin "rhymes-fix-$L-$s" 2>/dev/null && git archive FETCH_HEAD | tar -x -C spoken || true
 done
+for s in 0 1; do
+  git fetch -q origin "rhymes-fix2-$L-$s" 2>/dev/null && git archive FETCH_HEAD | tar -x -C spoken || true
+done
 for txt in poems/$short/*.txt; do
   n=$(basename "$txt" .txt)
+  if [ -n "${ONLY:-}" ] && ! echo " $ONLY " | grep -q " $n "; then continue; fi
   if [ ! -f "spoken/$n.mp3" ]; then echo "NO SPOKEN $n"; continue; fi
   rm -f out/*" - "*
   SING_STYLE=$style TIMING_TEXT="$txt" python sing_indic.py "spoken/$n.mp3" "spoken/$n.txt" "$n" "$n" tabla 2>&1 | tail -3 || { echo "FAILED $n"; continue; }
