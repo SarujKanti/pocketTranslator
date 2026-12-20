@@ -49,12 +49,12 @@ object ExampleWords {
         L: Lion 🦁, Lemon 🍋, Leaf 🍃, Lantern 🏮, Lollipop 🍭, Lobster 🦞, Llama 🦙, Leopard 🐆, Ladybird 🐞, Ladder 🪜, Lock 🔒, Laptop 💻, Leg 🦵, Lips 👄, Lizard 🦎, Lotus 🪷, Letter 💌, Lightning ⚡, Luggage 🧳, Log 🪵
         M: Mango 🥭, Monkey 🐵, Moon 🌙, Mouse 🐭, Milk 🥛, Mushroom 🍄, Mountain ⛰️, Map 🗺️, Magnet 🧲, Mirror 🪞, Mask 🎭, Money 💰, Motorbike 🏍️, Melon 🍈, Mailbox 📬, Microphone 🎤, Mosquito 🦟, Mermaid 🧜‍♀️, Medal 🏅, Moose 🫎
         N: Nut 🥜, Nose 👃, Nest 🪺, Night 🌃, Nine 9️⃣, Needle 🪡, Necklace 📿, Notebook 📓, Newspaper 📰, Noodles 🍜, Nurse 🧑‍⚕️, Nail 💅, Necktie 👔, Ninja 🥷, Note 🎵, Net 🥅, Numbers 🔢, New 🆕, Nib ✒️, Neighbourhood 🏘️
-        O: Orange 🍊, Owl 🦉
-        P: Parrot 🦜, Pizza 🍕
-        Q: Queen 👸
-        R: Rabbit 🐰, Rainbow 🌈
-        S: Sun 🌞, Star ⭐
-        T: Tiger 🐯, Train 🚆
+        O: Orange 🍊, Owl 🦉, Octopus 🐙, Onion 🧅, Ox 🐂, Otter 🦦, Orangutan 🦧, One 1️⃣, Oil drum 🛢️, Ocean 🌊, Olive 🫒, Office 🏢, Oyster 🦪, Ogre 👹, Organ 🎹, Orbit 🪐, Old man 👴, Open hands 👐, Omelette 🍳, Outbox 📤
+        P: Parrot 🦜, Pizza 🍕, Pig 🐷, Panda 🐼, Penguin 🐧, Peacock 🦚, Pencil ✏️, Pineapple 🍍, Pumpkin 🎃, Piano 🎹, Pear 🍐, Peach 🍑, Popcorn 🍿, Police car 🚓, Puzzle 🧩, Palm tree 🌴, Pen 🖊️, Pot 🍲, Parachute 🪂, Planet 🪐
+        Q: Queen 👸, Question ❓, Quill 🪶, Quail 🐦, Quiet 🤫, Queue 🚶, Quiz 📝, Quack 🦆, Quartz 💎, Quiche 🥧, Queen bee 🐝, Quartet 🎻, Quick 🏃, Quarter moon 🌓, Quote 💬, Quiver 🏹, Quarter 🪙, Queen's crown 👑, Queen's castle 🏰, Queen's ring 💍
+        R: Rabbit 🐰, Rainbow 🌈, Rocket 🚀, Robot 🤖, Ring 💍, Rose 🌹, Rat 🐀, Rooster 🐓, Rhino 🦏, Rain 🌧️, Radio 📻, Rice 🍚, Ruler 📏, Rickshaw 🛺, Raccoon 🦝, Ribbon 🎀, Road 🛣️, Rock 🪨, Railway track 🛤️, Running 🏃
+        S: Sun 🌞, Star ⭐, Snake 🐍, Ship 🚢, Sheep 🐑, Strawberry 🍓, Spider 🕷️, Snowman ⛄, Shoe 👟, Socks 🧦, Spoon 🥄, Swan 🦢, Squirrel 🐿️, School 🏫, Scissors ✂️, Snail 🐌, Shell 🐚, Shirt 👕, Sandwich 🥪, Scooter 🛴
+        T: Tiger 🐯, Train 🚆, Tree 🌳, Tomato 🍅, Turtle 🐢, Telephone ☎️, Tent ⛺, Truck 🚚, Tractor 🚜, Teddy bear 🧸, Tooth 🦷, Tongue 👅, Trophy 🏆, Trumpet 🎺, Taxi 🚕, Tap 🚰, Tea 🍵, Tie 👔, Toothbrush 🪥, Turkey 🦃
         U: Umbrella 🌂, Unicorn 🦄
         V: Van 🚐, Violin 🎻
         W: Watch ⌚, Whale 🐳
