@@ -42,13 +42,13 @@ object ExampleWords {
         E: Elephant 🐘, Egg 🥚, Eagle 🦅, Ear 👂, Eye 👁️, Earth 🌍, Engine 🚂, Envelope ✉️, Eight 8️⃣, Elf 🧝, Elevator 🛗, Evergreen tree 🌲, Earphones 🎧, Exercise 🏋️, Electric plug 🔌, Email 📧, Eyeglasses 👓, Evening 🌆, Ewe 🐑, Emergency light 🚨
         F: Fish 🐟, Flower 🌸, Frog 🐸, Fox 🦊, Fire 🔥, Flag 🚩, Foot 🦶, Fork 🍴, Feather 🪶, Flamingo 🦩, Fries 🍟, Fountain ⛲, Football 🏈, Fire engine 🚒, Farmer 🧑‍🌾, Factory 🏭, Fireworks 🎆, Family 👨‍👩‍👧, Fairy 🧚, Flute 🪈
         G: Grapes 🍇, Giraffe 🦒, Goat 🐐, Guitar 🎸, Gift 🎁, Ghost 👻, Gorilla 🦍, Globe 🌐, Gloves 🧤, Garlic 🧄, Girl 👧, Grandma 👵, Grandpa 👴, Guard 💂, Gear ⚙️, Goal 🥅, Golf ⛳, Glass of milk 🥛, Green apple 🍏, Goose 🪿
-        H: House 🏠, Horse 🐴
-        I: Ice cream 🍦, Island 🏝️
-        J: Juice 🧃, Jeep 🚙
-        K: Kite 🪁, Key 🔑
-        L: Lion 🦁, Lemon 🍋
-        M: Mango 🥭, Monkey 🐵
-        N: Nut 🥜, Nose 👃
+        H: House 🏠, Horse 🐴, Hat 🎩, Heart ❤️, Hen 🐔, Hippo 🦛, Honey 🍯, Hammer 🔨, Hand ✋, Helicopter 🚁, Hamburger 🍔, Hedgehog 🦔, Hospital 🏥, Hotel 🏨, Headphones 🎧, Hut 🛖, Hibiscus 🌺, Helmet ⛑️, Hourglass ⏳, Hook 🪝
+        I: Ice cream 🍦, Island 🏝️, Ice 🧊, Insect 🐛, Iguana 🦎, Idea 💡, Ice skate ⛸️, Infant 👶, Injection 💉, Ink pen 🖋️, Index finger ☝️, Inbox 📥, Ice hockey 🏒, ID card 🪪, Information ℹ️, Imp 👿, Ivy 🌿, Infinity ♾️, Instrument 🎺, Invitation 💌
+        J: Juice 🧃, Jeep 🚙, Jet 🛩️, Jacket 🧥, Jeans 👖, Jar 🫙, Jellyfish 🪼, Jigsaw 🧩, Joker 🃏, Joystick 🕹️, Juggler 🤹, Judge 🧑‍⚖️, Jug 🏺, Jewel 💎, Jaguar 🐆, Jasmine 🌼, Jungle 🌴, Jump 🤸, Jogging 🏃, Japan 🗾
+        K: Kite 🪁, Key 🔑, Kangaroo 🦘, King 🤴, Koala 🐨, Kitten 🐈, Kiwi 🥝, Knife 🔪, Keyboard ⌨️, Kettle 🫖, Kiss 💋, Knot 🪢, Kimono 👘, Karate 🥋, Kayak 🛶, Kid 🧒, Knitting 🧶, Knight ♞, Kneel 🧎, Kitchen 🍳
+        L: Lion 🦁, Lemon 🍋, Leaf 🍃, Lantern 🏮, Lollipop 🍭, Lobster 🦞, Llama 🦙, Leopard 🐆, Ladybird 🐞, Ladder 🪜, Lock 🔒, Laptop 💻, Leg 🦵, Lips 👄, Lizard 🦎, Lotus 🪷, Letter 💌, Lightning ⚡, Luggage 🧳, Log 🪵
+        M: Mango 🥭, Monkey 🐵, Moon 🌙, Mouse 🐭, Milk 🥛, Mushroom 🍄, Mountain ⛰️, Map 🗺️, Magnet 🧲, Mirror 🪞, Mask 🎭, Money 💰, Motorbike 🏍️, Melon 🍈, Mailbox 📬, Microphone 🎤, Mosquito 🦟, Mermaid 🧜‍♀️, Medal 🏅, Moose 🫎
+        N: Nut 🥜, Nose 👃, Nest 🪺, Night 🌃, Nine 9️⃣, Needle 🪡, Necklace 📿, Notebook 📓, Newspaper 📰, Noodles 🍜, Nurse 🧑‍⚕️, Nail 💅, Necktie 👔, Ninja 🥷, Note 🎵, Net 🥅, Numbers 🔢, New 🆕, Nib ✒️, Neighbourhood 🏘️
         O: Orange 🍊, Owl 🦉
         P: Parrot 🦜, Pizza 🍕
         Q: Queen 👸
