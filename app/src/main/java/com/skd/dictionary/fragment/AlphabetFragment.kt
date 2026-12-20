@@ -612,6 +612,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val density = resources.displayMetrics.density
         val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         val cards = (0 until examples.childCount).map { examples.getChildAt(it) }
+        // Held sideways the cards already share the row, each shrinking to fit
+        if (cards.any { (it.layoutParams as LinearLayout.LayoutParams).weight > 0f }) return
         val needed = cards.sumOf { card ->
             card.measure(free, free)
             val margins = card.layoutParams as ViewGroup.MarginLayoutParams
