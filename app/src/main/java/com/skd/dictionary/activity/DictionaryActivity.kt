@@ -102,6 +102,13 @@ class DictionaryActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val slowDownloadNotice = Runnable { toast(R.string.still_translating) }
 
+    /** Settings, which may come back with the tab picked on its menu bar. */
+    private val openSettings =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val tab = result.data?.getIntExtra(SettingsActivity.EXTRA_TAB, 0) ?: 0
+            if (tab != 0) findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = tab
+        }
+
     private val voiceInput =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val spoken = result.data
@@ -620,8 +627,10 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun showSettings(openProfile: Boolean = false) {
         hideKeyboard()
-        startActivity(
+        // It opens at once, as a tab does
+        openSettings.launch(
             Intent(this, SettingsActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 .putExtra(SettingsActivity.EXTRA_OPEN_PROFILE, openProfile)
         )
     }
