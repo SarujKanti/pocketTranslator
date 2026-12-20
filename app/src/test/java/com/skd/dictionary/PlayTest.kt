@@ -216,4 +216,11 @@ class ExampleWordsTest {
         // The dot on a Tamil consonant is left off, so it is said as ka and not as k.
         assert(all.first { it.name.contains("Tamil", true) }.said("க்", "கிளி") == "க, கிளி")
     }
+
+    @org.junit.Test
+    fun aLetterWithOneWordShowsItEveryTime() {
+        val one = listOf(com.skd.dictionary.utils.Example("आम", "🥭"))
+        for (time in 1..25) assert(com.skd.dictionary.utils.ExampleWords.forTime(one, time) == one)
+        assert(com.skd.dictionary.utils.ExampleWords.forTime(emptyList(), 1).isEmpty())
+    }
 }

@@ -18,6 +18,18 @@ object ExampleWords {
             }
         }
 
+    /** How many words are shown each time a letter is finished. */
+    private const val SHOWN = 2
+
+    /** After a letter is finished this many times, its words start again from the first. */
+    private const val TIMES = 10
+
+    /** The words to show the [time]th time (from 1) a letter is finished. */
+    fun forTime(words: List<Example>, time: Int): List<Example> {
+        val first = Math.floorMod(time - 1, TIMES) * SHOWN
+        return List(minOf(SHOWN, words.size)) { words[(first + it) % words.size] }
+    }
+
     /** Words the speech engine would read wrongly, with how to say them. */
     private val respelt = mapOf("Xmas tree" to "Ex mas tree", "Yo-yo" to "yo yo")
 
