@@ -592,6 +592,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             card.setOnClickListener { speakWords(letter, example) }
             examples.addView(card)
         }
+        layOutExamples(examples)
 
         val card = overlay.findViewById<View>(R.id.celebrateCard)
         val star = overlay.findViewById<View>(R.id.tvCelebrateStar)
@@ -604,6 +605,25 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             .setInterpolator(OvershootInterpolator()).start()
         star.rotation = -40f
         star.animate().rotation(0f).setDuration(520).setInterpolator(OvershootInterpolator()).start()
+    }
+
+    /** The words side by side where they fit; long ones and large text go one above the other. */
+    private fun layOutExamples(examples: LinearLayout) {
+        val density = resources.displayMetrics.density
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val cards = (0 until examples.childCount).map { examples.getChildAt(it) }
+        val needed = cards.sumOf { card ->
+            card.measure(free, free)
+            val margins = card.layoutParams as ViewGroup.MarginLayoutParams
+            card.measuredWidth + margins.marginStart + margins.marginEnd
+        }
+        // The board less the card's own padding
+        val room = (playView?.width ?: 0) - (CELEBRATE_PADDING * density).toInt()
+        val stacked = needed > room
+        examples.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        if (stacked) cards.drop(1).forEach { card ->
+            (card.layoutParams as ViewGroup.MarginLayoutParams).topMargin = (6 * density).toInt()
+        }
     }
 
     private fun hideCelebrate() {
@@ -754,5 +774,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val VOLUME_BAR_MS = 10_000
         /** A little slower than usual, so a child can follow. */
         const val SPEECH_RATE = 0.85f
+        /** The room the celebration card and its scrim take from the board, in dp. */
+        const val CELEBRATE_PADDING = 44
     }
 }
