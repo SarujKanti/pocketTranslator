@@ -245,10 +245,12 @@ class SettingsActivity : AppCompatActivity() {
     /** Draws the name and picture again, after either has changed. */
     private fun refreshProfile() {
         val density = resources.displayMetrics.density
+        findViewById<TextView>(R.id.tvProfileTitle).text =
+            Profile.name(this) ?: getString(R.string.profile)
         findViewById<TextView>(R.id.tvProfileValue).text =
-            Profile.name(this) ?: getString(R.string.profile_add_name)
+            Account.email(this) ?: getString(R.string.profile_signed_out)
         findViewById<ImageView>(R.id.ivProfileRow)
-            .setImageDrawable(Profile.avatar(this, (40 * density).toInt()))
+            .setImageDrawable(Profile.avatar(this, (44 * density).toInt()))
         findViewById<ImageView>(R.id.ivProfilePhoto)
             .setImageDrawable(Profile.avatar(this, (84 * density).toInt()))
         Profile.fetchGooglePhoto(this) { if (!isDestroyed) refreshProfile() }
