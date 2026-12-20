@@ -219,6 +219,22 @@ class ExampleWordsTest {
     }
 
     @org.junit.Test
+    fun tenTurnsShowTwentyWordsThenStartAgain() {
+        val english = com.skd.dictionary.utils.Alphabets.all.first { it.name == "English" }
+        val forTime = com.skd.dictionary.utils.ExampleWords::forTime
+        for (letter in english.groups.flatMap { it.letters }) {
+            val words = letter.examples
+            // X and Z have fewer: there are not twenty words a child would know with a picture
+            val expected = when (letter.glyph.uppercase()) { "X" -> 10; "Z" -> 16; else -> 20 }
+            assert(words.size == expected) { "${letter.glyph}: ${words.size} words" }
+            assert(words.map { it.word }.toSet().size == words.size) { "${letter.glyph}: a word twice" }
+            val shown = (1..10).flatMap { forTime(words, it) }
+            assert(shown.toSet() == words.toSet()) { "${letter.glyph}: a word is never shown" }
+            for (time in 1..10) assert(forTime(words, time + 10) == forTime(words, time))
+        }
+    }
+
+    @org.junit.Test
     fun aLetterWithOneWordShowsItEveryTime() {
         val one = listOf(com.skd.dictionary.utils.Example("आम", "🥭"))
         for (time in 1..25) assert(com.skd.dictionary.utils.ExampleWords.forTime(one, time) == one)

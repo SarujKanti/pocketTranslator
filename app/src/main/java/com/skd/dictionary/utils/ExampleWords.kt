@@ -31,8 +31,12 @@ object ExampleWords {
     }
 
     /** Words the speech engine would read wrongly, with how to say them. */
-    private val respelt = mapOf("Xmas tree" to "Ex mas tree", "Yo-yo" to "yo yo")
+    private val respelt = mapOf("Xmas" to "Ex mas", "Yo-yo" to "yo yo")
 
+    /**
+     * Twenty words for a letter, two for each of its ten turns. X and Z have fewer: there are not
+     * twenty words a child would know that have a picture.
+     */
     val english = parse(
         """
         A: Apple 🍎, Aeroplane ✈️, Ant 🐜, Ambulance 🚑, Anchor ⚓, Astronaut 🧑‍🚀, Alligator 🐊, Avocado 🥑, Axe 🪓, Alarm clock ⏰, Angel 👼, Artist 🧑‍🎨, Auto rickshaw 🛺, Arm 💪, Alien 👽, Accordion 🪗, Aubergine 🍆, Arrow ➡️, Art 🎨, Apartment 🏢
@@ -55,15 +59,18 @@ object ExampleWords {
         R: Rabbit 🐰, Rainbow 🌈, Rocket 🚀, Robot 🤖, Ring 💍, Rose 🌹, Rat 🐀, Rooster 🐓, Rhino 🦏, Rain 🌧️, Radio 📻, Rice 🍚, Ruler 📏, Rickshaw 🛺, Raccoon 🦝, Ribbon 🎀, Road 🛣️, Rock 🪨, Railway track 🛤️, Running 🏃
         S: Sun 🌞, Star ⭐, Snake 🐍, Ship 🚢, Sheep 🐑, Strawberry 🍓, Spider 🕷️, Snowman ⛄, Shoe 👟, Socks 🧦, Spoon 🥄, Swan 🦢, Squirrel 🐿️, School 🏫, Scissors ✂️, Snail 🐌, Shell 🐚, Shirt 👕, Sandwich 🥪, Scooter 🛴
         T: Tiger 🐯, Train 🚆, Tree 🌳, Tomato 🍅, Turtle 🐢, Telephone ☎️, Tent ⛺, Truck 🚚, Tractor 🚜, Teddy bear 🧸, Tooth 🦷, Tongue 👅, Trophy 🏆, Trumpet 🎺, Taxi 🚕, Tap 🚰, Tea 🍵, Tie 👔, Toothbrush 🪥, Turkey 🦃
-        U: Umbrella 🌂, Unicorn 🦄
-        V: Van 🚐, Violin 🎻
-        W: Watch ⌚, Whale 🐳
-        X: Xmas tree 🎄
-        Y: Yacht ⛵, Yo-yo 🪀
-        Z: Zebra 🦓
+        U: Umbrella 🌂, Unicorn 🦄, Uncle 👨, Up arrow ⬆️, Urn ⚱️, UFO 🛸, Upside down 🙃, Umpire 🧑‍⚖️, Utensils 🍴, Universe 🌌, Unlock 🔓, University 🎓, Unhappy 😞, Udon 🍜, Uranus 🪐, Uniform 🥋, U-turn ↩️, Ukulele 🪕, Underground train 🚇, Uphill 🚵
+        V: Van 🚐, Violin 🎻, Volcano 🌋, Volleyball 🏐, Vegetables 🥗, Vest 🦺, Violet 🟣, Video game 🎮, Vase 🏺, Village 🏘️, Vampire 🧛, Victory ✌️, Video camera 📹, Vitamin 💊, Volume 🔊, Vehicle 🚘, Voice 🗣️, Vine 🌿, Vote 🗳️, Vet 🧑‍⚕️
+        W: Watch ⌚, Whale 🐳, Watermelon 🍉, Wolf 🐺, Worm 🪱, Window 🪟, Wheel 🛞, Water 🚰, Wave 🌊, Wand 🪄, Wheelchair 🦽, Witch 🧙‍♀️, Wizard 🧙‍♂️, Web 🕸️, Waffle 🧇, Wallet 👛, Wind 🌬️, Wrench 🔧, Writing ✍️, Wood 🪵
+        X: Xmas tree 🎄, X-ray 🩻, Xylophone 🎶, X mark ❌, Xmas gift 🎁, Xmas star 🌟, Xmas bell 🔔, Xmas sock 🧦, X-ray fish 🐠, Xerus 🐿️
+        Y: Yacht ⛵, Yo-yo 🪀, Yak 🐂, Yarn 🧶, Yam 🍠, Yogurt 🥣, Yellow heart 💛, Yawn 🥱, Yoga 🧘, Yummy 😋, Yes ✅, Yolk 🍳, Yen 💴, Yin yang ☯️, Yard 🏡, Year 📅, Yelling 🗣️, Youngster 🧒, Yellow circle 🟡, Yellow square 🟨
+        Z: Zebra 🦓, Zero 0️⃣, Zip 🤐, Zoo 🦁, Zigzag 〰️, Zucchini 🥒, Zzz 💤, Zombie 🧟, Zebu 🐂, Zodiac ♈, Zookeeper 🧑‍🌾, Zen 🧘, Zinnia 🌼, Zoom 🔍, Zap ⚡, Zebra crossing 🚸
         """
     ).mapValues { (_, words) ->
-        words.map { word -> respelt[word.word]?.let { word.copy(spoken = it) } ?: word }
+        words.map { word ->
+            val said = respelt.entries.fold(word.word) { text, (from, to) -> text.replace(from, to) }
+            if (said == word.word) word else word.copy(spoken = said)
+        }
     }
 
     val hindi = parse(
