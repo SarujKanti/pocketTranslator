@@ -39,6 +39,12 @@
                 android:textDirection="ltr"
                 android:textSize="@dimen/hint_text" />
 
+            <include
+                layout="@layout/learn_trace_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" />
+
             <ImageButton
                 android:id="@+id/btnSayLetter"
                 android:layout_width="@dimen/say_button_size"
