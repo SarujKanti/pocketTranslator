@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Settings: a title bar with a back arrow, and the rows in cards -->
+<!-- Settings: a title bar with a back arrow, the rows in cards, and the menu bar -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/settingsRoot"
@@ -369,4 +369,35 @@
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- The main screen's menu bar, hidden while the keyboard is up -->
+    <LinearLayout
+        android:id="@+id/navContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/card_border" />
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface"
+            android:minHeight="@dimen/nav_height"
+            app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
+            app:itemIconSize="@dimen/nav_icon_size"
+            app:itemIconTint="@color/nav_icon"
+            app:itemPaddingBottom="@dimen/nav_padding_bottom"
+            app:itemPaddingTop="@dimen/nav_padding_top"
+            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
+            app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
+            app:itemTextColor="@color/nav_icon"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/menu_bottom_nav" />
+    </LinearLayout>
 </LinearLayout>
