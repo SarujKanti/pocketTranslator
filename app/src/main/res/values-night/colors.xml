@@ -6,6 +6,7 @@
     <color name="switch_off">#4A5573</color>
     <color name="surface">#181D27</color>
     <color name="danger">#F2938C</color>
+    <color name="danger_container">#4A2422</color>
     <color name="primary">#4D86F7</color>
     <color name="primary_dark">#ACC6FF</color>
     <color name="primary_bright">#3B74EE</color>

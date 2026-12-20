@@ -21,6 +21,7 @@
     <color name="switch_off">#C9D1E3</color>
     <color name="surface">#FFFFFF</color>
     <color name="danger">#B3261E</color>
+    <color name="danger_container">#FFDAD6</color>
     <color name="primary">#0048D0</color>
     <color name="primary_dark">#00339A</color>
     <color name="primary_bright">#0A5CF0</color>

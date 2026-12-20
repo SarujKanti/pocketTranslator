@@ -24,6 +24,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
@@ -35,7 +36,7 @@ import kotlin.concurrent.thread
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** The settings: theme, pencil thickness, profile, voice and the saved translations. */
+/** The settings: theme, pencil thickness, profile, voice and the saved translations, over the menu bar. */
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var settings: AppSettings
@@ -82,6 +83,7 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_settings)
         settings = AppSettings(this)
         setUpWindow()
+        setUpMenuBar()
         findViewById<View>(R.id.btnSettingsBack).setOnClickListener { finish() }
 
         sections.forEach { section ->
@@ -92,6 +94,9 @@ class SettingsActivity : AppCompatActivity() {
         setUpTheme()
         setUpPencil()
         setUpProfile()
+        // A card's ripple stays inside its rounded corners
+        listOf(R.id.cardAccount, R.id.cardPreferences, R.id.cardClear)
+            .forEach { findViewById<View>(it).clipToOutline = true }
         findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
         findViewById<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
 
@@ -120,6 +125,27 @@ class SettingsActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    override fun finish() {
+        super.finish()
+        // Settings behaves as one of the tabs, so it goes without sliding away
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+    }
+
+    /** The main screen's menu bar, with Settings picked. Another tab goes back to that one. */
+    private fun setUpMenuBar() {
+        val bar = findViewById<BottomNavigationView>(R.id.bottomNav)
+        bar.menu.findItem(R.id.tabTranslate).isVisible = settings.translateTab
+        bar.selectedItemId = R.id.tabSettings
+        bar.setOnItemSelectedListener { item ->
+            if (item.itemId != R.id.tabSettings) {
+                setResult(RESULT_OK, Intent().putExtra(EXTRA_TAB, item.itemId))
+                finish()
+            }
+            true
+        }
+    }
+
     private fun setUpWindow() {
         // Dark status and navigation bar icons on the light theme, light ones on the dark.
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
@@ -137,7 +163,8 @@ class SettingsActivity : AppCompatActivity() {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
 
         val header = findViewById<View>(R.id.viewHeader)
-        VersionLook.applyBars(this, header, null)
+        VersionLook.applyBars(this, header, findViewById(R.id.bottomNav))
+        val navContainer = findViewById<View>(R.id.navContainer)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.settingsRoot)) { root, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -149,6 +176,8 @@ class SettingsActivity : AppCompatActivity() {
                 height = bars.top + resources.getDimensionPixelSize(R.dimen.header_height)
             }
             root.setPadding(bars.left, 0, bars.right, max(bars.bottom, keyboard.bottom))
+            // The typing box gets the menu bar's room while the keyboard is up.
+            navContainer.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -242,10 +271,12 @@ class SettingsActivity : AppCompatActivity() {
     /** Draws the name and picture again, after either has changed. */
     private fun refreshProfile() {
         val density = resources.displayMetrics.density
+        findViewById<TextView>(R.id.tvProfileTitle).text =
+            Profile.name(this) ?: getString(R.string.profile)
         findViewById<TextView>(R.id.tvProfileValue).text =
-            Profile.name(this) ?: getString(R.string.profile_add_name)
+            Account.email(this) ?: getString(R.string.profile_signed_out)
         findViewById<ImageView>(R.id.ivProfileRow)
-            .setImageDrawable(Profile.avatar(this, (40 * density).toInt()))
+            .setImageDrawable(Profile.avatar(this, (44 * density).toInt()))
         findViewById<ImageView>(R.id.ivProfilePhoto)
             .setImageDrawable(Profile.avatar(this, (84 * density).toInt()))
         Profile.fetchGooglePhoto(this) { if (!isDestroyed) refreshProfile() }
@@ -275,6 +306,9 @@ class SettingsActivity : AppCompatActivity() {
     companion object {
         /** True to arrive with the Profile section already open. */
         const val EXTRA_OPEN_PROFILE = "open_profile"
+
+        /** In the result: the tab of the main screen picked from the menu bar. */
+        const val EXTRA_TAB = "tab"
         private const val KEY_OPEN = "open_sections"
 
         /** Height of the preview line at the middle thickness. */

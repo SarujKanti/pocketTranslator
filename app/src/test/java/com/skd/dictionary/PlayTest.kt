@@ -203,7 +203,8 @@ class ExampleWordsTest {
             }
         }
         val a = english.groups[0].letters[0]
-        assert(english.sayings(a) == listOf("A", "A for Apple", "A for Aeroplane")) { english.sayings(a).toString() }
+        val first = a.copy(examples = com.skd.dictionary.utils.ExampleWords.forTime(a.examples, 1))
+        assert(english.sayings(first) == listOf("A", "A for Apple", "A for Aeroplane")) { english.sayings(first).toString() }
         // Touching one word says just that word.
         assert(english.sayings(a, a.examples[1]) == listOf("A for Aeroplane"))
     }
@@ -215,5 +216,28 @@ class ExampleWordsTest {
         assert(all.first { it.name.contains("Hindi", true) }.said("अ", "अनार") == "अ से अनार")
         // The dot on a Tamil consonant is left off, so it is said as ka and not as k.
         assert(all.first { it.name.contains("Tamil", true) }.said("க்", "கிளி") == "க, கிளி")
+    }
+
+    @org.junit.Test
+    fun tenTurnsShowTwentyWordsThenStartAgain() {
+        val english = com.skd.dictionary.utils.Alphabets.all.first { it.name == "English" }
+        val forTime = com.skd.dictionary.utils.ExampleWords::forTime
+        for (letter in english.groups.flatMap { it.letters }) {
+            val words = letter.examples
+            // X and Z have fewer: there are not twenty words a child would know with a picture
+            val expected = when (letter.glyph.uppercase()) { "X" -> 10; "Z" -> 16; else -> 20 }
+            assert(words.size == expected) { "${letter.glyph}: ${words.size} words" }
+            assert(words.map { it.word }.toSet().size == words.size) { "${letter.glyph}: a word twice" }
+            val shown = (1..10).flatMap { forTime(words, it) }
+            assert(shown.toSet() == words.toSet()) { "${letter.glyph}: a word is never shown" }
+            for (time in 1..10) assert(forTime(words, time + 10) == forTime(words, time))
+        }
+    }
+
+    @org.junit.Test
+    fun aLetterWithOneWordShowsItEveryTime() {
+        val one = listOf(com.skd.dictionary.utils.Example("आम", "🥭"))
+        for (time in 1..25) assert(com.skd.dictionary.utils.ExampleWords.forTime(one, time) == one)
+        assert(com.skd.dictionary.utils.ExampleWords.forTime(emptyList(), 1).isEmpty())
     }
 }

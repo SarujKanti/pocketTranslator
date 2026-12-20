@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Profile row of Settings, and what opens under it: photo, name and the Google account -->
+<!-- The account card of Settings: who it is, and what opens under it: photo, name and Google -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <LinearLayout
@@ -8,9 +8,9 @@
 
         <ImageView
             android:id="@+id/ivProfileRow"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="16dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="12dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 
@@ -21,9 +21,9 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvProfileTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/profile"
                 android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
 
             <TextView
@@ -107,10 +107,4 @@
             android:layout_marginTop="6dp"
             android:minHeight="44dp" />
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginStart="76dp"
-        android:background="@color/card_border" />
 </merge>
