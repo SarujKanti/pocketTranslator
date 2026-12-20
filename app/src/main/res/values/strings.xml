@@ -78,7 +78,10 @@
     <string name="theme_dark">Dark</string>
     <string name="pencil_thickness">Pencil thickness</string>
     <string name="pencil_level">Level %1$d of %2$d</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_preferences">Preferences</string>
     <string name="voice_settings">Voice settings</string>
+    <string name="voice_settings_value">Pronunciation speed &amp; pitch</string>
     <string name="voice_settings_unavailable">Voice settings are not available on this device</string>
     <string name="clear_saved">Delete all saved translations</string>
     <string name="clear_saved_confirm">This removes every saved translation from this device.</string>
