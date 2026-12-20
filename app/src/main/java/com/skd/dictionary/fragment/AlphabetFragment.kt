@@ -4,6 +4,8 @@ import androidx.core.content.ContextCompat
 import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.text.SpannableString
+import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -62,6 +64,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var clearButton: TextView? = null
     private var mapSheet: LetterMapSheet? = null
     private var tvHint: TextView? = null
+    private var tvCount: TextView? = null
+    private val onCoins: (Int) -> Unit = { view?.post { showCount() } }
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
     private var languageCard: View? = null
@@ -110,6 +114,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView?.thickness = settings.pencilThickness
         setUpPlay(view)
         tvHint = view.findViewById(R.id.tvTracingHint)
+        tvCount = view.findViewById(R.id.tvTraceCount)
+        // A sign-in or sign-out changes the counts from another screen
+        Coins.get(requireContext()).addListener(onCoins)
 
         letterAdapter = LetterAdapter { selectLetter(it) }
         rvLetters = view.findViewById<RecyclerView?>(R.id.rvLetters)?.apply {
@@ -431,6 +438,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         hideCelebrate()
 
         tracingView?.showShadow = mode == AppSettings.MODE_TRACE
+        showCount()
         val letter = letters[letterIndex]
         // English letters are their own reading; other scripts also show how to say them.
         val showReading = letter.reading != letter.glyph
@@ -443,6 +451,20 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             else -> getString(R.string.hint_write, letter.glyph)
         }
     }
+
+    /** How many times this letter has been drawn, beside the teacher's line. */
+    private fun showCount() {
+        val chip = tvCount ?: return
+        chip.visibility = if (mode == AppSettings.MODE_PLAY) View.VISIBLE else View.GONE
+        val times = timesDrawn(letters[letterIndex])
+        val text = resources.getQuantityString(R.plurals.trace_count, times, times)
+        // The number larger than the word under it
+        chip.text = SpannableString(text).apply { setSpan(RelativeSizeSpan(1.5f), 0, text.indexOf('\n'), 0) }
+        chip.contentDescription = resources.getQuantityString(R.plurals.trace_count_description, times, times)
+    }
+
+    private fun timesDrawn(letter: Letter): Int =
+        Coins.get(requireContext()).traces(alphabet.name, letter.glyph)
 
     /** What the teacher says in Play mode, to match the toy. */
     private fun playHint(letter: Letter, showReading: Boolean): String {
@@ -522,9 +544,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val letter = letters[letterIndex]
         settings.finish(alphabet.name, letter.glyph)
         showStars()
+        countForCoins(letter)
+        showCount()
         showCelebration(letter)
         speakWords(letter)
-        countForCoins(letter)
     }
 
     /** Every 10 tracings of one letter earn a coin; says how many more the next one needs. */
@@ -686,6 +709,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     override fun onDestroyView() {
+        context?.let { Coins.get(it).removeListener(onCoins) }
+        tvCount = null
         super.onDestroyView()
         volumeBar?.dismiss()
         volumeBar = null
