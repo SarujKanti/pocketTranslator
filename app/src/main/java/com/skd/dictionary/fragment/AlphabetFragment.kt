@@ -4,6 +4,8 @@ import androidx.core.content.ContextCompat
 import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.text.SpannableString
+import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -26,6 +28,7 @@ import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.Example
+import com.skd.dictionary.utils.ExampleWords
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.utils.LetterVoice
@@ -63,6 +66,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var clearButton: TextView? = null
     private var mapSheet: LetterMapSheet? = null
     private var tvHint: TextView? = null
+    private var tvCount: TextView? = null
+    private val onCoins: (Int) -> Unit = { view?.post { showCount() } }
     // Phones have a scrolling row of letters and a group switch; tablets a grid of everything.
     private var rvLetters: RecyclerView? = null
     private var languageCard: View? = null
@@ -112,6 +117,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView?.thickness = settings.pencilThickness
         setUpPlay(view)
         tvHint = view.findViewById(R.id.tvTracingHint)
+        tvCount = view.findViewById(R.id.tvTraceCount)
+        // A sign-in or sign-out changes the counts from another screen
+        Coins.get(requireContext()).addListener(onCoins)
 
         letterAdapter = LetterAdapter { selectLetter(it) }
         rvLetters = view.findViewById<RecyclerView?>(R.id.rvLetters)?.apply {
@@ -216,7 +224,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         if (!kids) (modeSwitch as? RadioGroup)?.check(modeButtons[mode])
     }
 
-    /** Applies a pencil thickness picked on the settings sheet. */
+    /** Applies a pencil thickness picked in Settings. */
     fun setPencilThickness(level: Int) {
         tracingView?.thickness = level
     }
@@ -433,6 +441,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         hideCelebrate()
 
         tracingView?.showShadow = mode == AppSettings.MODE_TRACE
+        showCount()
         val letter = letters[letterIndex]
         // English letters are their own reading; other scripts also show how to say them.
         val showReading = letter.reading != letter.glyph
@@ -445,6 +454,20 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             else -> getString(R.string.hint_write, letter.glyph)
         }
     }
+
+    /** How many times this letter has been drawn, beside the teacher's line. */
+    private fun showCount() {
+        val chip = tvCount ?: return
+        chip.visibility = if (mode == AppSettings.MODE_PLAY) View.VISIBLE else View.GONE
+        val times = timesDrawn(letters[letterIndex])
+        val text = resources.getQuantityString(R.plurals.trace_count, times, times)
+        // The number larger than the word under it
+        chip.text = SpannableString(text).apply { setSpan(RelativeSizeSpan(1.5f), 0, text.indexOf('\n'), 0) }
+        chip.contentDescription = resources.getQuantityString(R.plurals.trace_count_description, times, times)
+    }
+
+    private fun timesDrawn(letter: Letter): Int =
+        Coins.get(requireContext()).traces(alphabet.name, letter.glyph)
 
     /** What the teacher says in Play mode, to match the toy. */
     private fun playHint(letter: Letter, showReading: Boolean): String {
@@ -524,9 +547,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val letter = letters[letterIndex]
         settings.finish(alphabet.name, letter.glyph)
         showStars()
-        showCelebration(letter)
-        speakWords(letter)
         countForCoins(letter)
+        showCount()
+        // Two of the letter's words each time, so there is something new to hear
+        val shown = letter.copy(examples = ExampleWords.forTime(letter.examples, timesDrawn(letter)))
+        showCelebration(shown)
+        speakWords(shown)
     }
 
     /** Every 10 tracings of one letter earn a coin; says how many more the next one needs. */
@@ -568,6 +594,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             card.setOnClickListener { speakWords(letter, example) }
             examples.addView(card)
         }
+        layOutExamples(examples)
 
         val card = overlay.findViewById<View>(R.id.celebrateCard)
         val star = overlay.findViewById<View>(R.id.tvCelebrateStar)
@@ -584,6 +611,27 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private fun teacher(): LetterVoice =
         letterVoice ?: LetterVoice(requireContext()).also { letterVoice = it }
+
+    /** The words side by side where they fit; long ones and large text go one above the other. */
+    private fun layOutExamples(examples: LinearLayout) {
+        val density = resources.displayMetrics.density
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val cards = (0 until examples.childCount).map { examples.getChildAt(it) }
+        // Held sideways the cards already share the row, each shrinking to fit
+        if (cards.any { (it.layoutParams as LinearLayout.LayoutParams).weight > 0f }) return
+        val needed = cards.sumOf { card ->
+            card.measure(free, free)
+            val margins = card.layoutParams as ViewGroup.MarginLayoutParams
+            card.measuredWidth + margins.marginStart + margins.marginEnd
+        }
+        // The board less the card's own padding
+        val room = (playView?.width ?: 0) - (CELEBRATE_PADDING * density).toInt()
+        val stacked = needed > room
+        examples.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        if (stacked) cards.drop(1).forEach { card ->
+            (card.layoutParams as ViewGroup.MarginLayoutParams).topMargin = (6 * density).toInt()
+        }
+    }
 
     private fun hideCelebrate() {
         tts?.stop()
@@ -701,6 +749,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     override fun onDestroyView() {
+        context?.let { Coins.get(it).removeListener(onCoins) }
+        tvCount = null
         super.onDestroyView()
         volumeBar?.dismiss()
         volumeBar = null
@@ -743,5 +793,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val VOLUME_BAR_MS = 10_000
         /** A little slower than usual, so a child can follow. */
         const val SPEECH_RATE = 0.85f
+        /** The room the celebration card and its scrim take from the board, in dp. */
+        const val CELEBRATE_PADDING = 44
     }
 }

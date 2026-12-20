@@ -227,31 +227,36 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
      */
     private fun fitChips(view: View, ages: RadioGroup, least: Int, gap: Int) {
         val scroll = view.findViewById<android.widget.HorizontalScrollView>(R.id.ageScroll) ?: return
-        scroll.post {
-            val room = scroll.width - scroll.paddingLeft - scroll.paddingRight
-            if (room <= 0) return@post
-            val fit = ((room + gap) / (least + gap)).coerceIn(1, ages.childCount)
-            val width = (room - gap * (fit - 1)) / fit
-            for (i in 0 until ages.childCount) {
-                val chip = ages.getChildAt(i)
-                chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                    this.width = width
-                    marginEnd = if (i == ages.childCount - 1) 0 else gap
-                }
-            }
-            val step = width + gap
-            val settle = Runnable {
-                val to = ((scroll.scrollX + step / 2) / step) * step
-                if (to != scroll.scrollX) scroll.smoothScrollTo(to, 0)
-            }
-            scroll.setOnScrollChangeListener { _, _, _, _, _ ->
-                scroll.removeCallbacks(settle)
-                scroll.postDelayed(settle, 160)
-            }
-            // Start on the chosen group's page of chips
-            val page = (ageIndex / fit) * fit
-            scroll.scrollTo(minOf(page * step, (ages.childCount - fit) * step), 0)
+        // Sized each time the row gets a new width: it may have none yet when the screen is built
+        scroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) scroll.post { sizeChips(scroll, ages, least, gap) }
         }
+    }
+
+    private fun sizeChips(scroll: android.widget.HorizontalScrollView, ages: RadioGroup, least: Int, gap: Int) {
+        val room = scroll.width - scroll.paddingLeft - scroll.paddingRight
+        if (room <= 0) return
+        val fit = ((room + gap) / (least + gap)).coerceIn(1, ages.childCount)
+        val width = (room - gap * (fit - 1)) / fit
+        for (i in 0 until ages.childCount) {
+            val chip = ages.getChildAt(i)
+            chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                this.width = width
+                marginEnd = if (i == ages.childCount - 1) 0 else gap
+            }
+        }
+        val step = width + gap
+        val settle = Runnable {
+            val to = ((scroll.scrollX + step / 2) / step) * step
+            if (to != scroll.scrollX) scroll.smoothScrollTo(to, 0)
+        }
+        scroll.setOnScrollChangeListener { _, _, _, _, _ ->
+            scroll.removeCallbacks(settle)
+            scroll.postDelayed(settle, 160)
+        }
+        // Start on the chosen group's page of chips
+        val page = (ageIndex / fit) * fit
+        scroll.scrollTo(minOf(page * step, (ages.childCount - fit) * step), 0)
     }
 
     /** The width that fits the longest group name and its ages line on one line each. */

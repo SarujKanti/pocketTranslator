@@ -16,7 +16,7 @@ import androidx.core.view.updatePadding
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
-import com.skd.dictionary.utils.Brand
+import com.skd.dictionary.view.SplashLogoView
 
 /**
  * The grown-up's Gmail sign-in. It shows once, after the first splash, and can be skipped; opened from the coins
@@ -40,7 +40,7 @@ class LoginActivity : AppCompatActivity() {
             insets
         }
 
-        findViewById<TextView>(R.id.tvLoginName).text = Brand.name(this)
+        findViewById<SplashLogoView>(R.id.loginLogo).showStill()
         if (savedInstanceState == null) {
             // The card rises into place and fades in
             findViewById<android.view.View>(R.id.loginCard).apply {

@@ -18,40 +18,59 @@ object ExampleWords {
             }
         }
 
-    /** Words the speech engine would read wrongly, with how to say them. */
-    private val respelt = mapOf("Xmas tree" to "Ex mas tree", "Yo-yo" to "yo yo")
+    /** How many words are shown each time a letter is finished. */
+    private const val SHOWN = 2
 
+    /** After a letter is finished this many times, its words start again from the first. */
+    private const val TIMES = 10
+
+    /** The words to show the [time]th time (from 1) a letter is finished. */
+    fun forTime(words: List<Example>, time: Int): List<Example> {
+        val first = Math.floorMod(time - 1, TIMES) * SHOWN
+        return List(minOf(SHOWN, words.size)) { words[(first + it) % words.size] }
+    }
+
+    /** Words the speech engine would read wrongly, with how to say them. */
+    private val respelt = mapOf("Xmas" to "Ex mas", "Yo-yo" to "yo yo")
+
+    /**
+     * Twenty words for a letter, two for each of its ten turns. X and Z have fewer: there are not
+     * twenty words a child would know that have a picture.
+     */
     val english = parse(
         """
-        A: Apple 🍎, Aeroplane ✈️
-        B: Ball ⚽, Balloon 🎈
-        C: Cat 🐱, Car 🚗
-        D: Drum 🥁, Dog 🐶
-        E: Elephant 🐘, Egg 🥚
-        F: Fish 🐟, Flower 🌸
-        G: Grapes 🍇, Giraffe 🦒
-        H: House 🏠, Horse 🐴
-        I: Ice cream 🍦, Island 🏝️
-        J: Juice 🧃, Jeep 🚙
-        K: Kite 🪁, Key 🔑
-        L: Lion 🦁, Lemon 🍋
-        M: Mango 🥭, Monkey 🐵
-        N: Nut 🥜, Nose 👃
-        O: Orange 🍊, Owl 🦉
-        P: Parrot 🦜, Pizza 🍕
-        Q: Queen 👸
-        R: Rabbit 🐰, Rainbow 🌈
-        S: Sun 🌞, Star ⭐
-        T: Tiger 🐯, Train 🚆
-        U: Umbrella 🌂, Unicorn 🦄
-        V: Van 🚐, Violin 🎻
-        W: Watch ⌚, Whale 🐳
-        X: Xmas tree 🎄
-        Y: Yacht ⛵, Yo-yo 🪀
-        Z: Zebra 🦓
+        A: Apple 🍎, Aeroplane ✈️, Ant 🐜, Ambulance 🚑, Anchor ⚓, Astronaut 🧑‍🚀, Alligator 🐊, Avocado 🥑, Axe 🪓, Alarm clock ⏰, Angel 👼, Artist 🧑‍🎨, Auto rickshaw 🛺, Arm 💪, Alien 👽, Accordion 🪗, Aubergine 🍆, Arrow ➡️, Art 🎨, Apartment 🏢
+        B: Ball ⚽, Balloon 🎈, Banana 🍌, Bear 🐻, Bee 🐝, Bird 🐦, Boat 🚤, Book 📖, Bus 🚌, Butterfly 🦋, Bell 🔔, Bed 🛏️, Baby 👶, Bread 🍞, Bag 👜, Bicycle 🚲, Brush 🖌️, Bucket 🪣, Broccoli 🥦, Bat 🦇
+        C: Cat 🐱, Car 🚗, Cake 🎂, Cow 🐄, Crab 🦀, Camel 🐪, Carrot 🥕, Cup ☕, Clock 🕰️, Cloud ☁️, Crown 👑, Camera 📷, Candle 🕯️, Chair 🪑, Cherry 🍒, Chick 🐤, Corn 🌽, Coconut 🥥, Computer 💻, Candy 🍬
+        D: Drum 🥁, Dog 🐶, Duck 🦆, Deer 🦌, Dolphin 🐬, Dinosaur 🦕, Dragon 🐉, Doll 🪆, Door 🚪, Diamond 💎, Doughnut 🍩, Dress 👗, Dice 🎲, Doctor 🧑‍⚕️, Dove 🕊️, Diya 🪔, Dart 🎯, Drop 💧, Donkey 🫏, Desert 🏜️
+        E: Elephant 🐘, Egg 🥚, Eagle 🦅, Ear 👂, Eye 👁️, Earth 🌍, Engine 🚂, Envelope ✉️, Eight 8️⃣, Elf 🧝, Elevator 🛗, Evergreen tree 🌲, Earphones 🎧, Exercise 🏋️, Electric plug 🔌, Email 📧, Eyeglasses 👓, Evening 🌆, Ewe 🐑, Emergency light 🚨
+        F: Fish 🐟, Flower 🌸, Frog 🐸, Fox 🦊, Fire 🔥, Flag 🚩, Foot 🦶, Fork 🍴, Feather 🪶, Flamingo 🦩, Fries 🍟, Fountain ⛲, Football 🏈, Fire engine 🚒, Farmer 🧑‍🌾, Factory 🏭, Fireworks 🎆, Family 👨‍👩‍👧, Fairy 🧚, Flute 🪈
+        G: Grapes 🍇, Giraffe 🦒, Goat 🐐, Guitar 🎸, Gift 🎁, Ghost 👻, Gorilla 🦍, Globe 🌐, Gloves 🧤, Garlic 🧄, Girl 👧, Grandma 👵, Grandpa 👴, Guard 💂, Gear ⚙️, Goal 🥅, Golf ⛳, Glass of milk 🥛, Green apple 🍏, Goose 🪿
+        H: House 🏠, Horse 🐴, Hat 🎩, Heart ❤️, Hen 🐔, Hippo 🦛, Honey 🍯, Hammer 🔨, Hand ✋, Helicopter 🚁, Hamburger 🍔, Hedgehog 🦔, Hospital 🏥, Hotel 🏨, Headphones 🎧, Hut 🛖, Hibiscus 🌺, Helmet ⛑️, Hourglass ⏳, Hook 🪝
+        I: Ice cream 🍦, Island 🏝️, Ice 🧊, Insect 🐛, Iguana 🦎, Idea 💡, Ice skate ⛸️, Infant 👶, Injection 💉, Ink pen 🖋️, Index finger ☝️, Inbox 📥, Ice hockey 🏒, ID card 🪪, Information ℹ️, Imp 👿, Ivy 🌿, Infinity ♾️, Instrument 🎺, Invitation 💌
+        J: Juice 🧃, Jeep 🚙, Jet 🛩️, Jacket 🧥, Jeans 👖, Jar 🫙, Jellyfish 🪼, Jigsaw 🧩, Joker 🃏, Joystick 🕹️, Juggler 🤹, Judge 🧑‍⚖️, Jug 🏺, Jewel 💎, Jaguar 🐆, Jasmine 🌼, Jungle 🌴, Jump 🤸, Jogging 🏃, Japan 🗾
+        K: Kite 🪁, Key 🔑, Kangaroo 🦘, King 🤴, Koala 🐨, Kitten 🐈, Kiwi 🥝, Knife 🔪, Keyboard ⌨️, Kettle 🫖, Kiss 💋, Knot 🪢, Kimono 👘, Karate 🥋, Kayak 🛶, Kid 🧒, Knitting 🧶, Knight ♞, Kneel 🧎, Kitchen 🍳
+        L: Lion 🦁, Lemon 🍋, Leaf 🍃, Lantern 🏮, Lollipop 🍭, Lobster 🦞, Llama 🦙, Leopard 🐆, Ladybird 🐞, Ladder 🪜, Lock 🔒, Laptop 💻, Leg 🦵, Lips 👄, Lizard 🦎, Lotus 🪷, Letter 💌, Lightning ⚡, Luggage 🧳, Log 🪵
+        M: Mango 🥭, Monkey 🐵, Moon 🌙, Mouse 🐭, Milk 🥛, Mushroom 🍄, Mountain ⛰️, Map 🗺️, Magnet 🧲, Mirror 🪞, Mask 🎭, Money 💰, Motorbike 🏍️, Melon 🍈, Mailbox 📬, Microphone 🎤, Mosquito 🦟, Mermaid 🧜‍♀️, Medal 🏅, Moose 🫎
+        N: Nut 🥜, Nose 👃, Nest 🪺, Night 🌃, Nine 9️⃣, Needle 🪡, Necklace 📿, Notebook 📓, Newspaper 📰, Noodles 🍜, Nurse 🧑‍⚕️, Nail 💅, Necktie 👔, Ninja 🥷, Note 🎵, Net 🥅, Numbers 🔢, New 🆕, Nib ✒️, Neighbourhood 🏘️
+        O: Orange 🍊, Owl 🦉, Octopus 🐙, Onion 🧅, Ox 🐂, Otter 🦦, Orangutan 🦧, One 1️⃣, Oil drum 🛢️, Ocean 🌊, Olive 🫒, Office 🏢, Oyster 🦪, Ogre 👹, Organ 🎹, Orbit 🪐, Old man 👴, Open hands 👐, Omelette 🍳, Outbox 📤
+        P: Parrot 🦜, Pizza 🍕, Pig 🐷, Panda 🐼, Penguin 🐧, Peacock 🦚, Pencil ✏️, Pineapple 🍍, Pumpkin 🎃, Piano 🎹, Pear 🍐, Peach 🍑, Popcorn 🍿, Police car 🚓, Puzzle 🧩, Palm tree 🌴, Pen 🖊️, Pot 🍲, Parachute 🪂, Planet 🪐
+        Q: Queen 👸, Question ❓, Quill 🪶, Quail 🐦, Quiet 🤫, Queue 🚶, Quiz 📝, Quack 🦆, Quartz 💎, Quiche 🥧, Queen bee 🐝, Quartet 🎻, Quick 🏃, Quarter moon 🌓, Quote 💬, Quiver 🏹, Quarter 🪙, Queen's crown 👑, Queen's castle 🏰, Queen's ring 💍
+        R: Rabbit 🐰, Rainbow 🌈, Rocket 🚀, Robot 🤖, Ring 💍, Rose 🌹, Rat 🐀, Rooster 🐓, Rhino 🦏, Rain 🌧️, Radio 📻, Rice 🍚, Ruler 📏, Rickshaw 🛺, Raccoon 🦝, Ribbon 🎀, Road 🛣️, Rock 🪨, Railway track 🛤️, Running 🏃
+        S: Sun 🌞, Star ⭐, Snake 🐍, Ship 🚢, Sheep 🐑, Strawberry 🍓, Spider 🕷️, Snowman ⛄, Shoe 👟, Socks 🧦, Spoon 🥄, Swan 🦢, Squirrel 🐿️, School 🏫, Scissors ✂️, Snail 🐌, Shell 🐚, Shirt 👕, Sandwich 🥪, Scooter 🛴
+        T: Tiger 🐯, Train 🚆, Tree 🌳, Tomato 🍅, Turtle 🐢, Telephone ☎️, Tent ⛺, Truck 🚚, Tractor 🚜, Teddy bear 🧸, Tooth 🦷, Tongue 👅, Trophy 🏆, Trumpet 🎺, Taxi 🚕, Tap 🚰, Tea 🍵, Tie 👔, Toothbrush 🪥, Turkey 🦃
+        U: Umbrella 🌂, Unicorn 🦄, Uncle 👨, Up arrow ⬆️, Urn ⚱️, UFO 🛸, Upside down 🙃, Umpire 🧑‍⚖️, Utensils 🍴, Universe 🌌, Unlock 🔓, University 🎓, Unhappy 😞, Udon 🍜, Uranus 🪐, Uniform 🥋, U-turn ↩️, Ukulele 🪕, Underground train 🚇, Uphill 🚵
+        V: Van 🚐, Violin 🎻, Volcano 🌋, Volleyball 🏐, Vegetables 🥗, Vest 🦺, Violet 🟣, Video game 🎮, Vase 🏺, Village 🏘️, Vampire 🧛, Victory ✌️, Video camera 📹, Vitamin 💊, Volume 🔊, Vehicle 🚘, Voice 🗣️, Vine 🌿, Vote 🗳️, Vet 🧑‍⚕️
+        W: Watch ⌚, Whale 🐳, Watermelon 🍉, Wolf 🐺, Worm 🪱, Window 🪟, Wheel 🛞, Water 🚰, Wave 🌊, Wand 🪄, Wheelchair 🦽, Witch 🧙‍♀️, Wizard 🧙‍♂️, Web 🕸️, Waffle 🧇, Wallet 👛, Wind 🌬️, Wrench 🔧, Writing ✍️, Wood 🪵
+        X: Xmas tree 🎄, X-ray 🩻, Xylophone 🎶, X mark ❌, Xmas gift 🎁, Xmas star 🌟, Xmas bell 🔔, Xmas sock 🧦, X-ray fish 🐠, Xerus 🐿️
+        Y: Yacht ⛵, Yo-yo 🪀, Yak 🐂, Yarn 🧶, Yam 🍠, Yogurt 🥣, Yellow heart 💛, Yawn 🥱, Yoga 🧘, Yummy 😋, Yes ✅, Yolk 🍳, Yen 💴, Yin yang ☯️, Yard 🏡, Year 📅, Yelling 🗣️, Youngster 🧒, Yellow circle 🟡, Yellow square 🟨
+        Z: Zebra 🦓, Zero 0️⃣, Zip 🤐, Zoo 🦁, Zigzag 〰️, Zucchini 🥒, Zzz 💤, Zombie 🧟, Zebu 🐂, Zodiac ♈, Zookeeper 🧑‍🌾, Zen 🧘, Zinnia 🌼, Zoom 🔍, Zap ⚡, Zebra crossing 🚸
         """
     ).mapValues { (_, words) ->
-        words.map { word -> respelt[word.word]?.let { word.copy(spoken = it) } ?: word }
+        words.map { word ->
+            val said = respelt.entries.fold(word.word) { text, (from, to) -> text.replace(from, to) }
+            if (said == word.word) word else word.copy(spoken = said)
+        }
     }
 
     val hindi = parse(

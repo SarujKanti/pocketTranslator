@@ -36,6 +36,7 @@
     <dimen name="poem_picture_max">240dp</dimen>
     <dimen name="poem_text_size">19sp</dimen>
     <dimen name="login_side_padding">28dp</dimen>
+    <dimen name="login_logo_height">130dp</dimen>
     <!-- Play and Quiz start card -->
     <dimen name="game_card_padding">24dp</dimen>
     <dimen name="game_icon_text">72sp</dimen>

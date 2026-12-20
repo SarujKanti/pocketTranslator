@@ -66,6 +66,12 @@
                     android:textDirection="ltr"
                     android:textSize="@dimen/hint_text" />
 
+                <include
+                    layout="@layout/learn_trace_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
+
                 <Space
                     android:layout_width="0dp"
                     android:layout_height="1dp"

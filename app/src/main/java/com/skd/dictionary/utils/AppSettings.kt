@@ -3,7 +3,7 @@ package com.skd.dictionary.utils
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 
-/** The choices made on the settings sheet, remembered between launches. */
+/** The choices made in Settings, remembered between launches. */
 class AppSettings(context: Context) {
 
     private val prefs =

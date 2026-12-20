@@ -21,6 +21,7 @@
     <color name="switch_off">#C9D1E3</color>
     <color name="surface">#FFFFFF</color>
     <color name="danger">#B3261E</color>
+    <color name="danger_container">#FFDAD6</color>
     <color name="primary">#0048D0</color>
     <color name="primary_dark">#00339A</color>
     <color name="primary_bright">#0A5CF0</color>
@@ -84,6 +85,7 @@
     <color name="glass_fill">#B8FFFFFF</color>
     <color name="glass_rim">#E6FFFFFF</color>
     <color name="glass_sheen">#80FFFFFF</color>
+    <color name="logo_panel">#00FFFFFF</color>
     <color name="google_button_bg">#FFFFFF</color>
     <color name="google_button_text">#1F1F1F</color>
     <color name="google_button_stroke">#747775</color>
