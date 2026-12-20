@@ -35,13 +35,13 @@ object ExampleWords {
 
     val english = parse(
         """
-        A: Apple 🍎, Aeroplane ✈️
-        B: Ball ⚽, Balloon 🎈
-        C: Cat 🐱, Car 🚗
-        D: Drum 🥁, Dog 🐶
-        E: Elephant 🐘, Egg 🥚
-        F: Fish 🐟, Flower 🌸
-        G: Grapes 🍇, Giraffe 🦒
+        A: Apple 🍎, Aeroplane ✈️, Ant 🐜, Ambulance 🚑, Anchor ⚓, Astronaut 🧑‍🚀, Alligator 🐊, Avocado 🥑, Axe 🪓, Alarm clock ⏰, Angel 👼, Artist 🧑‍🎨, Auto rickshaw 🛺, Arm 💪, Alien 👽, Accordion 🪗, Aubergine 🍆, Arrow ➡️, Art 🎨, Apartment 🏢
+        B: Ball ⚽, Balloon 🎈, Banana 🍌, Bear 🐻, Bee 🐝, Bird 🐦, Boat 🚤, Book 📖, Bus 🚌, Butterfly 🦋, Bell 🔔, Bed 🛏️, Baby 👶, Bread 🍞, Bag 👜, Bicycle 🚲, Brush 🖌️, Bucket 🪣, Broccoli 🥦, Bat 🦇
+        C: Cat 🐱, Car 🚗, Cake 🎂, Cow 🐄, Crab 🦀, Camel 🐪, Carrot 🥕, Cup ☕, Clock 🕰️, Cloud ☁️, Crown 👑, Camera 📷, Candle 🕯️, Chair 🪑, Cherry 🍒, Chick 🐤, Corn 🌽, Coconut 🥥, Computer 💻, Candy 🍬
+        D: Drum 🥁, Dog 🐶, Duck 🦆, Deer 🦌, Dolphin 🐬, Dinosaur 🦕, Dragon 🐉, Doll 🪆, Door 🚪, Diamond 💎, Doughnut 🍩, Dress 👗, Dice 🎲, Doctor 🧑‍⚕️, Dove 🕊️, Diya 🪔, Dart 🎯, Drop 💧, Donkey 🫏, Desert 🏜️
+        E: Elephant 🐘, Egg 🥚, Eagle 🦅, Ear 👂, Eye 👁️, Earth 🌍, Engine 🚂, Envelope ✉️, Eight 8️⃣, Elf 🧝, Elevator 🛗, Evergreen tree 🌲, Earphones 🎧, Exercise 🏋️, Electric plug 🔌, Email 📧, Eyeglasses 👓, Evening 🌆, Ewe 🐑, Emergency light 🚨
+        F: Fish 🐟, Flower 🌸, Frog 🐸, Fox 🦊, Fire 🔥, Flag 🚩, Foot 🦶, Fork 🍴, Feather 🪶, Flamingo 🦩, Fries 🍟, Fountain ⛲, Football 🏈, Fire engine 🚒, Farmer 🧑‍🌾, Factory 🏭, Fireworks 🎆, Family 👨‍👩‍👧, Fairy 🧚, Flute 🪈
+        G: Grapes 🍇, Giraffe 🦒, Goat 🐐, Guitar 🎸, Gift 🎁, Ghost 👻, Gorilla 🦍, Globe 🌐, Gloves 🧤, Garlic 🧄, Girl 👧, Grandma 👵, Grandpa 👴, Guard 💂, Gear ⚙️, Goal 🥅, Golf ⛳, Glass of milk 🥛, Green apple 🍏, Goose 🪿
         H: House 🏠, Horse 🐴
         I: Ice cream 🍦, Island 🏝️
         J: Juice 🧃, Jeep 🚙
