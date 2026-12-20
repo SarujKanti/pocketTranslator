@@ -203,7 +203,8 @@ class ExampleWordsTest {
             }
         }
         val a = english.groups[0].letters[0]
-        assert(english.sayings(a) == listOf("A", "A for Apple", "A for Aeroplane")) { english.sayings(a).toString() }
+        val first = a.copy(examples = com.skd.dictionary.utils.ExampleWords.forTime(a.examples, 1))
+        assert(english.sayings(first) == listOf("A", "A for Apple", "A for Aeroplane")) { english.sayings(first).toString() }
         // Touching one word says just that word.
         assert(english.sayings(a, a.examples[1]) == listOf("A for Aeroplane"))
     }

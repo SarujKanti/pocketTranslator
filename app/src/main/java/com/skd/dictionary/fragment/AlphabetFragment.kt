@@ -28,6 +28,7 @@ import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.Example
+import com.skd.dictionary.utils.ExampleWords
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.view.LetterBadge
@@ -546,8 +547,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         showStars()
         countForCoins(letter)
         showCount()
-        showCelebration(letter)
-        speakWords(letter)
+        // Two of the letter's words each time, so there is something new to hear
+        val shown = letter.copy(examples = ExampleWords.forTime(letter.examples, timesDrawn(letter)))
+        showCelebration(shown)
+        speakWords(shown)
     }
 
     /** Every 10 tracings of one letter earn a coin; says how many more the next one needs. */
