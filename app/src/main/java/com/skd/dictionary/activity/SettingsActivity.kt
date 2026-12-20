@@ -92,6 +92,9 @@ class SettingsActivity : AppCompatActivity() {
         setUpTheme()
         setUpPencil()
         setUpProfile()
+        // A card's ripple stays inside its rounded corners
+        listOf(R.id.cardAccount, R.id.cardPreferences, R.id.cardClear)
+            .forEach { findViewById<View>(it).clipToOutline = true }
         findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
         findViewById<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
 
