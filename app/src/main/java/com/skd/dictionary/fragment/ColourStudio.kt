@@ -1,6 +1,5 @@
 package com.skd.dictionary.fragment
 
-import android.animation.ObjectAnimator
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -27,9 +26,10 @@ import kotlin.math.min
 
 /**
  * The colour games, laid over [parent]:
- * - [name] (Nursery): a coloured picture, and three pots of paint; tap the picture's colour;
- * - [paint] (LKG, UKG): the coloured picture to look at, the same picture in black and white, and
- *   crayons; colour each part to match the picture;
+ * - [paint] with [Mode.FREE] (Nursery): a black-and-white picture with big parts and crayons; tap a
+ *   crayon, then a part, to colour it any colour; each crayon says its colour;
+ * - [paint] with [Mode.MATCH] (LKG) and [Mode.MATCH_ALL] (UKG): the coloured picture to look at, the
+ *   same picture in black and white, and crayons; colour each part to match the picture;
  * - [pop] (Nursery): pop the balloon of the colour that is said.
  * Each calls its `done` with the number of wrong tries. With [standalone] the games have their own
  * sky and a back button; inside the word games they sit under that screen's top bar ([topRoom]).
@@ -39,6 +39,8 @@ class ColourStudio(
     private val clips: ClipPlayer,
     private val standalone: Boolean,
     private val topRoom: Int = 0,
+    /** Room left at the bottom, where the word games' reading buddy hops. */
+    private val bottomRoom: Int = 0,
     private val onBack: () -> Unit = {},
 ) {
     private val context = parent.context
@@ -59,13 +61,17 @@ class ColourStudio(
             isClickable = true
             if (standalone) setBackgroundResource(R.drawable.bg_play_scene)
         }
-        parent.addView(frame, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // Inside the word games it starts under their top bar, so its back and hear buttons still work
+        parent.addView(frame, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
+            topMargin = if (standalone) 0 else topRoom
+            bottomMargin = if (standalone) 0 else bottomRoom
+        })
         root = frame
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
         }
-        val top = if (standalone) dp(60f) else topRoom
+        val top = if (standalone) dp(60f) else 0
         frame.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
             topMargin = top
         })
@@ -104,89 +110,37 @@ class ColourStudio(
         root?.findViewWithTag<TextView>(PROMPT)?.let { clips.say(it.text.toString()) }
     }
 
-    // ---- name the colour --------------------------------------------------------------------
+    // ---- colouring ----------------------------------------------------------------------------
 
-    fun name(drawing: DrawingSpec, done: (Int) -> Unit) {
-        val colour = drawing.mainColour
-        val thing = drawing.thing
-        open { column, width, height ->
-            val ask = ColourLines.askName(thing)
-            column.addView(prompt(ask))
-            val side = min(width * 0.62f, height * 0.42f).toInt()
-            val picture = ColourPictureView(context).apply { show(drawing, coloured = true) }
-            column.addView(picture, LinearLayout.LayoutParams(side, side).apply { topMargin = dp(12f) })
-            val choices = (listOf(colour) + otherColours(colour, drawing, 2)).shuffled()
-            var misses = 0
-            var finished = false
-            val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
-            val pot = min(dp(86f), (width - dp(48f)) / 3 - dp(16f))
-            for (c in choices) {
-                val cell = LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    isClickable = true
-                    isFocusable = true
-                    contentDescription = c
-                }
-                cell.addView(View(context).apply { background = blob(c, oval = true) }, LinearLayout.LayoutParams(pot, pot))
-                cell.addView(label(c))
-                cell.setOnClickListener { view ->
-                    if (finished) return@setOnClickListener
-                    if (c == colour) {
-                        finished = true
-                        clips.sound(ClipPlayer.CHIME)
-                        bounce(view)
-                        burst(view)
-                        clips.say(ColourLines.rightName(colour, thing)) { later(500) { done(misses) } }
-                    } else {
-                        misses++
-                        clips.sound(ClipPlayer.BOOP)
-                        shake(view)
-                        clips.say(ColourLines.notThat(c))
-                        if (misses >= 2) choices.indexOf(colour).let { i -> row.getChildAt(i)?.let(::bounce) }
-                    }
-                }
-                row.addView(cell, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    marginStart = dp(8f)
-                    marginEnd = dp(8f)
-                })
-            }
-            column.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(18f)
-            })
-            clips.say(ask)
-        }
-    }
-
-    /** [count] colours for the other pots: not [colour], and clearly different from it. */
-    private fun otherColours(colour: String, drawing: DrawingSpec, count: Int): List<String> {
-        val near = mapOf("orange" to listOf("red", "yellow", "brown"), "pink" to listOf("red", "purple"),
-            "grey" to listOf("white", "black"), "brown" to listOf("orange"), "purple" to listOf("blue", "pink"))
-        val avoid = near[colour].orEmpty()
-        return Palette.FIRST.filter { it != colour && it !in avoid }.shuffled().take(count)
-    }
-
-    // ---- colour to match ----------------------------------------------------------------------
+    enum class Mode { FREE, MATCH, MATCH_ALL }
 
     /**
-     * Colour [drawing] to match it. [allColours] gives every crayon (UKG); otherwise the crayons are
-     * the picture's own colours and two more.
+     * Colour [drawing] in. FREE takes any colour (Nursery); MATCH copies the coloured picture with
+     * the picture's own colours and two more crayons (LKG); MATCH_ALL with every crayon (UKG).
      */
-    fun paint(drawing: DrawingSpec, allColours: Boolean, done: (Int) -> Unit) {
+    fun paint(drawing: DrawingSpec, mode: Mode, done: (Int) -> Unit) {
         val thing = drawing.thing
-        val toPaint = drawing.parts.withIndex().filter { (_, p) -> p.kind == PartSpec.PAINT && p.colour != "white" }
+        val free = mode == Mode.FREE
+        val toPaint = drawing.parts.withIndex().filter { (_, p) -> p.kind == PartSpec.PAINT && (free || p.colour != "white") }
         val needed = toPaint.map { it.value.colour }.distinct()
-        val crayons = if (allColours) Palette.COLOURS.keys.filter { it != "white" }
-        else (needed + Palette.FIRST.filter { it !in needed && it != "white" }.shuffled().take(2)).shuffled()
+        val crayons = when (mode) {
+            Mode.FREE -> FREE_CRAYONS
+            Mode.MATCH_ALL -> Palette.COLOURS.keys.filter { it != "white" }
+            Mode.MATCH -> (needed + Palette.FIRST.filter { it !in needed && it != "white" }.shuffled().take(2)).shuffled()
+        }
         open { column, width, height ->
-            val ask = ColourLines.askPaint(thing)
+            val ask = if (free) ColourLines.askFree(thing) else ColourLines.askPaint(thing)
             column.addView(prompt(ask))
             val wide = width > height * 1.15f
             var picked: String? = null
             var misses = 0
             val missesOn = mutableMapOf<Int, Int>()
             val reference = ColourPictureView(context).apply { show(drawing, coloured = true) }
-            val canvas = ColourPictureView(context).apply { show(drawing, coloured = false) }
+            val canvas = ColourPictureView(context).apply {
+                this.free = free
+                show(drawing, coloured = false)
+            }
+            var finishing = 0
             val crayonViews = mutableListOf<View>()
 
             fun choose(c: String, view: View) {
@@ -204,6 +158,24 @@ class ColourStudio(
                 if (colour == null) {
                     clips.say(ColourLines.PICK_FIRST)
                     crayonViews.forEach(::bounce)
+                    return@tap
+                }
+                if (free) {
+                    // Any colour is right, and a part may be coloured again
+                    if (canvas.colourOf(index) == colour) return@tap
+                    canvas.fill(index, colour)
+                    clips.sound(ClipPlayer.POP)
+                    if (toPaint.all { canvas.colourOf(it.index) != null }) {
+                        // All coloured: a moment to change a colour, then the picture is praised
+                        val mark = ++finishing
+                        later(1600) {
+                            if (mark != finishing) return@later
+                            clips.sound(ClipPlayer.SPARKLE)
+                            (root?.findViewWithTag<ConfettiView>(CONFETTI))?.rain(60)
+                            bounce(canvas)
+                            clips.say(ColourLines.DONE_FREE) { later(700) { done(0) } }
+                        }
+                    }
                     return@tap
                 }
                 if (canvas.colourOf(index) == drawing.parts[index].colour) return@tap
@@ -267,8 +239,10 @@ class ColourStudio(
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
                 }
-                left.addView(lookLabel())
-                left.addView(reference, LinearLayout.LayoutParams((side * 0.42f).toInt(), (side * 0.42f).toInt()))
+                if (!free) {
+                    left.addView(lookLabel())
+                    left.addView(reference, LinearLayout.LayoutParams((side * 0.42f).toInt(), (side * 0.42f).toInt()))
+                }
                 left.addView(box)
                 row.addView(left)
                 row.addView(canvas, LinearLayout.LayoutParams(side, side).apply { marginStart = dp(18f) })
@@ -276,14 +250,16 @@ class ColourStudio(
             } else {
                 val crayonRows = (crayons.size + 5) / 6
                 val room = height - dp(70f) - crayonRows * ((crayonSize * 1.25f).toInt() + dp(12f)) - dp(24f)
-                val small = (room * 0.30f).toInt().coerceAtMost(dp(120f))
+                val small = if (free) 0 else (room * 0.30f).toInt().coerceAtMost(dp(120f))
                 val side = min(width - dp(32f), room - small - dp(24f))
-                val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-                top.addView(lookLabel())
-                top.addView(reference, LinearLayout.LayoutParams(small, small).apply { marginStart = dp(8f) })
-                column.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = dp(6f)
-                })
+                if (!free) {
+                    val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+                    top.addView(lookLabel())
+                    top.addView(reference, LinearLayout.LayoutParams(small, small).apply { marginStart = dp(8f) })
+                    column.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        topMargin = dp(6f)
+                    })
+                }
                 column.addView(canvas, LinearLayout.LayoutParams(side, side).apply { topMargin = dp(6f) })
                 column.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = dp(4f)
@@ -355,23 +331,6 @@ class ColourStudio(
         animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(OvershootInterpolator(2.5f)).start()
     }
 
-    private fun label(colour: String) = AppCompatTextView(context).apply {
-        text = colour
-        gravity = Gravity.CENTER
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-        setTypeface(typeface, Typeface.BOLD)
-        // Dark words on a white tag read on the day sky and the night sky alike
-        setTextColor(0xFF1A2433.toInt())
-        background = GradientDrawable().apply {
-            cornerRadius = dp(10f).toFloat()
-            setColor(0xF2FFFFFF.toInt())
-        }
-        setPadding(dp(10f), dp(2f), dp(10f), dp(4f))
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(6f)
-        }
-    }
-
     /** A pot of paint (round) or a crayon (a rounded bar) of [colour]. */
     private fun blob(colour: String, oval: Boolean, selected: Boolean = false) = GradientDrawable().apply {
         if (oval) shape = GradientDrawable.OVAL else cornerRadius = dp(14f).toFloat()
@@ -385,19 +344,6 @@ class ColourStudio(
         }.start()
     }
 
-    private fun shake(view: View) {
-        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, 0f, -14f, 12f, -8f, 5f, 0f).setDuration(420).start()
-    }
-
-    private fun burst(view: View) {
-        val confetti = root?.findViewWithTag<ConfettiView>(CONFETTI) ?: return
-        val at = IntArray(2)
-        val origin = IntArray(2)
-        view.getLocationInWindow(at)
-        confetti.getLocationInWindow(origin)
-        confetti.burst(at[0] - origin[0] + view.width / 2f, at[1] - origin[1] + view.height / 2f)
-    }
-
     /** Runs [then] after [ms], unless the game was closed or changed since. */
     private fun later(ms: Long, then: () -> Unit) {
         val t = turn
@@ -408,5 +354,7 @@ class ColourStudio(
         private const val PROMPT = "colour_prompt"
         private const val CONFETTI = "colour_confetti"
         private const val BALLOONS = "colour_balloons"
+        /** Nursery's crayons: the colours the pre-school syllabus names first, big and few. */
+        private val FREE_CRAYONS = listOf("red", "blue", "yellow", "green", "orange", "pink", "purple", "brown", "black", "white")
     }
 }

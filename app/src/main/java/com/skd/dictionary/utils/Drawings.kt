@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Matrix
 import android.graphics.Path
 import android.graphics.RectF
-import androidx.core.graphics.PathParser
 
 /** The colours of the colour games, each with the word that is said and shown for it. */
 object Palette {
@@ -145,7 +144,42 @@ object Drawings {
                     }
                     path.close()
                 }
-                'd' -> path.addPath(PathParser.createPathFromPathData(s.data))
+                'd' -> path.addPath(svgPath(s.data))
+            }
+        }
+        return path
+    }
+
+    /** The numbers of SVG path data, with the command letters ("M", "C", "Q", "L", "Z") among them. */
+    fun tokens(data: String): List<String> =
+        Regex("[MLCQZmlcqz]|-?[0-9]*\\.?[0-9]+").findAll(data).map { it.value }.toList()
+
+    /** A path from SVG path data that uses absolute M, L, C, Q and Z, as drawings.txt does. */
+    private fun svgPath(data: String): Path {
+        val path = Path()
+        val t = tokens(data)
+        var i = 0
+        var command = 'M'
+        fun num() = t[i++].toFloat()
+        while (i < t.size) {
+            val tok = t[i]
+            if (tok.length == 1 && tok[0].isLetter()) {
+                command = tok[0].uppercaseChar()
+                i++
+                if (command == 'Z') {
+                    path.close()
+                    continue
+                }
+            }
+            when (command) {
+                'M' -> {
+                    path.moveTo(num(), num())
+                    command = 'L'
+                }
+                'L' -> path.lineTo(num(), num())
+                'C' -> path.cubicTo(num(), num(), num(), num(), num(), num())
+                'Q' -> path.quadTo(num(), num(), num(), num())
+                else -> i++
             }
         }
         return path

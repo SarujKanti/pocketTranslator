@@ -31,7 +31,6 @@ import com.skd.dictionary.R
 import com.skd.dictionary.adapter.ReadTitleAdapter
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.AgeGroup
-import com.skd.dictionary.utils.ColourLines
 import com.skd.dictionary.utils.ColourPlan
 import com.skd.dictionary.utils.ColourTask
 import com.skd.dictionary.utils.DrawingSpec
@@ -149,7 +148,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         )
         book = StoryBook(
             view.findViewById(R.id.readReader), stage!!, clips!!, { player }, ::tappableWords,
-            colourAsk = { slug -> colourTask(slug)?.let { (task, spec) -> if (task.names) ColourLines.askName(spec.thing) else ColourLines.askPaint(spec.thing) } },
+            colourAsk = { slug -> colourTask(slug)?.let { (task, spec) -> task.ask(spec.thing) } },
             playColour = { slug, then -> openColour(slug, then) },
         )
         colour = ColourStudio(view as FrameLayout, clips!!, standalone = true, onBack = { closeColour() })
@@ -661,7 +660,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             closeColour()
             then?.invoke()
         }
-        if (task.names) colour?.name(spec, done) else colour?.paint(spec, allColours = task.level == "ukg", done)
+        val mode = when {
+            task.free -> ColourStudio.Mode.FREE
+            task.level == "ukg" -> ColourStudio.Mode.MATCH_ALL
+            else -> ColourStudio.Mode.MATCH
+        }
+        colour?.paint(spec, mode, done)
         updateBack()
     }
 

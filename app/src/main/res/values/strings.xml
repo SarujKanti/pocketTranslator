@@ -325,6 +325,7 @@
     <string name="colour_look">Look 👀</string>
     <string name="play_colour_pop_hint">Pop the colour you hear</string>
     <string name="play_colour_paint_hint">Colour it like the picture</string>
+    <string name="play_colour_free_hint">Colour it any way you like</string>
     <string name="play_done_balloons">You popped %1$d colour balloons!</string>
     <string name="play_done_pictures">You coloured %1$d pictures!</string>
 </resources>

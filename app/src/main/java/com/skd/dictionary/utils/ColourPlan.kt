@@ -7,8 +7,11 @@ import android.content.Context
  * not the picture's own, and what to call it. [level] is "nursery", "lkg" or "ukg".
  */
 data class ColourTask(val level: String, val slug: String, val drawing: String, val colour: String?, val thing: String?) {
-    /** Nursery names the colour; LKG and UKG colour the picture in. */
-    val names: Boolean get() = level == "nursery"
+    /** Nursery colours the picture in freely; LKG and UKG colour it to match the coloured one. */
+    val free: Boolean get() = level == "nursery"
+
+    /** The ask of the colour game. */
+    fun ask(thing: String) = if (free) ColourLines.askFree(thing) else ColourLines.askPaint(thing)
 
     /** The picture as this story or rhyme shows it. */
     fun spec(all: Map<String, DrawingSpec>): DrawingSpec? {

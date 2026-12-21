@@ -38,11 +38,12 @@ data class WordRound(val game: String, val word: String, val picture: String, va
             ReadGames.FEED_PICTURE -> "Feed the bunny the $word!"
             ReadGames.COLOUR_POP -> ColourLines.askPop(word)
             ReadGames.COLOUR_PAINT -> ColourLines.askPaint(thing)
+            ReadGames.COLOUR_FREE -> ColourLines.askFree(thing)
             else -> ReadGames.READ_PROMPT
         }
 
     /**
-     * In COLOUR_PAINT, what the picture [word] is called: the last cell of the line, or the
+     * In COLOUR_PAINT and COLOUR_FREE, what the picture [word] is called: the last cell of the line, or the
      * picture's own name. [picture] is then its main colour, when not its own.
      */
     val thing: String get() = others.firstOrNull() ?: word
@@ -80,6 +81,7 @@ data class WordRound(val game: String, val word: String, val picture: String, va
             ReadGames.COLOUR_POP -> listOf(prompt, word) + others + others.map(ColourLines::notThat)
             ReadGames.COLOUR_PAINT -> listOf(prompt, ColourLines.donePaint(thing), ColourLines.TRY_ANOTHER, ColourLines.PICK_FIRST) +
                 Palette.COLOURS.keys.filter { it != "white" }
+            ReadGames.COLOUR_FREE -> listOf(prompt, ColourLines.DONE_FREE) + Palette.COLOURS.keys
             else -> wordLines
         }
 
@@ -127,8 +129,10 @@ object ReadGames {
     /** Colour games: pop the balloon of the colour said (Nursery); colour a picture to match (LKG, UKG). */
     const val COLOUR_POP = "colourpop"
     const val COLOUR_PAINT = "paint"
-    val COLOUR_GAMES = listOf(COLOUR_POP, COLOUR_PAINT)
-    val GAMES = listOf(POP, BUILD, READ, PICTURE_POP, FIND, LETTER, RHYME, FISH, MEMORY, MISSING, TRAIN, PEEK, LETTER_POP, FEED_PICTURE, COLOUR_POP, COLOUR_PAINT)
+    /** Colouring in any colours (Nursery). */
+    const val COLOUR_FREE = "colouring"
+    val COLOUR_GAMES = listOf(COLOUR_POP, COLOUR_PAINT, COLOUR_FREE)
+    val GAMES = listOf(POP, BUILD, READ, PICTURE_POP, FIND, LETTER, RHYME, FISH, MEMORY, MISSING, TRAIN, PEEK, LETTER_POP, FEED_PICTURE, COLOUR_POP, COLOUR_PAINT, COLOUR_FREE)
     const val MEMORY_PROMPT = "Flip the cards and find the pairs!"
 
     /** The games that move across the screen: balloons float up and fish swim by. */
@@ -142,12 +146,13 @@ object ReadGames {
         READ to ("Read and match" to "👀"), MISSING to ("Missing letter" to "❓"), RHYME to ("Rhyme bear" to "🐻"),
         TRAIN to ("Sentence train" to "🚂"), POP to ("Hungry frog" to "🐸"),
         COLOUR_POP to (ColourLines.GAME_POP to "🎨"), COLOUR_PAINT to (ColourLines.GAME_PAINT to "🖍️"),
+        COLOUR_FREE to (ColourLines.GAME_FREE to "🖍️"),
     )
 
     /** Rounds a game is played for: memory boards take longer, so fewer of them. */
     fun roundsOf(game: String) = when (game) {
         MEMORY -> 2
-        COLOUR_PAINT -> 3
+        COLOUR_PAINT, COLOUR_FREE -> 3
         else -> 6
     }
 

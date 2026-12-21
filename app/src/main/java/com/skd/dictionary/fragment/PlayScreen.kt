@@ -76,7 +76,10 @@ class PlayScreen(
     private val board: LinearLayout = root.findViewById(R.id.playMemory)
     private val prefs = context.getSharedPreferences("wordbloom_play", android.content.Context.MODE_PRIVATE)
     /** The colour games, laid over the sky under the top bar. */
-    private val colours = ColourStudio(root as android.widget.FrameLayout, clips, standalone = false, topRoom = (110 * density).toInt())
+    private val colours = ColourStudio(
+        root as android.widget.FrameLayout, clips, standalone = false, topRoom = (110 * density).toInt(),
+        bottomRoom = context.resources.getDimensionPixelSize(R.dimen.play_buddy_room),
+    )
     private val tileBacks = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
 
     private var level = ""
@@ -289,6 +292,7 @@ class PlayScreen(
             ReadGames.FEED_PICTURE -> "🥕 " + context.getString(R.string.play_bunny_hint)
             ReadGames.COLOUR_POP -> "🎈 " + context.getString(R.string.play_colour_pop_hint)
             ReadGames.COLOUR_PAINT -> "🖍️ " + context.getString(R.string.play_colour_paint_hint)
+            ReadGames.COLOUR_FREE -> "🖍️ " + context.getString(R.string.play_colour_free_hint)
             else -> "👀 " + context.getString(R.string.play_read_hint)
         }
         prompt.scaleX = 0.6f
@@ -336,7 +340,12 @@ class PlayScreen(
             done(0)
             return
         }
-        colours.paint(drawing, allColours = level == "ukg", done)
+        val mode = when {
+            r.game == ReadGames.COLOUR_FREE -> ColourStudio.Mode.FREE
+            level == "ukg" -> ColourStudio.Mode.MATCH_ALL
+            else -> ColourStudio.Mode.MATCH
+        }
+        colours.paint(drawing, mode, done)
     }
 
     // ---- pop ------------------------------------------------------------------------------------
@@ -1009,7 +1018,7 @@ class PlayScreen(
         }
         doneText.text = when (game) {
             ReadGames.COLOUR_POP -> context.getString(R.string.play_done_balloons, rounds.size)
-            ReadGames.COLOUR_PAINT -> context.getString(R.string.play_done_pictures, rounds.size)
+            ReadGames.COLOUR_PAINT, ReadGames.COLOUR_FREE -> context.getString(R.string.play_done_pictures, rounds.size)
             else -> context.getString(R.string.play_done, rounds.size)
         }
         val party = root.findViewById<View>(R.id.tvPlayParty)

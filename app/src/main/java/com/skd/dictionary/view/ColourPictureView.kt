@@ -31,6 +31,9 @@ class ColourPictureView @JvmOverloads constructor(
     var coloured = true
         set(value) { field = value; invalidate() }
 
+    /** Free colouring: every part may be coloured, white ones too, in any colour. */
+    var free = false
+
     /** Called with the index (in [DrawingSpec.parts]) of the part to colour under a tap. */
     var onPartTapped: ((Int) -> Unit)? = null
 
@@ -184,7 +187,7 @@ class ColourPictureView @JvmOverloads constructor(
                 }
                 PartSpec.LINE -> canvas.drawPath(path, outline)
                 else -> {
-                    val paintable = part.kind == PartSpec.PAINT && part.colour != "white"
+                    val paintable = paintable(part)
                     val shown = when {
                         !paintable || coloured -> part.colour
                         growing == i -> null
@@ -230,8 +233,7 @@ class ColourPictureView @JvmOverloads constructor(
         val y = point[1].toInt()
         // The topmost part to colour under the finger; eyes and other small parts let it through
         val hit = spec.parts.indices.reversed().firstOrNull { i ->
-            val p = spec.parts[i]
-            p.kind == PartSpec.PAINT && p.colour != "white" && regions[i].contains(x, y)
+            paintable(spec.parts[i]) && regions[i].contains(x, y)
         } ?: nearest(spec, point[0], point[1])
         if (hit != null) {
             growX = point[0]
@@ -249,8 +251,7 @@ class ColourPictureView @JvmOverloads constructor(
         var best: Int? = null
         var bestDistance = REACH
         for (i in spec.parts.indices) {
-            val p = spec.parts[i]
-            if (p.kind != PartSpec.PAINT || p.colour == "white") continue
+            if (!paintable(spec.parts[i])) continue
             val bounds = regions[i].bounds
             val dx = maxOf(bounds.left - x, 0f, x - bounds.right)
             val dy = maxOf(bounds.top - y, 0f, y - bounds.bottom)
@@ -278,6 +279,9 @@ class ColourPictureView @JvmOverloads constructor(
         }
         return false
     }
+
+    /** A part the child colours: white parts only in free colouring. */
+    fun paintable(part: PartSpec) = part.kind == PartSpec.PAINT && (free || part.colour != "white")
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()

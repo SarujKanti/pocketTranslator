@@ -6,18 +6,14 @@ package com.skd.dictionary.utils
  */
 object ColourLines {
 
-    private val PLURAL = setOf("grapes")
-
-    private fun isAre(thing: String) = if (thing in PLURAL) "are" else "is"
-
-    fun askName(thing: String) = "What colour ${isAre(thing)} the $thing?"
-
-    fun rightName(colour: String, thing: String) =
-        "${colour.replaceFirstChar { it.uppercase() }}! The $thing ${isAre(thing)} $colour."
-
     fun notThat(colour: String) = "That is $colour. Try again!"
 
     fun askPaint(thing: String) = "Colour the $thing just like the picture!"
+
+    /** Nursery colours freely, in any colours. */
+    fun askFree(thing: String) = "Colour the $thing with your favourite colours!"
+
+    const val DONE_FREE = "What a beautiful picture!"
 
     const val TRY_ANOTHER = "Look at the picture, and try another colour."
 
@@ -30,5 +26,6 @@ object ColourLines {
     /** Game names, said when a tile is tapped. */
     const val GAME_POP = "Colour balloons"
     const val GAME_PAINT = "Colour match"
+    const val GAME_FREE = "Colouring"
     const val COLOUR_TIME = "Colour time!"
 }

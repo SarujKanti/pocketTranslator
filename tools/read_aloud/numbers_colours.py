@@ -96,8 +96,8 @@ def drawings():
     return out
 
 
-def is_are(thing):
-    return "are" if thing in ("grapes",) else "is"
+def free(thing):
+    return f"Colour the {thing} with your favourite colours!"
 
 
 def colour_lines():
@@ -105,7 +105,8 @@ def colour_lines():
     out = list(COLOURS)
     out += [f"That is {c}. Try again!" for c in COLOURS]
     out += [f"Pop the {c} balloon!" for c in COLOURS]
-    out += ["Look at the picture, and try another colour.", "Pick a colour first!", "Colour balloons", "Colour match"]
+    out += ["Look at the picture, and try another colour.", "Pick a colour first!", "Colour balloons", "Colour match",
+            "Colouring", "What a beautiful picture!"]
 
     def paint(thing):
         return [f"Colour the {thing} just like the picture!", f"You coloured the {thing} just like the picture!"]
@@ -123,15 +124,17 @@ def colour_lines():
         colour = cells[2] if len(cells) > 2 and cells[2] not in ("", "-") else picture["main"]
         thing = cells[3] if len(cells) > 3 and cells[3] else picture["thing"]
         if level == "nursery":
-            out.append(f"What colour {is_are(thing)} the {thing}?")
-            out.append(f"{cap(colour)}! The {thing} {is_are(thing)} {colour}.")
+            out.append(free(thing))
         else:
             out += paint(thing)
-    for level in ("lkg", "ukg"):
+    for level in ("nursery", "lkg", "ukg"):
         for line in open(f"{ASSETS}/play/{level}.txt", encoding="utf-8"):
             cells = [c.strip() for c in line.split("|")]
+            thing = cells[3] if len(cells) > 3 and cells[3] else cells[1] if len(cells) > 1 else ""
             if cells[0] == "paint":
-                out += paint(cells[3] if len(cells) > 3 and cells[3] else cells[1])
+                out += paint(thing)
+            if cells[0] == "colouring":
+                out.append(free(thing))
     return out
 
 

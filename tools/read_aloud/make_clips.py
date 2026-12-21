@@ -55,7 +55,7 @@ GAME_NAMES = {
     "feedpic": "Feed the bunny", "peek": "Peekaboo", "letterpop": "Letter balloons", "letter": "Hungry monkey",
     "build": "Word builder", "read": "Read and match", "missing": "Missing letter", "rhyme": "Rhyme bear",
     "train": "Sentence train", "pop": "Hungry frog",
-    "colourpop": "Colour balloons", "paint": "Colour match",
+    "colourpop": "Colour balloons", "paint": "Colour match", "colouring": "Colouring",
 }
 
 
@@ -88,6 +88,7 @@ def texts():
                 "feedpic": f"Feed the bunny the {word}!",
                 "colourpop": f"Pop the {word} balloon!",
                 "paint": f"Colour the {others[0] if others else word} just like the picture!",
+                "colouring": f"Colour the {others[0] if others else word} with your favourite colours!",
             }.get(game, "Read the word, and tap its picture."))
             out.append(word)
             out.append(GAME_NAMES[game])

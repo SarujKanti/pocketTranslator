@@ -125,8 +125,8 @@ class NumbersAndColoursTest {
                 val spec = task.spec(drawings)
                 assertTrue("no picture ${task.drawing} for $title", spec != null)
                 assertTrue("$title ${spec!!.mainColour}", spec.mainColour in Palette.COLOURS)
-                // Colouring in needs a part to colour
-                if (!task.names) assertTrue("nothing to colour in ${task.drawing} for $title", spec.paintParts.isNotEmpty())
+                // Colouring to match needs a part with a colour to copy
+                if (!task.free) assertTrue("nothing to colour in ${task.drawing} for $title", spec.paintParts.isNotEmpty())
             }
         }
     }
@@ -162,6 +162,11 @@ class NumbersAndColoursTest {
                 assertTrue(r.word, d.paintParts.size >= (if (level == "ukg") 2 else 1))
             }
         }
+        for (level in listOf("nursery", "lkg", "ukg")) {
+            ReadGames.parsePlay(File("$assets/play/$level.txt").readText()).filter { it.game == ReadGames.COLOUR_FREE }.forEach { r ->
+                assertEquals(r.word, drawings[r.word]?.thing, r.thing)
+            }
+        }
         ReadGames.parsePlay(File("$assets/play/nursery.txt").readText()).filter { it.game == ReadGames.COLOUR_POP }.forEach { r ->
             assertTrue(r.word, r.word in Palette.COLOURS && r.others.all { it in Palette.COLOURS } && r.word !in r.others)
         }
@@ -172,16 +177,12 @@ class NumbersAndColoursTest {
         val said = mutableListOf<String>()
         said += Palette.COLOURS.keys
         said += Palette.COLOURS.keys.map(ColourLines::notThat)
-        said += listOf(ColourLines.TRY_ANOTHER, ColourLines.PICK_FIRST, ColourLines.GAME_POP, ColourLines.GAME_PAINT)
+        said += listOf(ColourLines.TRY_ANOTHER, ColourLines.PICK_FIRST, ColourLines.GAME_POP, ColourLines.GAME_PAINT,
+            ColourLines.GAME_FREE, ColourLines.DONE_FREE)
         for (task in plan) {
             val spec = task.spec(drawings)!!
-            if (task.names) {
-                said += ColourLines.askName(spec.thing)
-                said += ColourLines.rightName(spec.mainColour, spec.thing)
-            } else {
-                said += ColourLines.askPaint(spec.thing)
-                said += ColourLines.donePaint(spec.thing)
-            }
+            said += task.ask(spec.thing)
+            if (!task.free) said += ColourLines.donePaint(spec.thing)
         }
         said.forEach { assertTrue("no clip for \"$it\"", recorded(it)) }
     }
