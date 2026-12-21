@@ -3,8 +3,10 @@ package com.skd.dictionary.fragment
 import androidx.appcompat.widget.AppCompatTextView
 import android.animation.ObjectAnimator
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.content.res.Configuration
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.Spanned
@@ -16,6 +18,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.BookActivity
@@ -51,6 +54,10 @@ class StoryBook(
     private val prompt: TextView = reader.findViewById(R.id.tvActPrompt)
     private val answers: LinearLayout = reader.findViewById(R.id.actAnswers)
     private val feedback: TextView = reader.findViewById(R.id.tvActFeedback)
+    /** The framed picture, with the words over it; null sideways, where the words have their own column. */
+    private val frame: View? = reader.findViewById(R.id.readCard)
+    private val textPanel: View = reader.findViewById(R.id.readScroll)
+    private val controls: View = reader.findViewById(R.id.readControls)
 
     private var plan: StoryBookPlan? = null
     private var words = ""
