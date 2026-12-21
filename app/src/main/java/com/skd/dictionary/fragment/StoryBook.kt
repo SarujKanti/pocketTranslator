@@ -338,6 +338,7 @@ class StoryBook(
         player()?.pause()
         stage.clearTargets()
         stage.showPage(plan.pages.lastIndex, forward = true)
+        tint()
         clips.sound(ClipPlayer.PAGE)
         text.text = context.getString(R.string.book_quiz_time)
         counter.text = context.getString(R.string.book_quiz_count, index + 1, plan.quiz.size)
