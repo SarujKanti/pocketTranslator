@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.BookActivity
@@ -168,7 +169,6 @@ class StoryBook(
         award = false
         val range = ranges[page]
         text.setText(tappable(words.substring(range.first, range.last + 1)), TextView.BufferType.SPANNABLE)
-        fitWords()
         highlight = null
         stage.showPage(page, forward)
         tint()
@@ -302,11 +302,21 @@ class StoryBook(
         // During a question and at the award the card below says it all, so the words make way:
         // the whole question and its answers show without scrolling
         textPanel.isVisible = !award && question < 0
-        // On a short sideways screen the read-aloud buttons wait while a page's activity is undone
-        val busy = tight && card.isVisible && question < 0 && !award && undone().isNotEmpty()
+        // On a short screen the read-aloud buttons wait while a page's activity is undone, so the
+        // words, the picture and the activity all have room
+        val busy = (tight || short) && card.isVisible && question < 0 && !award && undone().isNotEmpty()
         controls.isVisible = question < 0 && !award && !busy
+        // Once the screen has its new layout, the words and the picture are fitted to the room left
+        frame?.doOnPreDraw {
+            fitWords()
+            fitPicture()
+        }
         stage.post { fitPicture() }
     }
+
+    /** A small phone held upright: a page with an activity is short of room. */
+    private val short: Boolean
+        get() = frame != null && context.resources.configuration.screenHeightDp < SHORT_DP
 
     /** A phone turned sideways: little height, so the answers sit two to a row. */
     private val tight: Boolean
@@ -328,21 +338,23 @@ class StoryBook(
      */
     private fun fitWords() {
         val frame = frame ?: return
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, WORD_SIZES.first())
-        textPanel.post {
-            val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * WORDS_SHARE).toInt() -
-                (16 * density()).toInt()
-            val width = text.width
-            if (room <= 0 || width <= 0) return@post
-            for (size in WORD_SIZES) {
-                text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-                text.measure(
-                    View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                )
-                if (text.measuredHeight <= room) break
+        val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * WORDS_SHARE).toInt() -
+            (16 * density()).toInt()
+        val width = text.width
+        if (room <= 0 || width <= 0) return
+        var chosen = WORD_SIZES.last()
+        for (size in WORD_SIZES) {
+            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            text.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            if (text.measuredHeight <= room) {
+                chosen = size
+                break
             }
         }
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, chosen)
     }
 
     private fun fillActivity() {
@@ -527,7 +539,7 @@ class StoryBook(
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tight) 16f else 18f)
             setTypeface(typeface, Typeface.BOLD)
-            minHeight = ((if (tight) 46 else 52) * density()).toInt()
+            minHeight = ((if (tight || short) 46 else 52) * density()).toInt()
             setPadding(gap * 2, gap, gap * 2, gap + (4 * density()).toInt())
             if (primary) {
                 setBackgroundResource(R.drawable.bg_play_button)
@@ -634,7 +646,9 @@ class StoryBook(
         /** Most of the framed card the words over the picture may take. */
         const val WORDS_SHARE = 0.6f
         /** Letter sizes tried, largest first, until a page's words fit their panel. */
-        val WORD_SIZES = listOf(19f, 17.5f, 16f)
+        val WORD_SIZES = listOf(19f, 17.5f, 16f, 15f)
+        /** Upright screens shorter than this (in dp) give a page's activity the read-aloud buttons' room. */
+        const val SHORT_DP = 720
         /** Screens shorter than this (in dp) lay a question's answers two to a row. */
         const val TIGHT_DP = 480
         const val ANSWER_ROW = "answer_row"

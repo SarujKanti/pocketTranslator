@@ -210,7 +210,10 @@ class ColourStudio(
                 }
             }
 
-            val crayonSize = if (wide) dp(54f) else min(dp(54f), (width - dp(24f)) / min(crayons.size, 6) - dp(10f))
+            // Sideways the crayons stand three to a row in their own column, sized to the height
+            val wideRows = (crayons.size + 2) / 3
+            val crayonSize = if (wide) min(dp(54f), (((height - dp(24f)) / wideRows - dp(12f)) / 1.25f).toInt())
+            else min(dp(54f), (width - dp(24f)) / min(crayons.size, 6) - dp(10f))
             val box = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -235,20 +238,25 @@ class ColourStudio(
             }
 
             if (wide) {
-                // Sideways: the picture to copy and the crayons on the left, the paper on the right
+                // Sideways (a phone on its side, a tablet, a TV): the picture to copy on the left,
+                // the paper in the middle and the crayons on the right, all in the screen's height
                 val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
-                val side = min(height * 0.82f, width * 0.5f).toInt()
-                val left = LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                }
+                val boxWidth = 3 * (crayonSize + dp(10f))
+                val share = if (free) 1f else 1.45f
+                val side = min((height - dp(16f)).toFloat(), (width - boxWidth - dp(48f)) / share).toInt().coerceAtLeast(dp(120f))
                 if (!free) {
+                    val left = LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER_HORIZONTAL
+                    }
                     left.addView(lookLabel())
-                    left.addView(reference, LinearLayout.LayoutParams((side * 0.42f).toInt(), (side * 0.42f).toInt()))
+                    left.addView(reference, LinearLayout.LayoutParams((side * 0.45f).toInt(), (side * 0.45f).toInt()).apply {
+                        topMargin = dp(6f)
+                    })
+                    row.addView(left)
                 }
-                left.addView(box)
-                row.addView(left)
-                row.addView(canvas, LinearLayout.LayoutParams(side, side).apply { marginStart = dp(18f) })
+                row.addView(canvas, LinearLayout.LayoutParams(side, side).apply { setMargins(dp(16f), 0, dp(16f), 0) })
+                row.addView(box)
                 column.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             } else {
                 val crayonRows = (crayons.size + 5) / 6
