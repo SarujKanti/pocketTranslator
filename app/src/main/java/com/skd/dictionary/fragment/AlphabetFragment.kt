@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.skd.dictionary.ui.CelebrateCard
 import com.skd.dictionary.ui.CelebrateUi
 import com.skd.dictionary.ui.CelebrateWord
+import com.skd.dictionary.ui.LearnButtons
 import com.skd.dictionary.ui.Segment
 import com.skd.dictionary.ui.SegmentSwitch
 import com.skd.dictionary.ui.WordbloomTheme
@@ -82,7 +83,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var boardCorner: View? = null
     private var modeSwitch: View? = null
     private var groupGap = -1
-    private var clearButton: TextView? = null
+    /** The word on the middle button under the board: Clear while tracing, Replay in the game. */
+    private val clearWord = mutableStateOf(R.string.clear)
     private var mapSheet: LetterMapSheet? = null
     private var tvHint: TextView? = null
     private var tvCount: TextView? = null
@@ -210,11 +212,16 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         }
         applyKids()
 
-        view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }
-        view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { step(1) }
-        clearButton = view.findViewById(R.id.btnClearBoard)
-        clearButton?.setOnClickListener {
-            if (mode == AppSettings.MODE_PLAY) playView?.restart() else tracingView?.clear()
+        view.findViewById<ComposeView>(R.id.learnButtons).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                LearnButtons(
+                    clearWord,
+                    onPrevious = { step(-1) },
+                    onClear = { if (mode == AppSettings.MODE_PLAY) playView?.restart() else tracingView?.clear() },
+                    onNext = { step(1) },
+                )
+            }
         }
         view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
 
@@ -465,7 +472,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView?.visibility = if (playing) View.GONE else View.VISIBLE
         playView?.visibility = if (playing) View.VISIBLE else View.GONE
         toysRow?.visibility = if (playing) View.VISIBLE else View.GONE
-        clearButton?.setText(if (playing) R.string.replay else R.string.clear)
+        clearWord.value = if (playing) R.string.replay else R.string.clear
         hideCelebrate()
 
         tracingView?.showShadow = mode == AppSettings.MODE_TRACE
@@ -748,7 +755,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         celebrate = null
         boardCorner = null
         mapButton = null
-        clearButton = null
         tvHint = null
         rvLetters = null
         languageCard = null
