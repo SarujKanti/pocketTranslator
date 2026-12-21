@@ -6,16 +6,17 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.skd.dictionary.ui.CelebrateCard
+import com.skd.dictionary.ui.CelebrateUi
+import com.skd.dictionary.ui.CelebrateWord
 import com.skd.dictionary.ui.Segment
 import com.skd.dictionary.ui.SegmentSwitch
 import com.skd.dictionary.ui.WordbloomTheme
@@ -74,6 +75,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var toysRow: View? = null
     private var toyButtons: List<ToyButton> = emptyList()
     private var celebrate: View? = null
+    /** What the card over the board shows when a letter is finished; drawn with Compose. */
+    private val celebrateUi = CelebrateUi()
     private var mapButton: TextView? = null
     /** Phones held sideways: the controls that lie over the corner of the board. */
     private var boardCorner: View? = null
@@ -529,13 +532,20 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         showToy()
 
-        celebrate = view.findViewById(R.id.celebrate)
-        boardCorner = view.findViewById(R.id.llBoardCorner)
-        view.findViewById<View>(R.id.btnCelebrateNext).setOnClickListener { step(1) }
-        view.findViewById<View>(R.id.btnCelebrateAgain).setOnClickListener {
-            hideCelebrate()
-            playView?.restart()
+        celebrate = view.findViewById<ComposeView>(R.id.celebrate).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                CelebrateCard(
+                    celebrateUi,
+                    onNext = { step(1) },
+                    onAgain = {
+                        hideCelebrate()
+                        playView?.restart()
+                    },
+                )
+            }
         }
+        boardCorner = view.findViewById(R.id.llBoardCorner)
 
         mapButton = view.findViewById(R.id.btnMap)
         mapButton?.setOnClickListener { openMap() }
@@ -601,57 +611,16 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun showCelebration(letter: Letter) {
         val overlay = celebrate ?: return
         boardCorner?.visibility = View.INVISIBLE
-        overlay.findViewById<TextView>(R.id.tvCelebrateLetter).apply {
-            textLocale = alphabet.locales.first()
-            text = letter.glyph
-        }
-        val examples = overlay.findViewById<LinearLayout>(R.id.llExamples)
-        examples.removeAllViews()
-        for (example in letter.examples) {
-            val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_example, examples, false)
-            card.findViewById<TextView>(R.id.tvExampleEmoji).text = example.emoji
-            card.findViewById<TextView>(R.id.tvExampleWord).apply {
-                textLocale = alphabet.locales.first()
-                text = alphabet.said(letter.glyph, example.word)
-            }
+        celebrateUi.locale = alphabet.locales.first()
+        celebrateUi.letter = letter.glyph
+        celebrateUi.words = letter.examples.map { example ->
             // Touching a word says it again.
-            card.setOnClickListener { speakWords(letter, example) }
-            examples.addView(card)
+            CelebrateWord(example.emoji, alphabet.said(letter.glyph, example.word)) { speakWords(letter, example) }
         }
-        layOutExamples(examples)
-
-        val card = overlay.findViewById<View>(R.id.celebrateCard)
-        val star = overlay.findViewById<View>(R.id.tvCelebrateStar)
+        celebrateUi.shown++
         overlay.visibility = View.VISIBLE
         overlay.alpha = 0f
         overlay.animate().alpha(1f).setDuration(160).start()
-        card.scaleX = 0.6f
-        card.scaleY = 0.6f
-        card.animate().scaleX(1f).scaleY(1f).setDuration(380)
-            .setInterpolator(OvershootInterpolator()).start()
-        star.rotation = -40f
-        star.animate().rotation(0f).setDuration(520).setInterpolator(OvershootInterpolator()).start()
-    }
-
-    /** The words side by side where they fit; long ones and large text go one above the other. */
-    private fun layOutExamples(examples: LinearLayout) {
-        val density = resources.displayMetrics.density
-        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        val cards = (0 until examples.childCount).map { examples.getChildAt(it) }
-        // Held sideways the cards already share the row, each shrinking to fit
-        if (cards.any { (it.layoutParams as LinearLayout.LayoutParams).weight > 0f }) return
-        val needed = cards.sumOf { card ->
-            card.measure(free, free)
-            val margins = card.layoutParams as ViewGroup.MarginLayoutParams
-            card.measuredWidth + margins.marginStart + margins.marginEnd
-        }
-        // The board less the card's own padding
-        val room = (playView?.width ?: 0) - (CELEBRATE_PADDING * density).toInt()
-        val stacked = needed > room
-        examples.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-        if (stacked) cards.drop(1).forEach { card ->
-            (card.layoutParams as ViewGroup.MarginLayoutParams).topMargin = (6 * density).toInt()
-        }
     }
 
     private fun hideCelebrate() {
@@ -803,6 +772,5 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         /** A little slower than usual, so a child can follow. */
         const val SPEECH_RATE = 0.85f
         /** The room the celebration card and its scrim take from the board, in dp. */
-        const val CELEBRATE_PADDING = 44
     }
 }
