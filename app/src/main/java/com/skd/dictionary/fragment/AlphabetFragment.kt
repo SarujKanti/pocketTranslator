@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import com.skd.dictionary.BuildConfig
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabet
@@ -94,7 +95,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = AppSettings(requireContext())
-        kids = !settings.advanceLearn
+        // A set-top box has only the remote, which drives the toy along the letters; tracing and
+        // writing other scripts need a finger, so the box keeps to the kids' letters
+        kids = BuildConfig.STB || !settings.advanceLearn
         languageIndex = if (kids) 0 else settings.advanceLanguage.coerceIn(1, Alphabets.all.lastIndex)
         mode = modeFor(kids)
         savedInstanceState?.let {
@@ -175,6 +178,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         view.findViewById<View>(R.id.rowAdvance).setOnClickListener {
             view.findViewById<CompoundButton>(R.id.switchAdvance).toggle()
         }
+        if (BuildConfig.STB) view.findViewById<View>(R.id.rowAdvance).visibility = View.GONE
         applyKids()
 
         view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }

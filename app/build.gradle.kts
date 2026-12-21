@@ -15,12 +15,16 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.saruj.dictionary"
+        // The set-top box app: its own id, so it installs beside the phone app on the same account
+        applicationId = "com.saruj.dictionary.tv"
         minSdk = 24
         targetSdk = 36
         versionCode = 5
         versionName = "1.5.0"
 
+
+        // Set-top box build: the remote is the only way in, the screen is a TV across the room
+        buildConfigField("boolean", "STB", "true")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -75,6 +79,9 @@ android {
     }
     kotlinOptions {
         jvmTarget = "1.8"
+    }
+    buildFeatures {
+        buildConfig = true
     }
 }
 

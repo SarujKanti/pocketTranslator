@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import com.skd.dictionary.BuildConfig
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
@@ -112,7 +113,8 @@ class LoginActivity : AppCompatActivity() {
 
         /** After the splash: the welcome screen on the first launch only, then always the app. */
         fun afterSplash(context: Context): Intent =
-            if (AppSettings(context).welcomeSeen || Account.isSignedIn(context)) {
+            // A set-top box goes straight to the app: Google sign-in needs a phone's account services
+            if (BuildConfig.STB || AppSettings(context).welcomeSeen || Account.isSignedIn(context)) {
                 Intent(context, DictionaryActivity::class.java)
             } else {
                 Intent(context, LoginActivity::class.java)

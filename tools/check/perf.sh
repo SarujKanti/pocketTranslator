@@ -3,7 +3,7 @@
 # and a random tapping run that must not crash. Usage: perf.sh <apk> <label> <out-dir>
 set -u
 apk=$1; label=$2; out=$3
-pkg=com.saruj.dictionary
+pkg=com.saruj.dictionary.tv
 mkdir -p "$out"
 adb uninstall $pkg >/dev/null 2>&1
 adb install -r "$apk" >/dev/null || { echo "$label: install failed" >> "$out/results.txt"; exit 1; }

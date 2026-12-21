@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import com.skd.dictionary.BuildConfig
 import com.skd.dictionary.R
 
 /**
@@ -23,6 +24,8 @@ import com.skd.dictionary.R
 object TvSupport {
 
     fun isTv(context: Context): Boolean {
+        // The set-top box app is always on a TV: many Android boxes say they are phones
+        if (BuildConfig.STB) return true
         val ui = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
         return ui?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
@@ -46,6 +49,15 @@ object TvSupport {
         val root = activity.window?.decorView ?: return
         if (root.getTag(TAG_WATCHED) == true) return
         root.setTag(TAG_WATCHED, true)
+        // Many TVs cut off the edges of the picture (overscan): on a set-top box the screens keep
+        // clear of the outer 5% sideways and 3% top and bottom, as Android TV advises
+        if (BuildConfig.STB) activity.findViewById<View>(android.R.id.content)?.let { content ->
+            val m = content.resources.displayMetrics
+            content.setPadding(
+                (m.widthPixels * 0.05f).toInt(), (m.heightPixels * 0.03f).toInt(),
+                (m.widthPixels * 0.05f).toInt(), (m.heightPixels * 0.03f).toInt(),
+            )
+        }
         val observer = root.viewTreeObserver
         // Views made in code after the screen opens (game tiles, answers, crayons) are reached too
         observer.addOnGlobalLayoutListener { reachable(root) }

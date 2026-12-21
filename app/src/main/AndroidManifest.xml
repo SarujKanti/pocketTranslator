@@ -4,12 +4,19 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Runs on Android TV too: a TV has no touch screen, and the remote moves the focus -->
+    <!-- The set-top box app: made for a TV and its remote. A box has no touch screen, and Google
+         Play offers this app to Android TV boxes and TVs only. -->
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
     <uses-feature
         android:name="android.software.leanback"
+        android:required="true" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
         android:required="false" />
 
     <!-- Lets the app find the text-to-speech engine on Android 11 and later -->
@@ -26,13 +33,14 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/app_name_tv"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Dictionary"
         tools:targetApi="31">
         <activity
             android:name=".activity.SplashActivity"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.Dictionary.Splash"
             android:exported="true">
             <intent-filter>
@@ -45,14 +53,17 @@
         </activity>
         <activity
             android:name=".activity.LoginActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false" />
         <activity
             android:name=".activity.SettingsActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
             android:name=".activity.DictionaryActivity"
+            android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Emoji are set up in DictionaryApp with the font kept in the app, so old phones
