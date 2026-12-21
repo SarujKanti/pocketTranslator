@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ColourLines
@@ -91,8 +92,9 @@ class ColourStudio(
         frame.addView(ConfettiView(context).apply { tag = CONFETTI }, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
         ))
-        frame.post {
-            if (t != turn || root !== frame) return@post
+        // Waits for the real size, so a phone held upright never gets the sideways layout
+        frame.doOnLayout {
+            if (t != turn || root !== frame) return@doOnLayout
             build(column, frame.width, frame.height - top)
         }
     }
@@ -108,7 +110,7 @@ class ColourStudio(
 
     /** Says the ask of the game showing again. */
     fun sayAgain() {
-        root?.findViewWithTag<TextView>(PROMPT)?.let { clips.say(it.text.toString()) }
+        lastAsk?.let { clips.say(it) }
     }
 
     // ---- colouring ----------------------------------------------------------------------------
@@ -131,7 +133,7 @@ class ColourStudio(
         }
         open { column, width, height ->
             val ask = if (free) ColourLines.askFree(thing) else ColourLines.askPaint(thing)
-            column.addView(prompt(ask))
+            showAsk(column, ask)
             val wide = width > height * 1.15f
             var picked: String? = null
             var misses = 0
@@ -290,7 +292,7 @@ class ColourStudio(
     fun pop(colour: String, others: List<String>, done: (Int) -> Unit) {
         open { column, _, _ ->
             val ask = ColourLines.askPop(colour)
-            column.addView(prompt(ask))
+            showAsk(column, ask)
             var misses = 0
             var finished = false
             val sky = ColourBalloonsView(context).apply { tag = BALLOONS }
@@ -317,6 +319,14 @@ class ColourStudio(
     }
 
     // ---- pieces -------------------------------------------------------------------------------
+
+    private var lastAsk: String? = null
+
+    /** Inside the word games their own prompt bar shows the ask, so only the standalone screen adds one. */
+    private fun showAsk(column: LinearLayout, ask: String) {
+        lastAsk = ask
+        if (standalone) column.addView(prompt(ask))
+    }
 
     private fun prompt(words: String) = AppCompatTextView(context).apply {
         tag = PROMPT

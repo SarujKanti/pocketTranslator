@@ -66,7 +66,8 @@ class ColourBalloonsView @JvmOverloads constructor(
         picked = 0
         val n = colours.size
         colours.forEachIndexed { i, c ->
-            balloons += Balloon(c, (i + 0.5f) / n, 1.15f + 0.18f * ((i * 7) % 3), i * 1.7f)
+            // They start already in the sky, at different heights, so the child sees every colour at once
+            balloons += Balloon(c, (i + 0.5f) / n, 0.55f + 0.17f * ((i * 7) % 3), i * 1.7f)
         }
         ticker?.cancel()
         ticker = ValueAnimator.ofFloat(0f, 1f).apply {
