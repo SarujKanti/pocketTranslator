@@ -242,8 +242,10 @@ class ColourStudio(
                 // the paper in the middle and the crayons on the right, all in the screen's height
                 val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
                 val boxWidth = 3 * (crayonSize + dp(10f))
-                val share = if (free) 1f else 1.45f
-                val side = min((height - dp(16f)).toFloat(), (width - boxWidth - dp(48f)) / share).toInt().coerceAtLeast(dp(120f))
+                val share = if (free) 1f else 1.6f
+                // The ask stands above the picture on the screen of its own
+                val askRoom = if (standalone) dp(64f) else 0
+                val side = min((height - askRoom - dp(16f)).toFloat(), (width - boxWidth - dp(72f)) / share).toInt().coerceAtLeast(dp(120f))
                 if (!free) {
                     val left = LinearLayout(context).apply {
                         orientation = LinearLayout.VERTICAL
