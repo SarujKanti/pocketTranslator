@@ -85,7 +85,15 @@ def ensure_app():
     if in_app():
         return
     log.write("app was not in front: opening it again\n")
-    
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(10)
+    tap(text="Skip")
+
+def back(wait=2):
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(wait)
+
+
 def tap_desc(desc, wait=2.5):
     """Taps the first view whose description is [desc] (crayons and pictures have one)."""
     root = dump()
