@@ -52,6 +52,9 @@
     <color name="app_orb_blue_end">#004D86F7</color>
     <color name="app_orb_yellow_end">#00FFC203</color>
     <color name="app_orb_violet_end">#009B6BFF</color>
+    <color name="story_frame_start">#FF3A3350</color>
+    <color name="story_frame_end">#FF262A3D</color>
+    <color name="story_panel">#EB1B2130</color>
     <color name="glass_fill">#9E1B2233</color>
     <color name="glass_rim">#33FFFFFF</color>
     <color name="glass_sheen">#22FFFFFF</color>

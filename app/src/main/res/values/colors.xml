@@ -85,6 +85,10 @@
     <color name="app_orb_blue_end">#003D7BFF</color>
     <color name="app_orb_yellow_end">#00FFC203</color>
     <color name="app_orb_violet_end">#009B6BFF</color>
+    <!-- A story page: its frame, and the panel its words sit on -->
+    <color name="story_frame_start">#FFFBE3A6</color>
+    <color name="story_frame_end">#FFF2C46B</color>
+    <color name="story_panel">#E8FFFFFF</color>
     <color name="glass_fill">#B8FFFFFF</color>
     <color name="glass_rim">#E6FFFFFF</color>
     <color name="glass_sheen">#80FFFFFF</color>
