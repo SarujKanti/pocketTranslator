@@ -159,6 +159,12 @@ class StoryStageView @JvmOverloads constructor(
         null
     }
 
+    /** The colour the picture now shown is mostly made of, or null when it has none. */
+    fun pictureColour(): Int? {
+        val picture = art.getOrNull(artShown.coerceAtLeast(0)) ?: return null
+        return Bitmap.createScaledBitmap(picture, 1, 1, true).getPixel(0, 0) or (0xFF shl 24)
+    }
+
     /** The first picture of what is shown, or null when it has none. */
     val firstPicture: Bitmap? get() = art.firstOrNull()
 
