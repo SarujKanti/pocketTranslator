@@ -49,6 +49,9 @@ class StoryStageView @JvmOverloads constructor(
     /** True in a story book: the picture follows the page, not the sentence being read. */
     private var paged = false
     private val targets = mutableListOf<TextView>()
+
+    /** Words laid over the top of the picture: the targets are kept clear of them. */
+    var cover: View? = null
     /** What falls gently over a poem's picture (rain, snow, stars, leaves), or null. */
     private var weather: String? = null
     private val weatherMaker = object : Runnable {
