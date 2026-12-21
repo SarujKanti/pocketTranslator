@@ -573,8 +573,15 @@ class NumberChartScreen(
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(10f), dp(4f), dp(10f), dp(16f))
         }
-        val columns = if (top == 100) 10 else 5
-        val tileSize = min((parent.width - dp(40f)) / columns - dp(6f), dp(if (top == 100) 64f else 96f))
+        // Sideways (a phone on its side, a TV) the numbers go ten to a row, so the chart fits the
+        // screen's little height; up to 20 it always fits whole, with no scrolling
+        val wide = parent.width > parent.height * 1.3f
+        val columns = if (top == 100 || wide) 10 else 5
+        val rows = (top + columns - 1) / columns
+        val byWidth = (parent.width - dp(40f)) / columns - dp(6f)
+        val room = parent.height - dp(64f) - (if (top <= 20) dp(62f) else 0) - dp(84f)
+        val byHeight = if (top <= 20 && room > 0) room / rows - dp(6f) else Int.MAX_VALUE
+        val tileSize = minOf(byWidth, byHeight, dp(if (top == 100) 64f else 96f)).coerceAtLeast(dp(34f))
         if (top <= 20) {
             stars.apply {
                 gravity = Gravity.CENTER
@@ -835,7 +842,12 @@ class NumberTraceScreen(
         }
         column.addView(count, lp(MATCH, WRAP))
         column.addView(board, LinearLayout.LayoutParams(MATCH, 0, 1f).apply { topMargin = dp(10f) })
-        val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
+        // Sideways the buttons stand beside the board, so the board keeps its height
+        val wide = parent.width > parent.height * 1.3f
+        val row = LinearLayout(context).apply {
+            gravity = Gravity.CENTER
+            if (wide) orientation = LinearLayout.VERTICAL
+        }
         row.addView(arrow("◀") { go(number - 1) })
         row.addView(AppCompatTextView(context).apply {
             text = context.getString(R.string.numbers_show_me)
@@ -848,7 +860,7 @@ class NumberTraceScreen(
             isClickable = true
             isFocusable = true
             setOnClickListener { showMe() }
-        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(12f) })
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { if (wide) setMargins(0, dp(10f), 0, 0) else marginStart = dp(12f) })
         row.addView(AppCompatTextView(context).apply {
             text = context.getString(R.string.numbers_hear_it)
             gravity = Gravity.CENTER
@@ -859,10 +871,27 @@ class NumberTraceScreen(
             setPadding(dp(20f), dp(10f), dp(20f), dp(14f))
             isClickable = true
             setOnClickListener { hear() }
-        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { setMargins(dp(8f), 0, dp(8f), 0) })
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { if (wide) setMargins(0, dp(10f), 0, dp(10f)) else setMargins(dp(8f), 0, dp(8f), 0) })
         row.addView(arrow("▶") { go(number + 1) })
-        column.addView(row, lp(MATCH, WRAP, dp(10f)))
-        body.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
+        if (wide) {
+            // The arrows side by side at the top and bottom would be apart; keep them as a pair
+            val back = row.getChildAt(0)
+            row.removeView(back)
+            val forward = row.getChildAt(row.childCount - 1)
+            row.removeView(forward)
+            row.addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER
+                addView(back)
+                addView(forward, LinearLayout.LayoutParams(dp(56f), dp(56f)).apply { marginStart = dp(12f) })
+            }, 0)
+            val side = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            side.addView(column, LinearLayout.LayoutParams(0, MATCH, 1f))
+            side.addView(row, LinearLayout.LayoutParams(WRAP, MATCH).apply { marginEnd = dp(12f) })
+            body.addView(side, FrameLayout.LayoutParams(MATCH, MATCH))
+        } else {
+            column.addView(row, lp(MATCH, WRAP, dp(10f)))
+            body.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
+        }
         board.onStrokeDone = { clips.sound(ClipPlayer.POP) }
         board.onDone = {
             clips.sound(ClipPlayer.SPARKLE)
