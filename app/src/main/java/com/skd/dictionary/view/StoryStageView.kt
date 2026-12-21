@@ -178,8 +178,8 @@ class StoryStageView @JvmOverloads constructor(
     fun fitPicture(clearTop: Int) {
         if (width <= 0 || height <= 0) return
         val room = (height - clearTop).coerceAtLeast(height / 3)
-        val shape = (width * PICTURE_SHAPE).toInt()
-        val tall = (shape * 1.2f).toInt()
+        val shape: Int = (width * PICTURE_SHAPE).toInt()
+        val tall: Int = (shape * 1.2f).toInt()
         val h = if (room <= tall) room else tall
         val top = (height - room) + (room - h) / 2
         val params = artView.layoutParams as LayoutParams
@@ -582,6 +582,8 @@ class StoryStageView @JvmOverloads constructor(
     private companion object {
         val SPARKLES = listOf("✨", "⭐", "🌟", "💫")
         const val MOST_PICTURES = 3
+        /** Height over width of the story paintings (768 by 448). */
+        const val PICTURE_SHAPE = 448f / 768f
     }
 
     override fun onAttachedToWindow() {
