@@ -10,3 +10,8 @@ Who climbed up the water spout? | 🌧️ | 🕷️ ~ spider | 🐜 ~ ant | 🐌
 Which one is a vegetable? | | 🥕 ~ carrot | 🍎 ~ apple | 🍰 ~ cake
 A puppy grows up to be a… | 🐾 | 🐶 ~ dog | 🐱 ~ cat | 🐔 ~ hen
 Who sat on a wall and had a great fall? | | 🥚 ~ Humpty Dumpty | 🐑 ~ black sheep | 🐭 ~ mouse
+What colour is a carrot? | 🥕 | 🟠 ~ orange | 🟣 ~ purple | 🟢 ~ green
+What colour are leaves? | 🌳 | 🟢 ~ green | 🔴 ~ red | 🟣 ~ purple
+Which fruit is purple? | | 🍇 ~ grapes | 🍌 ~ banana | 🍊 ~ orange
+What colour is the sky on a sunny day? | ☀️ | 🔵 ~ blue | 🟤 ~ brown | 🟠 ~ orange
+Which one is the same colour as a tomato? | 🍅 | 🍓 ~ strawberry | 🍌 ~ banana | 🥦 ~ broccoli

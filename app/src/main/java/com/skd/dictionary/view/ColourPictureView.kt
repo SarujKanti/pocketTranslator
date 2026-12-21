@@ -1,0 +1,292 @@
+package com.skd.dictionary.view
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Region
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.View
+import com.skd.dictionary.utils.DrawingSpec
+import com.skd.dictionary.utils.Drawings
+import com.skd.dictionary.utils.Palette
+import com.skd.dictionary.utils.PartSpec
+import kotlin.math.hypot
+import kotlin.math.min
+
+/**
+ * A colouring picture on a sheet of white paper. With [coloured] on, every part shows its own
+ * colour (the picture to copy). Otherwise the parts to colour start white, and [onPartTapped]
+ * hears which one a finger touched; [fill] then floods it with a colour from where it was touched.
+ */
+class ColourPictureView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : View(context, attrs) {
+
+    var coloured = true
+        set(value) { field = value; invalidate() }
+
+    /** Called with the index (in [DrawingSpec.parts]) of the part to colour under a tap. */
+    var onPartTapped: ((Int) -> Unit)? = null
+
+    private var drawing: DrawingSpec? = null
+    private var paths: List<Path> = emptyList()
+    private var regions: List<Region> = emptyList()
+    /** The colour each part shows now, when not [coloured]. */
+    private val filled = mutableMapOf<Int, String>()
+    private var growing: Int = -1
+    private var growX = 0f
+    private var growY = 0f
+    private var growRadius = 0f
+    private var growColour = ""
+    private var flashPart = -1
+    private var flashColour = ""
+    private var flashAlpha = 0f
+    private var hintPart = -1
+    private var hintPhase = 0f
+    private var hintAnim: ValueAnimator? = null
+    private val box = Matrix()
+    private val inverse = Matrix()
+
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = INK
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = 0xFFFFB300.toInt()
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val paper = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val paperEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = 0x33000000
+    }
+    private val clipPath = Path()
+
+    fun show(spec: DrawingSpec, coloured: Boolean) {
+        drawing = spec
+        paths = spec.parts.map { Drawings.path(it) }
+        val clip = Region(-10, -10, 210, 210)
+        regions = paths.map { Region().apply { setPath(it, clip) } }
+        filled.clear()
+        stopHint()
+        growing = -1
+        flashPart = -1
+        this.coloured = coloured
+        contentDescription = spec.thing
+        invalidate()
+    }
+
+    /** The colour a part shows now: its own colour when shown coloured or already filled in. */
+    fun colourOf(index: Int): String? = filled[index]
+
+    /** Floods part [index] with [colour], growing from the last touch. */
+    fun fill(index: Int, colour: String) {
+        filled[index] = colour
+        growing = index
+        growColour = colour
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 420
+            addUpdateListener {
+                growRadius = 300f * (it.animatedValue as Float)
+                if (it.animatedFraction >= 1f) growing = -1
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    /** Shows [colour] on part [index] for a moment, then takes it away: not that colour. */
+    fun flash(index: Int, colour: String) {
+        flashPart = index
+        flashColour = colour
+        ValueAnimator.ofFloat(0.9f, 0f).apply {
+            duration = 700
+            addUpdateListener {
+                flashAlpha = it.animatedValue as Float
+                if (it.animatedFraction >= 1f) flashPart = -1
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    /** A golden line pulses round part [index], to show where to look. */
+    fun hint(index: Int) {
+        stopHint()
+        hintPart = index
+        hintAnim = ValueAnimator.ofFloat(0f, 1f, 0f).apply {
+            duration = 900
+            repeatCount = 4
+            addUpdateListener {
+                hintPhase = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    fun stopHint() {
+        hintAnim?.cancel()
+        hintAnim = null
+        hintPart = -1
+        invalidate()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // Square: as wide as it may be, unless that is taller than it may be
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        val side = when {
+            MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED -> w
+            MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED -> h
+            else -> min(w, h)
+        }
+        setMeasuredDimension(
+            if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) w else side,
+            if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) h else side,
+        )
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val spec = drawing ?: return
+        val side = min(width, height).toFloat()
+        val left = (width - side) / 2f
+        val top = (height - side) / 2f
+        val radius = side * 0.08f
+        canvas.drawRoundRect(left + 2, top + 2, left + side - 2, top + side - 2, radius, radius, paper)
+        paperEdge.strokeWidth = side / 160f
+        canvas.drawRoundRect(left + 2, top + 2, left + side - 2, top + side - 2, radius, radius, paperEdge)
+        val pad = side * 0.07f
+        val scale = (side - 2 * pad) / Drawings.SIZE
+        box.reset()
+        box.setScale(scale, scale)
+        box.postTranslate(left + pad, top + pad)
+        box.invert(inverse)
+        canvas.save()
+        canvas.concat(box)
+        outline.strokeWidth = 4f
+        for ((i, part) in spec.parts.withIndex()) {
+            val path = paths[i]
+            when (part.kind) {
+                PartSpec.INK -> {
+                    fillPaint.color = INK
+                    canvas.drawPath(path, fillPaint)
+                }
+                PartSpec.LINE -> canvas.drawPath(path, outline)
+                else -> {
+                    val paintable = part.kind == PartSpec.PAINT && part.colour != "white"
+                    val shown = when {
+                        !paintable || coloured -> part.colour
+                        growing == i -> null
+                        else -> filled[i]
+                    }
+                    fillPaint.color = shown?.let { Palette.of(it) } ?: Color.WHITE
+                    canvas.drawPath(path, fillPaint)
+                    if (growing == i) {
+                        canvas.save()
+                        canvas.clipPath(path)
+                        clipPath.reset()
+                        clipPath.addCircle(growX, growY, growRadius, Path.Direction.CW)
+                        fillPaint.color = Palette.of(growColour)
+                        canvas.drawPath(clipPath, fillPaint)
+                        canvas.restore()
+                    }
+                    if (flashPart == i) {
+                        fillPaint.color = Palette.of(flashColour)
+                        fillPaint.alpha = (255 * flashAlpha).toInt()
+                        canvas.drawPath(path, fillPaint)
+                        fillPaint.alpha = 255
+                    }
+                    canvas.drawPath(path, outline)
+                }
+            }
+        }
+        if (hintPart >= 0) {
+            hintPaint.strokeWidth = 6f + 6f * hintPhase
+            hintPaint.alpha = (120 + 135 * hintPhase).toInt()
+            canvas.drawPath(paths[hintPart], hintPaint)
+        }
+        canvas.restore()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (coloured || onPartTapped == null) return false
+        if (event.action == MotionEvent.ACTION_DOWN) return true
+        if (event.action != MotionEvent.ACTION_UP) return true
+        val spec = drawing ?: return true
+        val point = floatArrayOf(event.x, event.y)
+        inverse.mapPoints(point)
+        val x = point[0].toInt()
+        val y = point[1].toInt()
+        // The topmost part to colour under the finger; eyes and other small parts let it through
+        val hit = spec.parts.indices.reversed().firstOrNull { i ->
+            val p = spec.parts[i]
+            p.kind == PartSpec.PAINT && p.colour != "white" && regions[i].contains(x, y)
+        } ?: nearest(spec, point[0], point[1])
+        if (hit != null) {
+            growX = point[0]
+            growY = point[1]
+            performClick()
+            onPartTapped?.invoke(hit)
+        }
+        return true
+    }
+
+    override fun performClick(): Boolean = super.performClick()
+
+    /** Small fingers miss thin parts: the part to colour whose edge is closest, within reach. */
+    private fun nearest(spec: DrawingSpec, x: Float, y: Float): Int? {
+        var best: Int? = null
+        var bestDistance = REACH
+        for (i in spec.parts.indices) {
+            val p = spec.parts[i]
+            if (p.kind != PartSpec.PAINT || p.colour == "white") continue
+            val bounds = regions[i].bounds
+            val dx = maxOf(bounds.left - x, 0f, x - bounds.right)
+            val dy = maxOf(bounds.top - y, 0f, y - bounds.bottom)
+            val d = hypot(dx, dy)
+            if (d < bestDistance) {
+                // Close to the box: check the part itself around the touch
+                for (r in 2..REACH.toInt() step 2) {
+                    if (ring(i, x, y, r)) {
+                        if (r < bestDistance) {
+                            bestDistance = r.toFloat()
+                            best = i
+                        }
+                        break
+                    }
+                }
+            }
+        }
+        return best
+    }
+
+    private fun ring(i: Int, x: Float, y: Float, r: Int): Boolean {
+        for (k in 0 until 12) {
+            val a = Math.PI * 2 * k / 12
+            if (regions[i].contains((x + r * Math.cos(a)).toInt(), (y + r * Math.sin(a)).toInt())) return true
+        }
+        return false
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        hintAnim?.cancel()
+    }
+
+    companion object {
+        private const val INK = 0xFF262626.toInt()
+        /** How far, in picture units, a tap may land from a part and still colour it. */
+        private const val REACH = 12f
+    }
+}

@@ -40,6 +40,10 @@ class StoryBook(
     private val clips: ClipPlayer,
     private val player: () -> ReadAloudPlayer?,
     private val tappable: (String) -> SpannableString,
+    /** The ask of the colour game of story [String], or null when it has none. */
+    private val colourAsk: (String) -> String? = { null },
+    /** Opens the colour game of story [String]; the function runs when it is done. */
+    private val playColour: (String, () -> Unit) -> Unit = { _, then -> then() },
 ) {
     private val context = reader.context
     private val bar: View = reader.findViewById(R.id.readBookBar)
@@ -53,6 +57,7 @@ class StoryBook(
     private val feedback: TextView = reader.findViewById(R.id.tvActFeedback)
 
     private var plan: StoryBookPlan? = null
+    private var name = ""
     private var words = ""
     private var ranges: List<IntRange> = emptyList()
     private var page = 0
@@ -77,9 +82,16 @@ class StoryBook(
 
     /** Opens [words], the story [name], as the book [plan] lays it out. */
     fun open(name: String, words: String, plan: StoryBookPlan) {
-        this.plan = plan
+        this.name = name
+        // The last page ends with the story's colour game
+        val ask = colourAsk(name)
+        this.plan = if (ask == null || plan.pages.isEmpty()) plan else plan.copy(
+            pages = plan.pages.dropLast(1) + plan.pages.last().let { last ->
+                last.copy(activities = last.activities + BookActivity(BookActivity.COLOUR, ask, "🎨"))
+            }
+        )
         this.words = words
-        ranges = StoryBooks.pageRanges(plan, words)
+        ranges = StoryBooks.pageRanges(this.plan!!, words)
         page = 0
         question = -1
         award = false
@@ -278,6 +290,10 @@ class StoryBook(
                         wrong(null)
                     }
                 }
+            }
+            BookActivity.COLOUR -> addAnswer(context.getString(R.string.colour_time), primary = true) {
+                player()?.pause()
+                playColour(name) { complete(key, context.getString(R.string.book_great)) }
             }
             BookActivity.COUNT -> {
                 var counted = 0

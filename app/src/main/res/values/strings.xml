@@ -301,4 +301,30 @@
     <string name="profile_signed_in">Signed in as %1$s</string>
     <string name="profile_signed_out">Not signed in</string>
     <string name="login_done">Signed in as %1$s</string>
+
+    <!-- Numbers tab -->
+    <string name="tab_numbers">Numbers</string>
+    <string name="numbers_title">Numbers 1 2 3</string>
+    <string name="numbers_about_nursery">Count to 10, find numbers and see which has more.</string>
+    <string name="numbers_about_lkg">Count to 20, write numbers, what comes next, and adding with pictures.</string>
+    <string name="numbers_about_ukg">Numbers to 100, adding, taking away, bigger or smaller, and times tables.</string>
+    <string name="numbers_learn">Learn</string>
+    <string name="numbers_done">You did it!</string>
+    <string name="numbers_again">Play again</string>
+    <string name="numbers_chart_hint">Tap a number</string>
+    <string name="numbers_count_with_me">Count with me</string>
+    <string name="numbers_by_tens">By 10s</string>
+    <string name="numbers_by_fives">By 5s</string>
+    <string name="numbers_by_twos">By 2s</string>
+    <string name="numbers_say_with_me">Say it with me</string>
+    <string name="numbers_table_of">Table %1$d</string>
+    <string name="numbers_hear_it">Hear it</string>
+
+    <!-- Colour games -->
+    <string name="colour_time">🎨 Colour time!</string>
+    <string name="colour_look">Look 👀</string>
+    <string name="play_colour_pop_hint">Pop the colour you hear</string>
+    <string name="play_colour_paint_hint">Colour it like the picture</string>
+    <string name="play_done_balloons">You popped %1$d colour balloons!</string>
+    <string name="play_done_pictures">You coloured %1$d pictures!</string>
 </resources>

@@ -10,3 +10,8 @@ Which one is not a fruit? | | 🚗 ~ car | 🍎 ~ apple | 🍌 ~ banana
 How many legs does a spider have? | 🕷️ | 8 ~ eight | 6 ~ six | 4 ~ four
 What did the shepherd boy shout? | 🐑 | 🐺 ~ Wolf! ~ wolf | 🦁 ~ Lion! ~ lion | 🐯 ~ Tiger! ~ tiger
 In which season does it snow? | ⛄ | ❄️ ~ winter | ☀️ ~ summer | 🌧️ ~ monsoon
+Red and yellow make which colour? | 🔴🟡 | 🟠 ~ orange | 🟢 ~ green | 🟣 ~ purple
+Blue and yellow make which colour? | 🔵🟡 | 🟢 ~ green | 🟠 ~ orange | 🟤 ~ brown
+Red and blue make which colour? | 🔴🔵 | 🟣 ~ purple | 🟢 ~ green | 🟠 ~ orange
+Which light means stop? | 🚦 | 🔴 ~ red | 🟢 ~ green | 🟡 ~ yellow
+What colour is in the middle of India's flag? | 🇮🇳 | ⚪ ~ white | 🟢 ~ green | 🟠 ~ orange

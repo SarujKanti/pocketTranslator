@@ -61,3 +61,13 @@ fish | come | | came, cone, some
 fish | here | | her, hen, there
 rhyme | cat | mat | cup, dog, pen
 rhyme | sun | bun | sit, bed, map
+# paint: colour the black-and-white picture to match the coloured one, with every crayon. Each line:
+# the picture (in colour/drawings.txt) | its main colour, when not its own | what it is called
+paint | bed | | bed
+paint | crown | | crown
+paint | boat | | boat
+paint | peacock | | peacock
+paint | bird | | bird
+paint | drum | | drum
+paint | bridge | | bridge
+paint | gingerbread | | gingerbread man

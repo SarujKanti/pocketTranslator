@@ -65,3 +65,13 @@ missing | hen | 🐔 | a, u
 missing | bus | 🚌 | i, a
 missing | cup | 🥤 | a, o
 missing | web | 🕸️ | i, u
+# paint: colour the black-and-white picture to match the coloured one. Each line: the picture
+# (in colour/drawings.txt) | its main colour, when not its own | what it is called
+paint | apple | | apple
+paint | bus | | bus
+paint | flower | | flower
+paint | fish | | fish
+paint | duck | | duckling
+paint | balloon | | balloons
+paint | cake | | cupcake
+paint | butterfly | | butterfly

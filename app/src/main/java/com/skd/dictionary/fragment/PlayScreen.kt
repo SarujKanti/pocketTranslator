@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.ClipPlayer
+import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.WordRound
 import com.skd.dictionary.view.BalloonPopView
@@ -74,6 +75,8 @@ class PlayScreen(
     private val menuTiles: LinearLayout = root.findViewById(R.id.menuTiles)
     private val board: LinearLayout = root.findViewById(R.id.playMemory)
     private val prefs = context.getSharedPreferences("wordbloom_play", android.content.Context.MODE_PRIVATE)
+    /** The colour games, laid over the sky under the top bar. */
+    private val colours = ColourStudio(root as android.widget.FrameLayout, clips, standalone = false, topRoom = (110 * density).toInt())
     private val tileBacks = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
 
     private var level = ""
@@ -130,6 +133,7 @@ class PlayScreen(
 
     private fun showMenu() {
         turn++
+        colours.close()
         stopSwings()
         sky.clear()
         confetti.clear()
@@ -222,6 +226,7 @@ class PlayScreen(
 
     private fun start(list: List<WordRound>) {
         turn++
+        colours.close()
         stopSwings()
         rounds = list
         index = 0
@@ -239,6 +244,7 @@ class PlayScreen(
 
     fun close() {
         turn++
+        colours.close()
         stopSwings()
         gapPulse?.cancel()
         menu.isVisible = false
@@ -281,11 +287,14 @@ class PlayScreen(
             ReadGames.PEEK -> "🙈 " + context.getString(R.string.play_peek_hint)
             ReadGames.LETTER_POP -> "🎈 " + context.getString(R.string.play_letter_pop_hint)
             ReadGames.FEED_PICTURE -> "🥕 " + context.getString(R.string.play_bunny_hint)
+            ReadGames.COLOUR_POP -> "🎈 " + context.getString(R.string.play_colour_pop_hint)
+            ReadGames.COLOUR_PAINT -> "🖍️ " + context.getString(R.string.play_colour_paint_hint)
             else -> "👀 " + context.getString(R.string.play_read_hint)
         }
         prompt.scaleX = 0.6f
         prompt.scaleY = 0.6f
         prompt.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(OvershootInterpolator(2.5f)).start()
+        if (r.game in ReadGames.COLOUR_GAMES) return colourRound(r)
         when (r.game) {
             in ReadGames.BALLOONS -> sky.startRound(r.target, r.others)
             in ReadGames.FEED -> setUpFeed(r)
@@ -300,8 +309,34 @@ class PlayScreen(
     /** Says the round again; in a balloon round, sends up balloons again too. */
     private fun hear() {
         val r = current
+        if (r.game in ReadGames.COLOUR_GAMES) return colours.sayAgain()
         if (r.game in ReadGames.BALLOONS && !locked) sky.startRound(r.target, r.others)
         clips.say(r.prompt)
+    }
+
+    // ---- colours -------------------------------------------------------------------------------
+
+    /** A round of a colour game: the colour game plays it, and its wrong tries count here too. */
+    private fun colourRound(r: WordRound) {
+        val t = turn
+        val done: (Int) -> Unit = { misses ->
+            if (t == turn) {
+                allMisses += misses
+                colours.close()
+                locked = true
+                won()
+            }
+        }
+        if (r.game == ReadGames.COLOUR_POP) {
+            colours.pop(r.word, r.others, done)
+            return
+        }
+        val drawing = Drawings.get(context, r.word)?.withMain(r.picture.ifEmpty { null })?.copy(thing = r.thing)
+        if (drawing == null) {
+            done(0)
+            return
+        }
+        colours.paint(drawing, allColours = level == "ukg", done)
     }
 
     // ---- pop ------------------------------------------------------------------------------------
@@ -972,7 +1007,11 @@ class PlayScreen(
                     .withStartAction { if (i < earned) clips.sound(ClipPlayer.SPARKLE) }.start()
             })
         }
-        doneText.text = context.getString(R.string.play_done, rounds.size)
+        doneText.text = when (game) {
+            ReadGames.COLOUR_POP -> context.getString(R.string.play_done_balloons, rounds.size)
+            ReadGames.COLOUR_PAINT -> context.getString(R.string.play_done_pictures, rounds.size)
+            else -> context.getString(R.string.play_done, rounds.size)
+        }
         val party = root.findViewById<View>(R.id.tvPlayParty)
         party.scaleX = 0f; party.scaleY = 0f
         party.animate().scaleX(1f).scaleY(1f).setDuration(600).setInterpolator(OvershootInterpolator(2f)).start()

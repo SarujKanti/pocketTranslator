@@ -25,6 +25,7 @@ from kokoro_onnx import Kokoro
 sys.path.insert(0, os.path.dirname(__file__))
 from make_audio import ASSETS, RATE, VOICE  # noqa: E402
 from make_poems import noise, tone, trim  # noqa: E402
+import numbers_colours  # noqa: E402
 
 OUT = f"{ASSETS}/audio/clips"
 GAME_VOICE = "af_bella"  # a bright, friendly game host, unlike the storytellers
@@ -54,6 +55,7 @@ GAME_NAMES = {
     "feedpic": "Feed the bunny", "peek": "Peekaboo", "letterpop": "Letter balloons", "letter": "Hungry monkey",
     "build": "Word builder", "read": "Read and match", "missing": "Missing letter", "rhyme": "Rhyme bear",
     "train": "Sentence train", "pop": "Hungry frog",
+    "colourpop": "Colour balloons", "paint": "Colour match",
 }
 
 
@@ -84,6 +86,8 @@ def texts():
                 "peek": f"Where is the {word} hiding?",
                 "letterpop": f"Pop the letter that {word} starts with!",
                 "feedpic": f"Feed the bunny the {word}!",
+                "colourpop": f"Pop the {word} balloon!",
+                "paint": f"Colour the {others[0] if others else word} just like the picture!",
             }.get(game, "Read the word, and tap its picture."))
             out.append(word)
             out.append(GAME_NAMES[game])
@@ -98,7 +102,7 @@ def texts():
                 out.append(word[gap].lower())
             if game == "rhyme":
                 out.append(picture)
-            if game in ("pop", "picpop", "letter", "rhyme", "find", "fish", "peek", "letterpop", "feedpic", "missing", "memory"):
+            if game in ("pop", "picpop", "letter", "rhyme", "find", "fish", "peek", "letterpop", "feedpic", "missing", "memory", "colourpop"):
                 out += [o.split("~")[-1].strip() for o in others]
     out += [row[1] for row in rows(f"{ASSETS}/cheers.txt")]
     # The story books: what each page asks the child to do, the questions at the end, the
@@ -109,6 +113,8 @@ def texts():
             if key.strip() in ("act", "find", "count", "pick", "quiz"):
                 out.append(first.strip())
     out += ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "Well done, reader!", "Yum yum!"]
+    # The Numbers tab and the colour games of every story, rhyme and Play
+    out += numbers_colours.lines()
     return list(dict.fromkeys(out))
 
 

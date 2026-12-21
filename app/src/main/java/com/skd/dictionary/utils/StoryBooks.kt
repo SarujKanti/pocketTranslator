@@ -18,6 +18,8 @@ data class BookActivity(
         const val FIND = "find"
         const val COUNT = "count"
         const val PICK = "pick"
+        /** The story's colour game (see ColourPlan), added to its last page by the app. */
+        const val COLOUR = "colour"
     }
 }
 
