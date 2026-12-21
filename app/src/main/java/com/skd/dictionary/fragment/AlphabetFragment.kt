@@ -12,6 +12,13 @@ import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
 import android.widget.RadioButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.skd.dictionary.ui.Segment
+import com.skd.dictionary.ui.SegmentSwitch
+import com.skd.dictionary.ui.WordbloomTheme
 import android.widget.RadioGroup
 import android.widget.CompoundButton
 import android.widget.HorizontalScrollView
@@ -46,10 +53,20 @@ import com.skd.dictionary.view.TracingView
 class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private var languageIndex = 0
-    private var groupIndex = 0
+    /** Which group of letters is shown (ABC / abc, Vowels / Consonants); the switch shows it. */
+    private val groupState = mutableIntStateOf(0)
+    private var groupIndex: Int
+        get() = groupState.intValue
+        set(value) { groupState.intValue = value }
     private var letterIndex = 0
     private var kids = false
-    private var mode = AppSettings.MODE_PLAY
+    /** Play, Trace or Write; the Trace / Write switch shows it. */
+    private val modeState = mutableIntStateOf(AppSettings.MODE_PLAY)
+    private var mode: Int
+        get() = modeState.intValue
+        set(value) { modeState.intValue = value }
+    /** The words on the two sides of the group switch, for the language shown. */
+    private val groupLabels = mutableStateOf(listOf("", ""))
     private lateinit var settings: AppSettings
 
     private var tracingView: TracingView? = null
@@ -73,7 +90,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var languageScroll: View? = null
     private var languageTabs: RadioGroup? = null
     private var letterGrid: LetterGridView? = null
-    private var toggleGroup: RadioGroup? = null
+    private var toggleGroup: View? = null
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
@@ -83,7 +100,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var isTtsReady = false
     private var hasVoice = false
 
-    private val modeButtons = listOf(R.id.btnModePlay, R.id.btnModeTrace, R.id.btnModeWrite)
 
     private val alphabet: Alphabet
         get() = Alphabets.all[languageIndex]
@@ -139,23 +155,37 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        modeSwitch = view.findViewById<RadioGroup>(R.id.toggleMode).apply {
-            check(modeButtons[mode])
-            setOnCheckedChangeListener { _, checkedId ->
-                // The kids section has no choice to make, yet after a rotation the hidden switch
-                // gets its old check back. That must not turn the game into tracing.
-                if (kids) return@setOnCheckedChangeListener
-                mode = modeButtons.indexOf(checkedId)
-                settings.learnMode = mode
-                showMode()
-                if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
+        modeSwitch = view.findViewById<ComposeView>(R.id.toggleMode).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            // Play has no side of its own: the kids section is all Play and has no switch
+            val sides = listOf(
+                Segment(getString(R.string.mode_trace), "btnModeTrace"),
+                Segment(getString(R.string.mode_write), "btnModeWrite"),
+            )
+            setContent {
+                WordbloomTheme {
+                    SegmentSwitch(sides, modeState.intValue - AppSettings.MODE_TRACE, onChoose = { side ->
+                        if (!kids) {
+                            mode = AppSettings.MODE_TRACE + side
+                            settings.learnMode = mode
+                            showMode()
+                        }
+                    })
+                }
             }
         }
 
-        toggleGroup = view.findViewById<RadioGroup?>(R.id.toggleGroup)?.apply {
-            setOnCheckedChangeListener { _, checkedId ->
-                val index = if (checkedId == R.id.btnGroupFirst) 0 else 1
-                if (index != groupIndex) selectGroup(index)
+        toggleGroup = view.findViewById<ComposeView?>(R.id.toggleGroup)?.apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                WordbloomTheme {
+                    val labels = groupLabels.value
+                    SegmentSwitch(
+                        listOf(Segment(labels[0], "btnGroupFirst"), Segment(labels[1], "btnGroupSecond")),
+                        groupState.intValue,
+                        onChoose = { if (it != groupIndex) selectGroup(it) },
+                    )
+                }
             }
         }
 
@@ -219,7 +249,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             params.marginStart = if (kids) 0 else groupGap
             toggleGroup?.layoutParams = params
         }
-        if (!kids) (modeSwitch as? RadioGroup)?.check(modeButtons[mode])
     }
 
     /** Applies a pencil thickness picked in Settings. */
@@ -364,9 +393,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val groups = alphabet.groups
         toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size > 1) {
-            toggle.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
-            toggle.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
-            toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            groupLabels.value = listOf(getString(groups[0].label), getString(groups[1].label))
             // "Consonants" needs more room than "abc". Only in a row: sideways on a phone the
             // switch is under Trace/Write, where a weight would stretch its height instead.
             if ((toggle.parent as? LinearLayout)?.orientation == LinearLayout.HORIZONTAL) {
@@ -535,7 +562,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         mapSheet?.dismiss()
         mapSheet = LetterMapSheet(requireContext(), alphabet, groupIndex, letterIndex, settings) { group, index ->
             groupIndex = group
-            toggleGroup?.check(if (group == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
             selectLetter(index)
         }.also { it.show() }
     }
