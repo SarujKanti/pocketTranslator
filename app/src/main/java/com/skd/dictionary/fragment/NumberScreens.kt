@@ -22,6 +22,7 @@ import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.NumberGames
 import com.skd.dictionary.utils.NumberRound
 import com.skd.dictionary.utils.NumberWords
+import com.skd.dictionary.utils.TvSupport
 import com.skd.dictionary.view.ConfettiView
 import com.skd.dictionary.view.FitBox
 import com.skd.dictionary.view.NumberTraceView
@@ -301,6 +302,8 @@ class NumberGameScreen(
             column.addView(row, lp(MATCH, WRAP, dp(22f)))
         }
         if (r.takeAway > 0) later(1400) { flyAway(r.takeAway) }
+        // On a TV the remote starts on the first answer
+        if (TvSupport.isTv(context)) answerViews.firstOrNull()?.let { first -> first.post { first.requestFocus() } }
         say(r)
     }
 
@@ -835,6 +838,18 @@ class NumberTraceScreen(
         val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
         row.addView(arrow("◀") { go(number - 1) })
         row.addView(AppCompatTextView(context).apply {
+            text = context.getString(R.string.numbers_show_me)
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
+            setBackgroundResource(R.drawable.bg_play_button_alt)
+            setPadding(dp(18f), dp(10f), dp(18f), dp(14f))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showMe() }
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(12f) })
+        row.addView(AppCompatTextView(context).apply {
             text = context.getString(R.string.numbers_hear_it)
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
@@ -844,7 +859,7 @@ class NumberTraceScreen(
             setPadding(dp(20f), dp(10f), dp(20f), dp(14f))
             isClickable = true
             setOnClickListener { hear() }
-        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { setMargins(dp(14f), 0, dp(14f), 0) })
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { setMargins(dp(8f), 0, dp(8f), 0) })
         row.addView(arrow("▶") { go(number + 1) })
         column.addView(row, lp(MATCH, WRAP, dp(10f)))
         body.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -880,6 +895,18 @@ class NumberTraceScreen(
         board.show(number)
         count.text = if (number <= 10) "$number  " + "⭐".repeat(number) else "$number"
         clips.say(NumberWords.of(number))
+    }
+
+    /**
+     * The number writes itself, the right way. On a TV, where a finger can't write, that is how it
+     * is written; on a phone the child watches, then it is clean again to try.
+     */
+    private fun showMe() {
+        val t = turn
+        board.showMe {
+            if (t != turn) return@showMe
+            if (TvSupport.isTv(context)) board.onDone?.invoke() else later(800) { board.show(number) }
+        }
     }
 
     override fun hear() = clips.say(NumberWords.of(number))

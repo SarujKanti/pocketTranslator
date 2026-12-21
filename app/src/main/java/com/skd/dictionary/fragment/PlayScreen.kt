@@ -13,6 +13,7 @@ import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.Drawings
+import com.skd.dictionary.utils.TvSupport
 import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.WordRound
 import com.skd.dictionary.view.BalloonPopView
@@ -300,7 +301,11 @@ class PlayScreen(
         prompt.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(OvershootInterpolator(2.5f)).start()
         if (r.game in ReadGames.COLOUR_GAMES) return colourRound(r)
         when (r.game) {
-            in ReadGames.BALLOONS -> sky.startRound(r.target, r.others)
+            in ReadGames.BALLOONS -> {
+                sky.startRound(r.target, r.others)
+                // On a TV the remote picks the balloons, so it starts in the sky
+                if (TvSupport.isTv(context)) sky.post { sky.requestFocus() }
+            }
             in ReadGames.FEED -> setUpFeed(r)
             ReadGames.BUILD, ReadGames.TRAIN -> setUpBuild(r)
             ReadGames.MISSING -> setUpMissing(r)

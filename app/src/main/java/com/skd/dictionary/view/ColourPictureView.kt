@@ -68,6 +68,14 @@ class ColourPictureView @JvmOverloads constructor(
         color = 0xFFFFB300.toInt()
         strokeJoin = Paint.Join.ROUND
     }
+    /** The part the remote's arrows have picked, on a TV; OK colours it. */
+    private var picked = -1
+    private val pickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = 0xFF1E88E5.toInt()
+        strokeJoin = Paint.Join.ROUND
+        pathEffect = android.graphics.DashPathEffect(floatArrayOf(10f, 6f), 0f)
+    }
     private val paper = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val paperEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -81,6 +89,8 @@ class ColourPictureView @JvmOverloads constructor(
         val clip = Region(-10, -10, 210, 210)
         regions = paths.map { Region().apply { setPath(it, clip) } }
         filled.clear()
+        picked = -1
+        isFocusable = !coloured
         stopHint()
         growing = -1
         flashPart = -1
@@ -214,6 +224,10 @@ class ColourPictureView @JvmOverloads constructor(
                 }
             }
         }
+        if (picked >= 0 && isFocused && !coloured) {
+            pickPaint.strokeWidth = 7f
+            canvas.drawPath(paths[picked], pickPaint)
+        }
         if (hintPart >= 0) {
             hintPaint.strokeWidth = 6f + 6f * hintPhase
             hintPaint.alpha = (120 + 135 * hintPhase).toInt()
@@ -245,6 +259,37 @@ class ColourPictureView @JvmOverloads constructor(
     }
 
     override fun performClick(): Boolean = super.performClick()
+
+    // ---- the TV remote: left and right pick a part, OK colours it --------------------------------
+
+    private fun parts() = drawing?.parts?.indices?.filter { paintable(drawing!!.parts[it]) }.orEmpty()
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: android.graphics.Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        if (gainFocus && picked < 0) picked = parts().firstOrNull { filled[it] == null } ?: parts().firstOrNull() ?: -1
+        invalidate()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (coloured || onPartTapped == null) return super.onKeyDown(keyCode, event)
+        val list = parts()
+        if (list.isEmpty()) return super.onKeyDown(keyCode, event)
+        val at = list.indexOf(picked).coerceAtLeast(0)
+        when (keyCode) {
+            android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> picked = list[(at + 1) % list.size]
+            android.view.KeyEvent.KEYCODE_DPAD_LEFT -> picked = list[(at - 1 + list.size) % list.size]
+            android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER -> {
+                if (picked < 0) picked = list.first()
+                val b = regions[picked].bounds
+                growX = b.exactCenterX()
+                growY = b.exactCenterY()
+                onPartTapped?.invoke(picked)
+            }
+            else -> return super.onKeyDown(keyCode, event)
+        }
+        invalidate()
+        return true
+    }
 
     /** Small fingers miss thin parts: the part to colour whose edge is closest, within reach. */
     private fun nearest(spec: DrawingSpec, x: Float, y: Float): Int? {

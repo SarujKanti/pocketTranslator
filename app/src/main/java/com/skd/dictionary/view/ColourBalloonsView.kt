@@ -48,11 +48,22 @@ class ColourBalloonsView @JvmOverloads constructor(
     }
     private val shine = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x66FFFFFF }
     private val tail = Path()
+    /** The balloon the remote's arrows have picked, on a TV; OK pops it. */
+    private var picked = 0
+    private val pickRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = 0xFF1E88E5.toInt()
+    }
+
+    init {
+        isFocusable = true
+    }
 
     /** Sends up one balloon of each colour in [colours], spread across the sky. */
     fun start(colours: List<String>) {
         balloons.clear()
         help = ""
+        picked = 0
         val n = colours.size
         colours.forEachIndexed { i, c ->
             balloons += Balloon(c, (i + 0.5f) / n, 1.15f + 0.18f * ((i * 7) % 3), i * 1.7f)
@@ -128,6 +139,10 @@ class ColourBalloonsView @JvmOverloads constructor(
             canvas.drawOval(cx - r, cy - r * 1.2f, cx + r, cy + r * 1.2f, paint)
             canvas.drawOval(cx - r, cy - r * 1.2f, cx + r, cy + r * 1.2f, edge)
             canvas.drawOval(cx - r * 0.55f, cy - r * 0.85f, cx - r * 0.15f, cy - r * 0.25f, shine)
+            if (isFocused && balloons.indexOf(b) == picked) {
+                pickRing.strokeWidth = r / 7f
+                canvas.drawOval(cx - r * 1.3f, cy - r * 1.5f, cx + r * 1.3f, cy + r * 1.5f, pickRing)
+            }
             if (b.colour == help) {
                 ring.strokeWidth = r / 8f
                 canvas.drawOval(cx - r * 1.2f, cy - r * 1.4f, cx + r * 1.2f, cy + r * 1.4f, ring)
@@ -147,6 +162,25 @@ class ColourBalloonsView @JvmOverloads constructor(
     }
 
     override fun performClick(): Boolean = super.performClick()
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        val live = balloons.filter { it.popped < 0f }
+        if (live.isEmpty()) return super.onKeyDown(keyCode, event)
+        // Left and right go across the sky in order, as the balloons are seen
+        val order = live.sortedBy { it.x }
+        val now = order.indexOf(balloons.getOrNull(picked)).coerceAtLeast(0)
+        when (keyCode) {
+            android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> picked = balloons.indexOf(order[(now + 1) % order.size])
+            android.view.KeyEvent.KEYCODE_DPAD_LEFT -> picked = balloons.indexOf(order[(now - 1 + order.size) % order.size])
+            android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER -> {
+                val b = order[now]
+                if (onTap?.invoke(b.colour) == true) b.popped = 0f
+            }
+            else -> return super.onKeyDown(keyCode, event)
+        }
+        invalidate()
+        return true
+    }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()

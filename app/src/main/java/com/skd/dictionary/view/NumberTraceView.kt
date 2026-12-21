@@ -69,6 +69,55 @@ class NumberTraceView @JvmOverloads constructor(
     private val paper = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
     private val path = Path()
 
+    private var demo: android.animation.ValueAnimator? = null
+
+    /**
+     * Writes the rest of the number by itself, line by line, the way it is written: to watch on a
+     * phone before trying, and the way to write it with a TV remote. [then] runs when it is written.
+     */
+    fun showMe(then: () -> Unit) {
+        stopDemo()
+        if (current >= strokes.size) return then()
+        // Every point still to write, in order, as (line, point)
+        val steps = mutableListOf<Pair<Int, Int>>()
+        for (k in current until strokes.size) {
+            for (i in (if (k == current) reached else 0)..strokes[k].lastIndex) steps += k to i
+        }
+        demo = android.animation.ValueAnimator.ofInt(0, steps.lastIndex).apply {
+            duration = (steps.size * 18L).coerceIn(900L, 4000L)
+            interpolator = android.view.animation.LinearInterpolator()
+            addUpdateListener {
+                val (k, i) = steps[it.animatedValue as Int]
+                if (k > current) onStrokeDone?.invoke()
+                current = k
+                reached = i
+                invalidate()
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    if (demo !== animation) return
+                    current = strokes.size
+                    reached = 0
+                    invalidate()
+                    then()
+                }
+            })
+            start()
+        }
+    }
+
+    /** Stops writing by itself, without saying it is done. */
+    private fun stopDemo() {
+        val d = demo
+        demo = null
+        d?.cancel()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        stopDemo()
+    }
+
     /** Shows [number] (1 to 99) to write, from its first line. */
     fun show(number: Int) {
         val text = number.toString()
@@ -76,6 +125,7 @@ class NumberTraceView @JvmOverloads constructor(
         strokes = text.flatMapIndexed { i, c ->
             DigitStrokes.of(c).map { stroke -> stroke.map { Pt(it.x + i * DigitStrokes.WIDTH, it.y) } }
         }
+        stopDemo()
         current = 0
         reached = 0
         contentDescription = text

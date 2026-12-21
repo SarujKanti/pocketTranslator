@@ -183,9 +183,36 @@ if menu_tile("Colour match", "28-ukg-colour-match", wait=6):
     colour_in("29-ukg-colour-match", ["brown", "pink", "blue"])
 back(); back(); ensure_app()
 tap(id="tabRead", wait=2); tap(id="btnSectionQuiz"); tap(id="btnGameStart", wait=3); shot("30-quiz")
+back(); back(); ensure_app()
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out
 open(os.path.join(OUT, "logcat.txt"), "w").write(out)
+
+def key(name, wait=1.2):
+    adb("shell", "input", "keyevent", "KEYCODE_" + name)
+    time.sleep(wait)
+
+if os.environ.get("TV") == "1":
+    # The TV remote: the arrows move a golden ring, OK presses
+    log.write("TV remote walk\n")
+    tap(id="tabNumbers", wait=3)
+    key("DPAD_DOWN"); key("DPAD_DOWN"); shot("40-tv-focus-tile")
+    key("DPAD_RIGHT"); shot("41-tv-focus-next-tile")
+    key("DPAD_CENTER", wait=6); shot("42-tv-opened-with-ok")
+    key("DPAD_DOWN"); key("DPAD_CENTER", wait=3); shot("43-tv-answer-with-ok")
+    back(); ensure_app()
+    if menu_tile("Write numbers", "44-tv-write"):
+        tap(text="Show me", wait=6); shot("45-tv-show-me-wrote-it")
+    back(); ensure_app()
+    tap(id="tabRead", wait=2); tap(text="Nursery", wait=2); tap(id="btnSectionPlay"); tap(id="btnGameStart", wait=3)
+    if menu_tile("Colouring", "46-tv-colouring", wait=6):
+        key("DPAD_CENTER"); key("DPAD_UP"); shot("47-tv-picture-picked")
+        key("DPAD_CENTER", wait=1.5); key("DPAD_RIGHT"); key("DPAD_CENTER", wait=1.5); shot("48-tv-coloured-with-remote")
+    back(); ensure_app()
+    out = adb("logcat", "-d", out=True).decode("utf8", "replace")
+    crash = crash or ("FATAL EXCEPTION" in out and PKG in out)
+    open(os.path.join(OUT, "logcat.txt"), "w").write(out)
+
 log.write("CRASH\n" if crash else "no crash\n")
 log.close()
 print(open(os.path.join(OUT, "walk.txt")).read())

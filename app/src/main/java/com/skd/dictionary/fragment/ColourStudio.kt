@@ -19,6 +19,7 @@ import com.skd.dictionary.utils.ColourLines
 import com.skd.dictionary.utils.DrawingSpec
 import com.skd.dictionary.utils.Palette
 import com.skd.dictionary.utils.PartSpec
+import com.skd.dictionary.utils.TvSupport
 import com.skd.dictionary.view.ColourBalloonsView
 import com.skd.dictionary.view.ColourPictureView
 import com.skd.dictionary.view.ConfettiView
@@ -265,6 +266,11 @@ class ColourStudio(
                     topMargin = dp(4f)
                 })
             }
+            // On a TV the remote starts on the crayons: pick one, then go up to the picture
+            if (TvSupport.isTv(context)) crayonViews.firstOrNull()?.let { first ->
+                first.isFocusable = true
+                first.post { first.requestFocus() }
+            }
             clips.say(ask)
         }
     }
@@ -305,6 +311,7 @@ class ColourStudio(
             }
             column.addView(sky, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             sky.start((listOf(colour) + others).shuffled())
+            if (TvSupport.isTv(context)) sky.post { sky.requestFocus() }
             clips.say(ask)
         }
     }

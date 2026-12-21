@@ -319,6 +319,7 @@
     <string name="numbers_say_with_me">Say it with me</string>
     <string name="numbers_table_of">Table %1$d</string>
     <string name="numbers_hear_it">Hear it</string>
+    <string name="numbers_show_me">Show me</string>
 
     <!-- Colour games -->
     <string name="colour_time">🎨 Colour time!</string>
