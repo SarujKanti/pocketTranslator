@@ -4,19 +4,20 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
-import com.skd.dictionary.view.SplashLogoView
+import com.skd.dictionary.ui.LoginScreen
+import com.skd.dictionary.ui.LoginState
+import com.skd.dictionary.ui.WordbloomTheme
 
 /**
  * The grown-up's Gmail sign-in. It shows once, after the first splash, and can be skipped; opened from the coins
@@ -28,66 +29,46 @@ class LoginActivity : AppCompatActivity() {
     private val required: Boolean
         get() = intent.getBooleanExtra(EXTRA_REQUIRED, false)
 
+    /** What Compose draws; set again as the sign-in moves along. */
+    private var state by mutableStateOf<LoginState?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_login)
-        // The glass backdrop fills the screen behind the system bars; only the card keeps clear of them
-        val root = findViewById<android.view.View>(R.id.loginScroll)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.updatePadding(top = bars.top, bottom = bars.bottom)
-            insets
-        }
-
-        findViewById<SplashLogoView>(R.id.loginLogo).showStill()
-        if (savedInstanceState == null) {
-            // The card rises into place and fades in
-            findViewById<android.view.View>(R.id.loginCard).apply {
-                alpha = 0f
-                translationY = 24 * resources.displayMetrics.density
-                animate().alpha(1f).translationY(0f).setDuration(420).setStartDelay(80).start()
-            }
-        }
-        val skip = findViewById<TextView>(R.id.btnLoginSkip)
-        if (required) {
-            // Opened from the profile, the usual welcome words suit better than the ones about coins
-            if (!intent.getBooleanExtra(EXTRA_FOR_PROFILE, false)) {
-                findViewById<TextView>(R.id.tvLoginMessage).setText(R.string.login_required)
-            }
-            skip.setText(R.string.login_back)
-        }
-        skip.setOnClickListener { leave(signedIn = false) }
+        // Opened from the coins, the words say why an account is needed, and Skip becomes Back;
+        // opened from the profile, the usual welcome words suit better
+        val message = if (required && !intent.getBooleanExtra(EXTRA_FOR_PROFILE, false)) R.string.login_required
+            else R.string.login_message
+        state = LoginState(
+            message = message,
+            skipLabel = if (required) R.string.login_back else R.string.login_skip,
+            busy = false,
+            notice = null,
+            rise = savedInstanceState == null,
+        )
         // Back leaves the screen as Skip does
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = leave(signedIn = false)
         })
-
-        val google = findViewById<TextView>(R.id.btnLoginGoogle)
-        val progress = findViewById<android.view.View>(R.id.progressLogin)
-        google.setOnClickListener {
-            google.isEnabled = false
-            progress.isVisible = true
-            showNotice(null)
-            Account.signIn(this) { result ->
-                if (isFinishing || isDestroyed) return@signIn
-                google.isEnabled = true
-                progress.isVisible = false
-                when (result) {
-                    Account.Result.SIGNED_IN -> leave(signedIn = true)
-                    Account.Result.CANCELLED -> Unit
-                    Account.Result.NOT_SET_UP -> showNotice(R.string.login_not_set_up)
-                    Account.Result.NO_ACCOUNT -> showNotice(R.string.login_no_account)
-                    Account.Result.FAILED -> showNotice(R.string.login_failed)
-                }
+        setContent {
+            WordbloomTheme {
+                state?.let { LoginScreen(it, onGoogle = ::signIn, onSkip = { leave(signedIn = false) }) }
             }
         }
     }
 
-    private fun showNotice(text: Int?) {
-        findViewById<TextView>(R.id.tvLoginNotice).apply {
-            isVisible = text != null
-            if (text != null) setText(text)
+    private fun signIn() {
+        state = state?.copy(busy = true, notice = null)
+        Account.signIn(this) { result ->
+            if (isFinishing || isDestroyed) return@signIn
+            state = state?.copy(busy = false)
+            when (result) {
+                Account.Result.SIGNED_IN -> leave(signedIn = true)
+                Account.Result.CANCELLED -> Unit
+                Account.Result.NOT_SET_UP -> state = state?.copy(notice = R.string.login_not_set_up)
+                Account.Result.NO_ACCOUNT -> state = state?.copy(notice = R.string.login_no_account)
+                Account.Result.FAILED -> state = state?.copy(notice = R.string.login_failed)
+            }
         }
     }
 

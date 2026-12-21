@@ -25,10 +25,14 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.skd.dictionary.R
-import com.skd.dictionary.adapter.ReadTitleAdapter
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.skd.dictionary.ui.TitleItem
+import com.skd.dictionary.ui.TitleList
+import com.skd.dictionary.ui.WordbloomTheme
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.ColourPlan
@@ -71,10 +75,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private val group: AgeGroup
         get() = ReadingCatalogue.groups[ageIndex]
 
-    private var list: RecyclerView? = null
+    private var list: ComposeView? = null
     private var soon: View? = null
     private var reader: View? = null
-    private lateinit var titleAdapter: ReadTitleAdapter
+    /** The titles Compose shows, and where the list is scrolled to. */
+    private val titleItems = mutableStateOf<List<TitleItem>>(emptyList())
+    private val titleScroll = mutableStateOf(LazyGridState())
     private var player: ReadAloudPlayer? = null
     /** The screen of an opened poem. */
     private var poem: PoemReader? = null
@@ -121,11 +127,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         stage = view.findViewById<StoryStageView>(R.id.readStage).also { it.onSay = { name -> say(name) } }
         gameCard = view.findViewById(R.id.readGameCard)
         setUpGames(view)
-        titleAdapter = ReadTitleAdapter { openOrUnlock(it) }
         Coins.get(requireContext()).addListener(refreshLocks)
-        list = view.findViewById<RecyclerView>(R.id.rvReadTitles).apply {
-            layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.read_columns))
-            adapter = titleAdapter
+        list = view.findViewById<ComposeView>(R.id.rvReadTitles).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                WordbloomTheme { TitleList(titleItems.value, titleScroll.value) { openOrUnlock(it) } }
+            }
         }
         setUpAges(view)
         view.findViewById<RadioGroup>(R.id.sectionGroup).apply {
@@ -264,7 +271,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             else -> emptyList()
         }
         submitTitles(titles)
-        list?.scrollToPosition(0)
+        // A new section starts at its top
+        titleScroll.value = LazyGridState()
         list?.isVisible = titles.isNotEmpty()
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
         soon?.isVisible = titles.isEmpty() && game == null
@@ -275,10 +283,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     private fun submitTitles(titles: List<String>) {
         val ready = readyFiles()
-        titleAdapter.submit(titles.mapIndexed { i, title ->
+        titleItems.value = titles.mapIndexed { i, title ->
             val liked = section == SECTION_POEM && ReadingCatalogue.slug(title) in settings.favouritePoems
-            ReadTitleAdapter.Item(title, fileName(title) in ready, if (isLocked(i, title)) cost() else 0, liked)
-        })
+            TitleItem(title, fileName(title) in ready, if (isLocked(i, title)) cost() else 0, liked)
+        }
     }
 
     /** Locks and prices change when coins are spent, here or on another phone. */
