@@ -35,7 +35,13 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.skd.dictionary.ui.CoinSheet
+import com.skd.dictionary.ui.CoinSheetUi
+import com.skd.dictionary.ui.CoinsAsk
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -746,11 +752,19 @@ class DictionaryActivity : AppCompatActivity() {
     private val showCoinCount: (Int) -> Unit = { balance ->
         runOnUiThread {
             findViewById<TextView>(R.id.tvCoins)?.text = getString(R.string.coins_chip, balance)
-            coinSheet?.findViewById<TextView>(R.id.tvCoinBalance)?.text =
-                resources.getQuantityString(R.plurals.coins_balance, balance, balance)
+            coinUi.balance = resources.getQuantityString(R.plurals.coins_balance, balance, balance)
         }
     }
     private var coinSheet: BottomSheetDialog? = null
+    /** What the coins sheet shows; drawn with Compose. */
+    private val coinUi = CoinSheetUi()
+
+    /** A Compose screen for a message box or sheet, living as long as this screen does. */
+    private fun composeBox(content: @androidx.compose.runtime.Composable () -> Unit) = ComposeView(this).apply {
+        setViewTreeLifecycleOwner(this@DictionaryActivity)
+        setViewTreeSavedStateRegistryOwner(this@DictionaryActivity)
+        setContent(content)
+    }
 
     /** The open message box, closed with the screen so it can't leak when the phone is turned. */
     private var openDialog: android.app.Dialog? = null
@@ -774,18 +788,22 @@ class DictionaryActivity : AppCompatActivity() {
 
     /** Not signed in: how coins work, with Login / Sign up at the bottom, or Not now to carry on. */
     private fun askToLogIn() {
-        val view = layoutInflater.inflate(R.layout.dialog_coins, null)
-        val box = com.skd.dictionary.utils.Glass.alert(this).setView(view).create()
-        view.findViewById<View>(R.id.btnCoinsLogin).setOnClickListener {
-            box.dismiss()
-            loginForCoins.launch(
-                Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+        var box: android.app.Dialog? = null
+        val view = composeBox {
+            CoinsAsk(
+                onLogin = {
+                    box?.dismiss()
+                    loginForCoins.launch(
+                        Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                    )
+                },
+                onMine = {
+                    box?.dismiss()
+                    showCoinSheet()
+                },
             )
         }
-        view.findViewById<View>(R.id.btnCoinsMine).setOnClickListener {
-            box.dismiss()
-            showCoinSheet()
-        }
+        box = com.skd.dictionary.utils.Glass.alert(this).setView(view).create()
         com.skd.dictionary.utils.Glass.style(box)
         openDialog?.dismiss()
         openDialog = box
@@ -794,34 +812,28 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun showCoinSheet() {
         coinSheet?.dismiss()
-        val view = layoutInflater.inflate(R.layout.sheet_coins, null)
         val sheet = BottomSheetDialog(this)
-        sheet.setContentView(view)
-        coinSheet = sheet
-        sheet.setOnDismissListener { if (coinSheet === sheet) coinSheet = null }
-        showCoinCount(Coins.get(this).balance)
-        val account = view.findViewById<TextView>(R.id.tvCoinAccount)
-        val button = view.findViewById<TextView>(R.id.btnCoinAccount)
         val email = Account.email(this)
+        val onButton: () -> Unit
         when {
             !Account.isSetUp(this) -> {
-                account.setText(R.string.coins_sign_in_soon)
-                button.setText(R.string.coins_ok)
-                button.setOnClickListener { sheet.dismiss() }
+                coinUi.account = getString(R.string.coins_sign_in_soon)
+                coinUi.button = getString(R.string.coins_ok)
+                onButton = { sheet.dismiss() }
             }
             email != null -> {
-                account.text = getString(R.string.coins_signed_in, email)
-                button.setText(R.string.coins_sign_out)
-                button.setOnClickListener {
+                coinUi.account = getString(R.string.coins_signed_in, email)
+                coinUi.button = getString(R.string.coins_sign_out)
+                onButton = {
                     Account.signOut(this)
                     showProfile()
                     sheet.dismiss()
                 }
             }
             else -> {
-                account.setText(R.string.coins_on_phone)
-                button.setText(R.string.coins_sign_in)
-                button.setOnClickListener {
+                coinUi.account = getString(R.string.coins_on_phone)
+                coinUi.button = getString(R.string.coins_sign_in)
+                onButton = {
                     sheet.dismiss()
                     loginForCoins.launch(
                         Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_REQUIRED, true)
@@ -829,6 +841,10 @@ class DictionaryActivity : AppCompatActivity() {
                 }
             }
         }
+        sheet.setContentView(composeBox { CoinSheet(coinUi, onButton) })
+        coinSheet = sheet
+        sheet.setOnDismissListener { if (coinSheet === sheet) coinSheet = null }
+        showCoinCount(Coins.get(this).balance)
         // Open fully, so a phone turned sideways shows the whole sheet, not just its top
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
