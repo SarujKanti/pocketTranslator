@@ -77,6 +77,7 @@ class StoryBook(
     val isOpen: Boolean get() = plan != null
 
     init {
+        if (frame != null) stage.cover = textPanel
         reader.findViewById<View>(R.id.btnPageNext).setOnClickListener { next() }
         reader.findViewById<View>(R.id.btnPagePrev).setOnClickListener { back() }
         reader.findViewById<View>(R.id.btnActHear).setOnClickListener { sayPrompt() }
@@ -267,6 +268,21 @@ class StoryBook(
     }
 
     private fun showActivity() {
+        fillActivity()
+        arrange()
+    }
+
+    /**
+     * Lays the screen out for what is on it. The words stay over the picture while there is something
+     * to do, and the buttons that read the story make room during a question; the award has no words
+     * over the picture, as its card says it all.
+     */
+    private fun arrange() {
+        if (frame != null) textPanel.isVisible = !award
+        controls.isVisible = question < 0 && !award
+    }
+
+    private fun fillActivity() {
         val plan = plan ?: return
         stage.clearTargets()
         val list = if (question >= 0) listOf(plan.quiz[question]) else plan.pages[page].activities
