@@ -17,6 +17,12 @@ for abi in arm64-v8a armeabi-v7a; do
   mkdir -p "$APP/jniLibs/$abi"
   cp "$work/libs/jniLibs/$abi/libonnxruntime.so" "$work/libs/jniLibs/$abi/libsherpa-onnx-jni.so" "$APP/jniLibs/$abi/"
 done
+# Emulator checks (TV and old Android images are x86): only packed with ./gradlew -PwithX86
+for abi in x86 x86_64; do
+  [ -f "$work/libs/jniLibs/$abi/libsherpa-onnx-jni.so" ] || continue
+  mkdir -p "$APP/jniLibs/$abi"
+  cp "$work/libs/jniLibs/$abi/libonnxruntime.so" "$work/libs/jniLibs/$abi/libsherpa-onnx-jni.so" "$APP/jniLibs/$abi/"
+done
 v="$work/voice/$VOICE"
 rm -rf "$APP/assets/tts" && mkdir -p "$APP/assets/tts/espeak-ng-data"
 cp "$v/en_US-hfc_female-medium.onnx" "$APP/assets/tts/voice.onnx"

@@ -27,8 +27,8 @@ android {
         // The on-phone storyteller voice (sherpa-onnx) ships for ARM phones only
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
-            // Screen checks on old Android emulators need x86_64 too: ./gradlew -PwithX86 ...
-            if (project.hasProperty("withX86")) abiFilters += "x86_64"
+            // Screen checks on emulators (old Android, Android TV) need x86 too: ./gradlew -PwithX86 ...
+            if (project.hasProperty("withX86")) abiFilters += listOf("x86_64", "x86")
         }
     }
 
