@@ -27,9 +27,12 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.skd.dictionary.ui.Segment
+import com.skd.dictionary.ui.SegmentSwitch
 import com.skd.dictionary.ui.TitleItem
 import com.skd.dictionary.ui.TitleList
 import com.skd.dictionary.ui.WordbloomTheme
@@ -61,15 +64,21 @@ import com.skd.dictionary.view.StoryStageView
 class ReadFragment : Fragment(R.layout.fragment_read) {
 
     private var ageIndex = 0
-    private var section = SECTION_POEM
+    /** Which of Poem / Story / Play / Quiz is chosen; the switch shows it. */
+    private val sectionState = mutableIntStateOf(SECTION_POEM)
+    private var section: Int
+        get() = sectionState.intValue
+        set(value) { sectionState.intValue = value }
     /** The story or poem being read, or null while the list shows. */
     private var openTitle: String? = null
     /** The whole text of the open story or poem. */
     private var openWords = ""
     private var onScreen = false
 
-    private val sectionButtons = listOf(
-        R.id.btnSectionPoem, R.id.btnSectionStory, R.id.btnSectionPlay, R.id.btnSectionQuiz
+    /** The switch's sides, in the order of the section numbers, with the tags the checks tap. */
+    private val sectionSides = listOf(
+        R.string.read_poem to "btnSectionPoem", R.string.read_story to "btnSectionStory",
+        R.string.read_play to "btnSectionPlay", R.string.read_quiz to "btnSectionQuiz",
     )
 
     private val group: AgeGroup
@@ -135,11 +144,16 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             }
         }
         setUpAges(view)
-        view.findViewById<RadioGroup>(R.id.sectionGroup).apply {
-            check(sectionButtons[section])
-            setOnCheckedChangeListener { _, checkedId ->
-                section = sectionButtons.indexOf(checkedId)
-                showSection()
+        view.findViewById<ComposeView>(R.id.sectionGroup).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            val sides = sectionSides.map { (label, tag) -> Segment(getString(label), tag) }
+            setContent {
+                WordbloomTheme {
+                    SegmentSwitch(sides, sectionState.intValue, onChoose = {
+                        section = it
+                        showSection()
+                    })
+                }
             }
         }
         view.findViewById<View>(R.id.btnReadBack).setOnClickListener { close() }
