@@ -49,6 +49,9 @@
     <color name="login_orb_blue">#664D86F7</color>
     <color name="login_orb_yellow">#4DFFC203</color>
     <color name="login_orb_violet">#609B6BFF</color>
+    <color name="app_orb_blue_end">#004D86F7</color>
+    <color name="app_orb_yellow_end">#00FFC203</color>
+    <color name="app_orb_violet_end">#009B6BFF</color>
     <color name="glass_fill">#9E1B2233</color>
     <color name="glass_rim">#33FFFFFF</color>
     <color name="glass_sheen">#22FFFFFF</color>
