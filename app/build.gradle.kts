@@ -56,7 +56,13 @@ android {
             versionNameSuffix = "-preview"
         }
         release {
-            isMinifyEnabled = false
+            // Play Store build: R8 strips unused code and resources, so the download is smaller and
+            // the app starts faster. ./gradlew assembleRelease -PnoShrink builds it without, to compare.
+            val shrink = !project.hasProperty("noShrink")
+            isMinifyEnabled = shrink
+            isShrinkResources = shrink
+            // Only for checking a release build on an emulator: signed with the preview key
+            if (project.hasProperty("signWithPreview")) signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
