@@ -100,67 +100,17 @@ fun NumbersMenu(
                 for (c in 0 until columns) {
                     val tile = line.getOrNull(c)
                     if (tile == null) Spacer(Modifier.weight(1f))
-                    else NumberTileCard(tile, r * columns + c, Modifier.weight(1f).fillMaxSize(), level) { onOpen(tile.game) }
+                    else GameTile(
+                        icon = tile.icon,
+                        name = tile.name,
+                        stars = if (tile.learn) null else tile.stars,
+                        index = r * columns + c,
+                        replay = level,
+                        modifier = Modifier.weight(1f).fillMaxSize(),
+                    ) { onOpen(tile.game) }
                 }
             }
         }
     }
 }
 
-@Composable
-private fun NumberTileCard(tile: NumberTile, index: Int, modifier: Modifier, level: Int, onClick: () -> Unit) {
-    val (edge, face) = Play.Tiles[index % Play.Tiles.size]
-    // Pops in, one after another, each time the age group changes
-    val pop = remember(level, tile.game) { Animatable(0.3f) }
-    LaunchedEffect(level, tile.game) {
-        kotlinx.coroutines.delay(70L * index)
-        pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
-    }
-    val sway = rememberInfiniteTransition(label = "sway").animateFloat(
-        initialValue = -7f,
-        targetValue = 7f,
-        animationSpec = infiniteRepeatable(tween(1100 + 130 * index), RepeatMode.Reverse),
-        label = "sway",
-    )
-    val shape = RoundedCornerShape(26.dp)
-    Box(
-        modifier
-            .graphicsLayer {
-                scaleX = pop.value
-                scaleY = pop.value
-                alpha = ((pop.value - 0.3f) / 0.7f).coerceIn(0f, 1f)
-            }
-            .remoteFocus(shape)
-            .clip(shape)
-            .background(edge)
-            .padding(bottom = 6.dp)
-            .clip(shape)
-            .background(face)
-            .border(3.dp, edge, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = tile.name },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp),
-        ) {
-            Text(tile.icon, fontSize = 44.sp, modifier = Modifier.graphicsLayer { rotationZ = sway.value })
-            Text(
-                tile.name,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = Inter,
-                color = Play.Ink,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-            )
-            if (tile.learn) Text(stringResource(R.string.numbers_learn), fontSize = 14.sp, color = Play.Learn, fontFamily = Inter)
-            else Text(
-                "★".repeat(tile.stars) + "☆".repeat(3 - tile.stars),
-                fontSize = 18.sp,
-                color = if (tile.stars > 0) Play.StarOn else Play.StarOff,
-            )
-        }
-    }
-}

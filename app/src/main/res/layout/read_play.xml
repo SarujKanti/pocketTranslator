@@ -347,22 +347,12 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <ScrollView
+        <!-- The game tiles, drawn with Jetpack Compose -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/menuTiles"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingBottom="60dp">
-
-            <LinearLayout
-                android:id="@+id/menuTiles"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="8dp" />
-        </ScrollView>
+            android:layout_weight="1" />
     </LinearLayout>
 
     <com.skd.dictionary.view.ConfettiView

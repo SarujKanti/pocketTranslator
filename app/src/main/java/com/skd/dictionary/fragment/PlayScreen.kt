@@ -10,7 +10,17 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import com.skd.dictionary.R
+import com.skd.dictionary.ui.GameTileGrid
+import com.skd.dictionary.ui.WordbloomTheme
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.TvSupport
@@ -73,7 +83,11 @@ class PlayScreen(
     private val confetti: ConfettiView = root.findViewById(R.id.playConfetti)
     private val starsBox: LinearLayout = root.findViewById(R.id.playStars)
     private val menu: View = root.findViewById(R.id.playMenu)
-    private val menuTiles: LinearLayout = root.findViewById(R.id.menuTiles)
+    private val menuTiles: ComposeView = root.findViewById(R.id.menuTiles)
+    /** The tiles Compose shows on the menu: name, icon and stars of each game. */
+    private val menuGames = mutableStateOf<List<String>>(emptyList())
+    /** Goes up each time the menu opens, so the tiles pop in again. */
+    private val menuShown = mutableIntStateOf(0)
     private val board: LinearLayout = root.findViewById(R.id.playMemory)
     private val prefs = context.getSharedPreferences("wordbloom_play", android.content.Context.MODE_PRIVATE)
     /** The colour games, laid over the sky under the top bar. */
@@ -107,6 +121,7 @@ class PlayScreen(
     private val swings = mutableListOf<ObjectAnimator>()
 
     init {
+        setUpMenu()
         sky.listener = this
         root.findViewById<View>(R.id.btnPlayBack).setOnClickListener { if (!backToMenu()) onClose() }
         root.findViewById<View>(R.id.btnMenuBack).setOnClickListener { onClose() }
@@ -147,61 +162,34 @@ class PlayScreen(
         buddy.isVisible = false
         menu.isVisible = true
         menuBusy = false
-        menuTiles.removeAllViews()
-        val games = all.map { it.game }.distinct()
-        games.chunked(2).forEachIndexed { row, pair ->
-            val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            menuTiles.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (150 * density).toInt()).apply {
-                topMargin = (12 * density).toInt()
-            })
-            pair.forEachIndexed { i, g ->
-                val n = row * 2 + i
-                val (name, icon) = ReadGames.NAMES[g] ?: (g to "🎮")
-                val stars = prefs.getInt(starsKey(g), 0)
-                val tile = LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    background = ContextCompat.getDrawable(context, tileBacks[n % tileBacks.size])
-                    setPadding(gap(), gap() * 2, gap(), gap() * 4)
-                    isClickable = true
-                    isFocusable = true
-                    contentDescription = name
-                }
-                val iconView = AppCompatTextView(context).apply { text = icon; textSize = 52f; gravity = Gravity.CENTER }
-                tile.addView(iconView)
-                tile.addView(AppCompatTextView(context).apply {
-                    text = name
-                    textSize = 18f
-                    gravity = Gravity.CENTER
-                    setTextColor(0xFF1A2433.toInt())
-                    paint.isFakeBoldText = true
-                })
-                tile.addView(AppCompatTextView(context).apply {
-                    text = "★".repeat(stars) + "☆".repeat(3 - stars)
-                    textSize = 18f
-                    gravity = Gravity.CENTER
-                    setTextColor(if (stars > 0) 0xFFFFA000.toInt() else 0xFF9AA5B4.toInt())
-                })
-                line.addView(tile, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    setMargins(gap() * 2, 0, gap() * 2, 0)
-                })
-                // The tiles bounce in one after another, and each icon keeps gently swinging
-                tile.scaleX = 0.3f; tile.scaleY = 0.3f; tile.alpha = 0f
-                tile.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(90L * n).setDuration(420)
-                    .setInterpolator(OvershootInterpolator(2.2f)).start()
-                swings += ObjectAnimator.ofFloat(iconView, View.ROTATION, -7f, 7f).apply {
-                    duration = 1100L + 130L * n
-                    repeatMode = android.animation.ValueAnimator.REVERSE
-                    repeatCount = android.animation.ValueAnimator.INFINITE
-                    start()
-                }
-                tile.setOnClickListener {
-                    if (menuBusy) return@setOnClickListener
+        menuGames.value = all.map { it.game }.distinct()
+        menuShown.intValue++
+    }
+
+    /** The menu's tiles, two to a row; a tap says the game's name, then starts it. */
+    private fun setUpMenu() {
+        menuTiles.setContent {
+            WordbloomTheme {
+                val games = menuGames.value
+                GameTileGrid(
+                    tiles = games.map { g ->
+                        val (name, icon) = ReadGames.NAMES[g] ?: (g to "🎮")
+                        Triple(name, icon, prefs.getInt(starsKey(g), 0))
+                    },
+                    columns = 2,
+                    replay = menuShown.intValue,
+                    tileHeight = 150,
+                    iconSize = 52,
+                    nameSize = 18,
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 60.dp),
+                ) { n ->
+                    val g = games.getOrNull(n) ?: return@GameTileGrid
+                    if (menuBusy) return@GameTileGrid
                     menuBusy = true
                     clips.sound(ClipPlayer.POP)
-                    tile.animate().scaleX(1.12f).scaleY(1.12f).setDuration(160).withEndAction {
-                        tile.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
-                    }.start()
+                    val (name, _) = ReadGames.NAMES[g] ?: (g to "🎮")
                     val t = turn
                     clips.say(name) { root.postDelayed({ if (t == turn && menu.isVisible) startGame(g) }, 250) }
                 }
