@@ -381,7 +381,11 @@ class StoryBook(
         card.isVisible = true
         picture.isVisible = true
         picture.text = "🏆"
-        prompt.text = context.getString(R.string.book_award_stars, stars)
+        prompt.text = if (frame != null) {
+            context.getString(R.string.book_award_title).removePrefix("🏆").trim() + "\n" +
+                context.getString(R.string.book_award_stars, stars)
+        } else context.getString(R.string.book_award_stars, stars)
+        arrange()
         feedback.isVisible = false
         answers.removeAllViews()
         addAnswer(context.getString(R.string.book_read_again), primary = true) {
