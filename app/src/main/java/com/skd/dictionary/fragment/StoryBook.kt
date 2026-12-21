@@ -106,6 +106,8 @@ class StoryBook(
         waiting = false
         bar.isVisible = false
         card.isVisible = false
+        textPanel.isVisible = true
+        controls.isVisible = true
         stage.clearTargets()
         growStage(false)
         stopAmbient()
@@ -113,6 +115,8 @@ class StoryBook(
 
     /** The picture is the heart of a book page, so the stage grows to show it whole. */
     private fun growStage(book: Boolean) {
+        // In its framed card the picture fills the card, so there is nothing to size
+        if (frame != null) return
         stage.post {
             val params = stage.layoutParams
             // Phones turned sideways put the picture in its own column beside the words:
