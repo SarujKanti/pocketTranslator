@@ -65,3 +65,23 @@ peek | hen | 🐔 | 🐷 ~ pig, 🐶 ~ dog
 peek | bus | 🚌 | 🚂 ~ train, 🚗 ~ car
 peek | fish | 🐟 | 🐦 ~ bird, 🦆 ~ duck
 peek | cow | 🐮 | 🐱 ~ cat, 🐔 ~ hen
+# colourpop: a colour is said; pop the balloon of that colour. Each line: the colour | | the other balloons
+colourpop | red | | blue, yellow
+colourpop | blue | | red, green
+colourpop | yellow | | green, red
+colourpop | green | | yellow, blue
+colourpop | black | | white, red
+colourpop | white | | black, blue
+colourpop | brown | | green, pink
+colourpop | orange | | blue, green
+colourpop | pink | | yellow, blue
+colourpop | purple | | orange, green
+# colouring: colour the black-and-white picture in any colours. Each line: the picture | | what it is called
+colouring | apple | | apple
+colouring | sun | | sun
+colouring | star | | star
+colouring | fish | | fish
+colouring | balloon | | balloons
+colouring | butterfly | | butterfly
+colouring | flower | | flower
+colouring | egg | | egg

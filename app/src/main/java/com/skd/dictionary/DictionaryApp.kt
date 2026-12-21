@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.emoji2.bundled.BundledEmojiCompatConfig
 import androidx.emoji2.text.EmojiCompat
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.TvSupport
 
 class DictionaryApp : Application() {
 
@@ -15,5 +16,7 @@ class DictionaryApp : Application() {
         // Android 7 to 11 lack newer emoji (coin, superhero, kite, mango...) and would show
         // empty boxes; this draws them from a font kept in the app. Newer Android is untouched.
         EmojiCompat.init(BundledEmojiCompatConfig(this).setReplaceAll(false))
+        // On Android TV the remote reaches everything that can be tapped, with a ring on the one in focus
+        TvSupport.install(this)
     }
 }

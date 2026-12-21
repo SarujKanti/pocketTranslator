@@ -10,3 +10,8 @@ Which one is a banana? | | 🍌 ~ banana | 🍇 ~ grapes | 🍓 ~ strawberry
 What do we wear on our feet? | | 👟 ~ shoes | 🎩 ~ hat | 👓 ~ glasses
 Which one shines at night? | | 🌙 ~ moon | ☀️ ~ sun | 🌈 ~ rainbow
 Which one has wheels? | | 🚗 ~ car | 🏠 ~ house | 🌳 ~ tree
+What colour is the sun? | ☀️ | 🟡 ~ yellow | 🔵 ~ blue | 🟢 ~ green
+Which one is green? | | 🐸 ~ frog | 🐷 ~ pig | 🐥 ~ chick
+What colour is the strawberry? | 🍓 | 🔴 ~ red | 🟡 ~ yellow | 🔵 ~ blue
+Which one is blue? | | 🐳 ~ whale | 🍊 ~ orange | 🐥 ~ chick
+What colour is milk? | 🥛 | ⚪ ~ white | ⚫ ~ black | 🟤 ~ brown

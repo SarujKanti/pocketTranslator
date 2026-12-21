@@ -46,6 +46,7 @@ import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.fragment.AlphabetFragment
+import com.skd.dictionary.fragment.NumbersFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Profile
@@ -668,7 +669,7 @@ class DictionaryActivity : AppCompatActivity() {
         showTab(tabBar.selectedItemId)
     }
 
-    /** Learn and Read are always there; Translate only when it is switched on. */
+    /** Learn, Numbers and Read are always there; Translate only when it is switched on. */
     private fun showTranslateTab(show: Boolean) {
         findViewById<BottomNavigationView>(R.id.bottomNav)
             .menu.findItem(R.id.tabTranslate).isVisible = show
@@ -679,12 +680,16 @@ class DictionaryActivity : AppCompatActivity() {
         val translating = tabId == R.id.tabTranslate
         val learning = tabId == R.id.tabLearn
         val reading = tabId == R.id.tabRead
+        val counting = tabId == R.id.tabNumbers
         if (!translating) hideKeyboard()
         findViewById<View>(R.id.scrollContent).isVisible = translating
         findViewById<View>(R.id.learnContainer).isVisible = learning
+        findViewById<View>(R.id.numbersContainer).isVisible = counting
         findViewById<View>(R.id.readContainer).isVisible = reading
         (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)
             ?.setOnScreen(reading)
+        (supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment)
+            ?.setOnScreen(counting)
         // The bookmark takes the switch's place on the Translate tab.
         findViewById<View>(R.id.translateToggle).isVisible = !translating
         findViewById<View>(R.id.btnSaved).isVisible = translating

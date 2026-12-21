@@ -37,17 +37,18 @@ class ReadGamesTest {
         for (level in listOf("nursery", "lkg", "ukg")) {
             assertTrue(ReadingCatalogue.groups.any { ReadGames.level(it) == level })
             val quiz = ReadGames.parseQuiz(File("$assets/quiz/$level.txt").readText())
-            assertEquals(level, 10, quiz.size)
+            // Ten word questions and five colour questions
+            assertEquals(level, 15, quiz.size)
             quiz.forEach { q ->
                 assertEquals(q.prompt, 3, q.answers.size)
                 assertEquals(q.prompt, 3, q.answers.map { it.symbol }.toSet().size)
             }
             val play = ReadGames.parsePlay(File("$assets/play/$level.txt").readText())
-            // Each age group plays its own six or seven games, all about words
+            // Each age group plays its own six or seven word games, and colour games
             val games = mapOf(
-                "nursery" to setOf(ReadGames.FIND, ReadGames.PICTURE_POP, ReadGames.FISH, ReadGames.MEMORY, ReadGames.FEED_PICTURE, ReadGames.PEEK),
-                "lkg" to setOf(ReadGames.LETTER, ReadGames.BUILD, ReadGames.READ, ReadGames.LETTER_POP, ReadGames.MEMORY, ReadGames.FISH, ReadGames.MISSING),
-                "ukg" to setOf(ReadGames.FISH, ReadGames.BUILD, ReadGames.READ, ReadGames.RHYME, ReadGames.MEMORY, ReadGames.MISSING, ReadGames.TRAIN),
+                "nursery" to setOf(ReadGames.FIND, ReadGames.PICTURE_POP, ReadGames.FISH, ReadGames.MEMORY, ReadGames.FEED_PICTURE, ReadGames.PEEK, ReadGames.COLOUR_POP, ReadGames.COLOUR_FREE),
+                "lkg" to setOf(ReadGames.LETTER, ReadGames.BUILD, ReadGames.READ, ReadGames.LETTER_POP, ReadGames.MEMORY, ReadGames.FISH, ReadGames.MISSING, ReadGames.COLOUR_PAINT, ReadGames.COLOUR_FREE),
+                "ukg" to setOf(ReadGames.FISH, ReadGames.BUILD, ReadGames.READ, ReadGames.RHYME, ReadGames.MEMORY, ReadGames.MISSING, ReadGames.TRAIN, ReadGames.COLOUR_PAINT, ReadGames.COLOUR_FREE),
             )
             assertEquals(level, games[level], play.map { it.game }.toSet())
             // Enough rounds of every game for a fresh mix each time it is played

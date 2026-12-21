@@ -40,6 +40,7 @@ class PoemScreen(val root: View) {
 
     val back: ImageButton = root.findViewById(R.id.btnPoemBack)
     val heart: ImageButton = root.findViewById(R.id.btnPoemHeart)
+    val colour: ImageButton = root.findViewById(R.id.btnPoemColour)
     val stage: StoryStageView = root.findViewById(R.id.poemStage)
     val readAlong: MaterialButton = root.findViewById(R.id.btnReadAlong)
     val previous: ImageButton = root.findViewById(R.id.btnPoemPrev)
@@ -210,6 +211,8 @@ class PoemScreen(val root: View) {
             it.imageTintList = ColorStateList.valueOf(main)
         }
         play.background = rounded(fill, fill, 40f)
+        // The palette keeps its own paint colours
+        colour.background = rounded(surface, edge, 40f)
     }
 
     private fun mark(on: Spannable, chip: ChipSpan, place: IntRange) =

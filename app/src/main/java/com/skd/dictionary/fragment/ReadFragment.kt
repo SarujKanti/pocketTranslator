@@ -13,6 +13,7 @@ import android.text.style.ClickableSpan
 import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -30,6 +31,10 @@ import com.skd.dictionary.R
 import com.skd.dictionary.adapter.ReadTitleAdapter
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.AgeGroup
+import com.skd.dictionary.utils.ColourPlan
+import com.skd.dictionary.utils.ColourTask
+import com.skd.dictionary.utils.DrawingSpec
+import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ClipPlayer
@@ -82,6 +87,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var quiz: QuizScreen? = null
     private var play: PlayScreen? = null
     private var create: CreateStoryScreen? = null
+    /** The colour game of a story or rhyme, laid over it. */
+    private var colour: ColourStudio? = null
     /** A story open as a picture book, page by page. */
     private var book: StoryBook? = null
     private lateinit var settings: AppSettings
@@ -135,9 +142,16 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             warnIfQuiet = ::warnIfQuiet,
             turn = { step -> neighbour(step)?.let(::open) },
             onBack = ::close,
-            onSay = ::say
+            onSay = ::say,
+            hasColour = { ColourPlan.of(requireContext(), it) != null },
+            playColour = { openColour(it, null) },
         )
-        book = StoryBook(view.findViewById(R.id.readReader), stage!!, clips!!, { player }, ::tappableWords)
+        book = StoryBook(
+            view.findViewById(R.id.readReader), stage!!, clips!!, { player }, ::tappableWords,
+            colourAsk = { slug -> colourTask(slug)?.let { (task, spec) -> task.ask(spec.thing) } },
+            playColour = { slug, then -> openColour(slug, then) },
+        )
+        colour = ColourStudio(view as FrameLayout, clips!!, standalone = true, onBack = { closeColour() })
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
 
         showSection()
@@ -487,6 +501,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun close() {
+        if (colour?.isOpen == true) return closeColour()
         if (play?.backToMenu() == true) return
         if (quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true) return closeGame()
         player?.stop()
@@ -623,7 +638,41 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun updateBack() {
-        back.isEnabled = onScreen && (openTitle != null || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
+        back.isEnabled = onScreen && (openTitle != null || colour?.isOpen == true || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
+    }
+
+    // ---- colour games ---------------------------------------------------------------------------
+
+    /** The colour game of story or rhyme [slug] and its picture, when it has one. */
+    private fun colourTask(slug: String): Pair<ColourTask, DrawingSpec>? {
+        val context = context ?: return null
+        val task = ColourPlan.of(context, slug) ?: return null
+        val spec = task.spec(Drawings.all(context)) ?: return null
+        return task to spec
+    }
+
+    /** Plays the colour game of [slug] over the story or rhyme; [then] runs when it is finished. */
+    private fun openColour(slug: String, then: (() -> Unit)?) {
+        val (task, spec) = colourTask(slug) ?: return
+        player?.pause()
+        poem?.pause()
+        val done: (Int) -> Unit = {
+            closeColour()
+            then?.invoke()
+        }
+        val mode = when {
+            task.free -> ColourStudio.Mode.FREE
+            task.level == "ukg" -> ColourStudio.Mode.MATCH_ALL
+            else -> ColourStudio.Mode.MATCH
+        }
+        colour?.paint(spec, mode, done)
+        updateBack()
+    }
+
+    private fun closeColour() {
+        colour?.close()
+        clips?.stopSpeaking()
+        updateBack()
     }
 
     /** The unlock question, closed with the screen so it can't leak when the phone is turned. */
@@ -644,6 +693,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         wordVoice = null
         book?.release()
         book = null
+        colour?.close()
+        colour = null
         quiz = null
         play = null
         create?.release()

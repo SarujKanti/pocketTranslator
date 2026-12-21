@@ -37,6 +37,18 @@
             android:textSize="@dimen/poem_text_size"
             android:textStyle="bold" />
 
+        <!-- The rhyme's colour game; hidden for rhymes that have none -->
+        <ImageButton
+            android:id="@+id/btnPoemColour"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/colour_time"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_palette"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/btnPoemHeart"
             android:layout_width="44dp"
