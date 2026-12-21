@@ -104,7 +104,7 @@ def read_book(level, prefix):
         # Something to do: press its first answer, so the book goes on
         done = False
         for n in root.iter("node"):
-            if n.get("resource-id") == f"{PKG}:id/actAnswers":
+            if n.get("resource-id") in (f"{PKG}:id/actAnswers", "actAnswers"):
                 kids = [c for c in n.iter("node") if c.get("clickable") == "true"]
                 if kids:
                     x, y = bounds(kids[0])
