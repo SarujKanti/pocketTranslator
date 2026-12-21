@@ -266,7 +266,4 @@
         <item name="android:focusable">true</item>
     </style>
 
-    <!-- One rule about coins: its picture in a round tile, then the words -->
-
-
 </resources>
