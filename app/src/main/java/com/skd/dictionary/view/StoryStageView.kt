@@ -80,6 +80,12 @@ class StoryStageView @JvmOverloads constructor(
     private val artView = ImageView(context).apply {
         scaleType = ImageView.ScaleType.CENTER_CROP
         visibility = View.GONE
+        // Round corners, as the picture can sit inside the card with room around it
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, 18 * context.resources.displayMetrics.density)
+            }
+        }
         setOnClickListener { cheer() }
     }
 
@@ -162,6 +168,27 @@ class StoryStageView @JvmOverloads constructor(
         context.assets.open(path).use { BitmapFactory.decodeStream(it) }
     } catch (e: Exception) {
         null
+    }
+
+    /**
+     * Keeps [clearTop] pixels at the top free for words laid over the picture, and sets the picture in
+     * the room under them. Up to a little taller than its own shape it fills that room; in a taller
+     * room it keeps its shape in the middle, so the whole painting shows and nothing is cut off.
+     */
+    fun fitPicture(clearTop: Int) {
+        if (width <= 0 || height <= 0) return
+        val room = (height - clearTop).coerceAtLeast(height / 3)
+        val shape = (width * PICTURE_SHAPE).toInt()
+        val tall = (shape * 1.2f).toInt()
+        val h = if (room <= tall) room else tall
+        val top = (height - room) + (room - h) / 2
+        val params = artView.layoutParams as LayoutParams
+        if (params.topMargin == top && params.height == h) return
+        params.topMargin = top
+        params.height = h
+        params.gravity = Gravity.TOP
+        artView.layoutParams = params
+        artView.clipToOutline = true
     }
 
     /** The colour the picture now shown is mostly made of, or null when it has none. */
@@ -281,7 +308,7 @@ class StoryStageView @JvmOverloads constructor(
             target.doOnLayout {
                 val words = cover?.takeIf { it.isVisible }
                 val place = {
-                    val clear = if (words == null) 0 else (words.bottom - top).coerceIn(0, height / 2)
+                    val clear = if (words == null) 0 else maxOf((words.bottom - top).coerceIn(0, height * 2 / 3), artView.top)
                     val cell = cells[i]
                     val cellW = width / columns.toFloat()
                     val cellH = (height - clear) / rows.toFloat()

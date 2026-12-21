@@ -82,7 +82,14 @@ class StoryBook(
     val isOpen: Boolean get() = plan != null
 
     init {
-        if (frame != null) stage.cover = textPanel
+        if (frame != null) {
+            stage.cover = textPanel
+            // The words may take up to a little more than half the card; the picture sits under them
+            (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare = WORDS_SHARE
+            val refit = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitPicture() }
+            textPanel.addOnLayoutChangeListener(refit)
+            stage.addOnLayoutChangeListener(refit)
+        }
         reader.findViewById<View>(R.id.btnPageNext).setOnClickListener { next() }
         reader.findViewById<View>(R.id.btnPagePrev).setOnClickListener { back() }
         reader.findViewById<View>(R.id.btnActHear).setOnClickListener { sayPrompt() }
@@ -121,6 +128,7 @@ class StoryBook(
         card.isVisible = false
         textPanel.isVisible = true
         controls.isVisible = true
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, WORD_SIZES.first())
         stage.clearTargets()
         growStage(false)
         stopAmbient()
@@ -160,6 +168,7 @@ class StoryBook(
         award = false
         val range = ranges[page]
         text.setText(tappable(words.substring(range.first, range.last + 1)), TextView.BufferType.SPANNABLE)
+        fitWords()
         highlight = null
         stage.showPage(page, forward)
         tint()
@@ -290,8 +299,50 @@ class StoryBook(
      * over the picture, as its card says it all.
      */
     private fun arrange() {
-        if (frame != null) textPanel.isVisible = !award
-        controls.isVisible = question < 0 && !award
+        // During a question and at the award the card below says it all, so the words make way:
+        // the whole question and its answers show without scrolling
+        textPanel.isVisible = !award && question < 0
+        // On a short sideways screen the read-aloud buttons wait while a page's activity is undone
+        val busy = tight && card.isVisible && question < 0 && !award && undone().isNotEmpty()
+        controls.isVisible = question < 0 && !award && !busy
+        stage.post { fitPicture() }
+    }
+
+    /** A phone turned sideways: little height, so the answers sit two to a row. */
+    private val tight: Boolean
+        get() = frame == null && context.resources.configuration.screenHeightDp < TIGHT_DP
+
+    /** Sets the picture under the words in the framed card, so the words never hide it. */
+    private fun fitPicture() {
+        val frame = frame ?: return
+        val overlap = (14 * density()).toInt()
+        val clear = if (textPanel.isVisible && textPanel.height > 0) {
+            (textPanel.bottom - stage.top - overlap).coerceAtLeast(0)
+        } else 0
+        if (frame.height > 0) stage.fitPicture(clear)
+    }
+
+    /**
+     * Makes the words of the page fit their panel whole: long pages get slightly smaller letters
+     * rather than words a child would have to scroll to.
+     */
+    private fun fitWords() {
+        val frame = frame ?: return
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, WORD_SIZES.first())
+        textPanel.post {
+            val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * WORDS_SHARE).toInt() -
+                (16 * density()).toInt()
+            val width = text.width
+            if (room <= 0 || width <= 0) return@post
+            for (size in WORD_SIZES) {
+                text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+                text.measure(
+                    View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                )
+                if (text.measuredHeight <= room) break
+            }
+        }
     }
 
     private fun fillActivity() {
@@ -397,10 +448,8 @@ class StoryBook(
         card.isVisible = true
         picture.isVisible = true
         picture.text = "🏆"
-        prompt.text = if (frame != null) {
-            context.getString(R.string.book_award_title).removePrefix("🏆").trim() + "\n" +
-                context.getString(R.string.book_award_stars, stars)
-        } else context.getString(R.string.book_award_stars, stars)
+        prompt.text = context.getString(R.string.book_award_title).removePrefix("🏆").trim() + "\n" +
+            context.getString(R.string.book_award_stars, stars)
         arrange()
         feedback.isVisible = false
         answers.removeAllViews()
@@ -417,6 +466,7 @@ class StoryBook(
     private fun complete(key: String, message: String) {
         if (key in done) return
         done += key
+        arrange()
         stars++
         clips.sound(ClipPlayer.CHIME)
         stage.sparkle(14)
@@ -475,9 +525,9 @@ class StoryBook(
         val button = AppCompatTextView(context).apply {
             text = label
             gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tight) 16f else 18f)
             setTypeface(typeface, Typeface.BOLD)
-            minHeight = (52 * density()).toInt()
+            minHeight = ((if (tight) 46 else 52) * density()).toInt()
             setPadding(gap * 2, gap, gap * 2, gap + (4 * density()).toInt())
             if (primary) {
                 setBackgroundResource(R.drawable.bg_play_button)
@@ -489,6 +539,24 @@ class StoryBook(
             isClickable = true
             isFocusable = true
             setOnClickListener { onTap(it) }
+        }
+        if (tight && !primary) {
+            // Two answers to a row, so a question fits a short screen whole
+            val last = answers.getChildAt(answers.childCount - 1) as? LinearLayout
+            val row = last?.takeIf { it.tag == ANSWER_ROW && it.childCount < 2 } ?: LinearLayout(context).apply {
+                tag = ANSWER_ROW
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                weightSum = 2f
+                answers.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = gap
+                })
+            }
+            val first = row.childCount == 0
+            row.addView(button, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                if (!first) marginStart = gap
+            })
+            return
         }
         answers.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = gap
@@ -563,6 +631,13 @@ class StoryBook(
     private companion object {
         /** Height over width of the pictures (768 x 448). */
         const val PICTURE_SHAPE = 448f / 768f
+        /** Most of the framed card the words over the picture may take. */
+        const val WORDS_SHARE = 0.6f
+        /** Letter sizes tried, largest first, until a page's words fit their panel. */
+        val WORD_SIZES = listOf(19f, 17.5f, 16f)
+        /** Screens shorter than this (in dp) lay a question's answers two to a row. */
+        const val TIGHT_DP = 480
+        const val ANSWER_ROW = "answer_row"
         /** The background stays well under the voice, and drops lower still while it speaks. */
         const val AMBIENT_VOLUME = 0.10f
         const val AMBIENT_UNDER_VOICE = 0.04f

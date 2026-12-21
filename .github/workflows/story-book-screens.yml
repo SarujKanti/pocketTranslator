@@ -45,7 +45,7 @@ jobs:
           - { name: android-16-tablet-10, api: 36, arch: x86_64, size: 1600x2560, density: 320, turn: 0, night: "no" }
           - { name: android-14-tablet-10-sideways, api: 34, arch: x86_64, size: 2560x1600, density: 320, turn: 0, night: "no" }
           - { name: android-7-phone, api: 24, arch: x86_64, size: 720x1280, density: 320, turn: 0, night: "no" }
-          - { name: android-tv-1080p, api: 30, arch: x86, size: 1920x1080, density: 320, turn: 0, night: "no", target: android-tv, tv: "1" }
+          - { name: android-tv-1080p, api: 30, arch: x86, size: 1920x1080, density: 320, turn: 0, night: "no", target: android-tv, tv: "1", profile: tv_1080p }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -63,6 +63,8 @@ jobs:
           arch: ${{ matrix.arch }}
           target: ${{ matrix.target || (matrix.api == 24 && 'default' || 'google_apis') }}
           emulator-boot-timeout: 900
+          # The TV runs on a real TV screen, wide and 1080 high
+          profile: ${{ matrix.profile || '' }}
           disable-animations: true
           script: |
             adb shell cmd uimode night ${{ matrix.night }} ; adb shell wm size ${{ matrix.size }} && adb shell wm density ${{ matrix.density }} && sleep 3
