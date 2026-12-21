@@ -149,6 +149,7 @@ class StoryBook(
         text.setText(tappable(words.substring(range.first, range.last + 1)), TextView.BufferType.SPANNABLE)
         highlight = null
         stage.showPage(page, forward)
+        tint()
         if (turn) {
             clips.sound(ClipPlayer.PAGE)
             text.alpha = 0f
@@ -159,6 +160,27 @@ class StoryBook(
         showStars()
         showActivity()
         if (!fromReading) seekToPage()
+    }
+
+    /**
+     * Gives the frame and the words' panel the colour of this page's picture: a pale wash of it,
+     * or a dark one at night, so the page looks of a piece with its picture.
+     */
+    private fun tint() {
+        val frame = frame ?: return
+        val colour = stage.pictureColour() ?: ContextCompat.getColor(context, R.color.primary)
+        val base = ContextCompat.getColor(context, R.color.surface)
+        val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val strength = if (night) 0.30f else 0.45f
+        frame.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(ColorUtils.blendARGB(base, colour, strength), ColorUtils.blendARGB(base, colour, strength + 0.2f))
+        ).apply { cornerRadius = 28 * density() }
+        textPanel.background = GradientDrawable().apply {
+            setColor(ColorUtils.setAlphaComponent(ColorUtils.blendARGB(base, colour, 0.08f), if (night) 0xEB else 0xE8))
+            cornerRadius = 18 * density()
+        }
     }
 
     /** Moves the reading to the first sentence of this page. */
