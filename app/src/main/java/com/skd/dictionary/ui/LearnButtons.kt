@@ -57,8 +57,10 @@ fun LearnButtons(clearWord: MutableState<Int>, onPrevious: () -> Unit, onClear: 
                 LearnKey(stringResource(clearWord.value), null, "btnClearBoard", soft, null, Modifier.weight(1f).padding(horizontal = 6.dp).height(height), onClear)
                 ArrowKey(R.drawable.ic_arrow_forward, next, "btnNextLetter", filled, null, height, onNext)
             } else {
-                LearnKey(previous, R.drawable.ic_arrow_back, "btnPrevLetter", outlined, edge, Modifier.weight(1f).height(height), onPrevious)
-                LearnKey(stringResource(clearWord.value), R.drawable.ic_refresh, "btnClearBoard", soft, null, Modifier.weight(1f).padding(horizontal = 8.dp).height(height), onClear)
+                // On a narrow phone the words of Previous and Replay need the room their icons take
+                val roomy = LocalConfiguration.current.screenWidthDp >= 380
+                LearnKey(previous, R.drawable.ic_arrow_back.takeIf { roomy }, "btnPrevLetter", outlined, edge, Modifier.weight(1f).height(height), onPrevious)
+                LearnKey(stringResource(clearWord.value), R.drawable.ic_refresh.takeIf { roomy }, "btnClearBoard", soft, null, Modifier.weight(1f).padding(horizontal = 8.dp).height(height), onClear)
                 LearnKey(next, R.drawable.ic_arrow_forward, "btnNextLetter", filled, null, Modifier.weight(1f).height(height), onNext, iconAfter = true)
             }
         }

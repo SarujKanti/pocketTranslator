@@ -221,12 +221,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
         view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
-        // On a narrow phone the words of Previous and Replay need the room their icons take
-        if (resources.configuration.screenWidthDp < NARROW_DP) {
-            listOf(R.id.btnPrevLetter, R.id.btnClearBoard).forEach { id ->
-                (view.findViewById<View>(id) as? com.google.android.material.button.MaterialButton)?.icon = null
-            }
-        }
 
         tts = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -706,8 +700,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private companion object {
-        /** Narrower than this (dp), the Previous and Replay buttons drop their icons. */
-        const val NARROW_DP = 380
 
         /** The letter in each language's badge; any other shows the first of its own name. */
         val badgeLetters = mapOf(
