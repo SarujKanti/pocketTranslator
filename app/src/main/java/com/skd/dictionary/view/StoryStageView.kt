@@ -171,24 +171,30 @@ class StoryStageView @JvmOverloads constructor(
     }
 
     /**
-     * Keeps [clearTop] pixels at the top for the page's words and sets the whole painting in the
-     * room under them, never under the words. With room enough the painting shows at its own shape
-     * across the full width; in a shorter room it shrinks to fit, so no part of it is ever cut off.
+     * Sets the painting across the full width of the room between [clearTop] and [clearBottom]
+     * (kept for the page's words), never under the words and never with bars at its sides. It
+     * keeps close to its own shape, up to [tallest] times as tall, cropping a little top and bottom
+     * when the room is short; with [fill] it takes the whole room.
      */
-    fun fitPicture(clearTop: Int) {
+    fun fitPicture(clearTop: Int, clearBottom: Int = 0, fill: Boolean = false, tallest: Float = 1.35f) {
         if (width <= 0 || height <= 0) return
-        val room = (height - clearTop).coerceAtLeast(1)
+        val room = (height - clearTop - clearBottom).coerceAtLeast(1)
         val shape = (width * PICTURE_SHAPE).toInt()
-        val h = minOf(room, shape)
-        val top = clearTop + (room - h) / 2
+        val h = if (fill) room else minOf(room, (shape * tallest).toInt())
+        // Next to the words: up against them, so the page reads top to bottom with no gap
+        val top = when {
+            fill -> clearTop
+            clearBottom > 0 -> clearTop + (room - h)
+            clearTop > 0 -> clearTop
+            else -> (room - h) / 2
+        }
         val params = artView.layoutParams as LayoutParams
-        val scale = if (room >= shape) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
-        if (params.topMargin == top && params.height == h && artView.scaleType == scale) return
+        if (params.topMargin == top && params.height == h && artView.scaleType == ImageView.ScaleType.CENTER_CROP) return
         params.topMargin = top
         params.height = h
         params.gravity = Gravity.TOP
         artView.layoutParams = params
-        artView.scaleType = scale
+        artView.scaleType = ImageView.ScaleType.CENTER_CROP
         artView.clipToOutline = true
     }
 
@@ -317,13 +323,19 @@ class StoryStageView @JvmOverloads constructor(
             target.doOnLayout {
                 val words = cover?.takeIf { it.isVisible }
                 val place = {
+                    // Inside the painting itself, wherever the words are
+                    val art = artView.isVisible && artView.height > 0
                     val clear = if (words == null) 0 else maxOf((words.bottom - top).coerceIn(0, height * 2 / 3), artView.top)
+                    val areaTop = if (art) artView.top else clear
+                    val areaBottom = if (art) artView.bottom else height
                     val cell = cells[i]
                     val cellW = width / columns.toFloat()
-                    val cellH = (height - clear) / rows.toFloat()
+                    val cellH = (areaBottom - areaTop) / rows.toFloat()
                     val spare = 0.25f
-                    target.x = (cell % columns) * cellW + (cellW - target.width) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
-                    target.y = clear + (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
+                    target.x = ((cell % columns) * cellW + (cellW - target.width) * (0.5f + (Random.nextFloat() - 0.5f) * spare))
+                        .coerceIn(0f, (width - target.width).toFloat().coerceAtLeast(0f))
+                    target.y = (areaTop + (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare))
+                        .coerceIn(areaTop.toFloat(), (areaBottom - target.height).toFloat().coerceAtLeast(areaTop.toFloat()))
                 }
                 if (words == null) place() else words.doOnLayout { place() }
             }

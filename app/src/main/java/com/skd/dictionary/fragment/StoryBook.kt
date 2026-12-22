@@ -213,60 +213,75 @@ class StoryBook(
             bookLook(colour, base, night, d)
             return
         }
-        // A comic-book page: a bright panel of the picture's colour with printed dots, an ink
-        // border and a hard shadow; the words in a caption box, like a comic's narration
-        val ink = if (night) 0xFF0B0E14.toInt() else 0xFF1A1A1A.toInt()
-        val panel = ColorUtils.blendARGB(base, colour, if (night) 0.32f else 0.40f)
+        // A comic-book page, bright in daylight and at night alike like a printed comic: a panel
+        // of the picture's colour with printed dots, an ink border and a hard shadow; the words in
+        // a yellow caption box tilted a little, the painting framed in ink
+        val ink = 0xFF141414.toInt()
+        val panel = ColorUtils.blendARGB(0xFFFFFFFF.toInt(), colour, 0.38f)
         val shadow = 6 * d
         frame.background = com.skd.dictionary.view.ComicPageDrawable(
             fill = panel,
-            dots = ColorUtils.setAlphaComponent(ColorUtils.blendARGB(panel, ink, 0.5f), 0x30),
+            dots = ColorUtils.setAlphaComponent(ColorUtils.blendARGB(colour, ink, 0.3f), 0x55),
             ink = ink,
             border = 4 * d,
-            radius = 16 * d,
+            radius = 14 * d,
             shadow = shadow,
-            dotGap = 12 * d,
+            dotGap = 11 * d,
         )
-        frame.setPadding((9 * d).toInt(), (9 * d).toInt(), (9 * d + shadow).toInt(), (9 * d + shadow).toInt())
+        frame.setPadding((10 * d).toInt(), (10 * d).toInt(), (10 * d + shadow).toInt(), (10 * d + shadow).toInt())
         frame.elevation = 0f
+        placeWords(top = true)
+        textPanel.rotation = -1.2f
         textPanel.background = GradientDrawable().apply {
-            setColor(if (night) 0xFF2E2A1C.toInt() else 0xFFFFF4C2.toInt())
+            setColor(0xFFFFE45C.toInt())
             setStroke((3 * d).toInt(), ink)
-            cornerRadius = 10 * d
+            cornerRadius = 4 * d
         }
-        text.setTextColor(if (night) 0xFFFFF4D6.toInt() else 0xFF1F1A10.toInt())
-        text.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        text.setTextColor(0xFF141414.toInt())
+        text.typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
         stage.comicBorder(ink, 4 * d)
     }
 
     /**
-     * A picture book, like a good school reader: a sheet of warm paper with a soft shadow and a
-     * band of the picture's colour along the top, the words in a book face, and the painting with
-     * a thin frame, as printed on the page.
+     * A picture book, like the readers children use in school: a cream page (cream at night too,
+     * as a printed book is), a band of the picture's colour along the top, the painting first and
+     * the words printed under it in a book face.
      */
     private fun bookLook(colour: Int, base: Int, night: Boolean, d: Float) {
         val frame = frame ?: return
-        val paper = if (night) 0xFF22252E.toInt() else 0xFFFFFBF2.toInt()
-        val band = ColorUtils.blendARGB(colour, if (night) 0xFF000000.toInt() else 0xFFFFFFFF.toInt(), 0.25f)
+        val paper = 0xFFFFFBEF.toInt()
+        val band = ColorUtils.blendARGB(colour, 0xFF000000.toInt(), 0.1f)
         val sheet = GradientDrawable().apply {
             setColor(paper)
-            setStroke((1.5f * d).toInt(), ColorUtils.blendARGB(paper, colour, 0.35f))
-            cornerRadius = 20 * d
+            setStroke((2 * d).toInt(), ColorUtils.blendARGB(paper, colour, 0.5f))
+            cornerRadius = 18 * d
         }
         val top = GradientDrawable().apply {
             setColor(band)
-            cornerRadii = floatArrayOf(20 * d, 20 * d, 20 * d, 20 * d, 0f, 0f, 0f, 0f)
+            cornerRadii = floatArrayOf(18 * d, 18 * d, 18 * d, 18 * d, 0f, 0f, 0f, 0f)
         }
         frame.background = android.graphics.drawable.LayerDrawable(arrayOf(sheet, top)).apply {
-            setLayerHeight(1, (8 * d).toInt())
+            setLayerHeight(1, (10 * d).toInt())
             setLayerGravity(1, android.view.Gravity.TOP)
         }
-        frame.setPadding((10 * d).toInt(), (16 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
+        frame.setPadding((12 * d).toInt(), (20 * d).toInt(), (12 * d).toInt(), (12 * d).toInt())
         frame.elevation = 4 * d
+        placeWords(top = false)
+        textPanel.rotation = 0f
         textPanel.background = null
-        text.setTextColor(if (night) 0xFFF2EEE4.toInt() else 0xFF2B2418.toInt())
-        text.typeface = android.graphics.Typeface.SERIF
-        stage.comicBorder(ColorUtils.blendARGB(paper, colour, 0.55f), 2 * d)
+        text.setTextColor(0xFF2B2418.toInt())
+        text.typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
+        stage.comicBorder(ColorUtils.blendARGB(paper, colour, 0.6f), 2 * d)
+    }
+
+    /** The words above the picture (a comic's caption) or under it (a picture book). */
+    private fun placeWords(top: Boolean) {
+        val params = textPanel.layoutParams as? android.widget.FrameLayout.LayoutParams ?: return
+        val gravity = if (top) android.view.Gravity.TOP else android.view.Gravity.BOTTOM
+        if (params.gravity != gravity) {
+            params.gravity = gravity
+            textPanel.layoutParams = params
+        }
     }
 
     /** Switches the pages between the comic book and the picture book look. */
@@ -347,7 +362,14 @@ class StoryBook(
         val to = (part.to - range.first).coerceAtMost(range.last - range.first + 1)
         val shown = text.text as? Spannable ?: return
         if (from >= to || to > shown.length) return
-        highlight = BackgroundColorSpan(ContextCompat.getColor(context, R.color.read_highlight)).also {
+        // The pages are bright paper in both looks, day or night: a white glow on the comic's
+        // yellow caption, a soft yellow on the book's cream page
+        val glow = when {
+            frame == null -> ContextCompat.getColor(context, R.color.read_highlight)
+            settings.comicStory -> 0xFFFFFFFF.toInt()
+            else -> 0xFFFFE49A.toInt()
+        }
+        highlight = BackgroundColorSpan(glow).also {
             shown.setSpan(it, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
@@ -410,8 +432,15 @@ class StoryBook(
     private fun fitPicture() {
         if (frame == null) return
         val gap = (8 * context.resources.displayMetrics.density).toInt()
-        val clear = if (textPanel.isVisible && textPanel.height > 0) (textPanel.bottom - stage.top + gap).coerceAtLeast(0) else 0
-        stage.fitPicture(clear)
+        val words = textPanel.isVisible && textPanel.height > 0
+        when {
+            // The award: the painting takes the whole page
+            !words -> stage.fitPicture(0, fill = true)
+            // A picture book: the painting on top, the words printed under it
+            !settings.comicStory -> stage.fitPicture(0, (stage.bottom - textPanel.top + gap).coerceAtLeast(0))
+            // A comic: the caption box on top, the panel under it
+            else -> stage.fitPicture((textPanel.bottom - stage.top + gap).coerceAtLeast(0))
+        }
     }
 
     private fun fitWords() {
