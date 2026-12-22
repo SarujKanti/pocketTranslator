@@ -182,7 +182,7 @@ class SkeletonStrokesTest {
     @Test
     fun everyDevanagariRecipeIsMadeOfPointsInsideTheLetter() {
         val letters = com.skd.dictionary.utils.Alphabets.all.first { it.name == com.skd.dictionary.constant.StringConstant.HINDI }
-            .groups.flatMap { g -> g.letters.map { it.glyph } }
+            .letterGroups.flatMap { g -> g.letters.map { it.glyph } }
         var found = 0
         for (l in letters) {
             val r = com.skd.dictionary.utils.DevanagariOrder.of(l) ?: continue

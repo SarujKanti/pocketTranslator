@@ -55,6 +55,9 @@ data class Alphabet(
     /** How a letter and its word are said together: %1\$s is the letter, %2\$s the word. */
     val saying: String = "%1\$s for %2\$s"
 ) {
+    /** The groups of letters only, without the numbers that English adds after ABC and abc. */
+    val letterGroups: List<LetterGroup> get() = groups.filter { it.label != R.string.group_numbers }
+
     /** The letter and a word said together; a Tamil consonant is said without its dot. */
     fun said(letter: String, word: String): String =
         saying.format(letter.removeSuffix("\u0BCD"), word)
