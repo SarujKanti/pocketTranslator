@@ -4,6 +4,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.TypedValue
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
@@ -90,7 +91,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         get() = Alphabets.all[languageIndex]
 
     private val letters: List<Letter>
-        get() = alphabet.groups[groupIndex].letters
+        get() = alphabet.groups[groupIndex.coerceIn(0, alphabet.groups.lastIndex)].letters
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -383,10 +384,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun selectGroup(index: Int) {
+        val before = groupIndex.coerceIn(0, alphabet.groups.lastIndex)
         groupIndex = index
-        // ABC to abc stays on the same letter; vowels to consonants, or on to the numbers, starts at the beginning.
+        // ABC to abc stays on the same letter; vowels to consonants, or to and from the numbers, starts at the beginning.
         val same = alphabet.groupsMatch && letterIndex < alphabet.groups[index].letters.size &&
-            alphabet.groups[index].letters.size == alphabet.groups[0].letters.size
+            alphabet.groups[index].letters.size == alphabet.groups[before].letters.size
         selectLetter(if (same) letterIndex else 0)
     }
 
@@ -401,6 +403,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         var position = Math.floorMod(sizes.take(groupIndex).sum() + letterIndex + delta, sizes.sum())
         groupIndex = 0
         while (position >= sizes[groupIndex]) position -= sizes[groupIndex++]
+        // The switch follows when Next runs on into another group
+        toggleGroup?.check(GROUP_BUTTONS[groupIndex])
         selectLetter(position)
     }
 
@@ -590,7 +594,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         examples.removeAllViews()
         for (example in letter.examples) {
             val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_example, examples, false)
-            card.findViewById<TextView>(R.id.tvExampleEmoji).text = example.emoji
+            card.findViewById<TextView>(R.id.tvExampleEmoji).apply {
+                text = example.emoji
+                // Things to count (two rows of up to five) get smaller pictures, so all of them show
+                if ('\n' in example.emoji) setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
+            }
             card.findViewById<TextView>(R.id.tvExampleWord).apply {
                 textLocale = alphabet.locales.first()
                 text = alphabet.said(letter.glyph, example.word)

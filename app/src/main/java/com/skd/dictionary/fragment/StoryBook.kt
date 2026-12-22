@@ -326,7 +326,8 @@ class StoryBook(
         // The panel may take up to half the card (its own cap); its margin and padding come off that
         val share = (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare ?: 0.5f
         val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
-            textPanel.paddingTop - textPanel.paddingBottom
+            textPanel.paddingTop - textPanel.paddingBottom -
+            ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
         val width = text.width
         if (room <= 0 || width <= 0) return
         var chosen = WORD_SIZES.last()

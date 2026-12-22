@@ -58,6 +58,17 @@ class ColourStudio(
 
     /** Builds the empty screen; [build] fills its column once the room it has is known. */
     private fun open(build: (column: LinearLayout, width: Int, height: Int) -> Unit) {
+        // A game's ask may have just got new words: wait for its new height before starting under it
+        val ask = below
+        if (ask != null && ask.isLayoutRequested) {
+            val t = ++turn
+            ask.doOnLayout { if (t == turn) openNow(build) }
+            return
+        }
+        openNow(build)
+    }
+
+    private fun openNow(build: (column: LinearLayout, width: Int, height: Int) -> Unit) {
         close()
         turn++
         val t = turn
@@ -279,7 +290,11 @@ class ColourStudio(
             } else {
                 // Upright: the coloured picture to look at, the paper taking all the room left, and
                 // the crayons under it. The paper keeps itself square in the middle of its room.
+                // The paper keeps at least about 150dp: on a short room the picture to look at shrinks first
+                val crayonRows = (crayons.size + perRow - 1) / perRow
+                val fixed = crayonRows * ((crayonSize * 1.15f).toInt() + dp(10f)) + dp(34f)
                 val small = (height * 0.2f).toInt().coerceIn(dp(72f), dp(130f))
+                    .coerceAtMost(height - fixed - dp(150f)).coerceAtLeast(dp(48f))
                 val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
                 top.addView(lookLabel(free))
                 top.addView(reference, LinearLayout.LayoutParams(small, small).apply { marginStart = dp(10f) })
