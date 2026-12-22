@@ -1,0 +1,123 @@
+tap Skip: ok
+== coins
+tap tvCoins: ok
+tap My coins: ok
+== learn
+tap tabLearn: ok
+tap btnModeTrace: NOT FOUND
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnPrevLetter: ok
+tap btnSayLetter: ok
+tap btnModeWrite: NOT FOUND
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnPrevLetter: ok
+tap btnSayLetter: ok
+tap btnModePlay: NOT FOUND
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnPrevLetter: ok
+tap btnSayLetter: ok
+tap btnGroupSecond: NOT FOUND
+tap btnMap: ok
+tap btnToyCar: ok
+tap btnToyRocket: ok
+tap btnToyPencil: ok
+== stories
+tap tabRead: ok
+tap btnSectionStory: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionStory: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionStory: NOT FOUND
+== rhymes
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionPoem: NOT FOUND
+== create
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionStory: NOT FOUND
+tap readCreateCard: NOT FOUND
+== play
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionPlay: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionPlay: NOT FOUND
+tap btnGameStart: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionPlay: NOT FOUND
+tap btnGameStart: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionPlay: NOT FOUND
+tap btnGameStart: NOT FOUND
+== quiz
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionQuiz: NOT FOUND
+tap btnGameStart: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionQuiz: NOT FOUND
+tap btnGameStart: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap btnSectionQuiz: NOT FOUND
+tap btnGameStart: NOT FOUND
+== settings
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabSettings: NOT FOUND
+tap rowTheme: NOT FOUND
+tap btnThemeDark: NOT FOUND
+tap rowTheme: NOT FOUND
+tap btnThemeLight: NOT FOUND
+tap rowTheme: NOT FOUND
+tap btnThemeDefault: NOT FOUND
+tap rowPencil: NOT FOUND
+tap btnPencil3: NOT FOUND
+tap rowVoice: NOT FOUND
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+== dictionary
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabTranslate: NOT FOUND
+== no-keep-activities
+APP NOT IN FRONT: starting again
+tap Skip: NOT FOUND
+tap tabRead: NOT FOUND
+tap tabLearn: ok
+tap tabSettings: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+== random
+0 crash/freeze/leak blocks, 1196 error lines
