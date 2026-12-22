@@ -58,7 +58,6 @@ fun LanguageTabs(tabs: List<LanguageTab>, picked: Int, onPick: (Int) -> Unit) {
                 .semantics { testTagsAsResourceId = true }
                 .testTag("languageTabs"),
         ) { constraints ->
-            val width = constraints.maxWidth
             val gapPx = gap.roundToPx()
             // First the pills at their own width, to see how much room each needs
             val natural = subcompose("natural") {
@@ -66,6 +65,8 @@ fun LanguageTabs(tabs: List<LanguageTab>, picked: Int, onPick: (Int) -> Unit) {
             }.map { it.measure(Constraints()).width }
             val count = natural.size
             val total = natural.sum() + gapPx * (count - 1).coerceAtLeast(0)
+            // Some layouts (tablets) let the row be as wide as it likes: then it is just as wide as the pills
+            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else total
             val extra = when {
                 count == 0 -> 0
                 total <= width -> (width - total) / count
@@ -95,7 +96,7 @@ fun LanguageTabs(tabs: List<LanguageTab>, picked: Int, onPick: (Int) -> Unit) {
                         if (i < tabs.lastIndex) Box(Modifier.width(gap))
                     }
                 }
-            }.first().measure(constraints.copy(minWidth = 0))
+            }.first().measure(Constraints(maxWidth = width, maxHeight = constraints.maxHeight))
             layout(width, row.height) { row.place(0, 0) }
         }
     }
