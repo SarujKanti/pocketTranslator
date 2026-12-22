@@ -54,6 +54,11 @@ class StoryBook(
     private val counter: TextView = reader.findViewById(R.id.tvPageCount)
     private val starsView: TextView = reader.findViewById(R.id.tvBookStars)
     private val text: TextView = reader.findViewById(R.id.tvReadText)
+    private val settings = com.skd.dictionary.utils.AppSettings(reader.context)
+    /** The comic or book switch beside the story's title. */
+    private val styleSwitch: View? = reader.findViewById(R.id.readStyle)
+    private val comicChip: View? = reader.findViewById(R.id.btnStyleComic)
+    private val bookChip: View? = reader.findViewById(R.id.btnStyleBook)
     private val card: View = reader.findViewById(R.id.readActivity)
     private val picture: TextView = reader.findViewById(R.id.tvActPicture)
     private val prompt: TextView = reader.findViewById(R.id.tvActPrompt)
@@ -95,6 +100,8 @@ class StoryBook(
             textPanel.addOnLayoutChangeListener(refit)
             stage.addOnLayoutChangeListener(refit)
         }
+        comicChip?.setOnClickListener { chooseStyle(comic = true) }
+        bookChip?.setOnClickListener { chooseStyle(comic = false) }
         reader.findViewById<View>(R.id.btnPageNext).setOnClickListener { next() }
         reader.findViewById<View>(R.id.btnPagePrev).setOnClickListener { back() }
         reader.findViewById<View>(R.id.btnActHear).setOnClickListener { sayPrompt() }
@@ -119,6 +126,8 @@ class StoryBook(
         done.clear()
         waiting = false
         bar.isVisible = true
+        styleSwitch?.isVisible = frame != null
+        markStyle()
         stage.usePages(name, plan.pages.size)
         growStage(true)
         showPage(0, forward = true, turn = false)
@@ -128,6 +137,7 @@ class StoryBook(
     fun close() {
         if (plan == null) return
         plan = null
+        styleSwitch?.isVisible = false
         waiting = false
         bar.isVisible = false
         card.isVisible = false
@@ -198,9 +208,13 @@ class StoryBook(
         val base = ContextCompat.getColor(context, R.color.surface)
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
+        val d = density()
+        if (!settings.comicStory) {
+            bookLook(colour, base, night, d)
+            return
+        }
         // A comic-book page: a bright panel of the picture's colour with printed dots, an ink
         // border and a hard shadow; the words in a caption box, like a comic's narration
-        val d = density()
         val ink = if (night) 0xFF0B0E14.toInt() else 0xFF1A1A1A.toInt()
         val panel = ColorUtils.blendARGB(base, colour, if (night) 0.32f else 0.40f)
         val shadow = 6 * d
@@ -221,7 +235,56 @@ class StoryBook(
             cornerRadius = 10 * d
         }
         text.setTextColor(if (night) 0xFFFFF4D6.toInt() else 0xFF1F1A10.toInt())
+        text.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         stage.comicBorder(ink, 4 * d)
+    }
+
+    /**
+     * A picture book, like a good school reader: a sheet of warm paper with a soft shadow and a
+     * band of the picture's colour along the top, the words in a book face, and the painting with
+     * a thin frame, as printed on the page.
+     */
+    private fun bookLook(colour: Int, base: Int, night: Boolean, d: Float) {
+        val frame = frame ?: return
+        val paper = if (night) 0xFF22252E.toInt() else 0xFFFFFBF2.toInt()
+        val band = ColorUtils.blendARGB(colour, if (night) 0xFF000000.toInt() else 0xFFFFFFFF.toInt(), 0.25f)
+        val sheet = GradientDrawable().apply {
+            setColor(paper)
+            setStroke((1.5f * d).toInt(), ColorUtils.blendARGB(paper, colour, 0.35f))
+            cornerRadius = 20 * d
+        }
+        val top = GradientDrawable().apply {
+            setColor(band)
+            cornerRadii = floatArrayOf(20 * d, 20 * d, 20 * d, 20 * d, 0f, 0f, 0f, 0f)
+        }
+        frame.background = android.graphics.drawable.LayerDrawable(arrayOf(sheet, top)).apply {
+            setLayerHeight(1, (8 * d).toInt())
+            setLayerGravity(1, android.view.Gravity.TOP)
+        }
+        frame.setPadding((10 * d).toInt(), (16 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
+        frame.elevation = 4 * d
+        textPanel.background = null
+        text.setTextColor(if (night) 0xFFF2EEE4.toInt() else 0xFF2B2418.toInt())
+        text.typeface = android.graphics.Typeface.SERIF
+        stage.comicBorder(ColorUtils.blendARGB(paper, colour, 0.55f), 2 * d)
+    }
+
+    /** Switches the pages between the comic book and the picture book look. */
+    private fun chooseStyle(comic: Boolean) {
+        if (settings.comicStory == comic) return
+        settings.comicStory = comic
+        markStyle()
+        tint()
+        frame?.post {
+            fitWords()
+            fitPicture()
+        }
+    }
+
+    private fun markStyle() {
+        val comic = settings.comicStory
+        comicChip?.isSelected = comic
+        bookChip?.isSelected = !comic
     }
 
     /** Moves the reading to the first sentence of this page. */

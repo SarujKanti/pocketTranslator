@@ -38,11 +38,36 @@
                 android:id="@+id/tvReadTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:textColor="@color/text_primary"
                 android:textSize="19sp"
                 android:textStyle="bold" />
+
+            <!-- A story book: the look of the pages, a comic book or a picture book -->
+            <LinearLayout
+                android:id="@+id/readStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_style_switch"
+                android:orientation="horizontal"
+                android:padding="3dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/btnStyleComic"
+                    style="@style/Widget.Dictionary.StyleChip"
+                    android:contentDescription="@string/story_style_comic"
+                    android:text="@string/story_style_comic_short" />
+
+                <TextView
+                    android:id="@+id/btnStyleBook"
+                    style="@style/Widget.Dictionary.StyleChip"
+                    android:contentDescription="@string/story_style_book"
+                    android:text="@string/story_style_book_short" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- The picture in a framed card, with the words of the page laid over its top. The frame
