@@ -598,6 +598,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             textLocale = alphabet.locales.first()
             text = letter.glyph
         }
+        // In 123 the button moves on to the next number, not a letter
+        val numbers = alphabet.groups.getOrNull(groupIndex)?.label == R.string.group_numbers
+        overlay.findViewById<TextView>(R.id.btnCelebrateNext)?.setText(if (numbers) R.string.next_number else R.string.next_letter)
         val examples = overlay.findViewById<LinearLayout>(R.id.llExamples)
         examples.removeAllViews()
         for (example in letter.examples) {

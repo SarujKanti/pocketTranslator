@@ -148,6 +148,42 @@ abstract class NumberScreen(
         animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(OvershootInterpolator(2.5f)).start()
     }
 
+    /**
+     * A bright, chunky button face for kids: a candy colour with a darker edge under it, so it
+     * looks like something to press. [i] picks the colour, so neighbouring answers differ.
+     */
+    protected fun candy(i: Int): android.graphics.drawable.Drawable {
+        val (top, edge) = CANDY[i % CANDY.size]
+        val r = dp(22f).toFloat()
+        val under = GradientDrawable().apply { cornerRadius = r; setColor(edge) }
+        val face = GradientDrawable().apply { cornerRadius = r; setColor(top) }
+        return android.graphics.drawable.LayerDrawable(arrayOf(under, face)).apply {
+            setLayerInset(1, 0, 0, 0, dp(6f))
+        }
+    }
+
+    /** A soft coloured card for pictures to count, warmer than plain white. */
+    protected fun softCard(i: Int) = GradientDrawable().apply {
+        val (fill, line) = SOFT[i % SOFT.size]
+        cornerRadius = dp(24f).toFloat()
+        setColor(fill)
+        setStroke(dp(3f), line)
+    }
+
+    /** Pops [view] in with a little overshoot, [delay] ms after the screen shows. */
+    protected fun popIn(view: View, delay: Long) {
+        view.scaleX = 0.5f
+        view.scaleY = 0.5f
+        view.alpha = 0f
+        view.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(delay).setDuration(320)
+            .setInterpolator(OvershootInterpolator(2f)).start()
+    }
+
+    /** A friendly wiggle for a wrong try: no harsh shake, just "not this one". */
+    protected fun wiggle(view: View) {
+        ObjectAnimator.ofFloat(view, View.ROTATION, 0f, -6f, 6f, -4f, 3f, 0f).setDuration(480).start()
+    }
+
     protected fun bounce(view: View, by: Float = 1.2f) {
         view.animate().scaleX(by).scaleY(by).setDuration(150).withEndAction {
             view.animate().scaleX(1f).scaleY(1f).setDuration(200).start()
@@ -175,6 +211,20 @@ abstract class NumberScreen(
         /** Highlights in the charts: a number being said, and the numbers of a skip count. */
         const val GLOW = 0xFFFFD54F.toInt()
         const val SKIP = 0xFFB3E5FC.toInt()
+        /** Answer button colours (face, edge): sky, pink, green, orange, purple. */
+        val CANDY = listOf(
+            0xFF42A5F5.toInt() to 0xFF1E6FC0.toInt(),
+            0xFFEC6FA8.toInt() to 0xFFB83F78.toInt(),
+            0xFF4CC26A.toInt() to 0xFF2A8A44.toInt(),
+            0xFFFF9F2E.toInt() to 0xFFC86F0A.toInt(),
+            0xFF9C6ADE.toInt() to 0xFF6B3FAE.toInt(),
+        )
+        /** Counting card colours (fill, edge): cream and sky. */
+        val SOFT = listOf(
+            0xFFFFF7D6.toInt() to 0xFFFFC94D.toInt(),
+            0xFFE6F3FF.toInt() to 0xFF7CBDF5.toInt(),
+            0xFFFDE8F1.toInt() to 0xFFF39AC2.toInt(),
+        )
     }
 }
 
@@ -241,7 +291,21 @@ class NumberGameScreen(
         misses = 0
         locked = false
         column.removeAllViews()
-        column.addView(bubble(r.prompt), lp(WRAP, WRAP))
+        // The owl friend asks, in a speech bubble beside it
+        val ask = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        val owl = AppCompatTextView(context).apply {
+            text = "🦉"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 44f)
+            includeFontPadding = false
+            ObjectAnimator.ofFloat(this, View.TRANSLATION_Y, 0f, -dp(6f).toFloat(), 0f).apply {
+                duration = 1400
+                repeatCount = android.animation.ValueAnimator.INFINITE
+                start()
+            }
+        }
+        ask.addView(owl, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(8f) })
+        ask.addView(bubble(r.prompt), LinearLayout.LayoutParams(0, WRAP, 1f))
+        column.addView(ask, lp(MATCH, WRAP))
         val answerViews = mutableListOf<View>()
         when {
             r.train.isNotEmpty() -> column.addView(train(r.train), lp(WRAP, WRAP, dp(24f)))
@@ -255,6 +319,8 @@ class NumberGameScreen(
                 val picture = pictureSize(boxWidth, r.groups.max())
                 r.groups.forEachIndexed { i, n ->
                     val g = group(n, r.thing!!.picture, picture, counting = false)
+                    g.background = softCard(i)
+                    popIn(g, 120L * i)
                     g.isClickable = true
                     g.isFocusable = true
                     g.contentDescription = r.said[i]
@@ -277,7 +343,7 @@ class NumberGameScreen(
                 val picture = r.groups.indices.minOf { i -> pictureSize(shared * weights[i] / weights.sum(), r.groups[i]) }
                 r.groups.forEachIndexed { i, n ->
                     if (i > 0) row.addView(sign("+"))
-                    row.addView(group(n, r.thing!!.picture, picture, counting = r.tapToCount, goAway = r.takeAway),
+                    row.addView(group(n, r.thing!!.picture, picture, counting = r.tapToCount, goAway = r.takeAway).apply { background = softCard(i) },
                         LinearLayout.LayoutParams(0, WRAP, n.coerceAtLeast(2).toFloat()).apply { setMargins(dp(4f), 0, dp(4f), 0) })
                 }
                 column.addView(row, lp(MATCH, WRAP, dp(16f)))
@@ -301,15 +367,17 @@ class NumberGameScreen(
                     gravity = Gravity.CENTER
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, if (words) 22f else 38f)
                     setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-                    setBackgroundResource(R.drawable.bg_quiz_answer)
-                    minHeight = dp(if (words) 64f else 84f)
-                    setPadding(dp(6f), dp(4f), dp(6f), dp(8f))
+                    setTextColor(0xFFFFFFFF.toInt())
+                    setShadowLayer(dp(2f).toFloat(), 0f, dp(1f).toFloat(), 0x55000000)
+                    background = candy(i)
+                    minHeight = dp(if (words) 68f else 88f)
+                    setPadding(dp(6f), dp(4f), dp(6f), dp(12f))
                     contentDescription = r.said[i]
                     isClickable = true
                     isFocusable = true
                 }
                 b.setOnClickListener { answer(r, i, b, answerViews) }
+                popIn(b, 200L + 90L * i)
                 answerViews += b
                 row.addView(b, LinearLayout.LayoutParams(0, WRAP, 1f).apply { setMargins(dp(6f), 0, dp(6f), 0) })
             }
@@ -342,7 +410,10 @@ class NumberGameScreen(
             misses++
             allMisses++
             clips.sound(ClipPlayer.BOOP)
-            shake(view)
+            // Not this one: a friendly wiggle, and that answer steps back so fewer are left to try
+            wiggle(view)
+            view.animate().alpha(0.4f).setDuration(300).start()
+            view.isClickable = false
             clips.say(r.said[i])
             // After two misses the right answer bounces, to show the way
             if (misses >= 2) all.getOrNull(r.right)?.let { bounce(it, 1.15f) }
