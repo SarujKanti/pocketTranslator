@@ -1,0 +1,176 @@
+tap Skip: ok
+tap tabLearn: ok
+== Hindi
+tap switchAdvance: ok
+tap Hindi: ok
+tap btnGroupFirst: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnGroupSecond: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+== Telugu
+tap Telugu: ok
+tap btnGroupFirst: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnGroupSecond: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+tap btnNextLetter: ok
+done
+tap tabLearn: ok
+== read-Hindi
+tap Hindi: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+Hindi btnSectionStory age 1 title 0: did not open
+Hindi btnSectionStory age 1 title 7: did not open
+tap tabRead: ok
+tap btnSectionStory: ok
+Hindi btnSectionStory age 2 title 0: did not open
+Hindi btnSectionStory age 2 title 7: did not open
+tap btnSectionPoem: ok
+tap tabRead: ok
+tap btnSectionPoem: ok
+Hindi btnSectionPoem age 0 title 0: did not open
+Hindi btnSectionPoem age 0 title 7: did not open
+tap tabRead: ok
+tap btnSectionPoem: ok
+Hindi btnSectionPoem age 1 title 0: did not open
+Hindi btnSectionPoem age 1 title 7: did not open
+tap tabRead: ok
+tap btnSectionPoem: ok
+Hindi btnSectionPoem age 2 title 0: did not open
+Hindi btnSectionPoem age 2 title 7: did not open
+tap tabLearn: ok
+== read-Telugu
+tap Telugu: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+tap btnReadPlay: ok
+tap btnReadPlay: ok
+tap tabRead: ok
+tap btnSectionStory: ok
+Telugu btnSectionStory age 1 title 0: did not open
+Telugu btnSectionStory age 1 title 7: did not open
+tap tabRead: ok
+tap btnSectionStory: ok
+Telugu btnSectionStory age 2 title 0: did not open
+Telugu btnSectionStory age 2 title 7: did not open
+tap btnSectionPoem: ok
+tap tabRead: ok
+tap btnSectionPoem: ok
+Telugu btnSectionPoem age 0 title 0: did not open
+Telugu btnSectionPoem age 0 title 7: did not open
+tap tabRead: ok
+tap btnSectionPoem: ok
+Telugu btnSectionPoem age 1 title 0: did not open
+Telugu btnSectionPoem age 1 title 7: did not open
+tap tabRead: ok
+tap btnSectionPoem: ok
+Telugu btnSectionPoem age 2 title 0: did not open
+Telugu btnSectionPoem age 2 title 7: did not open
+read walk done
