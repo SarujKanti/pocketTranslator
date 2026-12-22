@@ -473,10 +473,12 @@ class StoryBook(
         // The words may take up to their share of the card; on a short screen a long story gets a
         // little more of it, so its longest page is never cut, and the painting still keeps the rest
         val base = panel?.maxShare ?: 0.5f
+        // A short screen spaces the lines a little closer, so more of the page fits
+        text.setLineSpacing((if (short) 2f else 6f) * density(), 1f)
         var chosen = WORD_SIZES.last()
         var tallest = 0
         var room = 0
-        for (share in listOf(base, base + 0.1f)) {
+        for (share in listOf(base, base + 0.1f, base + 0.2f)) {
             room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
                 textPanel.paddingTop - textPanel.paddingBottom -
                 ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
