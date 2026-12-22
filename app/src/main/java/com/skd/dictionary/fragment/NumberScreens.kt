@@ -248,7 +248,7 @@ class NumberGameScreen(
             r.groupsAreAnswers -> {
                 val row = LinearLayout(context).apply {
                     gravity = Gravity.CENTER
-                    baselineAligned = false
+                    isBaselineAligned = false
                 }
                 // The cards share the width; every picture is sized so a row of them fits its card
                 val boxWidth = (roomWidth() - r.groups.size * dp(12f)) / r.groups.size
@@ -269,7 +269,7 @@ class NumberGameScreen(
             r.groups.isNotEmpty() -> {
                 val row = LinearLayout(context).apply {
                     gravity = Gravity.CENTER_VERTICAL
-                    baselineAligned = false
+                    isBaselineAligned = false
                 }
                 // Each card's share of the width goes by how many it holds; one picture size fits them all
                 val weights = r.groups.map { it.coerceAtLeast(2) }
