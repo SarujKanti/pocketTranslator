@@ -94,9 +94,11 @@ def back(wait=2):
     time.sleep(wait)
 
 
-def read_book(level, prefix):
+def read_book(level, prefix, look=None):
     ensure_app(); tap(id="tabRead", wait=2); tap(text=level, wait=2); tap(id="btnSectionStory")
     tap(child_of="rvReadTitles", wait=6)
+    if look:
+        tap(id=look, wait=2)
     for i in range(24):
         shot(f"{prefix}-{i:02d}")
         root = dump()
@@ -128,9 +130,9 @@ time.sleep(12)
 if not tap(text="Skip"):
     back()
 time.sleep(2)
-read_book("Nursery", "nursery")
-read_book("LKG", "lkg")
-read_book("UKG", "ukg")
+read_book("Nursery", "nursery", look="btnStyleComic")
+read_book("LKG", "lkg", look="btnStyleBook")
+read_book("UKG", "ukg", look="btnStyleComic")
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out
 open(os.path.join(OUT, "logcat.txt"), "w").write(out)
