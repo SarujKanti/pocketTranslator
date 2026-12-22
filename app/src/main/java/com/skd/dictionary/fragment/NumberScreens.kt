@@ -682,10 +682,13 @@ class NumberChartScreen(
         val wide = parent.width > parent.height * 1.3f
         val columns = if (top == 100 || wide) 10 else 5
         val rows = (top + columns - 1) / columns
-        val byWidth = (parent.width - dp(40f)) / columns - dp(6f)
+        // Every column fits the screen's width whatever the phone's display size: the chart's own
+        // side padding and each tile's margins come off first
+        val margin = if (columns == 10) dp(2f) else dp(3f)
+        val byWidth = (parent.width - dp(20f) - dp(8f)) / columns - 2 * margin
         val room = parent.height - dp(64f) - (if (top <= 20) dp(62f) else 0) - dp(84f)
         val byHeight = if (top <= 20 && room > 0) room / rows - dp(6f) else Int.MAX_VALUE
-        val tileSize = minOf(byWidth, byHeight, dp(if (top == 100) 64f else 96f)).coerceAtLeast(dp(34f))
+        val tileSize = minOf(byWidth, byHeight, dp(if (top == 100) 64f else 96f)).coerceAtLeast(dp(20f))
         if (top <= 20) {
             stars.apply {
                 gravity = Gravity.CENTER
@@ -713,12 +716,14 @@ class NumberChartScreen(
                     setOnClickListener { stop(); show(n, this) }
                 }
                 tiles += t
-                row.addView(t, LinearLayout.LayoutParams(tileSize, tileSize).apply { setMargins(dp(3f), dp(3f), dp(3f), dp(3f)) })
+                row.addView(t, LinearLayout.LayoutParams(tileSize, tileSize).apply { setMargins(margin, margin, margin, margin) })
             }
             column.addView(row)
         }
         val buttons = LinearLayout(context).apply { gravity = Gravity.CENTER }
-        if (top <= 20) buttons.addView(action(R.string.numbers_count_with_me) { countAlong(1) })
+        if (top <= 20) buttons.addView(action(R.string.numbers_count_with_me) { countAlong(1) }.apply {
+            layoutParams = LinearLayout.LayoutParams(WRAP, WRAP)
+        })
         else {
             buttons.addView(action(R.string.numbers_by_tens) { countAlong(10) })
             buttons.addView(action(R.string.numbers_by_fives) { countAlong(5) })
@@ -742,10 +747,15 @@ class NumberChartScreen(
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
         setBackgroundResource(R.drawable.bg_play_button)
-        setPadding(dp(14f), dp(10f), dp(14f), dp(14f))
+        setPadding(dp(10f), dp(10f), dp(10f), dp(14f))
+        maxLines = 1
+        // Three buttons share the width equally and shrink their words rather than run off the screen
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            this, 11, 17, 1, TypedValue.COMPLEX_UNIT_SP,
+        )
         isClickable = true
         setOnClickListener { onTap() }
-        layoutParams = LinearLayout.LayoutParams(WRAP, WRAP).apply { setMargins(dp(5f), 0, dp(5f), 0) }
+        layoutParams = LinearLayout.LayoutParams(0, WRAP, 1f).apply { setMargins(dp(5f), 0, dp(5f), 0) }
     }
 
     private fun show(n: Int, tile: TextView, then: (() -> Unit)? = null) {

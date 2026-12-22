@@ -182,20 +182,17 @@ class StoryStageView @JvmOverloads constructor(
      * keeps close to its own shape, up to [tallest] times as tall, cropping a little top and bottom
      * when the room is short; with [fill] it takes the whole room.
      */
-    fun fitPicture(clearTop: Int, clearBottom: Int = 0, fill: Boolean = false, tallest: Float = 1.35f) {
-        if (width <= 0 || height <= 0) return
+    fun fitPicture(clearTop: Int, clearBottom: Int = 0, fill: Boolean = false, tallest: Float = 1.35f, cap: Int = 0): Int {
+        if (width <= 0 || height <= 0) return 0
         val room = (height - clearTop - clearBottom).coerceAtLeast(1)
         val shape = (width * PICTURE_SHAPE).toInt()
-        val h = if (fill) room else minOf(room, (shape * tallest).toInt())
-        // Next to the words: up against them, so the page reads top to bottom with no gap
-        val top = when {
-            fill -> clearTop
-            clearBottom > 0 -> clearTop + (room - h)
-            clearTop > 0 -> clearTop
-            else -> (room - h) / 2
-        }
+        var h = if (fill) room else minOf(room, (shape * tallest).toInt())
+        // The same size on every page of a story: no bigger than the story's [cap]
+        if (!fill && cap > 0) h = minOf(h, cap)
+        // Centred in the room the words leave, so the page looks the same from page to page
+        val top = if (fill) clearTop else clearTop + (room - h) / 2
         val params = artView.layoutParams as LayoutParams
-        if (params.topMargin == top && params.height == h && artView.scaleType == ImageView.ScaleType.CENTER_CROP) return
+        if (params.topMargin == top && params.height == h && artView.scaleType == ImageView.ScaleType.CENTER_CROP) return h
         params.topMargin = top
         params.height = h
         params.gravity = Gravity.TOP
@@ -204,6 +201,7 @@ class StoryStageView @JvmOverloads constructor(
         artView.clipToOutline = true
         // Targets already out are moved inside the painting's new place
         if (placers.isNotEmpty()) post { placers.toList().forEach { it() } }
+        return h
     }
 
     /** Gives the painting a thick ink border, like a comic panel. */

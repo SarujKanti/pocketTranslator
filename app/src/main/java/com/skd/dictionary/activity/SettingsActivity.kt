@@ -39,6 +39,11 @@ import kotlin.math.roundToInt
 /** The settings: theme, pencil thickness, profile, voice and the saved translations, over the menu bar. */
 class SettingsActivity : AppCompatActivity() {
 
+    // Very big letters in the phone's settings are held to a size the screens fit
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.skd.dictionary.utils.KidScale.wrap(newBase))
+    }
+
     private lateinit var settings: AppSettings
 
     /** The open message box, closed with the screen so it can't leak when the phone is turned. */

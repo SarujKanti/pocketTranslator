@@ -66,6 +66,11 @@ import kotlin.math.max
 
 class DictionaryActivity : AppCompatActivity() {
 
+    // Very big letters in the phone's settings are held to a size the screens fit
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.skd.dictionary.utils.KidScale.wrap(newBase))
+    }
+
     private lateinit var translatorHelper: TranslatorHelper
     private lateinit var savedTranslations: SavedTranslations
     private lateinit var dictionaryViewModel: DictionaryViewModel

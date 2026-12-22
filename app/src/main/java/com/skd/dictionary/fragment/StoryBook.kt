@@ -73,6 +73,10 @@ class StoryBook(
     private var name = ""
     private var words = ""
     private var ranges: List<IntRange> = emptyList()
+
+    /** The story's one letter size and painting height, kept as its pages turn. */
+    private var storySize = 0f
+    private var storyPicture = 0
     private var page = 0
     /** The end question being asked, or -1 while on the pages. */
     private var question = -1
@@ -119,6 +123,8 @@ class StoryBook(
         )
         this.words = words
         ranges = StoryBooks.pageRanges(this.plan!!, words)
+        storySize = 0f
+        storyPicture = 0
         page = 0
         question = -1
         award = false
@@ -290,6 +296,9 @@ class StoryBook(
     private fun chooseStyle(comic: Boolean) {
         if (settings.comicStory == comic) return
         settings.comicStory = comic
+        // The other look has its own word box, so the sizes are worked out again
+        storySize = 0f
+        storyPicture = 0
         markStyle()
         tint()
         frame?.post {
@@ -453,9 +462,9 @@ class StoryBook(
             // The award: the painting takes the whole page
             !words -> stage.fitPicture(0, fill = true)
             // A picture book: the painting on top, the words printed under it
-            !settings.comicStory -> stage.fitPicture(0, (stage.bottom - textPanel.top + gap).coerceAtLeast(0))
+            !settings.comicStory -> keepPicture(stage.fitPicture(0, (stage.bottom - textPanel.top + gap).coerceAtLeast(0), cap = storyPicture))
             // A comic: the caption box on top, the panel under it
-            else -> stage.fitPicture((textPanel.bottom - stage.top + gap).coerceAtLeast(0))
+            else -> keepPicture(stage.fitPicture((textPanel.bottom - stage.top + gap).coerceAtLeast(0), cap = storyPicture))
         }
     }
 
@@ -468,21 +477,50 @@ class StoryBook(
             ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
             // The caption's ink border and a little air, so the last line is never cut
             (20 * density()).toInt()
-        val width = text.width
+        val width = text.width - text.paddingLeft - text.paddingRight
         if (room <= 0 || width <= 0) return
+        // One letter size and one word box for the whole story, set by its longest page, so the
+        // words and the painting stay the same size as the pages turn
         var chosen = WORD_SIZES.last()
+        var tallest = storyWordsHeight(chosen, width)
         for (size in WORD_SIZES) {
-            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-            text.measure(
-                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            )
-            if (text.measuredHeight <= room) {
+            val h = storyWordsHeight(size, width)
+            if (h <= room) {
                 chosen = size
+                tallest = h
                 break
             }
         }
+        // Never bigger than earlier pages of this story, so the letters keep one size
+        if (storySize > 0f && chosen > storySize) {
+            chosen = storySize
+            tallest = storyWordsHeight(chosen, width)
+        }
+        storySize = chosen
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, chosen)
+        text.minHeight = tallest.coerceAtMost(room)
+    }
+
+    /** The painting keeps the smallest size it has had in this story, so it is the same on every page. */
+    private fun keepPicture(h: Int) {
+        if (h > 0) storyPicture = if (storyPicture == 0) h else minOf(storyPicture, h)
+    }
+
+    /** How tall the words of the story's longest page are at [sizeSp], padding included. */
+    private fun storyWordsHeight(sizeSp: Float, width: Int): Int {
+        val paint = android.text.TextPaint(text.paint).apply {
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics)
+        }
+        var most = 0
+        for (range in ranges) {
+            val page = words.substring(range.first, range.last + 1)
+            val layout = android.text.StaticLayout.Builder.obtain(page, 0, page.length, paint, width)
+                .setLineSpacing(text.lineSpacingExtra, text.lineSpacingMultiplier)
+                .setIncludePad(text.includeFontPadding)
+                .build()
+            most = maxOf(most, layout.height)
+        }
+        return most + text.paddingTop + text.paddingBottom
     }
 
     private fun fillActivity() {

@@ -88,22 +88,6 @@ object Alphabets {
 
     private fun consonants(list: List<Letter>) = LetterGroup(R.string.group_consonants, list)
 
-    /** 1 to 10, each with its name and that many things to count ("3 for three apples"). */
-    private fun numbers(): List<Letter> {
-        val names = listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
-        val things = listOf(
-            "sun" to "☀️", "ducks" to "🦆", "apples" to "🍎", "fish" to "🐟", "balls" to "⚽",
-            "stars" to "⭐", "balloons" to "🎈", "flowers" to "🌸", "butterflies" to "🦋", "cars" to "🚗",
-        )
-        return names.mapIndexed { i, name ->
-            val n = i + 1
-            val (thing, emoji) = things[i]
-            // Five to a line, so ten fit their card
-            val picture = (1..n).joinToString("") { k -> if (k == 6) "\n$emoji" else emoji }
-            Letter("$n", name, name, listOf(Example("$name $thing", picture)))
-        }
-    }
-
     private fun indian(code: String) = listOf(Locale(code, StringConstant.INDIA))
 
     private val english = Alphabet(
@@ -120,9 +104,8 @@ object Alphabets {
                 R.string.case_lower,
                 ('a'..'z').map { Letter("$it", "$it", "${it.uppercaseChar()}") }
                     .withExamples(ExampleWords.english)
-            ),
-            // After ABC and abc: the numbers 1 to 10, traced the same way, each with things to count
-            LetterGroup(R.string.group_numbers, numbers())
+            )
+            // The numbers have their own tab, so Learn keeps to ABC and abc
         ),
         topSample = "H",
         midSample = "x",
