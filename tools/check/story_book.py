@@ -3,7 +3,7 @@ every page, every thing to do, the quiz and the award. Usage: python3 story_book
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-PKG = "com.saruj.dictionary"
+PKG = "com.saruj.dictionary.preview"
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 log = open(os.path.join(OUT, "walk.txt"), "w")

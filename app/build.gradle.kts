@@ -53,6 +53,9 @@ android {
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
+            // A preview installs next to the WordBloom from the Play Store instead of clashing with it
+            // (Android refuses an app over one signed with another key: "App not installed")
+            applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview"
         }
         release {
