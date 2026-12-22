@@ -180,12 +180,15 @@ class PlayView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        removeCallbacks(driveTick)
         removeCallbacks(demoTick)
         removeCallbacks(beginDemo)
         super.onDetachedFromWindow()
     }
 
     private fun rebuild() {
+        removeCallbacks(driveTick)
+        driveAt = -1
         removeCallbacks(demoTick)
         removeCallbacks(beginDemo)
         generation++
@@ -762,6 +765,48 @@ class PlayView @JvmOverloads constructor(
         into.moveTo(line[0].x, line[0].y)
         for (i in 1..upTo) into.lineTo(line[i].x, line[i].y)
         return into
+    }
+
+    // ---- the TV remote: OK drives the toy along the letter by itself ----
+
+    private var driveAt = -1
+    private val driveTick = object : Runnable {
+        override fun run() {
+            if (finished || driveAt < 0 || driveAt >= flat.size) {
+                // Coloured in by the remote: whatever it covered counts
+                if (driveAt >= flat.size && !finished && tracker == null) finish()
+                driveAt = -1
+                return
+            }
+            val (line, p) = flat[driveAt]
+            // A new line starts with the pencil lifted
+            if (driveAt > 0 && flat[driveAt - 1].first != line) {
+                pen = false
+                hasLast = false
+                tracker?.carry(p)
+            }
+            move(p)
+            driveAt++
+            invalidate()
+            postDelayed(this, DEMO_MS)
+        }
+    }
+
+    init {
+        isFocusable = true
+    }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (keyCode != android.view.KeyEvent.KEYCODE_DPAD_CENTER && keyCode != android.view.KeyEvent.KEYCODE_ENTER) {
+            return super.onKeyDown(keyCode, event)
+        }
+        if (letter.isEmpty() || finished || flat.isEmpty() || driveAt >= 0) return true
+        removeCallbacks(beginDemo)
+        if (isDemoing) stopDemo()
+        tracker?.carry(flat.first().second)
+        driveAt = 0
+        post(driveTick)
+        return true
     }
 
     // ---- touch ----

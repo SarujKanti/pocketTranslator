@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_tab_learn"
         android:title="@string/tab_learn" />
     <item
+        android:id="@+id/tabNumbers"
+        android:icon="@drawable/ic_tab_numbers"
+        android:title="@string/tab_numbers" />
+    <item
         android:id="@+id/tabRead"
         android:icon="@drawable/ic_tab_read"
         android:title="@string/tab_read" />

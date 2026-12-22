@@ -3,8 +3,10 @@ package com.skd.dictionary.fragment
 import androidx.appcompat.widget.AppCompatTextView
 import android.animation.ObjectAnimator
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.content.res.Configuration
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.Spanned
@@ -16,6 +18,8 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.BookActivity
@@ -40,6 +44,10 @@ class StoryBook(
     private val clips: ClipPlayer,
     private val player: () -> ReadAloudPlayer?,
     private val tappable: (String) -> SpannableString,
+    /** The ask of the colour game of story [String], or null when it has none. */
+    private val colourAsk: (String) -> String? = { null },
+    /** Opens the colour game of story [String]; the function runs when it is done. */
+    private val playColour: (String, () -> Unit) -> Unit = { _, then -> then() },
 ) {
     private val context = reader.context
     private val bar: View = reader.findViewById(R.id.readBookBar)
@@ -51,8 +59,13 @@ class StoryBook(
     private val prompt: TextView = reader.findViewById(R.id.tvActPrompt)
     private val answers: LinearLayout = reader.findViewById(R.id.actAnswers)
     private val feedback: TextView = reader.findViewById(R.id.tvActFeedback)
+    /** The framed picture, with the words over it; null sideways, where the words have their own column. */
+    private val frame: View? = reader.findViewById(R.id.readCard)
+    private val textPanel: View = reader.findViewById(R.id.readScroll)
+    private val controls: View = reader.findViewById(R.id.readControls)
 
     private var plan: StoryBookPlan? = null
+    private var name = ""
     private var words = ""
     private var ranges: List<IntRange> = emptyList()
     private var page = 0
@@ -70,6 +83,14 @@ class StoryBook(
     val isOpen: Boolean get() = plan != null
 
     init {
+        if (frame != null) {
+            stage.cover = textPanel
+            // When the card changes size (a new screen, a page with or without something to do),
+            // the words are fitted to it again
+            frame.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top != oldBottom - oldTop) frame.post { fitWords() }
+            }
+        }
         reader.findViewById<View>(R.id.btnPageNext).setOnClickListener { next() }
         reader.findViewById<View>(R.id.btnPagePrev).setOnClickListener { back() }
         reader.findViewById<View>(R.id.btnActHear).setOnClickListener { sayPrompt() }
@@ -77,9 +98,16 @@ class StoryBook(
 
     /** Opens [words], the story [name], as the book [plan] lays it out. */
     fun open(name: String, words: String, plan: StoryBookPlan) {
-        this.plan = plan
+        this.name = name
+        // The last page ends with the story's colour game
+        val ask = colourAsk(name)
+        this.plan = if (ask == null || plan.pages.isEmpty()) plan else plan.copy(
+            pages = plan.pages.dropLast(1) + plan.pages.last().let { last ->
+                last.copy(activities = last.activities + BookActivity(BookActivity.COLOUR, ask, "🎨"))
+            }
+        )
         this.words = words
-        ranges = StoryBooks.pageRanges(plan, words)
+        ranges = StoryBooks.pageRanges(this.plan!!, words)
         page = 0
         question = -1
         award = false
@@ -99,6 +127,9 @@ class StoryBook(
         waiting = false
         bar.isVisible = false
         card.isVisible = false
+        textPanel.isVisible = true
+        controls.isVisible = true
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, WORD_SIZES.first())
         stage.clearTargets()
         growStage(false)
         stopAmbient()
@@ -106,6 +137,8 @@ class StoryBook(
 
     /** The picture is the heart of a book page, so the stage grows to show it whole. */
     private fun growStage(book: Boolean) {
+        // In its framed card the picture fills the card, so there is nothing to size
+        if (frame != null) return
         stage.post {
             val params = stage.layoutParams
             // Phones turned sideways put the picture in its own column beside the words:
@@ -138,6 +171,7 @@ class StoryBook(
         text.setText(tappable(words.substring(range.first, range.last + 1)), TextView.BufferType.SPANNABLE)
         highlight = null
         stage.showPage(page, forward)
+        tint()
         if (turn) {
             clips.sound(ClipPlayer.PAGE)
             text.alpha = 0f
@@ -148,6 +182,27 @@ class StoryBook(
         showStars()
         showActivity()
         if (!fromReading) seekToPage()
+    }
+
+    /**
+     * Gives the frame and the words' panel the colour of this page's picture: a pale wash of it,
+     * or a dark one at night, so the page looks of a piece with its picture.
+     */
+    private fun tint() {
+        val frame = frame ?: return
+        val colour = stage.pictureColour() ?: ContextCompat.getColor(context, R.color.primary)
+        val base = ContextCompat.getColor(context, R.color.surface)
+        val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val strength = if (night) 0.30f else 0.45f
+        frame.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(ColorUtils.blendARGB(base, colour, strength), ColorUtils.blendARGB(base, colour, strength + 0.2f))
+        ).apply { cornerRadius = 28 * density() }
+        textPanel.background = GradientDrawable().apply {
+            setColor(ColorUtils.setAlphaComponent(ColorUtils.blendARGB(base, colour, 0.08f), if (night) 0xEB else 0xE8))
+            cornerRadius = 18 * density()
+        }
     }
 
     /** Moves the reading to the first sentence of this page. */
@@ -234,6 +289,63 @@ class StoryBook(
     }
 
     private fun showActivity() {
+        fillActivity()
+        arrange()
+    }
+
+    /**
+     * Lays the screen out for what is on it. The words stay over the picture while there is something
+     * to do, and the buttons that read the story make room during a question; the award has no words
+     * over the picture, as its card says it all.
+     */
+    private fun arrange() {
+        // The words stay on the picture while there is something to do; the award's card says it all
+        if (frame != null) textPanel.isVisible = !award
+        // On a short screen the read-aloud buttons wait while a page's activity is undone, so the
+        // words, the picture and the activity all have room
+        val busy = (tight || short) && card.isVisible && question < 0 && !award && undone().isNotEmpty()
+        controls.isVisible = question < 0 && !award && !busy
+        // Once the screen has its new layout, the words are fitted to the room on the card
+        frame?.doOnPreDraw { fitWords() }
+    }
+
+    /** A small phone held upright: a page with an activity is short of room. */
+    private val short: Boolean
+        get() = frame != null && context.resources.configuration.screenHeightDp < SHORT_DP
+
+    /** A phone turned sideways: little height, so the answers sit two to a row. */
+    private val tight: Boolean
+        get() = frame == null && context.resources.configuration.screenHeightDp < TIGHT_DP
+
+    /**
+     * Makes the words of the page fit their panel whole: long pages get slightly smaller letters
+     * rather than words a child would have to scroll to.
+     */
+    private fun fitWords() {
+        val frame = frame ?: return
+        // The panel may take up to half the card (its own cap); its margin and padding come off that
+        val share = (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare ?: 0.5f
+        val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
+            textPanel.paddingTop - textPanel.paddingBottom -
+            ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
+        val width = text.width
+        if (room <= 0 || width <= 0) return
+        var chosen = WORD_SIZES.last()
+        for (size in WORD_SIZES) {
+            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            text.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            if (text.measuredHeight <= room) {
+                chosen = size
+                break
+            }
+        }
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, chosen)
+    }
+
+    private fun fillActivity() {
         val plan = plan ?: return
         stage.clearTargets()
         val list = if (question >= 0) listOf(plan.quiz[question]) else plan.pages[page].activities
@@ -279,6 +391,10 @@ class StoryBook(
                     }
                 }
             }
+            BookActivity.COLOUR -> addAnswer(context.getString(R.string.colour_time), primary = true) {
+                player()?.pause()
+                playColour(name) { complete(key, context.getString(R.string.book_great)) }
+            }
             BookActivity.COUNT -> {
                 var counted = 0
                 stage.showTargets(List(activity.count) { activity.picture }) { _, view ->
@@ -305,6 +421,7 @@ class StoryBook(
         player()?.pause()
         stage.clearTargets()
         stage.showPage(plan.pages.lastIndex, forward = true)
+        tint()
         clips.sound(ClipPlayer.PAGE)
         text.text = context.getString(R.string.book_quiz_time)
         counter.text = context.getString(R.string.book_quiz_count, index + 1, plan.quiz.size)
@@ -331,7 +448,9 @@ class StoryBook(
         card.isVisible = true
         picture.isVisible = true
         picture.text = "🏆"
-        prompt.text = context.getString(R.string.book_award_stars, stars)
+        prompt.text = context.getString(R.string.book_award_title).removePrefix("🏆").trim() + "\n" +
+            context.getString(R.string.book_award_stars, stars)
+        arrange()
         feedback.isVisible = false
         answers.removeAllViews()
         addAnswer(context.getString(R.string.book_read_again), primary = true) {
@@ -347,6 +466,7 @@ class StoryBook(
     private fun complete(key: String, message: String) {
         if (key in done) return
         done += key
+        arrange()
         stars++
         clips.sound(ClipPlayer.CHIME)
         stage.sparkle(14)
@@ -405,9 +525,9 @@ class StoryBook(
         val button = AppCompatTextView(context).apply {
             text = label
             gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tight) 16f else 18f)
             setTypeface(typeface, Typeface.BOLD)
-            minHeight = (52 * density()).toInt()
+            minHeight = ((if (tight || short) 46 else 52) * density()).toInt()
             setPadding(gap * 2, gap, gap * 2, gap + (4 * density()).toInt())
             if (primary) {
                 setBackgroundResource(R.drawable.bg_play_button)
@@ -419,6 +539,24 @@ class StoryBook(
             isClickable = true
             isFocusable = true
             setOnClickListener { onTap(it) }
+        }
+        if (tight && !primary) {
+            // Two answers to a row, so a question fits a short screen whole
+            val last = answers.getChildAt(answers.childCount - 1) as? LinearLayout
+            val row = last?.takeIf { it.tag == ANSWER_ROW && it.childCount < 2 } ?: LinearLayout(context).apply {
+                tag = ANSWER_ROW
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                weightSum = 2f
+                answers.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = gap
+                })
+            }
+            val first = row.childCount == 0
+            row.addView(button, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                if (!first) marginStart = gap
+            })
+            return
         }
         answers.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = gap
@@ -493,6 +631,13 @@ class StoryBook(
     private companion object {
         /** Height over width of the pictures (768 x 448). */
         const val PICTURE_SHAPE = 448f / 768f
+        /** Letter sizes tried, largest first, until a page's words fit their panel; past the last they scroll. */
+        val WORD_SIZES = listOf(19f, 18f, 17f, 16f, 15f, 14f)
+        /** Upright screens shorter than this (in dp) give a page's activity the read-aloud buttons' room. */
+        const val SHORT_DP = 720
+        /** Screens shorter than this (in dp) lay a question's answers two to a row. */
+        const val TIGHT_DP = 480
+        const val ANSWER_ROW = "answer_row"
         /** The background stays well under the voice, and drops lower still while it speaks. */
         const val AMBIENT_VOLUME = 0.10f
         const val AMBIENT_UNDER_VOICE = 0.04f

@@ -19,3 +19,17 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ---- Wordbloom: what R8 must keep ----
+# Read and written by Gson by their field names
+-keep class com.skd.dictionary.viewModel.** { <fields>; <init>(...); }
+-keep class com.skd.dictionary.utils.SavedTranslation { *; }
+# Retrofit reads the API from its annotations and generic types
+-keepattributes Signature, InnerClasses, EnclosingMethod, RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations, AnnotationDefault
+-keep interface com.skd.dictionary.service.DictionaryApi { *; }
+-keep,allowobfuscation,allowshrinking interface retrofit2.Call
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+# The on-phone voice (sherpa-onnx) is called from C++ by class and field names
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-dontwarn com.k2fsa.sherpa.onnx.**

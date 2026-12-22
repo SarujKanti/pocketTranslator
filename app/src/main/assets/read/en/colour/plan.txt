@@ -1,0 +1,127 @@
+# The colour game of each story and rhyme. Nursery names the colour of the picture; LKG and UKG
+# colour the black-and-white picture to match it (UKG with every crayon).
+# One line each: <file name of the story or rhyme> | <picture in drawings.txt> | <its main colour,
+# when not the picture's own, or -> | <what to call it, when not the picture's own name>
+[nursery]
+the_thirsty_crow | crow
+the_lion_and_the_mouse | mouse
+the_clever_rabbit | carrot
+the_greedy_dog | dog
+the_hare_and_the_tortoise | tortoise
+the_fox_and_the_grapes | grapes
+the_ant_and_the_dove | ant
+the_little_red_hen | hen
+the_three_little_pigs | pig
+the_little_rabbit | butterfly
+the_kind_elephant | elephant
+the_lost_duckling | duck
+the_sleepy_bear | bear
+the_little_seed | flower | yellow | sunflower
+the_busy_bee | flower | blue
+the_moon_and_the_little_owl | owl
+the_two_goats | goat | black
+the_kind_squirrel | squirrel
+the_sun_and_the_wind | sun
+the_little_lost_star | star
+twinkle_twinkle_little_star | star
+baa_baa_black_sheep | sheep | black
+johnny_johnny_yes_papa | cake
+rain_rain_go_away | umbrella
+humpty_dumpty | egg
+jack_and_jill | bucket | - | pail
+hickory_dickory_dock | clock
+little_miss_muffet | spider
+one_two_buckle_my_shoe | shoe
+mary_had_a_little_lamb | sheep | - | lamb
+hey_diddle_diddle | moon
+little_bo_peep | sheep
+hot_cross_buns | bun
+pussy_cat_pussy_cat | cat
+little_boy_blue | cap | blue
+polly_put_the_kettle_on | kettle
+star_light_star_bright | star
+jack_be_nimble | candle
+diddle_diddle_dumpling | shoe | brown
+round_and_round_the_garden | teddy
+[lkg]
+the_boy_who_cried_wolf | sheep
+the_golden_egg | hen | brown
+the_cap_seller_and_the_monkeys | cap
+the_clever_fox | fox
+the_monkey_and_the_crocodile | crocodile
+the_goose_that_laid_the_golden_eggs | egg | yellow | golden egg
+the_ugly_duckling | duck
+the_gingerbread_man | gingerbread
+the_elves_and_the_shoemaker | shoe
+little_red_riding_hood | basket
+goldilocks_and_the_three_bears | bowl
+the_enormous_turnip | turnip
+the_fox_and_the_stork | fox | red
+chicken_little | duck | - | chick
+the_bear_and_the_two_friends | bear
+the_peacock_and_the_crane | peacock
+the_tortoise_and_the_two_ducks | tortoise
+the_honest_woodcutter | axe
+the_crab_and_its_mother | crab
+the_frog_and_the_ox | frog
+five_little_ducks | duck
+old_macdonald_had_a_farm | pig
+the_wheels_on_the_bus | bus
+incy_wincy_spider | spider
+head_shoulders_knees_and_toes | teddy
+if_youre_happy_and_you_know_it | balloon | - | balloons
+pat_a_cake | cake
+here_we_go_round_the_mulberry_bush | tree | - | mulberry bush
+one_two_three_four_five | fish
+two_little_dicky_birds | bird
+three_little_kittens | cat | grey | kitten
+hickety_pickety_my_black_hen | hen | black
+little_jack_horner | pie
+pease_porridge_hot | bowl
+the_muffin_man | cake | - | muffin
+this_little_piggy | pig
+doctor_foster | umbrella | blue
+sing_a_song_of_sixpence | bird | black | blackbird
+old_mother_hubbard | dog
+little_tommy_tucker | bun
+[ukg]
+the_three_billy_goats_gruff | bridge
+the_town_mouse_and_the_country_mouse | mouse
+the_fox_and_the_crow | crow
+king_midas_and_the_golden_touch | crown
+the_shepherd_boy | sheep
+the_ant_and_the_grasshopper | ant
+the_bundle_of_sticks | tree
+the_magic_porridge_pot | pot
+the_emperors_new_clothes | crown
+the_boy_and_the_nut | bowl
+belling_the_cat | bell
+the_milkmaid_and_her_pail | bucket | - | pail
+jack_and_the_beanstalk | tree | - | beanstalk
+the_bremen_town_musicians | hen | red | rooster
+androcles_and_the_lion | lion
+the_princess_and_the_pea | bed
+stone_soup | pot
+birbals_khichdi | pot
+the_elephants_and_the_mice | elephant
+the_four_friends | tortoise
+a_sailor_went_to_sea | boat
+row_row_row_your_boat | boat
+ring_a_ring_o_roses | flower | red | rose
+the_grand_old_duke_of_york | drum
+good_morning_sun | sun
+cobbler_cobbler | shoe
+london_bridge_is_falling_down | bridge
+ten_little_fingers | balloon | - | balloons
+teddy_bear_teddy_bear | teddy
+see_saw_margery_daw | seesaw
+simple_simon | pie
+the_north_wind_doth_blow | bird | red | robin
+mary_mary_quite_contrary | flower
+wee_willie_winkie | candle
+rub_a_dub_dub | boat | - | tub
+lavenders_blue | flower | purple
+the_owl_and_the_pussycat | boat | green
+over_in_the_meadow | frog
+thirty_days_hath_september | clockface
+bed_in_summer | candle | yellow

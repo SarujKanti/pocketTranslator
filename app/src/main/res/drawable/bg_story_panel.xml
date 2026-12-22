@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The soft panel the words of a page sit on, over the picture. The tint is set from the picture. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/story_panel" />
+    <corners android:radius="18dp" />
+</shape>

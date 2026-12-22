@@ -1,8 +1,10 @@
 package com.skd.dictionary.fragment
 
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.TypedValue
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
@@ -91,7 +93,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         get() = Alphabets.all[languageIndex]
 
     private val letters: List<Letter>
-        get() = alphabet.groups[groupIndex].letters
+        get() = alphabet.groups[groupIndex.coerceIn(0, alphabet.groups.lastIndex)].letters
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -156,7 +158,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         toggleGroup = view.findViewById<RadioGroup?>(R.id.toggleGroup)?.apply {
             setOnCheckedChangeListener { _, checkedId ->
-                val index = if (checkedId == R.id.btnGroupFirst) 0 else 1
+                val index = GROUP_BUTTONS.indexOf(checkedId).coerceAtLeast(0)
                 if (index != groupIndex) selectGroup(index)
             }
         }
@@ -186,6 +188,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             if (mode == AppSettings.MODE_PLAY) playView?.restart() else tracingView?.clear()
         }
         view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
+        // On a narrow phone the words of Previous and Replay need the room their icons take
+        if (resources.configuration.screenWidthDp < NARROW_DP) {
+            listOf(R.id.btnPrevLetter, R.id.btnClearBoard).forEach { id ->
+                (view.findViewById<View>(id) as? com.google.android.material.button.MaterialButton)?.icon = null
+            }
+        }
 
         tts = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -366,9 +374,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val groups = alphabet.groups
         toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size > 1) {
-            toggle.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
-            toggle.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
-            toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            GROUP_BUTTONS.forEachIndexed { i, id ->
+                toggle.findViewById<RadioButton>(id).apply {
+                    isVisible = i < groups.size
+                    if (i < groups.size) setText(groups[i].label)
+                }
+            }
+            toggle.check(GROUP_BUTTONS[groupIndex.coerceIn(0, groups.size - 1)])
             // "Consonants" needs more room than "abc". Only in a row: sideways on a phone the
             // switch is under Trace/Write, where a weight would stretch its height instead.
             if ((toggle.parent as? LinearLayout)?.orientation == LinearLayout.HORIZONTAL) {
@@ -380,9 +392,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun selectGroup(index: Int) {
+        val before = groupIndex.coerceIn(0, alphabet.groups.lastIndex)
         groupIndex = index
-        // ABC to abc stays on the same letter; vowels to consonants starts at the beginning.
-        selectLetter(if (alphabet.groupsMatch) letterIndex else 0)
+        // ABC to abc stays on the same letter; vowels to consonants, or to and from the numbers, starts at the beginning.
+        val same = alphabet.groupsMatch && letterIndex < alphabet.groups[index].letters.size &&
+            alphabet.groups[index].letters.size == alphabet.groups[before].letters.size
+        selectLetter(if (same) letterIndex else 0)
     }
 
     /** Moves to the next or previous letter. */
@@ -396,6 +411,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         var position = Math.floorMod(sizes.take(groupIndex).sum() + letterIndex + delta, sizes.sum())
         groupIndex = 0
         while (position >= sizes[groupIndex]) position -= sizes[groupIndex++]
+        // The switch follows when Next runs on into another group
+        toggleGroup?.check(GROUP_BUTTONS[groupIndex])
         selectLetter(position)
     }
 
@@ -537,7 +554,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         mapSheet?.dismiss()
         mapSheet = LetterMapSheet(requireContext(), alphabet, groupIndex, letterIndex, settings) { group, index ->
             groupIndex = group
-            toggleGroup?.check(if (group == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            toggleGroup?.check(GROUP_BUTTONS[group])
             selectLetter(index)
         }.also { it.show() }
     }
@@ -585,7 +602,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         examples.removeAllViews()
         for (example in letter.examples) {
             val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_example, examples, false)
-            card.findViewById<TextView>(R.id.tvExampleEmoji).text = example.emoji
+            card.findViewById<TextView>(R.id.tvExampleEmoji).apply {
+                text = example.emoji
+                // Things to count (two rows of up to five) get smaller pictures, so all of them show
+                if ('\n' in example.emoji) setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
+            }
             card.findViewById<TextView>(R.id.tvExampleWord).apply {
                 textLocale = alphabet.locales.first()
                 text = alphabet.said(letter.glyph, example.word)
@@ -780,6 +801,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private companion object {
+        /** Narrower than this (dp), the Previous and Replay buttons drop their icons. */
+        const val NARROW_DP = 380
+
         /** The letter in each language's badge; any other shows the first of its own name. */
         val badgeLetters = mapOf(
             "Hindi" to "अ", "Tamil" to "த", "Telugu" to "తె", "Kannada" to "ಕ",
@@ -795,5 +819,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val SPEECH_RATE = 0.85f
         /** The room the celebration card and its scrim take from the board, in dp. */
         const val CELEBRATE_PADDING = 44
+        /** The sides of the group switch, in the order of the groups (ABC, abc, 123). */
+        val GROUP_BUTTONS = listOf(R.id.btnGroupFirst, R.id.btnGroupSecond, R.id.btnGroupThird)
     }
 }

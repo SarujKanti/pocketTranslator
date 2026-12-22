@@ -60,11 +60,16 @@ class LetterMapSheet(
         val groups = alphabet.groups
         switch.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size < 2) return
-        switch.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
-        switch.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
-        switch.check(if (group == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+        val buttons = listOf(R.id.btnGroupFirst, R.id.btnGroupSecond, R.id.btnGroupThird)
+        buttons.forEachIndexed { i, id ->
+            switch.findViewById<RadioButton>(id).apply {
+                visibility = if (i < groups.size) View.VISIBLE else View.GONE
+                if (i < groups.size) setText(groups[i].label)
+            }
+        }
+        switch.check(buttons[group.coerceIn(0, groups.size - 1)])
         switch.setOnCheckedChangeListener { _, checkedId ->
-            group = if (checkedId == R.id.btnGroupFirst) 0 else 1
+            group = buttons.indexOf(checkedId).coerceAtLeast(0)
             showGroup()
         }
     }

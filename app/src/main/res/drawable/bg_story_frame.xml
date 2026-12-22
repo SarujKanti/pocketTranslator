@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The frame round a story picture. The colour is set from the picture; this one is the fallback. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/story_frame_end"
+        android:startColor="@color/story_frame_start" />
+    <corners android:radius="28dp" />
+</shape>

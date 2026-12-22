@@ -142,7 +142,7 @@ class ExampleWordsTest {
     @org.junit.Test
     fun everyEnglishLetterHasAWordThatStartsWithIt() {
         val english = com.skd.dictionary.utils.Alphabets.all.first { it.name == "English" }
-        for (letter in english.groups.flatMap { it.letters }) {
+        for (letter in english.letterGroups.flatMap { it.letters }) {
             assert(letter.examples.isNotEmpty()) { "no word for ${letter.glyph}" }
             for (example in letter.examples) {
                 assert(example.word.startsWith(letter.glyph, ignoreCase = true)) {
@@ -155,7 +155,7 @@ class ExampleWordsTest {
     @org.junit.Test
     fun everyWordInEveryLanguageStartsWithItsLetter() {
         for (alphabet in com.skd.dictionary.utils.Alphabets.all) {
-            val letters = alphabet.groups.flatMap { it.letters }
+            val letters = alphabet.letterGroups.flatMap { it.letters }
             for (letter in letters) {
                 for (example in letter.examples) {
                     assert(first(example.word) == first(letter.glyph.trim())) {
@@ -183,7 +183,7 @@ class ExampleWordsTest {
         )
         for ((name, words) in lists) {
             val alphabet = com.skd.dictionary.utils.Alphabets.all.first { it.nativeName.isNotEmpty() && it.name.contains(name, true) || it.name == name }
-            val used = alphabet.groups.flatMap { it.letters }.filter { it.examples.isNotEmpty() }.map { it.glyph }.toSet()
+            val used = alphabet.letterGroups.flatMap { it.letters }.filter { it.examples.isNotEmpty() }.map { it.glyph }.toSet()
             val unused = words.keys - used
             assert(unused.isEmpty()) { "$name: words for $unused match no letter" }
         }
@@ -192,7 +192,7 @@ class ExampleWordsTest {
     @org.junit.Test
     fun everyEnglishLetterIsSaidThenEachOfItsWordsWithIt() {
         val english = com.skd.dictionary.utils.Alphabets.all.first { it.name == "English" }
-        for (group in english.groups) for (letter in group.letters) {
+        for (group in english.letterGroups) for (letter in group.letters) {
             val say = english.sayings(letter)
             val capital = letter.glyph.uppercase()
             assert(say.size == 1 + letter.examples.size) { "${letter.glyph}: $say" }
@@ -202,7 +202,7 @@ class ExampleWordsTest {
                 assert(say[i + 1] == "$capital for ${word.spoken}") { "${letter.glyph}: ${say[i + 1]}" }
             }
         }
-        val a = english.groups[0].letters[0]
+        val a = english.letterGroups[0].letters[0]
         val first = a.copy(examples = com.skd.dictionary.utils.ExampleWords.forTime(a.examples, 1))
         assert(english.sayings(first) == listOf("A", "A for Apple", "A for Aeroplane")) { english.sayings(first).toString() }
         // Touching one word says just that word.
@@ -222,7 +222,7 @@ class ExampleWordsTest {
     fun tenTurnsShowTwentyWordsThenStartAgain() {
         val english = com.skd.dictionary.utils.Alphabets.all.first { it.name == "English" }
         val forTime = com.skd.dictionary.utils.ExampleWords::forTime
-        for (letter in english.groups.flatMap { it.letters }) {
+        for (letter in english.letterGroups.flatMap { it.letters }) {
             val words = letter.examples
             // X and Z have fewer: there are not twenty words a child would know with a picture
             val expected = when (letter.glyph.uppercase()) { "X" -> 10; "Z" -> 16; else -> 20 }
