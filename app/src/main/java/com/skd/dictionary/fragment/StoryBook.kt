@@ -431,7 +431,10 @@ class StoryBook(
 
     /** A small phone held upright: a page with an activity is short of room. */
     private val short: Boolean
-        get() = frame != null && context.resources.configuration.screenHeightDp < SHORT_DP
+        get() = frame != null && context.resources.configuration.let {
+            // Big letters in the phone's settings make every card taller, so the screen counts as shorter
+            it.screenHeightDp / it.fontScale.coerceAtLeast(1f) < SHORT_DP
+        }
 
     /** A phone turned sideways: little height, so the answers sit two to a row. */
     private val tight: Boolean
