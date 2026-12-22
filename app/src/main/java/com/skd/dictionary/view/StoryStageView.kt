@@ -327,9 +327,12 @@ class StoryStageView @JvmOverloads constructor(
                     // Where the painting is set to be (its layout may not have caught up yet)
                     val placed = artView.layoutParams as LayoutParams
                     val art = artView.isVisible && placed.height > 0
-                    val clear = if (words == null) 0 else maxOf((words.bottom - top).coerceIn(0, height * 2 / 3), artView.top)
-                    val areaTop = if (art) placed.topMargin else clear
-                    val areaBottom = if (art) (placed.topMargin + placed.height).coerceAtMost(height) else height
+                    // The words sit above the painting (a comic) or under it (a picture book)
+                    val wordsTop = words != null && (words.top + words.bottom) / 2 - top < height / 2
+                    var areaTop = if (art) placed.topMargin else 0
+                    var areaBottom = if (art) (placed.topMargin + placed.height).coerceAtMost(height) else height
+                    if (words != null && wordsTop) areaTop = maxOf(areaTop, (words.bottom - top).coerceIn(0, height * 2 / 3))
+                    if (words != null && !wordsTop) areaBottom = minOf(areaBottom, (words.top - top).coerceIn(height / 3, height))
                     val cell = cells[i]
                     val cellW = width / columns.toFloat()
                     val cellH = (areaBottom - areaTop) / rows.toFloat()

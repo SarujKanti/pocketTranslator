@@ -451,7 +451,7 @@ class StoryBook(
             textPanel.paddingTop - textPanel.paddingBottom -
             ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
             // The caption's ink border and a little air, so the last line is never cut
-            (10 * density()).toInt()
+            (20 * density()).toInt()
         val width = text.width
         if (room <= 0 || width <= 0) return
         var chosen = WORD_SIZES.last()
