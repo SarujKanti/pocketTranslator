@@ -192,6 +192,14 @@ class StoryStageView @JvmOverloads constructor(
         artView.clipToOutline = true
     }
 
+    /** Gives the painting a thick ink border, like a comic panel. */
+    fun comicBorder(ink: Int, width: Float) {
+        artView.foreground = android.graphics.drawable.GradientDrawable().apply {
+            setStroke(width.toInt(), ink)
+            cornerRadius = 18 * context.resources.displayMetrics.density
+        }
+    }
+
     /** The colour the picture now shown is mostly made of, or null when it has none. */
     fun pictureColour(): Int? {
         val picture = art.getOrNull(artShown.coerceAtLeast(0)) ?: return null

@@ -198,15 +198,30 @@ class StoryBook(
         val base = ContextCompat.getColor(context, R.color.surface)
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        val strength = if (night) 0.30f else 0.45f
-        frame.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(ColorUtils.blendARGB(base, colour, strength), ColorUtils.blendARGB(base, colour, strength + 0.2f))
-        ).apply { cornerRadius = 28 * density() }
+        // A comic-book page: a bright panel of the picture's colour with printed dots, an ink
+        // border and a hard shadow; the words in a caption box, like a comic's narration
+        val d = density()
+        val ink = if (night) 0xFF0B0E14.toInt() else 0xFF1A1A1A.toInt()
+        val panel = ColorUtils.blendARGB(base, colour, if (night) 0.32f else 0.40f)
+        val shadow = 6 * d
+        frame.background = com.skd.dictionary.view.ComicPageDrawable(
+            fill = panel,
+            dots = ColorUtils.setAlphaComponent(ColorUtils.blendARGB(panel, ink, 0.5f), 0x30),
+            ink = ink,
+            border = 4 * d,
+            radius = 16 * d,
+            shadow = shadow,
+            dotGap = 12 * d,
+        )
+        frame.setPadding((9 * d).toInt(), (9 * d).toInt(), (9 * d + shadow).toInt(), (9 * d + shadow).toInt())
+        frame.elevation = 0f
         textPanel.background = GradientDrawable().apply {
-            setColor(ColorUtils.setAlphaComponent(ColorUtils.blendARGB(base, colour, 0.08f), if (night) 0xEB else 0xE8))
-            cornerRadius = 18 * density()
+            setColor(if (night) 0xFF2E2A1C.toInt() else 0xFFFFF4C2.toInt())
+            setStroke((3 * d).toInt(), ink)
+            cornerRadius = 10 * d
         }
+        text.setTextColor(if (night) 0xFFFFF4D6.toInt() else 0xFF1F1A10.toInt())
+        stage.comicBorder(ink, 4 * d)
     }
 
     /** Moves the reading to the first sentence of this page. */
