@@ -25,6 +25,10 @@ if grep -q "FATAL EXCEPTION" /tmp/smoke/logcat.txt || grep -q "// CRASH\|// NOT 
   echo "THE APP CRASHED:"
   grep -A25 "FATAL EXCEPTION" /tmp/smoke/logcat.txt | head -60
   grep -A25 "// CRASH" /tmp/smoke/monkey.txt | head -40
+  # A screen that stopped answering: show why, and what the app's main thread was doing
+  grep -A30 "// NOT RESPONDING" /tmp/smoke/monkey.txt | head -60
+  grep -A30 "ANR in $PKG" /tmp/smoke/logcat.txt | head -40
+  adb shell "cat /data/anr/traces.txt 2>/dev/null; ls /data/anr" | grep -A40 '"main"' | head -60
   exit 1
 fi
 echo "monkey exit $code, no crash"
