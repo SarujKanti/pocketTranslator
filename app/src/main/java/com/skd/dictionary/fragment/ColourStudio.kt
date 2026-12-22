@@ -239,7 +239,7 @@ class ColourStudio(
             val uprightRows = (crayons.size + 5) / 6
             val perRow = if (wide) 3 else (crayons.size + uprightRows - 1) / uprightRows
             val crayonSize = if (wide) min(dp(54f), (((height - dp(24f)) / wideRows - dp(12f)) / 1.25f).toInt())
-            else min(dp(48f), (width - dp(24f)) / perRow - dp(10f))
+            else min(dp(if (free) 60f else 48f), (width - dp(24f)) / perRow - dp(10f))
             val box = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -413,6 +413,8 @@ class ColourStudio(
         private const val CONFETTI = "colour_confetti"
         private const val BALLOONS = "colour_balloons"
         /** Nursery's crayons: the colours the pre-school syllabus names first, big and few. */
-        private val FREE_CRAYONS = listOf("red", "blue", "yellow", "green", "orange", "pink", "purple", "brown", "black", "white")
+        // Nursery (age 3-4) learns red, blue and yellow first, then a few more common colours, so its
+        // free colouring has six big crayons in one row
+        private val FREE_CRAYONS = listOf("red", "blue", "yellow", "green", "orange", "brown")
     }
 }
