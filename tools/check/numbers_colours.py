@@ -184,6 +184,36 @@ if menu_tile("Colour match", "28-ukg-colour-match", wait=6):
 back(); back(); ensure_app()
 tap(id="tabRead", wait=2); tap(id="btnSectionQuiz"); tap(id="btnGameStart", wait=3); shot("30-quiz")
 back(); back(); ensure_app()
+
+# Learn: the numbers after ABC and abc, traced the same way
+tap(id="tabLearn", wait=3)
+if tap(id="btnGroupThird", wait=3):
+    shot("30b-learn-123")
+    tap(id="btnNextLetter", wait=2); shot("30c-learn-123-two")
+    tap(id="btnGroupFirst", wait=2)
+ensure_app()
+
+# Read: the Colouring section between Play and Quiz
+tap(id="tabRead", wait=2); tap(text="LKG", wait=2)
+if tap(id="btnSectionColour", wait=3):
+    shot("30d-read-colouring")
+    tap(child_of="rvColourPictures", wait=4); shot("30e-read-colour-match")
+    back()
+tap(text="Nursery", wait=2)
+if tap(id="btnSectionColour", wait=3):
+    tap(child_of="rvColourPictures", wait=4); shot("30f-read-colour-free")
+    back()
+ensure_app()
+
+# Learn in the other languages: the language pills, the group switch and the buttons under the board
+tap(id="tabLearn", wait=3)
+if tap(id="rowAdvance", wait=3):
+    shot("31-learn-languages")
+    tap(text="Tamil", wait=3); shot("32-learn-tamil")
+    tap(id="btnGroupSecond", wait=2); tap(id="btnModeWrite", wait=2); shot("33-learn-consonants-write")
+    tap(id="btnNextLetter", wait=2); tap(id="btnClearBoard", wait=1); shot("34-learn-next-letter")
+    tap(id="rowAdvance", wait=3)
+ensure_app()
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out
 open(os.path.join(OUT, "logcat.txt"), "w").write(out)
