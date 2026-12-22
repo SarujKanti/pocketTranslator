@@ -52,6 +52,9 @@ class StoryStageView @JvmOverloads constructor(
     private var paged = false
     private val targets = mutableListOf<TextView>()
 
+    /** Puts each target back inside the painting, once the painting has its final place. */
+    private val placers = mutableListOf<() -> Unit>()
+
     /** Words laid over the top of the picture: the targets are kept clear of them. */
     var cover: View? = null
     /** What falls gently over a poem's picture (rain, snow, stars, leaves), or null. */
@@ -196,6 +199,8 @@ class StoryStageView @JvmOverloads constructor(
         artView.layoutParams = params
         artView.scaleType = ImageView.ScaleType.CENTER_CROP
         artView.clipToOutline = true
+        // Targets already out are moved inside the painting's new place
+        if (placers.isNotEmpty()) post { placers.toList().forEach { it() } }
     }
 
     /** Gives the painting a thick ink border, like a comic panel. */
@@ -328,11 +333,17 @@ class StoryStageView @JvmOverloads constructor(
                     val placed = artView.layoutParams as LayoutParams
                     val art = artView.isVisible && placed.height > 0
                     // The words sit above the painting (a comic) or under it (a picture book)
-                    val wordsTop = words != null && (words.top + words.bottom) / 2 - top < height / 2
+                    val shown = words?.takeIf { it.isVisible && it.height > 0 }
+                    val wordsTop = shown != null && (shown.top + shown.bottom) / 2 - top < height / 2
                     var areaTop = if (art) placed.topMargin else 0
                     var areaBottom = if (art) (placed.topMargin + placed.height).coerceAtMost(height) else height
-                    if (words != null && wordsTop) areaTop = maxOf(areaTop, (words.bottom - top).coerceIn(0, height * 2 / 3))
-                    if (words != null && !wordsTop) areaBottom = minOf(areaBottom, (words.top - top).coerceIn(height / 3, height))
+                    // Keep the targets off the painting's own edge, so none sits half on the page
+                    val edge = (4 * density).toInt()
+                    areaTop += edge
+                    areaBottom -= edge
+                    if (shown != null && wordsTop) areaTop = maxOf(areaTop, (shown.bottom - top).coerceIn(0, height * 2 / 3))
+                    if (shown != null && !wordsTop) areaBottom = minOf(areaBottom, (shown.top - top).coerceIn(height / 3, height))
+                    if (areaBottom - areaTop < target.height) areaBottom = (areaTop + target.height).coerceAtMost(height)
                     val cell = cells[i]
                     val cellW = width / columns.toFloat()
                     val cellH = (areaBottom - areaTop) / rows.toFloat()
@@ -342,6 +353,7 @@ class StoryStageView @JvmOverloads constructor(
                     target.y = (areaTop + (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare))
                         .coerceIn(areaTop.toFloat(), (areaBottom - target.height).toFloat().coerceAtLeast(areaTop.toFloat()))
                 }
+                placers += place
                 if (words == null) place() else words.doOnLayout { place() }
             }
             target.animate().scaleX(1f).scaleY(1f).setStartDelay(100L + i * 80L).setDuration(360)
@@ -402,6 +414,7 @@ class StoryStageView @JvmOverloads constructor(
     fun clearTargets() {
         targets.forEach { removeView(it) }
         targets.clear()
+        placers.clear()
     }
 
     /** Shows the characters of the part being read, part [index] of [count]. */

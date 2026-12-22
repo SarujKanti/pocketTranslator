@@ -278,6 +278,8 @@ class StoryBook(
     private fun placeWords(top: Boolean) {
         val params = textPanel.layoutParams as? android.widget.FrameLayout.LayoutParams ?: return
         val gravity = if (top) android.view.Gravity.TOP else android.view.Gravity.BOTTOM
+        // The painting keeps more than half the page; long words get smaller letters, then scroll
+        (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare = if (top) 0.42f else 0.45f
         if (params.gravity != gravity) {
             params.gravity = gravity
             textPanel.layoutParams = params
@@ -404,7 +406,8 @@ class StoryBook(
      */
     private fun arrange() {
         // The words stay on the picture while there is something to do; the award's card says it all
-        if (frame != null) textPanel.isVisible = !award
+        // During the quiz the question card says it all, so the painting gets the whole page
+        if (frame != null) textPanel.isVisible = !award && question < 0
         // On a short screen the read-aloud buttons wait while a page's activity is undone, so the
         // words, the picture and the activity all have room
         val busy = (tight || short) && card.isVisible && question < 0 && !award && undone().isNotEmpty()
@@ -664,7 +667,7 @@ class StoryBook(
             isFocusable = true
             setOnClickListener { onTap(it) }
         }
-        if (tight && !primary) {
+        if ((tight || short) && !primary) {
             // Two answers to a row, so a question fits a short screen whole
             val last = answers.getChildAt(answers.childCount - 1) as? LinearLayout
             val row = last?.takeIf { it.tag == ANSWER_ROW && it.childCount < 2 } ?: LinearLayout(context).apply {
@@ -756,7 +759,7 @@ class StoryBook(
         /** Height over width of the pictures (768 x 448). */
         const val PICTURE_SHAPE = 448f / 768f
         /** Letter sizes tried, largest first, until a page's words fit their panel; past the last they scroll. */
-        val WORD_SIZES = listOf(19f, 18f, 17f, 16f, 15f, 14f, 13f)
+        val WORD_SIZES = listOf(19f, 18f, 17f, 16f, 15f, 14f, 13f, 12f)
         /** Upright screens shorter than this (in dp) give a page's activity the read-aloud buttons' room. */
         const val SHORT_DP = 720
         /** Screens shorter than this (in dp) lay a question's answers two to a row. */
