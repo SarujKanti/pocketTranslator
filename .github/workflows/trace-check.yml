@@ -59,7 +59,7 @@ jobs:
           script: |
             adb shell cmd uimode night ${{ matrix.night }} ; adb shell wm size ${{ matrix.size }} && adb shell wm density ${{ matrix.density }} && sleep 3
             adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation ${{ matrix.turn }} && sleep 3
-            adb install -r apk/*.apk ; adb logcat -c ; python3 tools/check/trace_indic.py /tmp/screens/${{ matrix.name }} ; echo "walk exit $?" ; ls /tmp/screens/${{ matrix.name }} | wc -l ; tail -30 /tmp/screens/${{ matrix.name }}/walk.txt
+            adb install -r apk/*.apk ; adb logcat -c ; QUICK=${{ contains(github.ref, 'quick') && '1' || '' }} python3 tools/check/trace_indic.py /tmp/screens/${{ matrix.name }} ; echo "walk exit $?" ; ls /tmp/screens/${{ matrix.name }} | wc -l ; tail -30 /tmp/screens/${{ matrix.name }}/walk.txt
       - name: Save the screenshots to a branch
         if: always()
         run: |

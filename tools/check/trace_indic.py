@@ -144,7 +144,9 @@ def mark(t):
 # of the lines can be checked against how schools teach them.
 start()
 tap(id="tabLearn", wait=3)
-for lang, count in (("Hindi", (14, 37)), ("Telugu", (16, 36))):
+# QUICK walks a few letters of each group, to check a build fast
+QUICK = bool(os.environ.get("QUICK"))
+for lang, count in ((("Hindi", (3, 3)), ("Telugu", (3, 3))) if QUICK else (("Hindi", (14, 37)), ("Telugu", (16, 36)))):
     ensure()
     mark(lang)
     if not nodes_with(id="languageTabs"):
