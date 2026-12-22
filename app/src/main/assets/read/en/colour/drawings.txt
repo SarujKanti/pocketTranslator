@@ -1,0 +1,360 @@
+# Colouring pictures for the colour games. Each picture is drawn in a 200 x 200 box.
+# "drawing <name> | <what it is>" starts a picture. Then one line for each part, drawn in order:
+#   <colour>: shapes         a part the child colours; its colour in the finished picture
+#   fixed <colour>: shapes   a part already coloured (white parts, sky, faces): never coloured in
+#   ink: shapes              small dark details (eyes, noses), filled
+#   line: shapes             dark lines (mouths, legs), not filled
+# The first part to colour is the picture's main colour, which a game may change ("sheep black").
+# Shapes, joined with ";": c cx cy r (circle) | e cx cy rx ry [turn] (oval) | r x y w h [round]
+# (box) | p x y x y ... (many-sided shape) | d <SVG path data>
+# Colours: red orange yellow green blue purple pink brown black white grey
+
+drawing apple | apple
+red: d M100,62 C72,40 30,52 32,100 C34,150 70,178 100,166 C130,178 166,150 168,100 C170,52 128,40 100,62 Z
+brown: d M96,64 C94,48 98,34 106,24 L113,28 C106,38 104,50 106,64 Z
+green: d M108,46 C118,26 146,22 156,30 C146,50 124,56 108,46 Z
+fixed white: e 66 92 10 16 20
+
+drawing sun | sun
+yellow: c 100 100 46
+orange: p 100 18 112 46 88 46; p 100 182 88 154 112 154; p 18 100 46 88 46 112; p 182 100 154 112 154 88; p 42 42 66 56 56 66; p 158 158 134 144 144 134; p 158 42 144 66 134 56; p 42 158 56 134 66 144
+ink: c 84 92 6; c 116 92 6
+line: d M80,112 Q100,130 120,112
+
+drawing star | star
+yellow: p 100 18 122 74 182 76 134 112 152 172 100 136 48 172 66 112 18 76 78 74
+ink: c 86 98 6; c 114 98 6
+line: d M88,116 Q100,128 112,116
+
+drawing moon | moon
+yellow: d M120,22 C70,26 36,62 36,104 C36,148 72,182 118,180 C88,166 70,136 70,102 C70,66 90,36 120,22 Z
+ink: c 66 92 5
+line: d M58,124 Q66,132 76,126
+
+drawing crow | crow
+black: d M50,120 C50,80 80,62 112,66 C140,70 158,92 156,118 C154,146 126,162 96,160 L58,176 L66,152 C56,146 50,134 50,120 Z; c 128 70 26
+orange: p 150 64 186 74 150 84
+fixed white: c 134 64 8
+ink: c 136 64 4
+line: d M96,160 L92,186 M110,158 L112,186
+
+drawing mouse | mouse
+grey: e 104 128 52 38; c 66 92 24
+pink: c 54 66 16; c 86 64 16
+fixed white: c 56 88 6
+ink: c 57 88 3; c 44 102 5
+line: d M154,136 C178,140 186,160 172,176 M44,104 L20,96 M44,106 L22,110
+
+drawing carrot | carrot
+orange: d M100,184 L66,70 C66,54 134,54 134,70 Z
+green: d M100,60 C84,40 76,26 82,16 C94,24 98,40 100,56 C102,40 106,22 118,16 C124,28 116,44 100,60 Z
+line: d M80,96 L94,98 M88,122 L102,124 M94,148 L106,150
+
+drawing dog | dog
+brown: e 110 132 48 34; c 64 92 32; r 76 152 14 30 6; r 128 152 14 30 6
+black: e 40 96 12 26 15; e 88 72 12 24 -30
+ink: c 56 86 5; c 36 106 6
+line: d M154,120 C172,108 178,94 170,86 M36,112 Q48,124 60,116
+
+drawing tortoise | tortoise
+green: d M42,130 C42,82 72,58 104,58 C136,58 166,82 166,130 Z
+brown: r 52 126 22 30 8; r 136 126 22 30 8; c 170 116 18
+line: d M62,104 L104,82 L146,104 M84,130 L84,94 M124,130 L124,94
+ink: c 174 112 4
+
+drawing grapes | grapes
+purple: c 84 70 18; c 116 70 18; c 68 100 18; c 100 100 18; c 132 100 18; c 84 130 18; c 116 130 18; c 100 158 18
+green: d M100,52 C104,36 120,24 140,26 C134,44 118,52 100,52 Z
+brown: r 96 28 8 26 3
+
+drawing ant | ant
+red: c 46 110 18; c 92 112 22; e 148 112 32 26
+ink: c 40 104 4
+line: d M40,94 L30,70 M52,94 L60,70 M80,130 L66,166 M96,132 L98,170 M140,134 L148,168 M156,132 L172,162 M84,96 L72,76 M100,92 L110,74
+
+drawing hen | hen
+red: d M54,110 C54,70 94,56 122,72 C150,86 170,96 168,128 C164,162 130,176 98,170 C70,166 54,144 54,110 Z
+orange: p 52 88 30 98 52 106
+yellow: r 92 168 6 20; r 116 168 6 20
+fixed red: c 74 64 10; c 86 60 10
+ink: c 70 88 5
+
+drawing pig | pig
+pink: e 104 116 62 50; p 58 78 66 44 86 70; p 150 78 142 44 122 70
+fixed white: e 104 128 24 16
+ink: c 84 102 5; c 124 102 5; c 96 128 4; c 112 128 4
+line: d M168,118 C182,110 186,124 176,130
+
+drawing butterfly | butterfly
+yellow: d M100,100 C70,48 26,46 30,84 C32,108 64,110 100,100 Z; d M100,100 C130,48 174,46 170,84 C168,108 136,110 100,100 Z; d M100,104 C64,108 44,130 56,150 C70,168 92,140 100,104 Z; d M100,104 C136,108 156,130 144,150 C130,168 108,140 100,104 Z
+black: e 100 106 8 34
+line: d M96,74 L82,48 M104,74 L118,48
+
+drawing elephant | elephant
+grey: e 112 118 56 44; c 66 92 32; d M44,104 C30,130 30,160 44,172 L52,168 C44,152 46,132 58,118 Z; r 84 146 22 34 6; r 132 146 22 34 6
+pink: e 92 88 18 28
+ink: c 58 84 5
+
+drawing duck | duckling
+yellow: e 106 130 56 40; c 74 78 30
+orange: p 40 80 18 88 42 96
+ink: c 66 72 5
+line: d M110,124 Q130,136 150,120
+
+drawing bear | bear
+brown: c 100 120 56; c 54 64 18; c 146 64 18
+fixed white: e 100 136 26 20
+ink: c 80 108 6; c 120 108 6; e 100 128 9 7
+line: d M100,136 L100,146 M88,148 Q100,156 112,148
+
+drawing flower | flower
+pink: c 100 60 22; c 136 86 22; c 122 128 22; c 78 128 22; c 64 86 22
+yellow: c 100 96 20
+green: r 96 120 8 66 3; d M100,170 C80,150 58,150 52,158 C64,172 84,174 100,170 Z
+
+drawing owl | owl
+brown: e 100 112 54 66; p 54 60 66 30 84 54; p 146 60 134 30 116 54
+fixed white: c 78 90 18; c 122 90 18
+orange: p 100 100 90 114 110 114
+ink: c 78 90 8; c 122 90 8
+line: d M74,140 Q86,150 98,140 M102,140 Q114,150 126,140 M86,178 L82,190 M114,178 L118,190
+
+drawing goat | goat
+white: e 112 122 50 32; e 62 86 22 28 -20; r 82 144 12 36 5; r 136 144 12 36 5
+grey: d M52,64 C46,44 52,30 62,26 C60,40 62,52 66,62 Z; d M70,62 C70,42 80,30 92,28 C86,40 84,52 82,64 Z
+ink: c 58 86 4
+line: d M54,112 L50,128 L60,120
+
+drawing squirrel | squirrel
+red: d M120,170 C176,160 186,96 158,62 C146,48 128,52 134,70 C146,96 140,130 120,150 Z; e 94 136 36 34; c 76 92 26; p 64 70 70 48 82 68
+ink: c 70 88 5
+line: d M58,100 L52,102
+
+drawing sheep | sheep
+white: c 76 108 26; c 104 96 28; c 132 108 26; c 116 130 28; c 88 130 28
+black: e 50 112 18 22; r 78 148 10 32 4; r 120 148 10 32 4
+green: r 10 172 180 20 10
+ink: c 46 108 3
+
+drawing umbrella | umbrella
+red: d M20,100 C20,50 60,24 100,24 C140,24 180,50 180,100 C166,90 150,90 140,100 C128,90 112,90 100,100 C88,90 72,90 60,100 C50,90 34,90 20,100 Z
+brown: d M96,100 L96,166 C96,182 70,182 70,166 L78,166 C78,174 88,174 88,166 L88,100 Z
+
+drawing egg | egg
+white: d M100,24 C138,24 160,92 160,124 C160,160 132,180 100,180 C68,180 40,160 40,124 C40,92 62,24 100,24 Z
+ink: c 84 100 5; c 116 100 5
+line: d M86,124 Q100,136 114,124
+
+drawing bucket | bucket
+blue: p 50 76 150 76 136 176 64 176
+line: d M50,76 C50,20 150,20 150,76
+fixed white: e 100 76 50 10
+
+drawing clock | clock
+brown: r 50 30 100 150 18
+fixed white: c 100 86 38
+line: d M100,86 L100,62 M100,86 L118,96
+ink: c 100 86 4
+
+drawing spider | spider
+black: c 100 112 32; c 100 68 20
+fixed white: c 92 64 6; c 108 64 6
+ink: c 92 64 3; c 108 64 3
+line: d M70,100 L36,80 L24,96 M70,114 L30,114 L20,132 M72,128 L40,150 L36,170 M130,100 L164,80 L176,96 M130,114 L170,114 L180,132 M128,128 L160,150 L164,170 M100,48 L100,10
+
+drawing shoe | shoe
+red: d M30,150 L30,96 C30,80 64,80 72,96 C84,118 120,118 150,124 C176,130 182,150 176,160 L30,160 Z
+fixed white: r 26 156 156 16 6
+line: d M58,100 L76,92 M66,112 L86,104
+
+drawing bun | bun
+brown: e 100 112 70 48
+fixed white: d M64,96 L136,96 L136,108 L64,108 Z; d M94,72 L106,72 L106,150 L94,150 Z
+
+drawing cat | cat
+orange: e 110 134 46 36; c 72 92 30; p 48 74 50 44 72 64; p 96 74 94 44 74 64; d M152,140 C182,128 184,96 170,90 C170,112 160,124 146,128 Z
+fixed white: e 72 102 14 10
+ink: c 62 88 5; c 84 88 5; c 72 98 4
+line: d M60,104 L34,100 M60,108 L34,114 M84,104 L110,100 M84,108 L110,114
+
+drawing cap | cap
+red: d M40,120 C40,64 76,46 100,46 C124,46 160,64 160,120 Z; d M140,108 L192,124 C192,134 170,136 140,128 Z
+fixed white: c 100 44 8
+
+drawing kettle | kettle
+red: d M50,166 C40,110 64,72 100,72 C136,72 160,110 150,166 Z; d M150,120 L188,92 L190,104 L156,140 Z
+black: e 100 70 18 8; c 100 58 8
+line: d M64,90 C60,40 140,40 136,90
+
+drawing candle | candle
+red: r 76 80 48 100 6
+orange: d M100,24 C116,44 116,62 100,70 C84,62 84,44 100,24 Z
+yellow: e 100 186 56 10
+line: d M100,70 L100,80
+
+drawing teddy | teddy bear
+brown: c 100 64 34; c 70 36 14; c 130 36 14; e 100 134 40 44; c 56 120 16; c 144 120 16; c 76 176 18; c 124 176 18
+fixed white: e 100 76 14 10; e 100 138 22 26
+ink: c 88 58 5; c 112 58 5; c 100 72 5
+
+drawing monkey | monkey
+brown: c 100 110 48; c 52 96 18; c 148 96 18; d M140,150 C186,160 190,120 176,104 C174,126 164,138 146,138 Z
+fixed white: e 100 122 32 26; c 52 96 9; c 148 96 9
+ink: c 84 96 6; c 116 96 6
+line: d M88,128 Q100,140 112,128
+
+drawing fox | fox
+orange: d M36,34 L74,66 L126,66 L164,34 L154,98 C152,132 124,160 100,172 C76,160 48,132 46,98 Z
+fixed white: d M52,112 C72,120 92,134 100,172 C108,134 128,120 148,112 C142,142 122,162 100,172 C78,162 58,142 52,112 Z
+ink: c 80 100 6; c 120 100 6; c 100 164 8
+
+drawing crocodile | crocodile
+green: d M14,112 C14,84 60,76 96,78 L150,86 C182,92 194,112 188,130 C150,144 100,142 56,136 C30,132 14,124 14,112 Z; r 64 128 18 26 6; r 128 130 18 26 6; p 34 86 46 64 60 84
+fixed white: p 24 114 30 122 36 114; p 42 116 48 124 54 116; p 60 117 66 125 72 117
+line: d M18,114 L90,118
+ink: c 46 82 4
+
+drawing gingerbread | gingerbread man
+brown: c 100 48 28; d M72,78 L128,78 L168,100 L160,114 L130,104 L128,132 L150,180 L130,186 L100,146 L70,186 L50,180 L72,132 L70,104 L40,114 L32,100 Z
+red: c 100 100 7; c 100 122 7
+fixed white: d M86,60 Q100,70 114,60 L114,62 Q100,74 86,62 Z
+ink: c 90 44 4; c 110 44 4
+
+drawing basket | basket
+brown: d M36,96 L164,96 L148,176 L52,176 Z; d M50,96 C50,40 150,40 150,96 L140,96 C140,52 60,52 60,96 Z
+red: d M40,96 C60,74 140,74 160,96 Z
+line: d M44,120 L156,120 M48,146 L152,146
+
+drawing bowl | bowl
+blue: d M24,96 L176,96 C176,140 146,174 100,174 C54,174 24,140 24,96 Z
+yellow: d M30,96 C40,74 160,74 170,96 Z
+line: d M84,62 C80,52 90,44 86,34 M112,62 C108,52 118,44 114,34
+
+drawing turnip | turnip
+purple: d M54,92 C54,70 146,70 146,92 C146,104 132,108 100,108 C68,108 54,104 54,92 Z
+fixed white: d M54,96 C54,140 86,160 100,186 C114,160 146,140 146,96 C130,112 70,112 54,96 Z
+green: d M100,76 C80,50 60,36 50,16 C76,22 92,44 100,70 C108,44 124,22 150,16 C140,36 120,50 100,76 Z
+
+drawing peacock | peacock
+green: d M110,150 C40,140 30,60 70,30 C100,10 160,20 176,60 C190,100 160,140 110,150 Z
+blue: e 88 130 26 36; c 70 82 18
+orange: p 56 82 40 88 56 94
+fixed white: c 104 60 7; c 138 56 7; c 160 84 7; c 150 116 7; c 72 42 7
+ink: c 68 78 4
+line: d M86,166 L80,190 M96,166 L100,190 M70,64 L62,44 M74,64 L78,44
+
+drawing axe | axe
+brown: r 92 40 16 146 6
+grey: d M100,40 L60,30 C40,50 40,86 60,104 L100,92 Z
+line: d M96,186 L112,186
+
+drawing crab | crab
+orange: e 100 118 56 36; c 40 62 18; c 160 62 18
+ink: c 84 96 5; c 116 96 5
+line: d M52,76 L70,98 M148,76 L130,98 M48,124 L22,140 M50,134 L28,156 M152,124 L178,140 M150,134 L172,156 M88,130 Q100,140 112,130
+
+drawing frog | frog
+green: e 100 126 66 46; c 64 78 24; c 136 78 24
+fixed white: c 64 78 12; c 136 78 12
+ink: c 64 78 6; c 136 78 6
+line: d M66,132 Q100,156 134,132
+
+drawing bus | bus
+yellow: r 16 54 168 96 14
+blue: r 30 66 34 30 4; r 72 66 34 30 4; r 114 66 34 30 4; r 156 66 18 30 4
+black: c 52 152 18; c 148 152 18
+fixed white: c 52 152 7; c 148 152 7
+
+drawing balloon | balloons
+red: e 74 78 34 42
+blue: e 126 74 34 42
+yellow: e 100 110 34 42
+line: d M74,120 L100,186 M126,116 L100,186 M100,152 L100,186
+
+drawing cake | cupcake
+pink: d M44,104 C30,96 36,64 62,66 C66,44 96,36 108,52 C124,40 154,54 146,76 C170,80 168,104 152,108 Z
+brown: p 50 104 150 104 136 176 64 176
+red: c 104 42 12
+line: d M76,112 L82,170 M100,112 L100,172 M124,112 L118,170
+
+drawing tree | tree
+green: c 100 70 46; c 62 98 34; c 138 98 34
+brown: r 88 110 24 76 4
+purple: c 76 76 7; c 122 64 7; c 136 104 7; c 70 112 7; c 106 100 7
+
+drawing fish | fish
+orange: d M40,100 C60,58 120,52 150,100 C120,148 60,142 40,100 Z; p 146 100 186 70 186 130
+yellow: d M86,62 C96,50 112,50 122,64 Z; d M86,138 C96,150 112,150 122,136 Z
+ink: c 66 94 6
+line: d M98,70 Q110,100 98,130
+
+drawing bird | bird
+blue: d M40,110 C40,74 70,56 100,62 C140,70 160,100 150,128 C140,156 100,166 70,154 C52,146 40,130 40,110 Z; d M150,112 L188,92 L182,124 Z
+yellow: p 40 96 16 104 40 112
+red: d M70,104 C90,96 116,106 118,126 C100,142 74,136 70,104 Z
+ink: c 60 92 5
+line: d M96,160 L92,184 M112,158 L116,184
+
+drawing pie | pie
+brown: d M20,120 C20,60 180,60 180,120 Z; r 16 118 168 22 8
+purple: c 100 52 14
+line: d M60,92 L76,108 M96,86 L104,108 M138,92 L124,108
+
+drawing crown | crown
+yellow: p 28 150 172 150 172 64 136 104 100 44 64 104 28 64
+red: c 100 120 12
+blue: c 60 128 9; c 140 128 9
+fixed yellow: c 28 60 8; c 100 40 8; c 172 60 8
+
+drawing pot | pot
+black: d M34,90 L166,90 C170,150 140,176 100,176 C60,176 30,150 34,90 Z; r 22 82 156 16 8
+yellow: d M40,82 C56,58 144,58 160,82 Z
+orange: p 60 186 80 176 100 190 120 176 140 186 100 196
+
+drawing bell | bell
+yellow: d M100,30 C140,30 150,70 150,110 C150,132 166,140 172,150 L28,150 C34,140 50,132 50,110 C50,70 60,30 100,30 Z
+red: d M60,160 C80,150 120,150 140,160 L140,170 C120,160 80,160 60,170 Z
+ink: c 100 156 10; c 100 26 6
+
+drawing lion | lion
+orange: c 100 100 70
+yellow: c 100 104 46; c 66 64 12; c 134 64 12
+fixed white: e 100 122 20 14
+ink: c 84 96 6; c 116 96 6; p 92 112 108 112 100 122
+
+drawing bed | bed
+brown: r 20 150 160 14 4; r 20 60 14 120 4; r 166 90 14 90 4
+pink: r 34 136 132 16 6
+blue: r 34 120 132 16 6
+yellow: r 34 104 132 16 6
+green: r 34 88 132 16 6
+fixed green: c 100 82 6
+
+drawing boat | boat
+red: d M20,128 L180,128 L156,166 L44,166 Z
+fixed white: p 96 30 96 120 40 120
+blue: d M10,176 C40,164 60,186 100,176 C140,166 160,186 190,176 L190,196 L10,196 Z
+brown: r 96 26 8 102 3
+yellow: p 104 36 150 116 104 116
+
+drawing drum | drum
+red: r 40 70 120 90 6
+fixed white: e 100 70 60 16
+yellow: d M40,96 L160,96 M40,134 L160,134; p 40 92 160 92 160 100 40 100; p 40 130 160 130 160 138 40 138
+brown: d M60,52 L30,22 L36,16 L66,46 Z; d M140,52 L170,22 L164,16 L134,46 Z
+
+drawing bridge | bridge
+grey: d M10,100 L190,100 L190,170 L160,170 C160,130 140,118 120,118 C100,118 80,130 80,170 L50,170 C50,140 40,124 10,124 Z
+blue: d M10,170 L190,170 L190,196 L10,196 Z
+green: d M10,170 C40,160 50,166 50,170 Z; d M160,170 C170,160 190,160 190,170 Z
+line: d M20,112 L180,112
+
+drawing seesaw | see-saw
+red: p 16 98 184 62 186 74 18 110
+blue: p 100 84 70 170 130 170
+green: r 6 170 188 20 4
+
+drawing clockface | calendar
+red: r 30 30 140 40 10
+fixed white: r 30 66 140 110 6
+ink: c 70 100 7; c 100 100 7; c 130 100 7; c 70 130 7; c 100 130 7; c 130 130 7

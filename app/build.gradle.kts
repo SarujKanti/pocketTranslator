@@ -27,8 +27,8 @@ android {
         // The on-phone storyteller voice (sherpa-onnx) ships for ARM phones only
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
-            // Screen checks on old Android emulators need x86_64 too: ./gradlew -PwithX86 ...
-            if (project.hasProperty("withX86")) abiFilters += "x86_64"
+            // Screen checks on emulators (old Android, Android TV) need x86 too: ./gradlew -PwithX86 ...
+            if (project.hasProperty("withX86")) abiFilters += listOf("x86_64", "x86")
         }
     }
 
@@ -56,7 +56,13 @@ android {
             versionNameSuffix = "-preview"
         }
         release {
-            isMinifyEnabled = false
+            // Play Store build: R8 strips unused code and resources, so the download is smaller and
+            // the app starts faster. ./gradlew assembleRelease -PnoShrink builds it without, to compare.
+            val shrink = !project.hasProperty("noShrink")
+            isMinifyEnabled = shrink
+            isShrinkResources = shrink
+            // Only for checking a release build on an emulator: signed with the preview key
+            if (project.hasProperty("signWithPreview")) signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

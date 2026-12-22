@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The page behind the screens: a soft wash with three blobs of colour (blue at the top left, yellow
+    on the right, violet at the bottom left). The sign-in screen's backdrop, held still.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="@color/login_bg_bottom"
+                android:startColor="@color/login_bg_top" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.15"
+                android:centerY="0.14"
+                android:endColor="@color/app_orb_blue_end"
+                android:gradientRadius="140%"
+                android:startColor="@color/login_orb_blue"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.92"
+                android:centerY="0.5"
+                android:endColor="@color/app_orb_yellow_end"
+                android:gradientRadius="125%"
+                android:startColor="@color/login_orb_yellow"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.12"
+                android:centerY="0.95"
+                android:endColor="@color/app_orb_violet_end"
+                android:gradientRadius="130%"
+                android:startColor="@color/login_orb_violet"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

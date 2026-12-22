@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TV focus: what a view looked like before the remote put its ring on it -->
+    <item name="tv_watched" type="id" />
+    <item name="tv_scale" type="id" />
+    <item name="tv_foreground" type="id" />
+</resources>

@@ -187,6 +187,7 @@ class BalloonPopView @JvmOverloads constructor(
             drawBalloon(canvas, b)
         }
         balloons.removeAll(gone)
+        drawPick(canvas)
         val dead = mutableListOf<Bit>()
         for (p in bits) {
             p.life -= dt
@@ -266,6 +267,7 @@ class BalloonPopView @JvmOverloads constructor(
             drawFish(canvas, b)
         }
         balloons.removeAll(gone)
+        drawPick(canvas)
         drawBits(canvas, dt)
         postInvalidateOnAnimation()
     }
@@ -412,6 +414,12 @@ class BalloonPopView @JvmOverloads constructor(
             }
             .filter { it.second < radius * 1.45f }
             .minByOrNull { it.second }?.first ?: return true
+        hit(hit)
+        return true
+    }
+
+    /** A balloon tapped, or picked with the TV remote and OK: popped if it is the one asked for. */
+    private fun hit(hit: Balloon) {
         if (hit.label == target) {
             balloons.remove(hit)
             val hx = drawnX(hit)
@@ -426,6 +434,43 @@ class BalloonPopView @JvmOverloads constructor(
             listener?.onMissed(hit.label)
         }
         postInvalidateOnAnimation()
+    }
+
+    // ---- the TV remote: left and right pick a balloon on screen, OK pops it ----------------------
+
+    private var picked: Balloon? = null
+    private val pickRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = 0xFF1E88E5.toInt()
+    }
+
+    init {
+        isFocusable = true
+    }
+
+    private fun onScreen() = balloons.filter { drawnY(it) in -radius..height + radius && drawnX(it) in -radius..width + radius }
+        .sortedBy { drawnX(it) }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (!running) return super.onKeyDown(keyCode, event)
+        val list = onScreen()
+        if (list.isEmpty()) return super.onKeyDown(keyCode, event)
+        val at = list.indexOf(picked)
+        when (keyCode) {
+            android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> picked = list[(at + 1).coerceAtMost(list.size) % list.size]
+            android.view.KeyEvent.KEYCODE_DPAD_LEFT -> picked = list[if (at <= 0) list.lastIndex else at - 1]
+            android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER ->
+                (picked?.takeIf { it in balloons } ?: list.first()).let { hit(it) }
+            else -> return super.onKeyDown(keyCode, event)
+        }
+        postInvalidateOnAnimation()
         return true
+    }
+
+    /** The ring round the balloon the remote has picked. */
+    private fun drawPick(canvas: Canvas) {
+        val b = picked?.takeIf { isFocused && it in balloons } ?: return
+        pickRing.strokeWidth = 4 * density
+        canvas.drawCircle(drawnX(b), drawnY(b), radius * 1.35f, pickRing)
     }
 }

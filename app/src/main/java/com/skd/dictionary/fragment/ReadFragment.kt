@@ -13,6 +13,7 @@ import android.text.style.ClickableSpan
 import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -30,6 +31,10 @@ import com.skd.dictionary.R
 import com.skd.dictionary.adapter.ReadTitleAdapter
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.AgeGroup
+import com.skd.dictionary.utils.ColourPlan
+import com.skd.dictionary.utils.ColourTask
+import com.skd.dictionary.utils.DrawingSpec
+import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ClipPlayer
@@ -60,13 +65,16 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var onScreen = false
 
     private val sectionButtons = listOf(
-        R.id.btnSectionPoem, R.id.btnSectionStory, R.id.btnSectionPlay, R.id.btnSectionQuiz
+        R.id.btnSectionPoem, R.id.btnSectionStory, R.id.btnSectionPlay, R.id.btnSectionQuiz, R.id.btnSectionColour
     )
 
     private val group: AgeGroup
         get() = ReadingCatalogue.groups[ageIndex]
 
     private var list: RecyclerView? = null
+    /** The Colouring section's pictures. */
+    private var colourGrid: RecyclerView? = null
+    private val colourPictures = ColourPictures { colourIn(it) }
     private var soon: View? = null
     private var reader: View? = null
     private lateinit var titleAdapter: ReadTitleAdapter
@@ -82,6 +90,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var quiz: QuizScreen? = null
     private var play: PlayScreen? = null
     private var create: CreateStoryScreen? = null
+    /** The colour game of a story or rhyme, laid over it. */
+    private var colour: ColourStudio? = null
     /** A story open as a picture book, page by page. */
     private var book: StoryBook? = null
     private lateinit var settings: AppSettings
@@ -120,6 +130,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.read_columns))
             adapter = titleAdapter
         }
+        colourGrid = view.findViewById<RecyclerView>(R.id.rvColourPictures).apply {
+            // Pictures two to a row on a phone, more on wider screens
+            val columns = (resources.configuration.screenWidthDp / 170).coerceIn(2, 6)
+            layoutManager = GridLayoutManager(context, columns)
+            adapter = colourPictures
+        }
         setUpAges(view)
         view.findViewById<RadioGroup>(R.id.sectionGroup).apply {
             check(sectionButtons[section])
@@ -135,9 +151,16 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             warnIfQuiet = ::warnIfQuiet,
             turn = { step -> neighbour(step)?.let(::open) },
             onBack = ::close,
-            onSay = ::say
+            onSay = ::say,
+            hasColour = { ColourPlan.of(requireContext(), it) != null },
+            playColour = { openColour(it, null) },
         )
-        book = StoryBook(view.findViewById(R.id.readReader), stage!!, clips!!, { player }, ::tappableWords)
+        book = StoryBook(
+            view.findViewById(R.id.readReader), stage!!, clips!!, { player }, ::tappableWords,
+            colourAsk = { slug -> colourTask(slug)?.let { (task, spec) -> task.ask(spec.thing) } },
+            playColour = { slug, then -> openColour(slug, then) },
+        )
+        colour = ColourStudio(view as FrameLayout, clips!!, standalone = true, onBack = { closeColour() })
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
 
         showSection()
@@ -253,7 +276,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         list?.scrollToPosition(0)
         list?.isVisible = titles.isNotEmpty()
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
-        soon?.isVisible = titles.isEmpty() && game == null
+        val colouring = section == SECTION_COLOUR
+        colourGrid?.isVisible = colouring
+        if (colouring) {
+            colourPictures.submit(ColourPictures.forLevel(Drawings.all(requireContext()).values, ReadGames.level(group)))
+            colourGrid?.scrollToPosition(0)
+        }
+        soon?.isVisible = titles.isEmpty() && game == null && !colouring
         gameCard?.isVisible = game != null
         view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY
         if (game != null) showGameCard()
@@ -487,6 +516,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun close() {
+        if (colour?.isOpen == true) return closeColour()
         if (play?.backToMenu() == true) return
         if (quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true) return closeGame()
         player?.stop()
@@ -623,7 +653,52 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun updateBack() {
-        back.isEnabled = onScreen && (openTitle != null || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
+        back.isEnabled = onScreen && (openTitle != null || colour?.isOpen == true || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
+    }
+
+    // ---- colour games ---------------------------------------------------------------------------
+
+    /** The colour game of story or rhyme [slug] and its picture, when it has one. */
+    private fun colourTask(slug: String): Pair<ColourTask, DrawingSpec>? {
+        val context = context ?: return null
+        val task = ColourPlan.of(context, slug) ?: return null
+        val spec = task.spec(Drawings.all(context)) ?: return null
+        return task to spec
+    }
+
+    /** Plays the colour game of [slug] over the story or rhyme; [then] runs when it is finished. */
+    private fun openColour(slug: String, then: (() -> Unit)?) {
+        val (task, spec) = colourTask(slug) ?: return
+        player?.pause()
+        poem?.pause()
+        val done: (Int) -> Unit = {
+            closeColour()
+            then?.invoke()
+        }
+        val mode = when {
+            task.free -> ColourStudio.Mode.FREE
+            task.level == "ukg" -> ColourStudio.Mode.MATCH_ALL
+            else -> ColourStudio.Mode.MATCH
+        }
+        colour?.paint(spec, mode, done)
+        updateBack()
+    }
+
+    /** Colouring section: [spec] to colour in, the way of this age group. */
+    private fun colourIn(spec: DrawingSpec) {
+        val mode = when (ReadGames.level(group)) {
+            "nursery" -> ColourStudio.Mode.FREE
+            "lkg" -> ColourStudio.Mode.MATCH
+            else -> ColourStudio.Mode.MATCH_ALL
+        }
+        colour?.paint(spec, mode) { closeColour() }
+        updateBack()
+    }
+
+    private fun closeColour() {
+        colour?.close()
+        clips?.stopSpeaking()
+        updateBack()
     }
 
     /** The unlock question, closed with the screen so it can't leak when the phone is turned. */
@@ -644,6 +719,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         wordVoice = null
         book?.release()
         book = null
+        colour?.close()
+        colour = null
         quiz = null
         play = null
         create?.release()
@@ -652,6 +729,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         gameCard = null
         highlight = null
         list = null
+        colourGrid = null
         soon = null
         reader = null
     }
@@ -663,6 +741,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         const val SECTION_STORY = 1
         const val SECTION_PLAY = 2
         const val SECTION_QUIZ = 3
+        const val SECTION_COLOUR = 4
         const val GAME_ROUNDS = 10
         const val KEY_AGE = "read_age"
         const val KEY_SECTION = "read_section"

@@ -2,4 +2,6 @@
 <resources>
     <!-- Titles side by side on the Read tab -->
     <integer name="read_columns">1</integer>
+    <!-- Tiles in a row on the Numbers tab -->
+    <integer name="numbers_columns">2</integer>
 </resources>

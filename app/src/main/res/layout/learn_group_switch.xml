@@ -17,4 +17,11 @@
         android:id="@+id/btnGroupSecond"
         style="@style/Widget.Dictionary.Segment"
         android:text="@string/case_lower" />
+
+    <!-- English only: the numbers, after ABC and abc -->
+    <RadioButton
+        android:id="@+id/btnGroupThird"
+        style="@style/Widget.Dictionary.Segment"
+        android:text="@string/group_numbers"
+        android:visibility="gone" />
 </RadioGroup>

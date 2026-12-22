@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface"
+    android:background="@drawable/bg_app"
     android:theme="@style/ThemeOverlay.Dictionary"
     tools:context=".activity.DictionaryActivity">
 
@@ -510,6 +510,19 @@
         android:name="com.skd.dictionary.fragment.AlphabetFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@drawable/bg_app"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/navContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewHeader" />
+
+    <!-- ── "Numbers" tab ── -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/numbersContainer"
+        android:name="com.skd.dictionary.fragment.NumbersFragment"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:background="@color/bg_learn"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/navContainer"
@@ -523,7 +536,7 @@
         android:name="com.skd.dictionary.fragment.ReadFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/bg_learn"
+        android:background="@drawable/bg_app"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/navContainer"
         app:layout_constraintEnd_toEndOf="parent"

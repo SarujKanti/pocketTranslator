@@ -11,7 +11,7 @@
         android:id="@+id/readReader"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/bg_learn"
+        android:background="@drawable/bg_app"
         android:clickable="true"
         android:orientation="vertical"
         android:paddingStart="@dimen/home_side_padding"
@@ -45,43 +45,57 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- The little stage: the characters of the part being read come on and move -->
-        <com.skd.dictionary.view.StoryStageView
-            android:id="@+id/readStage"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/read_stage_height"
-            android:layout_marginTop="6dp" />
-
-        <!-- A story book: its page bar -->
-        <include layout="@layout/read_book_bar" />
-
-        <ScrollView
-            android:id="@+id/readScroll"
+        <!-- The picture in a framed card, with the words of the page laid over its top. The frame
+             takes the colour of the picture. -->
+        <FrameLayout
+            android:id="@+id/readCard"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_card"
-            android:fillViewport="true">
+            android:background="@drawable/bg_story_frame"
+            android:elevation="3dp"
+            android:minHeight="140dp"
+            android:padding="5dp">
 
-            <LinearLayout
+            <!-- The little stage: the characters of the part being read come on and move -->
+            <com.skd.dictionary.view.StoryStageView
+                android:id="@+id/readStage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.skd.dictionary.view.CappedScrollView
+                android:id="@+id/readScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_gravity="top"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_story_panel">
 
                 <TextView
                     android:id="@+id/tvReadText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:lineSpacingExtra="7dp"
-                    android:padding="20dp"
+                    android:lineSpacingExtra="6dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp"
                     android:textColor="@color/text_primary"
                     android:textSize="19sp" />
+            </com.skd.dictionary.view.CappedScrollView>
+        </FrameLayout>
 
-                <!-- A story book: something to do on this page -->
-                <include layout="@layout/read_activity" />
-            </LinearLayout>
-        </ScrollView>
+        <!-- A story book: its page bar -->
+        <include layout="@layout/read_book_bar" />
+
+        <!-- A story book: something to do on this page, under the picture -->
+        <include
+            layout="@layout/read_activity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="0dp"
+            android:layout_marginBottom="0dp" />
 
         <!-- Read aloud: start again, play or pause, next title -->
         <LinearLayout

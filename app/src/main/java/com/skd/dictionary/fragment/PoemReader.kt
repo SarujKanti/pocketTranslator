@@ -21,7 +21,11 @@ class PoemReader(
     private val warnIfQuiet: () -> Unit,
     private val turn: (Int) -> Unit,
     onBack: () -> Unit,
-    onSay: (String) -> Unit
+    onSay: (String) -> Unit,
+    /** True when rhyme [String] has a colour game. */
+    private val hasColour: (String) -> Boolean = { false },
+    /** Opens the colour game of rhyme [String]. */
+    private val playColour: (String) -> Unit = {},
 ) : ReadAloudPlayer.Listener {
 
     private val screen = PoemScreen(root)
@@ -49,6 +53,13 @@ class PoemReader(
             settings.repeatPoem = !settings.repeatPoem
             showButtons()
         }
+        screen.colour.setOnClickListener {
+            slug?.let {
+                player.pause()
+                clips.sound(ClipPlayer.POP)
+                playColour(it)
+            }
+        }
         screen.stage.onSay = { word ->
             player.pause()
             onSay(word)
@@ -71,6 +82,7 @@ class PoemReader(
         stage.showClap(true) { clips.sound(ClipPlayer.CLAP) }
         screen.showArrows(hasPrevious, hasNext)
         screen.showHeart(name in settings.favouritePoems)
+        screen.colour.visibility = if (hasColour(name)) View.VISIBLE else View.GONE
         load(sung = true)
         carryOn?.let { listen(it) }
     }

@@ -22,6 +22,8 @@ import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import com.skd.dictionary.utils.StageCast
 import kotlin.random.Random
 
@@ -49,6 +51,9 @@ class StoryStageView @JvmOverloads constructor(
     /** True in a story book: the picture follows the page, not the sentence being read. */
     private var paged = false
     private val targets = mutableListOf<TextView>()
+
+    /** Words laid over the top of the picture: the targets are kept clear of them. */
+    var cover: View? = null
     /** What falls gently over a poem's picture (rain, snow, stars, leaves), or null. */
     private var weather: String? = null
     private val weatherMaker = object : Runnable {
@@ -159,6 +164,12 @@ class StoryStageView @JvmOverloads constructor(
         null
     }
 
+    /** The colour the picture now shown is mostly made of, or null when it has none. */
+    fun pictureColour(): Int? {
+        val picture = art.getOrNull(artShown.coerceAtLeast(0)) ?: return null
+        return Bitmap.createScaledBitmap(picture, 1, 1, true).getPixel(0, 0) or (0xFF shl 24)
+    }
+
     /** The first picture of what is shown, or null when it has none. */
     val firstPicture: Bitmap? get() = art.firstOrNull()
 
@@ -267,13 +278,18 @@ class StoryStageView @JvmOverloads constructor(
             }
             addView(target, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
             targets += target
-            target.post {
-                val cell = cells[i]
-                val cellW = width / columns.toFloat()
-                val cellH = height / rows.toFloat()
-                val spare = 0.25f
-                target.x = (cell % columns) * cellW + (cellW - target.width) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
-                target.y = (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
+            target.doOnLayout {
+                val words = cover?.takeIf { it.isVisible }
+                val place = {
+                    val clear = if (words == null) 0 else (words.bottom - top).coerceIn(0, height / 2)
+                    val cell = cells[i]
+                    val cellW = width / columns.toFloat()
+                    val cellH = (height - clear) / rows.toFloat()
+                    val spare = 0.25f
+                    target.x = (cell % columns) * cellW + (cellW - target.width) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
+                    target.y = clear + (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
+                }
+                if (words == null) place() else words.doOnLayout { place() }
             }
             target.animate().scaleX(1f).scaleY(1f).setStartDelay(100L + i * 80L).setDuration(360)
                 .setInterpolator(OvershootInterpolator(2.4f)).start()
