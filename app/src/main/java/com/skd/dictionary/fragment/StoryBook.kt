@@ -82,11 +82,11 @@ class StoryBook(
     init {
         if (frame != null) {
             stage.cover = textPanel
-            // The words may take up to a little more than half the card; the picture sits under them
-            (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare = WORDS_SHARE
-            val refit = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitPicture() }
-            textPanel.addOnLayoutChangeListener(refit)
-            stage.addOnLayoutChangeListener(refit)
+            // When the card changes size (a new screen, a page with or without something to do),
+            // the words are fitted to it again
+            frame.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top != oldBottom - oldTop) frame.post { fitWords() }
+            }
         }
         bar.setContent { StoryPageBar(barUi, onBack = ::back, onNext = ::next) }
         card.setContent { StoryActivityCard(act, onHear = ::sayPrompt) }
@@ -295,19 +295,14 @@ class StoryBook(
      * over the picture, as its card says it all.
      */
     private fun arrange() {
-        // During a question and at the award the card below says it all, so the words make way:
-        // the whole question and its answers show without scrolling
-        textPanel.isVisible = !award && question < 0
+        // The words stay on the picture while there is something to do; the award's card says it all
+        if (frame != null) textPanel.isVisible = !award
         // On a short screen the read-aloud buttons wait while a page's activity is undone, so the
         // words, the picture and the activity all have room
         val busy = (tight || short) && card.isVisible && question < 0 && !award && undone().isNotEmpty()
         controls.isVisible = question < 0 && !award && !busy
-        // Once the screen has its new layout, the words and the picture are fitted to the room left
-        frame?.doOnPreDraw {
-            fitWords()
-            fitPicture()
-        }
-        stage.post { fitPicture() }
+        // Once the screen has its new layout, the words are fitted to the room on the card
+        frame?.doOnPreDraw { fitWords() }
     }
 
     /** A small phone held upright: a page with an activity is short of room. */
@@ -318,24 +313,16 @@ class StoryBook(
     private val tight: Boolean
         get() = frame == null && context.resources.configuration.screenHeightDp < TIGHT_DP
 
-    /** Sets the picture under the words in the framed card, so the words never hide it. */
-    private fun fitPicture() {
-        val frame = frame ?: return
-        val overlap = (14 * density()).toInt()
-        val clear = if (textPanel.isVisible && textPanel.height > 0) {
-            (textPanel.bottom - stage.top - overlap).coerceAtLeast(0)
-        } else 0
-        if (frame.height > 0) stage.fitPicture(clear)
-    }
-
     /**
      * Makes the words of the page fit their panel whole: long pages get slightly smaller letters
      * rather than words a child would have to scroll to.
      */
     private fun fitWords() {
         val frame = frame ?: return
-        val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * WORDS_SHARE).toInt() -
-            (16 * density()).toInt()
+        // The panel may take up to half the card (its own cap); its margin and padding come off that
+        val share = (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare ?: 0.5f
+        val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
+            textPanel.paddingTop - textPanel.paddingBottom
         val width = text.width
         if (room <= 0 || width <= 0) return
         var chosen = WORD_SIZES.last()
@@ -601,10 +588,8 @@ class StoryBook(
     private companion object {
         /** Height over width of the pictures (768 x 448). */
         const val PICTURE_SHAPE = 448f / 768f
-        /** Most of the framed card the words over the picture may take. */
-        const val WORDS_SHARE = 0.6f
-        /** Letter sizes tried, largest first, until a page's words fit their panel. */
-        val WORD_SIZES = listOf(19f, 17.5f, 16f, 15f)
+        /** Letter sizes tried, largest first, until a page's words fit their panel; past the last they scroll. */
+        val WORD_SIZES = listOf(19f, 18f, 17f, 16f, 15f, 14f)
         /** Upright screens shorter than this (in dp) give a page's activity the read-aloud buttons' room. */
         const val SHORT_DP = 720
         /** Screens shorter than this (in dp) lay a question's answers two to a row. */

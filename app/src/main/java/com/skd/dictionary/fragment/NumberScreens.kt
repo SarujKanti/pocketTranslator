@@ -246,24 +246,38 @@ class NumberGameScreen(
         when {
             r.train.isNotEmpty() -> column.addView(train(r.train), lp(WRAP, WRAP, dp(24f)))
             r.groupsAreAnswers -> {
-                val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
+                val row = LinearLayout(context).apply {
+                    gravity = Gravity.CENTER
+                    isBaselineAligned = false
+                }
+                // The cards share the width; every picture is sized so a row of them fits its card
+                val boxWidth = (roomWidth() - r.groups.size * dp(12f)) / r.groups.size
+                val picture = pictureSize(boxWidth, r.groups.max())
                 r.groups.forEachIndexed { i, n ->
-                    val g = group(n, r.thing!!.picture, r.groups.max(), counting = false)
+                    val g = group(n, r.thing!!.picture, picture, counting = false)
                     g.isClickable = true
                     g.isFocusable = true
                     g.contentDescription = r.said[i]
                     g.setOnClickListener { answer(r, i, g, answerViews) }
                     answerViews += g
-                    row.addView(g, LinearLayout.LayoutParams(0, WRAP, 1f).apply { setMargins(dp(6f), 0, dp(6f), 0) })
+                    // Equal cards, as tall as the tallest
+                    row.addView(g, LinearLayout.LayoutParams(0, MATCH, 1f).apply { setMargins(dp(6f), 0, dp(6f), 0) })
                 }
                 column.addView(row, lp(MATCH, WRAP, dp(18f)))
             }
             r.game == NumberGames.TABLES -> column.addView(tableGroups(r), lp(MATCH, WRAP, dp(14f)))
             r.groups.isNotEmpty() -> {
-                val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+                val row = LinearLayout(context).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    isBaselineAligned = false
+                }
+                // Each card's share of the width goes by how many it holds; one picture size fits them all
+                val weights = r.groups.map { it.coerceAtLeast(2) }
+                val shared = roomWidth() - (r.groups.size - 1) * dp(40f) - r.groups.size * dp(8f)
+                val picture = r.groups.indices.minOf { i -> pictureSize(shared * weights[i] / weights.sum(), r.groups[i]) }
                 r.groups.forEachIndexed { i, n ->
                     if (i > 0) row.addView(sign("+"))
-                    row.addView(group(n, r.thing!!.picture, r.groups.sum(), counting = r.tapToCount, goAway = r.takeAway),
+                    row.addView(group(n, r.thing!!.picture, picture, counting = r.tapToCount, goAway = r.takeAway),
                         LinearLayout.LayoutParams(0, WRAP, n.coerceAtLeast(2).toFloat()).apply { setMargins(dp(4f), 0, dp(4f), 0) })
                 }
                 column.addView(row, lp(MATCH, WRAP, dp(16f)))
@@ -393,12 +407,7 @@ class NumberGameScreen(
      * [n] pictures on a card, in rows of five like a ten frame. With [counting] each picture is
      * tapped in turn and says the next number. [goAway] of the last ones fly off later.
      */
-    private fun group(n: Int, picture: String, biggest: Int, counting: Boolean, goAway: Int = 0): LinearLayout {
-        val size = when {
-            biggest <= 5 -> 40f
-            biggest <= 10 -> 32f
-            else -> 24f
-        }
+    private fun group(n: Int, picture: String, size: Float, counting: Boolean, goAway: Int = 0): LinearLayout {
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -417,11 +426,12 @@ class NumberGameScreen(
                 }
                 val pic = AppCompatTextView(context).apply {
                     text = picture
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
                     gravity = Gravity.CENTER
+                    includeFontPadding = false
                 }
                 val number = AppCompatTextView(context).apply {
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, (size * 0.45f).coerceAtLeast(13f))
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, (size * 0.45f).coerceAtLeast(dp(13f).toFloat()))
                     setTypeface(typeface, Typeface.BOLD)
                     setTextColor(0xFFC2410C.toInt())
                     gravity = Gravity.CENTER
@@ -447,6 +457,24 @@ class NumberGameScreen(
             box.addView(row)
         }
         return box
+    }
+
+    /** The width the game has, less its sides. */
+    private fun roomWidth(): Int {
+        val w = fit.width.takeIf { it > 0 } ?: parent.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
+        return w - dp(24f)
+    }
+
+    /**
+     * The size (in pixels) of a picture to count, so that a row of up to five of them fits a card
+     * [boxWidth] wide holding [count]: big for a few, smaller for many, never past the card's edge.
+     */
+    private fun pictureSize(boxWidth: Int, count: Int): Float {
+        val across = count.coerceIn(1, 5)
+        val cell = (boxWidth - dp(16f) - across * dp(4f)).toFloat() / across
+        val most = dp(if (count <= 5) 44f else 36f).toFloat()
+        // An emoji is about as wide as its text size, with a little room to spare
+        return (cell * 0.82f).coerceIn(dp(14f).toFloat(), most)
     }
 
     private fun flyAway(count: Int) {
@@ -479,14 +507,18 @@ class NumberGameScreen(
         }
         val table = r.groups.first()
         var counted = 0
-        r.groups.indices.chunked(if (r.groups.size > 6) 2 else 1).let { rows ->
+        val perRow = if (r.groups.size > 6) 2 else 1
+        // Each card fits its pictures in one line, within its share of the width
+        val cardWidth = (roomWidth() - perRow * dp(8f)) / perRow - dp(16f)
+        val picture = (cardWidth.toFloat() / table * 0.82f).coerceIn(dp(12f).toFloat(), dp(if (r.groups.size > 6) 22f else 30f).toFloat())
+        r.groups.indices.chunked(perRow).let { rows ->
             // Two cards to a row when there are many, so ten groups still fit a phone
             rows.forEach { line ->
                 val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
                 for (k in line) {
                     val g = AppCompatTextView(context).apply {
                         text = r.thing!!.picture.repeat(table)
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (r.groups.size > 6) 18f else 24f)
+                        setTextSize(TypedValue.COMPLEX_UNIT_PX, picture)
                         gravity = Gravity.CENTER
                         background = card(14f)
                         setPadding(dp(8f), dp(2f), dp(8f), dp(4f))
@@ -514,14 +546,15 @@ class NumberGameScreen(
         val row = LinearLayout(context).apply { gravity = Gravity.BOTTOM }
         row.addView(AppCompatTextView(context).apply {
             text = "🚂"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 44f)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, dp(44f).toFloat())
         })
-        val width = min(dp(76f), (parent.width - dp(110f)) / cars.size - dp(8f))
+        val width = min(dp(76f), (roomWidth() - dp(86f)) / cars.size - dp(8f))
         for (c in cars) {
             val car = AppCompatTextView(context).apply {
                 text = c
                 gravity = Gravity.CENTER
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (width < dp(64f)) 26f else 32f)
+                // Sized to the car, so a big font setting never pushes a number out of it
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, width * if (c.length > 2) 0.34f else 0.42f)
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(if (c == "?") 0xFFC2410C.toInt() else DARK)
                 background = GradientDrawable().apply {

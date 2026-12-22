@@ -55,6 +55,9 @@ data class Alphabet(
     /** How a letter and its word are said together: %1\$s is the letter, %2\$s the word. */
     val saying: String = "%1\$s for %2\$s"
 ) {
+    /** The groups of letters only, without the numbers that English adds after ABC and abc. */
+    val letterGroups: List<LetterGroup> get() = groups.filter { it.label != R.string.group_numbers }
+
     /** The letter and a word said together; a Tamil consonant is said without its dot. */
     fun said(letter: String, word: String): String =
         saying.format(letter.removeSuffix("\u0BCD"), word)
@@ -85,6 +88,22 @@ object Alphabets {
 
     private fun consonants(list: List<Letter>) = LetterGroup(R.string.group_consonants, list)
 
+    /** 1 to 10, each with its name and that many things to count ("3 for three apples"). */
+    private fun numbers(): List<Letter> {
+        val names = listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+        val things = listOf(
+            "sun" to "☀️", "ducks" to "🦆", "apples" to "🍎", "fish" to "🐟", "balls" to "⚽",
+            "stars" to "⭐", "balloons" to "🎈", "flowers" to "🌸", "butterflies" to "🦋", "cars" to "🚗",
+        )
+        return names.mapIndexed { i, name ->
+            val n = i + 1
+            val (thing, emoji) = things[i]
+            // Five to a line, so ten fit their card
+            val picture = (1..n).joinToString("") { k -> if (k == 6) "\n$emoji" else emoji }
+            Letter("$n", name, name, listOf(Example("$name $thing", picture)))
+        }
+    }
+
     private fun indian(code: String) = listOf(Locale(code, StringConstant.INDIA))
 
     private val english = Alphabet(
@@ -101,7 +120,9 @@ object Alphabets {
                 R.string.case_lower,
                 ('a'..'z').map { Letter("$it", "$it", "${it.uppercaseChar()}") }
                     .withExamples(ExampleWords.english)
-            )
+            ),
+            // After ABC and abc: the numbers 1 to 10, traced the same way, each with things to count
+            LetterGroup(R.string.group_numbers, numbers())
         ),
         topSample = "H",
         midSample = "x",

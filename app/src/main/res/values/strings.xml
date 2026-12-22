@@ -15,6 +15,7 @@
     <string name="mode_write">Write</string>
     <string name="case_upper">ABC</string>
     <string name="case_lower">abc</string>
+    <string name="group_numbers">123</string>
     <string name="group_vowels">Vowels</string>
     <string name="group_consonants">Consonants</string>
     <string name="group_letters">Letters</string>
@@ -146,6 +147,7 @@
     <string name="read_story">Story</string>
     <string name="read_play">Play</string>
     <string name="read_quiz">Quiz</string>
+    <string name="read_colour">Colouring</string>
     <string name="read_ages">Age %1$s</string>
     <string name="read_numbered">%1$d. %2$s</string>
     <string name="back">Back</string>
@@ -324,6 +326,7 @@
     <!-- Colour games -->
     <string name="colour_time">🎨 Colour time!</string>
     <string name="colour_look">Look 👀</string>
+    <string name="colour_idea">Like this,\nor your way 🎨</string>
     <string name="play_colour_pop_hint">Pop the colour you hear</string>
     <string name="play_colour_paint_hint">Colour it like the picture</string>
     <string name="play_colour_free_hint">Colour it any way you like</string>

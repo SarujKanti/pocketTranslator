@@ -44,6 +44,8 @@ class ColourStudio(
     /** Room left at the bottom, where the word games' reading buddy hops. */
     private val bottomRoom: Int = 0,
     private val onBack: () -> Unit = {},
+    /** Inside the word games: the ask shown over the game, which the colouring starts below. */
+    private val below: View? = null,
 ) {
     private val context = parent.context
     private val density = context.resources.displayMetrics.density
@@ -65,7 +67,7 @@ class ColourStudio(
         }
         // Inside the word games it starts under their top bar, so its back and hear buttons still work
         parent.addView(frame, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
-            topMargin = if (standalone) 0 else topRoom
+            topMargin = if (standalone) 0 else maxOf(topRoom, bottomOf(below))
             bottomMargin = if (standalone) 0 else bottomRoom
         })
         root = frame
@@ -97,6 +99,14 @@ class ColourStudio(
             if (t != turn || root !== frame) return@doOnLayout
             build(column, frame.width, frame.height - top)
         }
+    }
+
+    /** Where [view] ends, measured from the top of [parent], with a little gap; 0 if it isn't shown. */
+    private fun bottomOf(view: View?): Int {
+        if (view == null || view.visibility != View.VISIBLE || view.height == 0) return 0
+        val at = IntArray(2).also { view.getLocationInWindow(it) }
+        val from = IntArray(2).also { parent.getLocationInWindow(it) }
+        return at[1] - from[1] + view.height + dp(8f)
     }
 
     fun close() {
@@ -212,13 +222,16 @@ class ColourStudio(
 
             // Sideways the crayons stand three to a row in their own column, sized to the height
             val wideRows = (crayons.size + 2) / 3
+            // Upright the crayons share out evenly over as few rows as fit, at most six to a row
+            val uprightRows = (crayons.size + 5) / 6
+            val perRow = if (wide) 3 else (crayons.size + uprightRows - 1) / uprightRows
             val crayonSize = if (wide) min(dp(54f), (((height - dp(24f)) / wideRows - dp(12f)) / 1.25f).toInt())
-            else min(dp(54f), (width - dp(24f)) / min(crayons.size, 6) - dp(10f))
+            else min(dp(48f), (width - dp(24f)) / perRow - dp(10f))
             val box = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
             }
-            crayons.chunked(if (wide) 3 else 6).forEach { line ->
+            crayons.chunked(perRow).forEach { line ->
                 val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
                 for (c in line) {
                     val v = AppCompatTextView(context).apply {
@@ -230,8 +243,8 @@ class ColourStudio(
                         setOnClickListener { choose(c, this) }
                     }
                     crayonViews += v
-                    row.addView(v, LinearLayout.LayoutParams(crayonSize, (crayonSize * 1.25f).toInt()).apply {
-                        setMargins(dp(5f), dp(6f), dp(5f), dp(6f))
+                    row.addView(v, LinearLayout.LayoutParams(crayonSize, (crayonSize * (if (wide) 1.25f else 1.15f)).toInt()).apply {
+                        setMargins(dp(5f), dp(5f), dp(5f), dp(5f))
                     })
                 }
                 box.addView(row)
@@ -242,40 +255,37 @@ class ColourStudio(
                 // the paper in the middle and the crayons on the right, all in the screen's height
                 val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
                 val boxWidth = 3 * (crayonSize + dp(10f))
-                val share = if (free) 1f else 1.6f
+                val share = 1.6f
                 // The ask stands above the picture on the screen of its own
                 val askRoom = if (standalone) dp(64f) else 0
                 val side = min((height - askRoom - dp(16f)).toFloat(), (width - boxWidth - dp(72f)) / share).toInt().coerceAtLeast(dp(120f))
-                if (!free) {
-                    val left = LinearLayout(context).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_HORIZONTAL
-                    }
-                    left.addView(lookLabel())
-                    left.addView(reference, LinearLayout.LayoutParams((side * 0.45f).toInt(), (side * 0.45f).toInt()).apply {
-                        topMargin = dp(6f)
-                    })
-                    row.addView(left)
+                val left = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
                 }
+                left.addView(lookLabel(free))
+                left.addView(reference, LinearLayout.LayoutParams((side * 0.45f).toInt(), (side * 0.45f).toInt()).apply {
+                    topMargin = dp(6f)
+                })
+                row.addView(left)
                 row.addView(canvas, LinearLayout.LayoutParams(side, side).apply { setMargins(dp(16f), 0, dp(16f), 0) })
                 row.addView(box)
                 column.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             } else {
-                val crayonRows = (crayons.size + 5) / 6
-                val room = height - dp(70f) - crayonRows * ((crayonSize * 1.25f).toInt() + dp(12f)) - dp(24f)
-                val small = if (free) 0 else (room * 0.30f).toInt().coerceAtMost(dp(120f))
-                val side = min(width - dp(32f), room - small - dp(24f))
-                if (!free) {
-                    val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-                    top.addView(lookLabel())
-                    top.addView(reference, LinearLayout.LayoutParams(small, small).apply { marginStart = dp(8f) })
-                    column.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        topMargin = dp(6f)
-                    })
-                }
-                column.addView(canvas, LinearLayout.LayoutParams(side, side).apply { topMargin = dp(6f) })
+                // Upright: the coloured picture to look at, the paper taking all the room left, and
+                // the crayons under it. The paper keeps itself square in the middle of its room.
+                val small = (height * 0.2f).toInt().coerceIn(dp(72f), dp(130f))
+                val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+                top.addView(lookLabel(free))
+                top.addView(reference, LinearLayout.LayoutParams(small, small).apply { marginStart = dp(10f) })
+                column.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(6f)
+                })
+                column.addView(canvas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                    setMargins(dp(16f), dp(8f), dp(16f), dp(4f))
+                })
                 column.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = dp(4f)
+                    bottomMargin = dp(8f)
                 })
             }
             // On a TV the remote starts on the crayons: pick one, then go up to the picture
@@ -287,8 +297,9 @@ class ColourStudio(
         }
     }
 
-    private fun lookLabel() = AppCompatTextView(context).apply {
-        text = context.getString(R.string.colour_look)
+    /** The words beside the coloured picture: copy it, or (free colouring) an idea to start from. */
+    private fun lookLabel(free: Boolean = false) = AppCompatTextView(context).apply {
+        text = context.getString(if (free) R.string.colour_idea else R.string.colour_look)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(0xFF1A2433.toInt())

@@ -30,6 +30,8 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.skd.dictionary.ui.Segment
 import com.skd.dictionary.ui.SegmentSwitch
@@ -75,16 +77,22 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var openWords = ""
     private var onScreen = false
 
-    /** The switch's sides, in the order of the section numbers, with the tags the checks tap. */
+    /** The switch's sides as they stand (Colouring after Play): section, words, and the tag the checks tap. */
     private val sectionSides = listOf(
-        R.string.read_poem to "btnSectionPoem", R.string.read_story to "btnSectionStory",
-        R.string.read_play to "btnSectionPlay", R.string.read_quiz to "btnSectionQuiz",
+        Triple(SECTION_POEM, R.string.read_poem, "btnSectionPoem"),
+        Triple(SECTION_STORY, R.string.read_story, "btnSectionStory"),
+        Triple(SECTION_PLAY, R.string.read_play, "btnSectionPlay"),
+        Triple(SECTION_COLOUR, R.string.read_colour, "btnSectionColour"),
+        Triple(SECTION_QUIZ, R.string.read_quiz, "btnSectionQuiz"),
     )
 
     private val group: AgeGroup
         get() = ReadingCatalogue.groups[ageIndex]
 
     private var list: ComposeView? = null
+    /** The Colouring section's pictures. */
+    private var colourGrid: RecyclerView? = null
+    private val colourPictures = ColourPictures { colourIn(it) }
     private var soon: View? = null
     private var reader: View? = null
     /** The titles Compose shows, and where the list is scrolled to. */
@@ -143,14 +151,20 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
                 WordbloomTheme { TitleList(titleItems.value, titleScroll.value) { openOrUnlock(it) } }
             }
         }
+        colourGrid = view.findViewById<RecyclerView>(R.id.rvColourPictures).apply {
+            // Pictures two to a row on a phone, more on wider screens
+            val columns = (resources.configuration.screenWidthDp / 170).coerceIn(2, 6)
+            layoutManager = GridLayoutManager(context, columns)
+            adapter = colourPictures
+        }
         setUpAges(view)
         view.findViewById<ComposeView>(R.id.sectionGroup).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            val sides = sectionSides.map { (label, tag) -> Segment(getString(label), tag) }
+            val sides = sectionSides.map { (_, label, tag) -> Segment(getString(label), tag) }
             setContent {
                 WordbloomTheme {
-                    SegmentSwitch(sides, sectionState.intValue, onChoose = {
-                        section = it
+                    SegmentSwitch(sides, sectionSides.indexOfFirst { it.first == sectionState.intValue }, onChoose = {
+                        section = sectionSides[it].first
                         showSection()
                     })
                 }
@@ -289,7 +303,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         titleScroll.value = LazyGridState()
         list?.isVisible = titles.isNotEmpty()
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
-        soon?.isVisible = titles.isEmpty() && game == null
+        val colouring = section == SECTION_COLOUR
+        colourGrid?.isVisible = colouring
+        if (colouring) {
+            colourPictures.submit(ColourPictures.forLevel(Drawings.all(requireContext()).values, ReadGames.level(group)))
+            colourGrid?.scrollToPosition(0)
+        }
+        soon?.isVisible = titles.isEmpty() && game == null && !colouring
         gameCard?.isVisible = game != null
         view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY
         if (game != null) showGameCard()
@@ -691,6 +711,17 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         updateBack()
     }
 
+    /** Colouring section: [spec] to colour in, the way of this age group. */
+    private fun colourIn(spec: DrawingSpec) {
+        val mode = when (ReadGames.level(group)) {
+            "nursery" -> ColourStudio.Mode.FREE
+            "lkg" -> ColourStudio.Mode.MATCH
+            else -> ColourStudio.Mode.MATCH_ALL
+        }
+        colour?.paint(spec, mode) { closeColour() }
+        updateBack()
+    }
+
     private fun closeColour() {
         colour?.close()
         clips?.stopSpeaking()
@@ -725,6 +756,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         gameCard = null
         highlight = null
         list = null
+        colourGrid = null
         soon = null
         reader = null
     }
@@ -736,6 +768,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         const val SECTION_STORY = 1
         const val SECTION_PLAY = 2
         const val SECTION_QUIZ = 3
+        const val SECTION_COLOUR = 4
         const val GAME_ROUNDS = 10
         const val KEY_AGE = "read_age"
         const val KEY_SECTION = "read_section"

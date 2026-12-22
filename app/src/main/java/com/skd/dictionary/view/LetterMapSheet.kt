@@ -67,10 +67,8 @@ class LetterMapSheet(
         switch.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size < 2) return
         val context = dialog.context
-        val sides = listOf(
-            Segment(context.getString(groups[0].label), "btnGroupFirst"),
-            Segment(context.getString(groups[1].label), "btnGroupSecond"),
-        )
+        val tags = listOf("btnGroupFirst", "btnGroupSecond", "btnGroupThird")
+        val sides = groups.mapIndexed { i, g -> Segment(context.getString(g.label), tags[i]) }
         // The sheet is a dialog of its own: Compose in it lives as long as the dialog does
         dialog.letComposeIn(dialog)
         switch.setContent {

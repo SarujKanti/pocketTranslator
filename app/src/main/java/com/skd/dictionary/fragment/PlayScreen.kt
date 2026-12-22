@@ -94,6 +94,7 @@ class PlayScreen(
     private val colours = ColourStudio(
         root as android.widget.FrameLayout, clips, standalone = false, topRoom = (110 * density).toInt(),
         bottomRoom = context.resources.getDimensionPixelSize(R.dimen.play_buddy_room),
+        below = prompt,
     )
     private val tileBacks = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
 

@@ -184,9 +184,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 WordbloomTheme {
-                    val labels = groupLabels.value
+                    val tags = listOf("btnGroupFirst", "btnGroupSecond", "btnGroupThird")
                     SegmentSwitch(
-                        listOf(Segment(labels[0], "btnGroupFirst"), Segment(labels[1], "btnGroupSecond")),
+                        groupLabels.value.mapIndexed { i, label -> Segment(label, tags[i]) },
                         groupState.intValue,
                         onChoose = { if (it != groupIndex) selectGroup(it) },
                     )
@@ -336,7 +336,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val groups = alphabet.groups
         toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size > 1) {
-            groupLabels.value = listOf(getString(groups[0].label), getString(groups[1].label))
+            groupLabels.value = groups.map { getString(it.label) }
             // "Consonants" needs more room than "abc". Only in a row: sideways on a phone the
             // switch is under Trace/Write, where a weight would stretch its height instead.
             if ((toggle.parent as? LinearLayout)?.orientation == LinearLayout.HORIZONTAL) {
@@ -349,8 +349,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private fun selectGroup(index: Int) {
         groupIndex = index
-        // ABC to abc stays on the same letter; vowels to consonants starts at the beginning.
-        selectLetter(if (alphabet.groupsMatch) letterIndex else 0)
+        // ABC to abc stays on the same letter; vowels to consonants, or on to the numbers, starts at the beginning.
+        val same = alphabet.groupsMatch && letterIndex < alphabet.groups[index].letters.size &&
+            alphabet.groups[index].letters.size == alphabet.groups[0].letters.size
+        selectLetter(if (same) letterIndex else 0)
     }
 
     /** Moves to the next or previous letter. */
