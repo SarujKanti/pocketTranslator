@@ -200,6 +200,8 @@ class PlayView @JvmOverloads constructor(
         val strokes = LetterStrokes.of(letter)
         when {
             strokes != null -> buildStrokes(strokes, null)
+            // Numbers (1 to 10 in 123) are written the way pre-schools teach them, not found from the font
+            letter.all { it in '0'..'9' } -> buildDigits()
             !buildTraced() -> buildShape()
         }
         tipX = park.x
@@ -231,6 +233,16 @@ class PlayView @JvmOverloads constructor(
         // A short wait so the child sees the board first, then the demo.
         demoAt = -1
         postDelayed(beginDemo, DEMO_DELAY)
+    }
+
+    /** The number's lines from [com.skd.dictionary.utils.DigitStrokes], side by side for 10. */
+    private fun buildDigits() {
+        val margin = 14f
+        val digit = com.skd.dictionary.utils.DigitStrokes
+        val strokes = letter.flatMapIndexed { i, c ->
+            digit.of(c).map { line -> line.map { Pt(margin + it.x + i * digit.WIDTH, margin + it.y) } }
+        }
+        buildStrokes(strokes, null, digit.WIDTH * letter.length + 2 * margin, digit.HEIGHT + 2 * margin)
     }
 
     /**

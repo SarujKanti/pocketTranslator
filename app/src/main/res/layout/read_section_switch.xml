@@ -29,6 +29,7 @@
     <RadioButton
         android:id="@+id/btnSectionColour"
         style="@style/Widget.Dictionary.Segment"
+        android:layout_weight="1.35"
         android:saveEnabled="false"
         android:text="@string/read_colour" />
 

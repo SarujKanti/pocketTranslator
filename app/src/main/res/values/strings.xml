@@ -119,6 +119,7 @@
     <string name="star_progress">\u2605 %1$d of %2$d</string>
     <string name="close">Close</string>
     <string name="next_letter">Next letter</string>
+    <string name="next_number">Next number</string>
     <string name="try_again">Play again</string>
     <string name="play_build_hint">Build the word</string>
     <string name="play_read_hint">Read, then tap</string>

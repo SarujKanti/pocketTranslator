@@ -10,7 +10,7 @@ import kotlin.math.sin
 
 /**
  * The digits 0 to 9 as lines to write, the way Indian pre-schools teach them: 1 with its little
- * flag, 4 open at the top, 5 down and round with its flag last. Each digit is in a [WIDTH] x
+ * flag, 4 open at the top (down and across, then the long line from the top), 5 down and round with its flag last. Each digit is in a [WIDTH] x
  * [HEIGHT] box; a line is points from where the pencil starts to where it lifts.
  */
 object DigitStrokes {
@@ -52,7 +52,7 @@ object DigitStrokes {
         '1' to listOf(line(30, 32, 52, 12, 52, 130)),
         '2' to listOf(join(arc(50, 44, 30, 30, 200, 375), line(79, 52, 18, 128, 84, 128))),
         '3' to listOf(join(arc(48, 40, 28, 26, 205, 450), arc(48, 96, 32, 32, 270, 510))),
-        '4' to listOf(line(58, 12, 16, 92, 86, 92), line(66, 48, 66, 130)),
+        '4' to listOf(line(30, 12, 18, 90, 86, 90), line(66, 12, 66, 130)),
         '5' to listOf(join(line(28, 14, 24, 62), arc(50, 92, 34, 34, 215, 500)), line(28, 14, 80, 14)),
         '6' to listOf(join(line(74, 16, 40, 44, 22, 84), arc(52, 98, 30, 30, 180, -180))),
         '7' to listOf(line(16, 14, 84, 14, 40, 130)),
