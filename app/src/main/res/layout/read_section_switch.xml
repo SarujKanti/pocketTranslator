@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Poem / Story / Play / Quiz, for the chosen age group -->
+<!-- Poem / Story / Play / Colouring / Quiz, for the chosen age group -->
 <RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/sectionGroup"
     android:layout_width="match_parent"
@@ -25,6 +25,12 @@
         style="@style/Widget.Dictionary.Segment"
         android:saveEnabled="false"
         android:text="@string/read_play" />
+
+    <RadioButton
+        android:id="@+id/btnSectionColour"
+        style="@style/Widget.Dictionary.Segment"
+        android:saveEnabled="false"
+        android:text="@string/read_colour" />
 
     <RadioButton
         android:id="@+id/btnSectionQuiz"
