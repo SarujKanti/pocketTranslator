@@ -1,0 +1,14 @@
+## Sizes
+- Universal APK, both phone chip types, before shrinking: 155172185 bytes
+- Universal APK, both phone chip types, after shrinking: 149183688 bytes
+- Bundle for Google Play: 149893028 bytes
+- What one phone downloads from Google Play (min, max over phones):
+MIN,MAX
+123886869,125588596
+- By chip type:
+ABI,MIN,MAX
+armeabi-v7a,123886869,123928590
+arm64-v8a,125546875,125588596
+## On an Android 14 emulator
+before: apk 191998812 bytes, cold start ms [ 510 633 493 541 420 ] average 519, memory PSS 43006 KB, crashes 0
+after: apk 186010315 bytes, cold start ms [ 417 408 393 414 407 ] average 407, memory PSS 33177 KB, crashes 0
