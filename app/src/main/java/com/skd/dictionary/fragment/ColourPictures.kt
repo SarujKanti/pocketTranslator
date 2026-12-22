@@ -75,17 +75,11 @@ class ColourPictures(private val onPick: (DrawingSpec) -> Unit) : RecyclerView.A
 
     companion object {
         /**
-         * The pictures for an age group: Nursery gets the simple ones (few parts to colour), LKG a
-         * few more, UKG and up every picture. Simplest first.
-         */
-        /**
          * Each class has its own pictures, never another class's: Nursery the one-colour shapes
          * (free colouring), LKG the two-colour pictures (copy with a few crayons), UKG the
          * pictures of three colours or more (copy with every crayon).
          */
         fun forLevel(all: Collection<DrawingSpec>, level: String): List<DrawingSpec> =
             com.skd.dictionary.utils.ColourLevels.pictures(all, level)
-            return all.filter { it.paintParts.size in 1..most }.sortedBy { it.paintParts.size }
-        }
     }
 }
