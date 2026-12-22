@@ -555,6 +555,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun showCelebration(letter: Letter) {
         val overlay = celebrate ?: return
         boardCorner?.visibility = View.INVISIBLE
+        // In 123 the button moves on to the next number, not a letter
+        celebrateUi.numbers = alphabet.groups.getOrNull(groupIndex)?.label == R.string.group_numbers
         celebrateUi.locale = alphabet.locales.first()
         celebrateUi.letter = letter.glyph
         celebrateUi.words = letter.examples.map { example ->

@@ -80,6 +80,12 @@ class StoryStageView @JvmOverloads constructor(
     private val artView = ImageView(context).apply {
         scaleType = ImageView.ScaleType.CENTER_CROP
         visibility = View.GONE
+        // Round corners, as the picture sits inside the card with room around it
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, 18 * context.resources.displayMetrics.density)
+            }
+        }
         setOnClickListener { cheer() }
     }
 
@@ -162,6 +168,28 @@ class StoryStageView @JvmOverloads constructor(
         context.assets.open(path).use { BitmapFactory.decodeStream(it) }
     } catch (e: Exception) {
         null
+    }
+
+    /**
+     * Keeps [clearTop] pixels at the top for the page's words and sets the whole painting in the
+     * room under them, never under the words. With room enough the painting shows at its own shape
+     * across the full width; in a shorter room it shrinks to fit, so no part of it is ever cut off.
+     */
+    fun fitPicture(clearTop: Int) {
+        if (width <= 0 || height <= 0) return
+        val room = (height - clearTop).coerceAtLeast(1)
+        val shape = (width * PICTURE_SHAPE).toInt()
+        val h = minOf(room, shape)
+        val top = clearTop + (room - h) / 2
+        val params = artView.layoutParams as LayoutParams
+        val scale = if (room >= shape) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
+        if (params.topMargin == top && params.height == h && artView.scaleType == scale) return
+        params.topMargin = top
+        params.height = h
+        params.gravity = Gravity.TOP
+        artView.layoutParams = params
+        artView.scaleType = scale
+        artView.clipToOutline = true
     }
 
     /** The colour the picture now shown is mostly made of, or null when it has none. */
@@ -281,7 +309,7 @@ class StoryStageView @JvmOverloads constructor(
             target.doOnLayout {
                 val words = cover?.takeIf { it.isVisible }
                 val place = {
-                    val clear = if (words == null) 0 else (words.bottom - top).coerceIn(0, height / 2)
+                    val clear = if (words == null) 0 else maxOf((words.bottom - top).coerceIn(0, height * 2 / 3), artView.top)
                     val cell = cells[i]
                     val cellW = width / columns.toFloat()
                     val cellH = (height - clear) / rows.toFloat()
@@ -555,6 +583,8 @@ class StoryStageView @JvmOverloads constructor(
     private companion object {
         val SPARKLES = listOf("✨", "⭐", "🌟", "💫")
         const val MOST_PICTURES = 3
+        /** Height over width of the story paintings (768 by 448). */
+        const val PICTURE_SHAPE = 448f / 768f
     }
 
     override fun onAttachedToWindow() {
