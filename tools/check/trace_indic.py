@@ -149,6 +149,7 @@ for lang, count in (("Hindi", (14, 37)), ("Telugu", (16, 36))):
     mark(lang)
     if not nodes_with(id="languageTabs"):
         tap(id="switchAdvance", wait=3)
+    shot(f"{lang}-regional-languages")
     if not tap(text=lang, wait=4):
         log.write(f"could not open {lang}\n"); continue
     pv = nodes_with(id="playView")
