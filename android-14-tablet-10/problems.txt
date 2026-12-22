@@ -1,0 +1,830 @@
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: FATAL EXCEPTION: main
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: Process: com.saruj.dictionary, PID: 17706
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.CheckScrollableContainerConstraintsKt.checkScrollableContainerConstraints-K40F9xA(CheckScrollableContainerConstraints.kt:47)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.ScrollingLayoutNode.measure-3p2s80s(Scroll.kt:385)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke-3p2s80s(AndroidOverscroll.android.kt:584)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke(AndroidOverscroll.android.kt:583)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke-3p2s80s(AndroidOverscroll.android.kt:568)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke(AndroidOverscroll.android.kt:567)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.graphics.SimpleGraphicsLayerModifier.measure-3p2s80s(GraphicsLayerModifier.kt:646)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:252)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:251)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.Snapshot$Companion.observe(Snapshot.kt:2303)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.observe(SnapshotStateObserver.kt:500)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads(SnapshotStateObserver.kt:256)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeReads$ui_release(OwnerSnapshotObserver.kt:133)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeMeasureSnapshotReads$ui_release(OwnerSnapshotObserver.kt:113)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:1617)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.access$performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:36)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.remeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:620)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.measure-BRTryo0(LayoutNodeLayoutDelegate.kt:596)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutNodeSubcompositionsState$createMeasurePolicy$1.measure-3p2s80s(SubcomposeLayout.kt:709)
+
+-----
+
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: Process: com.saruj.dictionary, PID: 17706
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.CheckScrollableContainerConstraintsKt.checkScrollableContainerConstraints-K40F9xA(CheckScrollableContainerConstraints.kt:47)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.ScrollingLayoutNode.measure-3p2s80s(Scroll.kt:385)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke-3p2s80s(AndroidOverscroll.android.kt:584)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke(AndroidOverscroll.android.kt:583)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke-3p2s80s(AndroidOverscroll.android.kt:568)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke(AndroidOverscroll.android.kt:567)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.graphics.SimpleGraphicsLayerModifier.measure-3p2s80s(GraphicsLayerModifier.kt:646)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:252)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:251)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.Snapshot$Companion.observe(Snapshot.kt:2303)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.observe(SnapshotStateObserver.kt:500)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads(SnapshotStateObserver.kt:256)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeReads$ui_release(OwnerSnapshotObserver.kt:133)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeMeasureSnapshotReads$ui_release(OwnerSnapshotObserver.kt:113)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:1617)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.access$performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:36)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.remeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:620)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.measure-BRTryo0(LayoutNodeLayoutDelegate.kt:596)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutNodeSubcompositionsState$createMeasurePolicy$1.measure-3p2s80s(SubcomposeLayout.kt:709)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at androidx.compose.ui.node.InnerNodeCoordinator.measure-BRTryo0(InnerNodeCoordinator.kt:126)
+
+-----
+
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: FATAL EXCEPTION: main
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: Process: com.saruj.dictionary, PID: 18668
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.CheckScrollableContainerConstraintsKt.checkScrollableContainerConstraints-K40F9xA(CheckScrollableContainerConstraints.kt:47)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.ScrollingLayoutNode.measure-3p2s80s(Scroll.kt:385)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke-3p2s80s(AndroidOverscroll.android.kt:584)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke(AndroidOverscroll.android.kt:583)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke-3p2s80s(AndroidOverscroll.android.kt:568)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke(AndroidOverscroll.android.kt:567)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.graphics.SimpleGraphicsLayerModifier.measure-3p2s80s(GraphicsLayerModifier.kt:646)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:252)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:251)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.Snapshot$Companion.observe(Snapshot.kt:2303)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.observe(SnapshotStateObserver.kt:500)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads(SnapshotStateObserver.kt:256)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeReads$ui_release(OwnerSnapshotObserver.kt:133)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeMeasureSnapshotReads$ui_release(OwnerSnapshotObserver.kt:113)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:1617)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.access$performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:36)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.remeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:620)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.measure-BRTryo0(LayoutNodeLayoutDelegate.kt:596)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutNodeSubcompositionsState$createMeasurePolicy$1.measure-3p2s80s(SubcomposeLayout.kt:709)
+
+-----
+
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: Process: com.saruj.dictionary, PID: 18668
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.CheckScrollableContainerConstraintsKt.checkScrollableContainerConstraints-K40F9xA(CheckScrollableContainerConstraints.kt:47)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.ScrollingLayoutNode.measure-3p2s80s(Scroll.kt:385)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke-3p2s80s(AndroidOverscroll.android.kt:584)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$2.invoke(AndroidOverscroll.android.kt:583)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke-3p2s80s(AndroidOverscroll.android.kt:568)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.foundation.AndroidOverscroll_androidKt$StretchOverscrollNonClippingLayer$1.invoke(AndroidOverscroll.android.kt:567)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s(LayoutModifier.kt:294)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.graphics.SimpleGraphicsLayerModifier.measure-3p2s80s(GraphicsLayerModifier.kt:646)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0(LayoutModifierNodeCoordinator.kt:116)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:252)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$performMeasureBlock$1.invoke(LayoutNodeLayoutDelegate.kt:251)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.Snapshot$Companion.observe(Snapshot.kt:2303)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.observe(SnapshotStateObserver.kt:500)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads(SnapshotStateObserver.kt:256)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeReads$ui_release(OwnerSnapshotObserver.kt:133)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.OwnerSnapshotObserver.observeMeasureSnapshotReads$ui_release(OwnerSnapshotObserver.kt:113)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:1617)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate.access$performMeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:36)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.remeasure-BRTryo0(LayoutNodeLayoutDelegate.kt:620)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeLayoutDelegate$MeasurePassDelegate.measure-BRTryo0(LayoutNodeLayoutDelegate.kt:596)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.layout.LayoutNodeSubcompositionsState$createMeasurePolicy$1.measure-3p2s80s(SubcomposeLayout.kt:709)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at androidx.compose.ui.node.InnerNodeCoordinator.measure-BRTryo0(InnerNodeCoordinator.kt:126)
+
+===== warnings and errors =====
+12-22 00:47:25.245  1062  4177 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+12-22 00:47:25.245  1062  4177 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-22 00:47:25.245  1062  4177 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-22 00:47:25.245  1062  4177 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-22 00:47:25.245  1062  4177 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1062_5,5,main] that has not called Looper.prepare()
+12-22 00:47:25.277  1062  4177 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-22 00:47:25.277  1062  4177 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+12-22 00:47:25.277  1062  4177 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-22 00:47:25.277  1062  4177 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-22 00:47:25.436  1475  4452 W RecoverableKeyStoreGms: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:26.968  1426  4484 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-22 00:47:26.968  1426  4484 W NetworkScheduler: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:29.539  1426  1426 W .gms.persistent: Long monitor contention with owner lowpool[4] (2370) at boolean abnp.d(abno, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15) waiters=0 in void abnq.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 201ms
+12-22 00:47:29.623  1426  2370 E GmsConnectionFactory: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:29.980  4244  4814 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:30.404  1426  3184 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (3281) at void acea.execute(java.lang.Runnable)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=0 in dlqv acea.h(java.util.concurrent.Callable, long, java.util.concurrent.TimeUnit) for 218ms
+12-22 00:47:30.406  1426  1426 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (3281) at void acea.execute(java.lang.Runnable)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=1 in void acea.execute(java.lang.Runnable) for 199ms
+12-22 00:47:30.658  4244  4371 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-22 00:47:30.658  4244  4371 W RcsClientLib: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:30.844  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:30.844  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:31.162  4244  4371 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-22 00:47:31.162  4244  4371 W RcsClientLib: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:31.446  1426  3416 E GmsConnectionFactory: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:31.472  1426  2805 E GmsConnectionFactory: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:31.822   524  2167 W InputManager-JNI: Input channel object 'bda0b1b com.saruj.dictionary/com.skd.dictionary.activity.LoginActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:47:32.179  4800  4800 E BugleRcsEngine: [2] JibeService.onDestroy: JibeService: onDestroy() unregister factory exception: java.lang.IllegalArgumentException: Receiver not registered: com.google.android.ims.receiver.sip.DebugOptionsReceiver@c32747e
+12-22 00:47:32.179  4800  4800 E BugleRcsEngine: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 00:47:32.201  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:32.201  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:35.306   844   844 W ndroid.systemui: Long monitor contention with owner SysUiBg (910) at void android.content.res.AssetManager.applyStyle(long, int, int, android.content.res.XmlBlock$Parser, int[], long, long)(AssetManager.java:1150) waiters=0 in java.lang.CharSequence android.content.res.AssetManager.getResourceText(int) for 288ms
+12-22 00:47:36.116  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:36.116  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:38.788  2091  4934 W d.process.media: Long monitor contention with owner Thread-5 (4747) at void android.database.sqlite.SQLiteConnectionPool.releaseConnection(android.database.sqlite.SQLiteConnection)(SQLiteConnectionPool.java:441) waiters=2 in android.database.sqlite.SQLiteConnection android.database.sqlite.SQLiteConnectionPool.waitForConnection(java.lang.String, int, android.os.CancellationSignal) for 156ms
+12-22 00:47:41.102  1646  2452 W ModernMediaScanner: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:41.103  1646  2452 W ModernMediaScanner: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:50.979  1632  2694 E AstreaHttpConnection: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:51.633  1632  2694 E AstreaHttpConnection: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:51.638  1646  2452 W ModernMediaScanner: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:52.786  1699  1699 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 00:47:52.809  1699  2184 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:54.051  1699  1699 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:54.069  1699  2346 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:54.364  1426  2053 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:54.364  1426  2053 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:54.855  1699  2234 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:59.785  1426  2053 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:59.787  1426  2053 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:59.788  1426  1497 W .gms.persistent: Long monitor contention with owner highpool[2] (1508) at void bwhy.D(java.util.Set, java.util.List, dmtw, java.lang.String, boolean, dzew, bwhx, java.util.LinkedHashMap, dhlq, boolean, edam)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):200) waiters=0 in void bwhy.D(java.util.Set, java.util.List, dmtw, java.lang.String, boolean, dzew, bwhx, java.util.LinkedHashMap, dhlq, boolean, edam) for 5.616s
+12-22 00:47:59.789  1426  2053 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:47:59.794  1426  2053 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.118  1426  2053 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.118  1426  2053 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.120  1426  2053 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.122  1426  2053 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.249  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.249  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.490   524  2545 W InputManager-JNI: Input channel object '4434274 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:48:00.735  1475  1475 W gle.android.gms: Long monitor contention with owner GoogleApiHandler (1933) at boolean abnp.d(abno, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15) waiters=0 in void abnq.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 234ms
+12-22 00:48:00.878  1699  2234 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:00.952  1475  3489 W gle.android.gms: Long monitor contention with owner lowpool[2] (2891) at void arkh.r()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13) waiters=2 in long asbw.d(java.lang.String) for 494ms
+12-22 00:48:00.952  1475  3487 W gle.android.gms: Long monitor contention with owner lowpool[2] (2891) at void arkh.r()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13) waiters=0 in long asbw.d(java.lang.String) for 566ms
+12-22 00:48:00.952  1475  3157 W gle.android.gms: Long monitor contention with owner lowpool[2] (2891) at void arkh.r()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13) waiters=3 in long asbw.d(java.lang.String) for 487ms
+12-22 00:48:00.952  1475  3176 W gle.android.gms: Long monitor contention with owner lowpool[2] (2891) at void arkh.r()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13) waiters=1 in long asbw.d(java.lang.String) for 516ms
+12-22 00:48:01.170  1475  3489 W gle.android.gms: Long monitor contention with owner lowpool[2] (2891) at void arkz.I(arlx, arle, arcr)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45) waiters=2 in long asbw.d(java.lang.String) for 121ms
+12-22 00:48:01.856  1426  1508 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:01.860  1426  1508 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:01.929  1426  1508 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:01.930  1426  1508 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:02.231  1426  2053 W .gms.persistent: Long monitor contention with owner lowpool[9] (3184) at void acea.execute(java.lang.Runnable)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=1 in void acea.execute(java.lang.Runnable) for 119ms
+12-22 00:48:02.350  1699  2194 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:03.339  1539  1539 E ImeDefCache: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 00:48:03.679   524  1898 W InputManager-JNI: Input channel object 'f37b41a com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:48:04.296  1426  1508 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:04.303  1426  1508 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:04.605  4244  4811 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:04.638  4244  4807 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:04.706  4244  4371 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:04.931  4244  4814 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-22 00:48:04.931  4244  4814 W RcsClientLib: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:04.952  4244  4814 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:04.973  4244  4385 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-22 00:48:04.973  4244  4385 W RcsClientLib: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:05.275  1699  2194 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:05.566  4800  4800 E BugleRcsEngine: [2] JibeService.onDestroy: JibeService: onDestroy() unregister factory exception: java.lang.IllegalArgumentException: Receiver not registered: com.google.android.ims.receiver.sip.DebugOptionsReceiver@c32747e
+12-22 00:48:05.566  4800  4800 E BugleRcsEngine: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 00:48:05.567  1699  2230 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:06.290  1699  2234 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:06.926   524  2617 W system_server: Long monitor contention with owner binder:524_17 (2602) at int com.android.server.job.JobSchedulerService.getUidProcState(int)(JobSchedulerService.java:2305) waiters=0 in boolean com.android.server.job.JobSchedulerService.cancelJob(int, java.lang.String, int, int, int) for 115ms
+12-22 00:48:07.162  1632  5369 E AiAiEcho: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:07.915  1699  2393 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-22 00:48:07.915  1699  2393 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:07.921  1062  1085 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-22 00:48:07.921  1062  1085 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.parseInt(Integer.java:797)
+12-22 00:48:07.921  1062  1085 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.valueOf(Integer.java:1128)
+12-22 00:48:07.921  1062  1085 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-22 00:48:07.921  1062  1085 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-22 00:48:08.114  1632  1950 E AmbientMusicServiceMana: oxe: java.lang.reflect.InvocationTargetException
+12-22 00:48:08.114  1632  1950 E AmbientMusicServiceMana: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:08.114  1632  1950 E AmbientMusicServiceMana: Caused by: java.lang.reflect.InvocationTargetException
+12-22 00:48:08.114  1632  1950 E AmbientMusicServiceMana: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 00:48:08.114  1632  1950 E AmbientMusicServiceMana: Caused by: java.lang.IllegalStateException: No underlying SoundTriggerModule available
+12-22 00:48:08.135  1699  5365 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-22 00:48:08.135  1699  5365 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:08.845   524   797 W WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10118, packageName=com.google.android.settings.intelligence, reason=java.lang.SecurityException: UID 10118 has no location permission
+12-22 00:48:08.987  1699  5363 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-22 00:48:08.987  1699  5363 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:10.090  1062  4883 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-22 00:48:10.090  1062  4883 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.parseInt(Integer.java:797)
+12-22 00:48:10.090  1062  4883 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.valueOf(Integer.java:1128)
+12-22 00:48:10.090  1062  4883 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-22 00:48:10.090  1062  4883 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-22 00:48:11.099  1699  2194 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:11.119  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:11.119  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:11.649  1699  2192 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:12.093  1699  2234 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:14.441  1475  5518 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:14.445  1475  5518 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-22 00:48:14.445  1475  5518 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:14.474  1475  5518 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-22 00:48:14.474  1475  5518 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:14.478  1475  5518 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-22 00:48:14.478  1475  5518 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:14.535  1699  2230 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:14.870  1426  3394 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-22 00:48:14.870  1426  3394 W NetworkScheduler: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:14.955  1426  3109 W .gms.persistent: Long monitor contention with owner lowpool[17] (5193) at void aagf.f(java.lang.String, aabr, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):19) waiters=0 in void aagf.g() for 281ms
+12-22 00:48:14.961  1426  1827 W .gms.persistent: Long monitor contention with owner lowpool[17] (5193) at void aagf.f(java.lang.String, aabr, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):19) waiters=1 in void aagf.g() for 107ms
+12-22 00:48:15.979  1699  2192 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:18.637  4244  4372 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:18.639  1699  2230 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:19.847  1699  2194 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:20.473  1699  2192 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.708  4244  4372 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.711  4244  4372 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.719  4244  4372 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.721  1475  5598 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-22 00:48:23.721  1475  5598 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.726  1475  5598 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-22 00:48:23.726  1475  5598 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.727  1475  5598 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-22 00:48:23.727  1475  5598 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.737  4244  4372 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.849  4244  4809 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.850  4244  4809 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.850  4244  4809 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.851  4244  4809 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.885  1426  5276 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.887  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.889  1426  3695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.890  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.898  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.903  1426  5276 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.905  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:23.906  1426  5276 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.019  1426  5437 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.021  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.042  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.045  1426  3695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.053  1426  3695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.070  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.094  1426  5268 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.097  1426  5691 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.099  1426  5691 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.105  1426  3695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.107  1426  5267 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.111  1426  5267 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.300  1426  5267 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.306  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.323  1426  3695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.325  1426  5691 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.329  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.332  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.334  1426  5267 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.337  1426  5691 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.342  1426  5691 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.397  1426  5691 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.431  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.433  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.472  1426  5691 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.522  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.551  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.651  1426  5574 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.744  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.809  1426  5695 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:24.899  1699  2234 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:27.331  5731  5742 W Looper  : java.lang.RuntimeException: Handler (acdu) {c88e50} sendMessageAtTime() called with no mQueue
+12-22 00:48:29.433  5731  5798 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:29.577  5731  5878 E bwel    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:30.056  5731  5798 W GlsClientGrpc: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:34.896  5731  5773 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:34.919  5731  5773 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:34.937  5731  5773 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:34.937  5731  5773 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:38.936  5856  5920 W RecoverableKeyStoreGms: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:38.945  5731  5800 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-22 00:48:38.945  5731  5800 E dlpn    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:39.800  5856  5920 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-22 00:48:39.800  5856  5920 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:41.105  5856  6081 E PhenotypeFlagCommitter: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.541  5731  5773 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.543  5731  5773 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.682  5731  5828 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.689  5731  5828 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.709  5731  5828 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.727  5731  5828 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.730  5731  5828 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.730  5731  5828 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.745  5731  5828 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.753  5731  5773 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.754  5731  5773 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.755  5731  5828 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.756  5731  5773 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.756  5731  5773 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.757  5731  5828 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.757  5731  5828 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.762  5731  5828 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.762  5731  5828 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:44.794  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.055  5731  6068 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.068  5731  6274 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.094  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.151  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.168  4244  4809 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.169  4244  4809 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.169  4244  4809 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.170  4244  4809 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.184  5731  5833 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.222  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.255  5731  6274 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.267  5731  5833 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.321  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.375  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.409  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.463  5731  6068 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.471  5731  6068 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.508  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.539  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.550  5731  6332 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.574  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.601  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.648  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.701  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.753  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.763  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.783  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.788  5731  6330 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.812  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.841  5731  6329 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.847  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.870  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.913  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.928  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.946  5731  6330 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.952  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:45.977  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.042  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.072  5731  6076 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.097  5731  6330 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.180  5731  6330 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.197  5731  6330 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.224  5731  6330 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.245  5731  6331 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.273  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.335  5731  5771 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-22 00:48:46.335  5731  5771 W NetworkScheduler: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.352  5731  6342 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.390  5731  6329 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.413  5731  6329 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.439  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.475  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.550  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.560  5731  6068 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.668  5731  6330 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.732  5731  6329 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.757  5731  6073 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.793  5731  5789 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-22 00:48:46.793  5731  5789 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.834  5731  6329 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.859  5731  6342 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.880  5731  6342 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.895  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.907  5731  6332 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.942  5731  6332 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.978  5731  6076 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:46.995  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.028  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.034  5731  6252 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.091  5731  6252 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.094  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.120  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.155  5731  6349 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.165  5731  5833 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.215  5731  5833 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.245  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.273  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.275  5731  5833 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.290  5731  6247 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.301  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.325  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.364  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.380  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.394  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.413  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.440  5731  6072 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.492  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.497  5731  5833 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.523  5731  5833 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.560  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.566  5731  6349 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.605  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.667  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.686  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.704  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.771  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.807  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.828  5731  6349 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.853  5731  6349 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.868  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.916  5731  6349 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.926  5731  5844 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:47.971  5731  6076 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.025  5731  6076 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.152  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.158  5731  6345 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.166  5731  6252 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.232  5731  6252 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.276  5731  6076 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.356  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.401  5731  6068 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:48.421  5731  6274 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:50.017  5731  6252 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:50.154  1699  5363 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-22 00:48:50.154  1699  5363 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:50.167  1699  5363 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-22 00:48:50.167  1699  5363 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.101  5731  6349 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.319  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.387  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.413  5731  6421 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.462  5731  6423 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.544  5731  6420 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.688  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.786  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.815  5731  6348 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.903  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:56.924  5731  6420 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.055  5731  6420 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.081  5731  6420 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.105  5731  6418 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.173  5731  6418 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.200  5731  6422 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.203  5731  6349 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.232  5731  6418 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.272  5731  6414 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.277  5731  6423 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.350  5731  6423 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.366  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.398  5731  6422 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.409  5731  6414 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.421  5731  6414 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:48:57.650  5731  6439 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:03.557  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:03.619  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:03.723  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:03.832  5731  6487 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:03.907  5731  6487 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:03.991  1699  1699 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.002  1699  2346 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.129  5731  6484 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.159  5731  6489 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.229  5731  6487 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.326  5731  6487 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.430  5731  6487 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.487  5731  6487 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.520  5731  6489 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.550  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.581  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.629  5731  6419 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.639  5731  6471 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.721  5731  6471 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.726  5731  6489 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.735  5731  6475 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.742  5731  6487 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.746  5731  6489 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:04.751  5731  6475 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:05.140  5731  6475 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:06.454  5731  6484 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:07.174  1699  1699 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 00:49:07.183  1699  5363 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:07.986  1699  1699 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 00:49:08.002  1699  5363 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:49:19.108  5731  5879 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-22 00:49:19.108  5731  5879 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:50:13.957  5731  5773 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:50:20.475  5731  5879 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-22 00:50:20.475  5731  5879 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:50:25.862  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:50:25.862  1685  2533 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:50:34.760  5856  5932 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:51:04.478   524   927 W InputManager-JNI: Input channel object 'f39dd64 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:51:25.983  1699  1699 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:52:02.113  4097  4097 W View    : requestLayout() improperly called by com.skd.dictionary.view.StoryStageView{3d44edb VFED..C.. ......ID 10,10-1302,1040 #7f0901d3 app:id/readStage} during layout: running second layout pass
+12-22 00:52:18.784  5731  5773 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:52:21.438  4097  4097 W View    : requestLayout() improperly called by com.skd.dictionary.view.StoryStageView{3d44edb VFED..C.. ......ID 10,10-1302,1040 #7f0901d3 app:id/readStage} during layout: running second layout pass
+12-22 00:52:24.938  5731  7320 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-22 00:52:24.938  5731  7320 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:52:27.188  4097  4097 W View    : requestLayout() improperly called by com.skd.dictionary.view.StoryStageView{3d44edb VFED..C.. ......ID 10,10-1302,870 #7f0901d3 app:id/readStage} during layout: running second layout pass
+12-22 00:52:45.076   524   797 W InputManager-JNI: Input channel object '65da85f com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:53:04.755  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:04.843  1699  2192 E ApplicationPropertiesBu: java.lang.NumberFormatException: For input string: "messages"
+12-22 00:53:04.843  1699  2192 E ApplicationPropertiesBu: 	at java.lang.Long.parseLong(Long.java:751)
+12-22 00:53:04.843  1699  2192 E ApplicationPropertiesBu: 	at java.lang.Long.parseLong(Long.java:876)
+12-22 00:53:04.843  1699  2192 E ApplicationPropertiesBu: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:04.860   524  2611 W InputManager-JNI: Input channel object 'a9b377c com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:53:04.861  1699  2192 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:04.867  1699  2192 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:04.941  1699  2318 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:05.051  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:05.065  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:05.687  1699  2234 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:05.698  1699  2194 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:05.717  5731  8355 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:11.766  8421  8421 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:53:11.766  8421  8421 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 00:53:11.767  8421  8421 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:53:15.881   524   828 W InputManager-JNI: Input channel object 'be3be19 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:53:34.046  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:53:34.534   524  2602 W InputManager-JNI: Input channel object 'b13c65f com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:53:47.021  8726  8726 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:53:47.021  8726  8726 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 00:53:47.021  8726  8726 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:53:51.107   524   927 W InputManager-JNI: Input channel object 'eab3e7a com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:54:09.600  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:54:09.840   524  2608 W InputManager-JNI: Input channel object '60e51a8 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:54:48.033  5856  5933 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:54:51.838  9309  9309 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:54:51.838  9309  9309 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 00:54:51.838  9309  9309 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:54:55.946   524   925 W InputManager-JNI: Input channel object '2e739b1 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:55:13.994  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:55:14.601   524  2615 W InputManager-JNI: Input channel object '1f04c06 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:55:52.537  1699  1699 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:55:56.295  9896  9896 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:55:56.295  9896  9896 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 00:55:56.295  9896  9896 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:56:00.360   524   923 W InputManager-JNI: Input channel object 'a3d57e0 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:56:19.282   524  2440 W InputManager-JNI: Input channel object '9286ee8 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:56:20.691  5731  5773 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:56:25.282  5731 10022 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-22 00:56:25.282  5731 10022 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:56:54.099 10452 10452 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:56:54.099 10452 10452 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 00:56:54.099 10452 10452 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:56:58.157   524  1898 W InputManager-JNI: Input channel object 'd9efd51 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:57:15.999  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:57:16.232  1699  1699 W earchbox:search: Long monitor contention with owner GoogleApiHandler (2110) at boolean com.google.android.gms.common.internal.aj.b(com.google.android.gms.common.internal.af, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(PG:13) waiters=0 in void com.google.android.gms.common.internal.ah.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 155ms
+12-22 00:57:16.729   524  2382 W InputManager-JNI: Input channel object 'f325c5f com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:58:01.488 11075 11075 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:58:01.489 11075 11075 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 00:58:01.489 11075 11075 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:58:05.499   524  2608 W InputManager-JNI: Input channel object 'd554251 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:58:23.458  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:58:23.694  5731  5731 W .gms.persistent: Long monitor contention with owner GoogleApiHandler (5774) at boolean abnp.d(abno, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15) waiters=0 in void abnq.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 118ms
+12-22 00:58:23.794   524   538 W InputManager-JNI: Input channel object '3732214 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:58:56.688 11581 11581 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:58:56.688 11581 11581 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 00:58:56.689 11581 11581 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 00:59:00.710   524  2615 W InputManager-JNI: Input channel object '954bf55 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:59:18.911  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 00:59:19.225   524  2545 W InputManager-JNI: Input channel object 'ff6fc71 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 00:59:52.311 12091 12107 W MessageQueue: java.lang.IllegalStateException: Handler (android.os.Handler) {1f8ef02} sending message to a Handler on a dead thread
+12-22 01:00:06.075 12239 12239 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:00:06.076 12239 12239 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:00:06.076 12239 12239 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:00:10.049   524  2611 W InputManager-JNI: Input channel object 'b565cc5 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:00:28.338  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:00:28.650   524  2615 W InputManager-JNI: Input channel object 'a7ee8c4 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:01:15.606 12877 12877 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:01:15.606 12877 12877 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:01:15.606 12877 12877 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:01:19.809   524  1226 W InputManager-JNI: Input channel object '3c01e09 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:01:37.848  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:01:38.274   524  2167 W InputManager-JNI: Input channel object 'f15a630 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:02:25.155 13513 13513 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:02:25.155 13513 13513 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:02:25.155 13513 13513 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:02:29.393   524   923 W InputManager-JNI: Input channel object 'c55e93c com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:02:47.311  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:02:47.815  5731  5731 W .gms.persistent: Long monitor contention with owner GoogleApiHandler (5774) at boolean abnp.d(abno, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15) waiters=0 in void abnq.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 264ms
+12-22 01:02:47.868   524  2440 W InputManager-JNI: Input channel object 'a27122c com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:03:31.047  5856  5933 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:03:34.879 14150 14150 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:03:34.879 14150 14150 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:03:34.879 14150 14150 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:03:39.204   524  2615 W InputManager-JNI: Input channel object 'ce5426c com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:03:57.037  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:03:57.266  1699  1699 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:03:57.341   524  2615 W InputManager-JNI: Input channel object '5a9bf8c com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:04:21.740  5731  5773 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:04:25.757  5731 13787 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-22 01:04:25.757  5731 13787 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:04:44.304 14843 14843 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:04:44.304 14843 14843 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:04:44.304 14843 14843 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:04:48.513   524  1226 W InputManager-JNI: Input channel object '982132 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:05:06.820   524   797 W InputManager-JNI: Input channel object '3b17487 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:05:53.818 15480 15480 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:05:53.818 15480 15480 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:05:53.818 15480 15480 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:05:57.882   524   924 W InputManager-JNI: Input channel object 'cb4a3b3 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:06:15.547  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:06:16.183   524   538 W InputManager-JNI: Input channel object '8612551 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:08:41.258 16998 16998 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:08:41.258 16998 16998 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:08:41.258 16998 16998 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:08:45.433   524   923 W InputManager-JNI: Input channel object 'c4a0b74 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:09:03.650  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:09:03.985   524   924 W InputManager-JNI: Input channel object 'd157e39 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:09:11.247 17287 17287 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:09:11.247 17287 17287 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:09:11.247 17287 17287 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:09:15.427   524   923 W InputManager-JNI: Input channel object 'a0cc349 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:09:33.353  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:09:33.786   524   922 W InputManager-JNI: Input channel object '6295f3b com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:09:56.289 17706 17706 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:09:56.289 17706 17706 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:09:56.290 17706 17706 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:10:00.545   524   925 W InputManager-JNI: Input channel object '78f3657 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:10:18.451  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:10:18.971   524  2615 W InputManager-JNI: Input channel object '4c7f7ff com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:10:41.678   524   907 W InputManager-JNI: Input channel object '7389f49 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:10:51.461  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:11:19.178   524   537 W InputManager-JNI: Input channel object '9abeced com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:11:28.186 17706 17706 W View    : requestLayout() improperly called by com.skd.dictionary.view.StoryStageView{aa537ea VFED..C.. ......ID 10,10-1302,1040 #7f0901d3 app:id/readStage} during layout: running second layout pass
+12-22 01:11:36.870  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:02.271  1699  2318 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:04.371   524   626 W InputDispatcher: Dispatching key to 706fe10 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:12:04.873   524   626 W InputDispatcher: Dispatching key to 706fe10 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:12:05.687   524   626 W InputDispatcher: Dispatching key to 706fe10 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:12:06.892   524  1877 W InputManager-JNI: Input channel object '706fe10 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:06.892   524   626 W InputDispatcher: Not creating InputTarget for 706fe10 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:12:06.893   524   626 W InputDispatcher: Not creating InputTarget for 706fe10 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:12:07.044   524   626 W InputDispatcher: Not sending touch to 706fe10 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-22 01:12:07.200   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{f3b1457 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:12:07.928 17706 17706 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:12:07.932 17706 17706 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 01:12:07.938 18507 18519 W Monkey  : // Short Msg: java.lang.IllegalStateException
+12-22 01:12:07.938 18507 18519 W Monkey  : // Long Msg: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:12:07.938 18507 18519 W Monkey  : // java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:12:07.938 18507 18519 W Monkey  : // 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:12:07.938 18507 18519 W Monkey  : // 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:12:07.938 18507 18519 W Monkey  : // 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 01:12:07.939   524  1877 W ActivityTaskManager:   Force finishing activity com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity
+12-22 01:12:07.977   524  1226 W InputManager-JNI: Input channel object '3fd5f9e com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:08.277  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:08.335  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:08.342  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:08.538   524   544 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{f3b1457 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t-1 f}}
+12-22 01:12:09.585  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:09.650  1699  2318 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:09.725  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:12:10.451   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{c401294 u0 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:13.876   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:13.983 18668 18668 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:12:13.983 18668 18668 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:12:13.983 18668 18668 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:12:17.632   524   828 W InputManager-JNI: Input channel object 'a3c4606 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:26.324   524   626 W InputDispatcher: Dispatching key to ec3dab2 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:12:28.935   524   626 W InputDispatcher: Not creating InputTarget for ec3dab2 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:12:28.935   524   828 W InputManager-JNI: Input channel object 'ec3dab2 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:28.937   524   626 W InputDispatcher: Not creating InputTarget for ec3dab2 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:12:29.088   524   626 W InputDispatcher: Not sending touch to ec3dab2 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-22 01:12:29.241   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:30.873   524   626 W InputDispatcher: Dispatching key to 8aa1594 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:12:36.630   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:37.680   524  2617 W InputManager-JNI: Input channel object '4078269 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:37.680   524   626 W InputDispatcher: Not creating InputTarget for 4078269 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:12:37.680   524   626 W InputDispatcher: Not creating InputTarget for 4078269 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:12:37.925   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:39.032   524   828 W InputManager-JNI: Input channel object '891424e com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:42.220   524  2617 W InputManager-JNI: Input channel object '8aa1594 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:42.349   524   626 W InputDispatcher: Not sending touch to 8aa1594 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-22 01:12:42.501   524   626 W InputDispatcher: Not sending touch to 8aa1594 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-22 01:12:42.503   524   626 W InputDispatcher: Not sending touch to 8aa1594 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-22 01:12:42.654   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:45.458   524  2617 W InputManager-JNI: Input channel object 'd164873 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:12:45.465 18668 18668 W InputEventReceiver: Failed to send outbound event on channel 'd164873 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)'.  status=DEAD_OBJECT(-32)
+12-22 01:12:45.465 18668 18668 W InputEventReceiver: Failed to send outbound event on channel 'd164873 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)'.  status=DEAD_OBJECT(-32)
+12-22 01:12:52.226   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{ea570fd u0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:12:56.881   524   626 W InputDispatcher: Dispatching key to c7fd6c0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity even though there are other unprocessed events
+12-22 01:13:13.626   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{ea570fd u0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:13.692   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:14.496   524   626 W InputDispatcher: Dispatching key to 2a7feb8 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:13:14.710   524   828 W InputManager-JNI: Input channel object 'c7fd6c0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:14.903   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{e3af3f4 u0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:19.092   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:19.528   524   828 W InputManager-JNI: Input channel object 'ffdd363 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:21.759   524  1226 W InputManager-JNI: Input channel object '460bf43 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:22.307   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:23.583   524  2617 W InputManager-JNI: Input channel object 'abd6820 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:23.593 18668 18668 W InputEventReceiver: Failed to send outbound event on channel 'abd6820 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)'.  status=DEAD_OBJECT(-32)
+12-22 01:13:23.602   524   626 W InputDispatcher: Not creating InputTarget for abd6820 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:13:23.604   524   626 W InputDispatcher: Not creating InputTarget for abd6820 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:13:25.933   524   828 W InputManager-JNI: Input channel object 'b32aa6a com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:25.941 18668 18668 W InputEventReceiver: Failed to send outbound event on channel 'b32aa6a com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)'.  status=DEAD_OBJECT(-32)
+12-22 01:13:28.382   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:30.480   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:34.727   524  1877 W InputManager-JNI: Input channel object '2a7feb8 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:36.878  1699  2346 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:37.185   524   544 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26}
+12-22 01:13:38.168  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:38.183  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:38.204  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:41.400  1699  2346 W A       : java.lang.IllegalArgumentException: Suggestion [2] not found in cache (size: 0)
+12-22 01:13:41.400  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:41.485  1099 19058 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:42.244   524  1877 W InputManager-JNI: Input channel object '2631d7c com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:42.365   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:44.031   524   626 W InputDispatcher: Dispatching key to 310bd28 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:13:46.594   524   797 W InputManager-JNI: Input channel object '598091b com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:13:48.764   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:13:53.875  1699  2318 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:53.899  1699  2318 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:53.940  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:56.754  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:56.816  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:13:56.844  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:14:03.224  1699  2318 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:14:03.231  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:14:03.245  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:14:04.114   524  1898 W InputManager-JNI: Input channel object 'c552b71 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:04.118   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:04.175   524  1895 W InputManager-JNI: Input channel object '310bd28 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:05.831   524   626 W InputDispatcher: Dispatching key to 2087d2b com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:06.489   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t26} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:07.616   524   603 W InputManager-JNI: Input channel object '1f5c5a9 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:10.485   524   626 W InputDispatcher: Dispatching key to 2087d2b com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:14:10.909 18668 18668 E AndroidRuntime: 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:14:10.914 18668 18668 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 01:14:10.920 18507 18519 W Monkey  : // Short Msg: java.lang.IllegalStateException
+12-22 01:14:10.920 18507 18519 W Monkey  : // Long Msg: java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:14:10.920 18507 18519 W Monkey  : // java.lang.IllegalStateException: Horizontally scrollable component was measured with an infinity maximum width constraints, which is disallowed. One of the common reasons is nesting layouts like LazyRow and Row(Modifier.horizontalScroll()). If you want to add a header before the list of items please add a header as a separate item() before the main items() inside the LazyRow scope. There are could be other reasons for this to happen: your ComposeView was added into a LinearLayout with some weight, you applied Modifier.wrapContentSize(unbounded = true) or wrote a custom layout. Please try to remove the source of infinite constraints in the hierarchy above the scrolling container.
+12-22 01:14:10.920 18507 18519 W Monkey  : // 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke-0kLqBqw(LanguageTabs.kt:98)
+12-22 01:14:10.920 18507 18519 W Monkey  : // 	at com.skd.dictionary.ui.LanguageTabsKt$LanguageTabs$1$2.invoke(LanguageTabs.kt:55)
+12-22 01:14:10.920 18507 18519 W Monkey  : // 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 01:14:10.922   524  2167 W ActivityTaskManager:   Force finishing activity com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity
+12-22 01:14:10.975   524  1895 W InputManager-JNI: Input channel object '2087d2b com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:11.006   524   545 W WindowManager: Failed to deliver inset control state change to w=Window{2087d2b u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity EXITING}
+12-22 01:14:11.162   524  2616 W WindowManager: Exception thrown during dispatchAppVisibility Window{2087d2b u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity EXITING}
+12-22 01:14:11.164   524  2616 W WindowManager: Failed to deliver inset control state change to w=Window{2087d2b u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity EXITING}
+12-22 01:14:11.442   524   544 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{9c7ebf2 u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t-1 f}}
+12-22 01:14:14.731  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:14:14.754  1699  2346 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:14:14.827  1699  1699 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-22 01:14:22.139   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{16d933a u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:22.335 19222 19222 W aruj.dictionary: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:14:22.335 19222 19222 W aruj.dictionary: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-22 01:14:22.336 19222 19222 W aruj.dictionary: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-22 01:14:25.839   524   626 W InputDispatcher: Dispatching key to 5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:26.015   524  2616 W InputManager-JNI: Input channel object 'd852364 com.saruj.dictionary/com.skd.dictionary.activity.SplashActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:27.942   524   626 W InputDispatcher: Dispatching key to 5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:28.443   524   626 W InputDispatcher: Dispatching key to 5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:42.844   524   626 W InputDispatcher: Dispatching key to 5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:44.415   524   626 W InputDispatcher: Dispatching key to 5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:46.906   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{771431e u0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:51.857   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{16d933a u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:52.205   524   603 W InputManager-JNI: Input channel object 'd08a415 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:53.209   524   927 W InputManager-JNI: Input channel object '5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:53.233   524   626 W InputDispatcher: Not creating InputTarget for 5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:14:53.234   524   626 W InputDispatcher: Not creating InputTarget for 5f77943 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:14:53.385   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{16d933a u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:55.094   524   626 W InputDispatcher: Dispatching key to 73c759f com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:55.480   524   927 W InputManager-JNI: Input channel object '73c759f com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:55.481   524   626 W InputDispatcher: Not creating InputTarget for 73c759f com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity, no input channel
+12-22 01:14:55.632   524   626 W InputDispatcher: Not sending touch to 73c759f com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity because there's no corresponding connection
+12-22 01:14:55.784   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{16d933a u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:57.623   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{16d933a u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:14:57.847   524   626 W InputDispatcher: Dispatching key to a8e686c com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity even though there are other unprocessed events
+12-22 01:14:58.196   524  1895 W InputManager-JNI: Input channel object 'a8e686c com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:14:58.256   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{6a10348 u0 com.saruj.dictionary/com.skd.dictionary.activity.LoginActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:15:04.839   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{16d933a u0 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:15:05.558   524   922 W InputManager-JNI: Input channel object '673e58c com.saruj.dictionary/com.skd.dictionary.activity.LoginActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:15:08.733   524  2616 W InputManager-JNI: Input channel object '20dcae4 com.saruj.dictionary/com.skd.dictionary.activity.DictionaryActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:15:11.442   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{3eac79a u0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:15:14.277   524   603 W InputManager-JNI: Input channel object '1a89754 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-22 01:15:14.304   524   626 W InputDispatcher: Not creating InputTarget for 1a89754 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity, no input channel
+12-22 01:15:14.305   524   626 W InputDispatcher: Not creating InputTarget for 1a89754 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity, no input channel
+12-22 01:15:14.305   524   626 W InputDispatcher: Not creating InputTarget for 1a89754 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity, no input channel
+12-22 01:15:14.313   524   626 W InputDispatcher: Waiting because no window has focus but ActivityRecord{3eac79a u0 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity t27} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-22 01:15:15.699   524   544 W system_server: Long monitor contention with owner binder:524_1E (2616) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=0 in void com.android.server.wm.WindowManagerService$LocalService.requestTraversalFromDisplayManager() for 302ms
+12-22 01:15:15.699   524  1226 W system_server: Long monitor contention with owner binder:524_1E (2616) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=2 in boolean com.android.server.wm.WindowManagerService.getWindowInsets(int, android.os.IBinder, android.view.InsetsState) for 272ms
+12-22 01:15:15.701   524   545 W system_server: Long monitor contention with owner binder:524_1E (2616) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=3 in void com.android.server.wm.WindowAnimator.lambda$new$1(long) for 261ms
+12-22 01:15:15.847   524   603 W InputManager-JNI: Input channel object '500a611 com.saruj.dictionary/com.skd.dictionary.activity.SettingsActivity (client)' was disposed without first being removed with the input manager!
