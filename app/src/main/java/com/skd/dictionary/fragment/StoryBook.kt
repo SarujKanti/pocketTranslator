@@ -467,24 +467,41 @@ class StoryBook(
 
     private fun fitWords() {
         val frame = frame ?: return
-        // The panel may take up to half the card (its own cap); its margin and padding come off that
-        val share = (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare ?: 0.5f
-        val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
-            textPanel.paddingTop - textPanel.paddingBottom -
-            ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
-            // The caption's ink border and a little air, so the last line is never cut
-            (20 * density()).toInt()
+        val panel = textPanel as? com.skd.dictionary.view.CappedScrollView
         val width = text.width - text.paddingLeft - text.paddingRight
-        if (room <= 0 || width <= 0) return
-        // One letter size and one word box for the whole story, set by its longest page, so the
-        // words and the painting stay the same size as the pages turn
+        if (width <= 0) return
+        // The words may take up to their share of the card; on a short screen a long story gets a
+        // little more of it, so its longest page is never cut, and the painting still keeps the rest
+        val base = panel?.maxShare ?: 0.5f
         var chosen = WORD_SIZES.last()
-        var tallest = storyWordsHeight(chosen, width)
-        for (size in WORD_SIZES) {
-            val h = storyWordsHeight(size, width)
-            if (h <= room) {
-                chosen = size
-                tallest = h
+        var tallest = 0
+        var room = 0
+        for (share in listOf(base, base + 0.1f)) {
+            room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
+                textPanel.paddingTop - textPanel.paddingBottom -
+                ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
+                // The caption's ink border and a little air, so the last line is never cut
+                (20 * density()).toInt()
+            if (room <= 0) return
+            // One letter size and one word box for the whole story, set by its longest page, so
+            // the words and the painting stay the same size as the pages turn
+            chosen = WORD_SIZES.last()
+            tallest = storyWordsHeight(chosen, width)
+            var fits = false
+            for (size in WORD_SIZES) {
+                val h = storyWordsHeight(size, width)
+                if (h <= room) {
+                    chosen = size
+                    tallest = h
+                    fits = true
+                    break
+                }
+            }
+            if (fits) {
+                if (panel != null && share != panel.maxShare) {
+                    panel.maxShare = share
+                    panel.requestLayout()
+                }
                 break
             }
         }
