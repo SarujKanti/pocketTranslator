@@ -37,11 +37,10 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.skd.dictionary.ui.CoinSheet
 import com.skd.dictionary.ui.CoinSheetUi
 import com.skd.dictionary.ui.CoinsAsk
+import com.skd.dictionary.ui.letComposeIn
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -760,11 +759,8 @@ class DictionaryActivity : AppCompatActivity() {
     private val coinUi = CoinSheetUi()
 
     /** A Compose screen for a message box or sheet, living as long as this screen does. */
-    private fun composeBox(content: @androidx.compose.runtime.Composable () -> Unit) = ComposeView(this).apply {
-        setViewTreeLifecycleOwner(this@DictionaryActivity)
-        setViewTreeSavedStateRegistryOwner(this@DictionaryActivity)
-        setContent(content)
-    }
+    private fun composeBox(content: @androidx.compose.runtime.Composable () -> Unit) =
+        ComposeView(this).apply { setContent(content) }
 
     /** The open message box, closed with the screen so it can't leak when the phone is turned. */
     private var openDialog: android.app.Dialog? = null
@@ -804,6 +800,7 @@ class DictionaryActivity : AppCompatActivity() {
             )
         }
         box = com.skd.dictionary.utils.Glass.alert(this).setView(view).create()
+        box.letComposeIn(this)
         com.skd.dictionary.utils.Glass.style(box)
         openDialog?.dismiss()
         openDialog = box
@@ -842,6 +839,7 @@ class DictionaryActivity : AppCompatActivity() {
             }
         }
         sheet.setContentView(composeBox { CoinSheet(coinUi, onButton) })
+        sheet.letComposeIn(this)
         coinSheet = sheet
         sheet.setOnDismissListener { if (coinSheet === sheet) coinSheet = null }
         showCoinCount(Coins.get(this).balance)

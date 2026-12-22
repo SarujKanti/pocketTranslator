@@ -6,8 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.ComposeView
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import android.widget.ScrollView
 import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -18,6 +16,7 @@ import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.ui.Segment
 import com.skd.dictionary.ui.SegmentSwitch
 import com.skd.dictionary.ui.WordbloomTheme
+import com.skd.dictionary.ui.letComposeIn
 
 /**
  * The letter map, as a tall sheet rising from the bottom: every letter of a language as a
@@ -73,8 +72,7 @@ class LetterMapSheet(
             Segment(context.getString(groups[1].label), "btnGroupSecond"),
         )
         // The sheet is a dialog of its own: Compose in it lives as long as the dialog does
-        view.setViewTreeLifecycleOwner(dialog)
-        view.setViewTreeSavedStateRegistryOwner(dialog)
+        dialog.letComposeIn(dialog)
         switch.setContent {
             WordbloomTheme {
                 SegmentSwitch(sides, chosen.intValue, onChoose = {
