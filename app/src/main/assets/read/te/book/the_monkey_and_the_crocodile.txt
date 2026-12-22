@@ -1,0 +1,8 @@
+look: a clever brown monkey, a green crocodile, a tall tree with red fruit by a river
+sound: stream
+page 1-2: the monkey throwing red fruit to the crocodile
+count: పండ్లను లెక్కపెట్టు! | 🍎 | 4
+page 3-4: the monkey riding on the crocodile's back in the river
+page 5-7: the monkey safe up the tree and the crocodile below
+act: కోతిలా పైకి ఎక్కు! | 🐒
+quiz: కోతి ఎలా తప్పించుకుంది? | వెంటనే ఆలోచించింది | ఈదుకుంటూ వెళ్ళింది | నిద్రపోయింది

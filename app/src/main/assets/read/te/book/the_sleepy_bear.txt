@@ -1,0 +1,8 @@
+look: a round brown bear, a white rabbit, a cosy cave, a forest that turns from winter snow to spring flowers
+sound: calm
+page 1-2: the brown bear sleeping in his cosy cave, snow falling outside
+act: ఎలుగుబంటిలా పెద్దగా ఆవలించు! | 🐻
+page 3-4: spring flowers outside the cave and one white rabbit calling at the cave door
+page 5-6: the brown bear stretching and walking out into the sunny spring forest
+count: పళ్లను లెక్కపెట్టు! | 🫐 | 4
+quiz: ఎలుగుబంటి ఎప్పుడు నిద్ర లేచింది? | వసంతంలో | రాత్రి | వానలో

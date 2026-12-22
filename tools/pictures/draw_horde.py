@@ -65,6 +65,15 @@ def fetch(job):
     return None
 
 
+def own_prompts(path):
+    """Pictures from a list of "file | what it shows" lines, such as the Hindi and Telugu rhymes."""
+    for line in open(path, encoding="utf-8"):
+        if line.startswith("#") or "|" not in line:
+            continue
+        file, scene = (x.strip() for x in line.split("|", 1))
+        yield file, f"{scene}. {df.STYLE}. {df.RULES}", sum(map(ord, file)) % 100000
+
+
 def main():
     out, shard, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     args = sys.argv[4:]
@@ -78,7 +87,8 @@ def main():
         wanted = [l.strip() for l in open(args[0], encoding="utf-8") if l.strip() and not l.startswith("#")]
         if wanted != ["all"]:
             only = set(wanted)
-    every = [p for p in df.prompts() if not re.match(r"story/.*_\d+\.webp$", p[0])]
+    every = [p for p in (own_prompts(os.environ["PROMPTS_FILE"]) if os.environ.get("PROMPTS_FILE") else df.prompts())
+             if not re.match(r"story/.*_\d+\.webp$", p[0])]
     # Create my story first, then stories, then poems
     order = {"create": 0, "story": 1, "poem": 2}
     every.sort(key=lambda p: (order.get(p[0].split("/")[0], 3), p[0]))

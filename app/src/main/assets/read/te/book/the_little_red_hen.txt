@@ -1,0 +1,8 @@
+look: a little red hen, a lazy cat, a dog and a duck, a farmyard and a golden wheat field
+sound: calm
+page 1-3: the hen holding wheat seeds and the cat, dog and duck saying no
+act: సోమరి జంతువుల్లా అను, నేను కాదు! | 🙅
+page 4-5: the hen cutting wheat and baking bread
+count: రొట్టెలను లెక్కపెట్టు! | 🫓 | 3
+page 6-7: the hen eating bread with her chicks while the others watch
+quiz: పనంతా ఎవరు చేశారు? | చిన్న ఎర్ర కోడి | పిల్లి | కుక్క

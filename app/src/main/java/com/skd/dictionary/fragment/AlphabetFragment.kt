@@ -33,6 +33,8 @@ import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.ExampleWords
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
+import com.skd.dictionary.utils.LetterVoice
+import com.skd.dictionary.utils.ScriptStrokes
 import com.skd.dictionary.view.LetterBadge
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.LetterMapSheet
@@ -79,6 +81,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
+    private var letterVoice: LetterVoice? = null
     private val warnedNoVoice = mutableSetOf<String>()
     private var volumeWarned = false
     private var volumeBar: Snackbar? = null
@@ -150,7 +153,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
                 mode = modeButtons.indexOf(checkedId)
                 settings.learnMode = mode
                 showMode()
-                if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
+                if (boardShown) playView?.post { playView?.restart() }
             }
         }
 
@@ -183,7 +186,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { step(1) }
         clearButton = view.findViewById(R.id.btnClearBoard)
         clearButton?.setOnClickListener {
-            if (mode == AppSettings.MODE_PLAY) playView?.restart() else tracingView?.clear()
+            if (boardShown) playView?.restart() else tracingView?.clear()
         }
         view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
         // On a narrow phone the words of Previous and Replay need the room their icons take
@@ -205,6 +208,14 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         sizeSwitches()
         selectLetter(letterIndex)
     }
+
+    /**
+     * True while the Play board is shown: always in the kids section, and for Trace in Hindi and Telugu,
+     * which are traced on the school board (green board, numbered dots, one stroke at a time).
+     */
+    private val boardShown: Boolean
+        get() = mode == AppSettings.MODE_PLAY ||
+            (mode == AppSettings.MODE_TRACE && !kids && ScriptStrokes.covers(alphabet.name))
 
     /** The kids section is all Play; outside it the child traces or writes. */
     private fun modeFor(kids: Boolean) = when {
@@ -346,7 +357,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         applyVoice()
         selectLetter(0)
         rvLetters?.scrollToPosition(0)
-        if (on) showPickedTab() else playView?.post { playView?.restart() }
+        if (on) showPickedTab()
+        if (boardShown) playView?.post { playView?.restart() }
     }
 
     /** Switches language and starts again from its first letter. */
@@ -358,6 +370,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         applyVoice()
         selectLetter(0)
         rvLetters?.scrollToPosition(0)
+        if (boardShown) playView?.post { playView?.restart() }
     }
 
     /** Sets up the parts of the screen that depend on the language. */
@@ -448,10 +461,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun showMode() {
-        val playing = mode == AppSettings.MODE_PLAY
+        val playing = boardShown
         tracingView?.visibility = if (playing) View.GONE else View.VISIBLE
         playView?.visibility = if (playing) View.VISIBLE else View.GONE
-        toysRow?.visibility = if (playing) View.VISIBLE else View.GONE
+        // On the school board the letter needs all the room, so the toy choice stays with Play
+        toysRow?.visibility = if (mode == AppSettings.MODE_PLAY) View.VISIBLE else View.GONE
         clearButton?.setText(if (playing) R.string.replay else R.string.clear)
         hideCelebrate()
 
@@ -473,7 +487,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     /** How many times this letter has been drawn, beside the teacher's line. */
     private fun showCount() {
         val chip = tvCount ?: return
-        chip.visibility = if (mode == AppSettings.MODE_PLAY) View.VISIBLE else View.GONE
+        chip.visibility = if (boardShown) View.VISIBLE else View.GONE
         val times = timesDrawn(letters[letterIndex])
         val text = resources.getQuantityString(R.plurals.trace_count, times, times)
         // The number larger than the word under it
@@ -631,6 +645,9 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         star.animate().rotation(0f).setDuration(520).setInterpolator(OvershootInterpolator()).start()
     }
 
+    private fun teacher(): LetterVoice =
+        letterVoice ?: LetterVoice(requireContext()).also { letterVoice = it }
+
     /** The words side by side where they fit; long ones and large text go one above the other. */
     private fun layOutExamples(examples: LinearLayout) {
         val density = resources.displayMetrics.density
@@ -654,6 +671,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private fun hideCelebrate() {
         tts?.stop()
+        letterVoice?.stop()
         celebrate?.animate()?.cancel()
         celebrate?.visibility = View.GONE
         boardCorner?.visibility = View.VISIBLE
@@ -681,6 +699,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun sayLetter() {
+        // The teacher's recording when there is one, so Hindi and Telugu need no phone voice
+        if (teacher().play(alphabet.name, listOf(letters[letterIndex].spoken))) {
+            warnIfQuiet { sayLetter() }
+            return
+        }
         if (!isTtsReady) {
             Toast.makeText(requireContext(), R.string.speech_not_ready, Toast.LENGTH_SHORT).show()
             return
@@ -701,6 +724,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
      * With [only] it says just that word. Stays quiet when the phone has no voice for the language.
      */
     private fun speakWords(letter: Letter, only: Example? = null) {
+        if (teacher().play(alphabet.name, alphabet.sayings(letter, only))) {
+            warnIfQuiet { speakWords(letter, only) }
+            return
+        }
         val engine = tts ?: return
         if (!isTtsReady) return
         if (!hasVoice) applyVoice()
@@ -767,6 +794,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         mapSheet = null
         tts?.shutdown()
         tts = null
+        letterVoice?.stop()
+        letterVoice = null
         isTtsReady = false
         hasVoice = false
         toggleGroup = null

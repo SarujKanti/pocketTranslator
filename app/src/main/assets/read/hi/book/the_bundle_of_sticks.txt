@@ -1,0 +1,10 @@
+look: an old farmer with a white beard and his three sons, a farmyard with a red barn
+sound: calm
+page 1-2: three brothers arguing in a farmyard
+page 3-4: the old farmer holding a bundle of sticks tied with string
+page 5: the sons pushing and pulling the bundle and it will not break
+act: बेटों की तरह धक्का दो और खींचो! | 💪
+page 6-7: each son snapping one single stick
+count: लकड़ियाँ गिनो! | 🌿 | 3
+page 8-10: the three brothers hugging and the father smiling
+quiz: क्या बेटे गट्ठर तोड़ पाए? | नहीं | हाँ | बस एक बेटा

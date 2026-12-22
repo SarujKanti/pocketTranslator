@@ -1,0 +1,10 @@
+look: an old farmer with a white beard and his three sons, a farmyard with a red barn
+sound: calm
+page 1-2: three brothers arguing in a farmyard
+page 3-4: the old farmer holding a bundle of sticks tied with string
+page 5: the sons pushing and pulling the bundle and it will not break
+act: కొడుకుల్లా తోయి, లాగు! | 💪
+page 6-7: each son snapping one single stick
+count: కర్రలు లెక్కపెట్టు! | 🌿 | 3
+page 8-10: the three brothers hugging and the father smiling
+quiz: కొడుకులు మోపు విరగ్గొట్టగలిగారా? | లేదు | అవును | ఒక్క కొడుకు మాత్రమే

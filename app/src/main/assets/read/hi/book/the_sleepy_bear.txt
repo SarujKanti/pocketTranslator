@@ -1,0 +1,8 @@
+look: a round brown bear, a white rabbit, a cosy cave, a forest that turns from winter snow to spring flowers
+sound: calm
+page 1-2: the brown bear sleeping in his cosy cave, snow falling outside
+act: भालू की तरह बड़ी जम्हाई लो! | 🐻
+page 3-4: spring flowers outside the cave and one white rabbit calling at the cave door
+page 5-6: the brown bear stretching and walking out into the sunny spring forest
+count: बेर गिनो! | 🫐 | 4
+quiz: भालू कब जागा? | बसंत में | रात में | बारिश में

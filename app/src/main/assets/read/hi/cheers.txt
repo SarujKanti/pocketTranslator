@@ -1,0 +1,12 @@
+# What the quiz and the game say. Each line: when | words
+right | शाबाश!
+right | बहुत बढ़िया!
+right | सही जवाब!
+right | हाँ, बिलकुल सही!
+right | वाह, कमाल कर दिया!
+again | अरे! फिर से कोशिश करो।
+again | यह वाला नहीं। एक बार और देखो!
+quiz_done | तुमने पूरा क्विज़ कर लिया! बहुत अच्छे!
+play_done | तुमने सारे शब्द पढ़ लिए! वाह!
+yum | मज़ा आ गया!
+yum | वाह, कितना स्वादिष्ट!

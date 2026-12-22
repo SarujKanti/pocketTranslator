@@ -1,0 +1,10 @@
+look: a silly emperor with a crown and a curly moustache, two tricky tailors, a palace and a town
+sound: calm
+page 1-2: the emperor admiring his clothes in a mirror and two tricky tailors at the palace door
+page 3-4: the tailors pretending to weave on an empty loom
+act: चालाक आदमियों की तरह हाथ चलाकर काम करने का नाटक करो! | 🙌
+page 5-6: the emperor and his helpers staring at the empty loom
+page 7-8: the emperor walking in a parade in long white pyjamas and a little child pointing
+page 9-11: the crowd laughing and the emperor blushing
+pick: What should we always say? | The truth | Nothing | A trick
+quiz: सच किसने बोला? | एक छोटे बच्चे ने | दर्ज़ियों ने | मंत्रियों ने
