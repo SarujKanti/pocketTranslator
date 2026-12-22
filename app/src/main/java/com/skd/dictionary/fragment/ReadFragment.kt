@@ -566,6 +566,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** Called by the screen as tabs change, so Back only closes a story that can be seen. */
     fun setOnScreen(visible: Boolean) {
         onScreen = visible
+        if (visible) followLearnLanguage()
         if (!visible) {
             player?.pause()
             poem?.pause()
