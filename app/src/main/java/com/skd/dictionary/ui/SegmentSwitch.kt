@@ -57,7 +57,8 @@ fun SegmentSwitch(segments: List<Segment>, chosen: Int, onChoose: (Int) -> Unit,
             val fill by animateColorAsState(if (on) colorResource(R.color.primary) else Color.Transparent, label = "fill")
             Box(
                 Modifier
-                    .weight(1f)
+                    // A long word (Colouring) gets a little more room, so it shows whole on small phones
+                    .weight(maxOf(1f, segment.label.length / 6.5f))
                     .fillMaxHeight()
                     .testTag(segment.tag)
                     .remoteFocus(inner)

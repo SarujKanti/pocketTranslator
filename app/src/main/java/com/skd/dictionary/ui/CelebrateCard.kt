@@ -66,6 +66,8 @@ class CelebrateUi {
     var letter by mutableStateOf("")
     var words by mutableStateOf<List<CelebrateWord>>(emptyList())
     var locale by mutableStateOf<Locale>(Locale.ENGLISH)
+    /** A number of 123 is finished: the button says Next number. */
+    var numbers by mutableStateOf(false)
     /** Goes up each time the card is shown, so it pops in again. */
     var shown by mutableIntStateOf(0)
 }
@@ -111,7 +113,7 @@ fun CelebrateCard(ui: CelebrateUi, onNext: () -> Unit, onAgain: () -> Unit) {
                         Modifier.width(150.dp).fillMaxHeight().padding(start = 8.dp),
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Buttons(onNext, onAgain, gap = 10.dp, size = 15.sp)
+                        Buttons(onNext, onAgain, gap = 10.dp, size = 15.sp, numbers = ui.numbers)
                     }
                 }
             } else {
@@ -123,7 +125,7 @@ fun CelebrateCard(ui: CelebrateUi, onNext: () -> Unit, onAgain: () -> Unit) {
                     Letter(ui.letter, words, 48.sp)
                     Words(ui, words, Modifier.padding(top = 4.dp), share = false)
                     Box(Modifier.height(10.dp))
-                    Buttons(onNext, onAgain, gap = 6.dp, size = 17.sp)
+                    Buttons(onNext, onAgain, gap = 6.dp, size = 17.sp, numbers = ui.numbers)
                 }
             }
         }
@@ -204,8 +206,8 @@ private fun WordCard(word: CelebrateWord, style: TextStyle, modifier: Modifier, 
 }
 
 @Composable
-private fun Buttons(onNext: () -> Unit, onAgain: () -> Unit, gap: Dp, size: TextUnit) {
-    PlayKey(stringResource(R.string.next_letter), "btnCelebrateNext", quiet = false, size, onNext)
+private fun Buttons(onNext: () -> Unit, onAgain: () -> Unit, gap: Dp, size: TextUnit, numbers: Boolean = false) {
+    PlayKey(stringResource(if (numbers) R.string.next_number else R.string.next_letter), "btnCelebrateNext", quiet = false, size, onNext)
     Box(Modifier.height(gap))
     PlayKey(stringResource(R.string.try_again), "btnCelebrateAgain", quiet = true, size, onAgain)
 }

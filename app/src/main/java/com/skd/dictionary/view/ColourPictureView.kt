@@ -82,12 +82,37 @@ class ColourPictureView @JvmOverloads constructor(
         color = 0x33000000
     }
     private val clipPath = Path()
+    /** The page's inner frame, like the border printed round a colouring-book page. */
+    private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = 0xFF9E9E9E.toInt()
+        pathEffect = android.graphics.DashPathEffect(floatArrayOf(14f, 9f), 0f)
+    }
+    /** The picture's name under it, in hollow letters to colour in, as colouring books print it. */
+    private val nameFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textAlign = Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+    }
+    private val nameEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = INK
+        textAlign = Paint.Align.CENTER
+        strokeJoin = Paint.Join.ROUND
+        typeface = nameFill.typeface
+    }
+    /** Where the drawing's lines actually reach in its 200 x 200 box, so it can fill the page. */
+    private val reach = android.graphics.RectF()
 
     fun show(spec: DrawingSpec, coloured: Boolean) {
         drawing = spec
         paths = spec.parts.map { Drawings.path(it) }
         val clip = Region(-10, -10, 210, 210)
         regions = paths.map { Region().apply { setPath(it, clip) } }
+        reach.setEmpty()
+        val one = android.graphics.RectF()
+        paths.forEach { p -> p.computeBounds(one, true); reach.union(one) }
+        if (reach.isEmpty) reach.set(0f, 0f, Drawings.SIZE.toFloat(), Drawings.SIZE.toFloat())
         filled.clear()
         picked = -1
         isFocusable = !coloured
@@ -179,15 +204,36 @@ class ColourPictureView @JvmOverloads constructor(
         canvas.drawRoundRect(left + 2, top + 2, left + side - 2, top + side - 2, radius, radius, paper)
         paperEdge.strokeWidth = side / 160f
         canvas.drawRoundRect(left + 2, top + 2, left + side - 2, top + side - 2, radius, radius, paperEdge)
-        val pad = side * 0.07f
-        val scale = (side - 2 * pad) / Drawings.SIZE
+        // The page to colour gets a printed frame and the picture's name, like a colouring book;
+        // the small coloured picture to copy shows just the drawing
+        val page = !coloured && side > 120 * resources.displayMetrics.density
+        val nameRoom = if (page) side * 0.15f else 0f
+        if (page) {
+            val inset = side * 0.045f
+            frame.strokeWidth = side / 180f
+            canvas.drawRoundRect(left + inset, top + inset, left + side - inset, top + side - inset, radius * 0.7f, radius * 0.7f, frame)
+            val name = spec.thing.uppercase(java.util.Locale.ROOT)
+            nameFill.textSize = min(side * 0.09f, side * 0.75f / (name.length.coerceAtLeast(3) * 0.62f))
+            nameEdge.textSize = nameFill.textSize
+            nameEdge.strokeWidth = side / 150f
+            val y = top + side - inset - nameRoom * 0.32f
+            canvas.drawText(name, left + side / 2, y, nameFill)
+            canvas.drawText(name, left + side / 2, y, nameEdge)
+        }
+        // The drawing fills the page: scaled up to where its lines reach, centred in the room
+        val pad = side * (if (page) 0.09f else 0.06f)
+        val roomW = side - 2 * pad
+        val roomH = side - 2 * pad - nameRoom
+        val scale = min(roomW / reach.width(), roomH / reach.height())
         box.reset()
-        box.setScale(scale, scale)
-        box.postTranslate(left + pad, top + pad)
+        box.setTranslate(-reach.centerX(), -reach.centerY())
+        box.postScale(scale, scale)
+        box.postTranslate(left + side / 2, top + pad + roomH / 2)
         box.invert(inverse)
         canvas.save()
         canvas.concat(box)
-        outline.strokeWidth = 4f
+        // Bold outlines a small hand can follow, the same thickness on any screen
+        outline.strokeWidth = (side / 75f) / scale
         for ((i, part) in spec.parts.withIndex()) {
             val path = paths[i]
             when (part.kind) {
@@ -225,11 +271,11 @@ class ColourPictureView @JvmOverloads constructor(
             }
         }
         if (picked >= 0 && isFocused && !coloured) {
-            pickPaint.strokeWidth = 7f
+            pickPaint.strokeWidth = (side / 50f) / scale
             canvas.drawPath(paths[picked], pickPaint)
         }
         if (hintPart >= 0) {
-            hintPaint.strokeWidth = 6f + 6f * hintPhase
+            hintPaint.strokeWidth = ((side / 60f) / scale) * (1f + hintPhase)
             hintPaint.alpha = (120 + 135 * hintPhase).toInt()
             canvas.drawPath(paths[hintPart], hintPaint)
         }
@@ -334,7 +380,7 @@ class ColourPictureView @JvmOverloads constructor(
     }
 
     companion object {
-        private const val INK = 0xFF262626.toInt()
+        private const val INK = 0xFF141414.toInt()
         /** How far, in picture units, a tap may land from a part and still colour it. */
         private const val REACH = 12f
     }
