@@ -1,6 +1,7 @@
 package com.skd.dictionary.fragment
 
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -154,7 +155,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         toggleGroup = view.findViewById<RadioGroup?>(R.id.toggleGroup)?.apply {
             setOnCheckedChangeListener { _, checkedId ->
-                val index = if (checkedId == R.id.btnGroupFirst) 0 else 1
+                val index = GROUP_BUTTONS.indexOf(checkedId).coerceAtLeast(0)
                 if (index != groupIndex) selectGroup(index)
             }
         }
@@ -364,9 +365,13 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val groups = alphabet.groups
         toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size > 1) {
-            toggle.findViewById<RadioButton>(R.id.btnGroupFirst).setText(groups[0].label)
-            toggle.findViewById<RadioButton>(R.id.btnGroupSecond).setText(groups[1].label)
-            toggle.check(if (groupIndex == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            GROUP_BUTTONS.forEachIndexed { i, id ->
+                toggle.findViewById<RadioButton>(id).apply {
+                    isVisible = i < groups.size
+                    if (i < groups.size) setText(groups[i].label)
+                }
+            }
+            toggle.check(GROUP_BUTTONS[groupIndex.coerceIn(0, groups.size - 1)])
             // "Consonants" needs more room than "abc". Only in a row: sideways on a phone the
             // switch is under Trace/Write, where a weight would stretch its height instead.
             if ((toggle.parent as? LinearLayout)?.orientation == LinearLayout.HORIZONTAL) {
@@ -379,8 +384,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
     private fun selectGroup(index: Int) {
         groupIndex = index
-        // ABC to abc stays on the same letter; vowels to consonants starts at the beginning.
-        selectLetter(if (alphabet.groupsMatch) letterIndex else 0)
+        // ABC to abc stays on the same letter; vowels to consonants, or on to the numbers, starts at the beginning.
+        val same = alphabet.groupsMatch && letterIndex < alphabet.groups[index].letters.size &&
+            alphabet.groups[index].letters.size == alphabet.groups[0].letters.size
+        selectLetter(if (same) letterIndex else 0)
     }
 
     /** Moves to the next or previous letter. */
@@ -535,7 +542,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         mapSheet?.dismiss()
         mapSheet = LetterMapSheet(requireContext(), alphabet, groupIndex, letterIndex, settings) { group, index ->
             groupIndex = group
-            toggleGroup?.check(if (group == 0) R.id.btnGroupFirst else R.id.btnGroupSecond)
+            toggleGroup?.check(GROUP_BUTTONS[group])
             selectLetter(index)
         }.also { it.show() }
     }
@@ -778,5 +785,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val SPEECH_RATE = 0.85f
         /** The room the celebration card and its scrim take from the board, in dp. */
         const val CELEBRATE_PADDING = 44
+        /** The sides of the group switch, in the order of the groups (ABC, abc, 123). */
+        val GROUP_BUTTONS = listOf(R.id.btnGroupFirst, R.id.btnGroupSecond, R.id.btnGroupThird)
     }
 }
