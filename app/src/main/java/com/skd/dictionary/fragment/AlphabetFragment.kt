@@ -464,7 +464,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val playing = boardShown
         tracingView?.visibility = if (playing) View.GONE else View.VISIBLE
         playView?.visibility = if (playing) View.VISIBLE else View.GONE
-        toysRow?.visibility = if (playing) View.VISIBLE else View.GONE
+        // On the school board the letter needs all the room, so the toy choice stays with Play
+        toysRow?.visibility = if (mode == AppSettings.MODE_PLAY) View.VISIBLE else View.GONE
         clearButton?.setText(if (playing) R.string.replay else R.string.clear)
         hideCelebrate()
 
