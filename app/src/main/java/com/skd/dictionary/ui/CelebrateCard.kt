@@ -190,7 +190,8 @@ private fun WordCard(word: CelebrateWord, style: TextStyle, modifier: Modifier, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(word.emoji, fontSize = if (fill) 34.sp else 44.sp)
+        // Things to count (two rows of up to five) get smaller pictures, so all of them show
+        Text(word.emoji, fontSize = if ('\n' in word.emoji) 28.sp else if (fill) 34.sp else 44.sp, textAlign = TextAlign.Center)
         Text(
             word.word,
             style = style,

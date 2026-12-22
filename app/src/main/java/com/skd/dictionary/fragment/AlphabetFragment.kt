@@ -2,6 +2,7 @@ package com.skd.dictionary.fragment
 
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.TypedValue
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
@@ -110,7 +111,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         get() = Alphabets.all[languageIndex]
 
     private val letters: List<Letter>
-        get() = alphabet.groups[groupIndex].letters
+        get() = alphabet.groups[groupIndex.coerceIn(0, alphabet.groups.lastIndex)].letters
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -348,10 +349,11 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     private fun selectGroup(index: Int) {
+        val before = groupIndex.coerceIn(0, alphabet.groups.lastIndex)
         groupIndex = index
-        // ABC to abc stays on the same letter; vowels to consonants, or on to the numbers, starts at the beginning.
+        // ABC to abc stays on the same letter; vowels to consonants, or to and from the numbers, starts at the beginning.
         val same = alphabet.groupsMatch && letterIndex < alphabet.groups[index].letters.size &&
-            alphabet.groups[index].letters.size == alphabet.groups[0].letters.size
+            alphabet.groups[index].letters.size == alphabet.groups[before].letters.size
         selectLetter(if (same) letterIndex else 0)
     }
 
