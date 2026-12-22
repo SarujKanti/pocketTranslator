@@ -41,19 +41,19 @@ class PoemReader(
     private var part: SpokenPart? = null
 
     init {
-        screen.back.setOnClickListener { onBack() }
-        screen.heart.setOnClickListener {
+        screen.onBack = { onBack() }
+        screen.onHeart = {
             slug?.let { screen.showHeart(settings.toggleFavourite(it)) }
         }
-        screen.readAlong.setOnClickListener { listen(sung = false) }
-        screen.play.setOnClickListener { listen(sung = true) }
-        screen.previous.setOnClickListener { turn(-1) }
-        screen.next.setOnClickListener { turn(1) }
-        screen.repeat.setOnClickListener {
+        screen.onReadAlong = { listen(sung = false) }
+        screen.onPlay = { listen(sung = true) }
+        screen.onPrevious = { turn(-1) }
+        screen.onNext = { turn(1) }
+        screen.onRepeat = {
             settings.repeatPoem = !settings.repeatPoem
             showButtons()
         }
-        screen.colour.setOnClickListener {
+        screen.onColour = {
             slug?.let {
                 player.pause()
                 clips.sound(ClipPlayer.POP)
@@ -82,7 +82,7 @@ class PoemReader(
         stage.showClap(true) { clips.sound(ClipPlayer.CLAP) }
         screen.showArrows(hasPrevious, hasNext)
         screen.showHeart(name in settings.favouritePoems)
-        screen.colour.visibility = if (hasColour(name)) View.VISIBLE else View.GONE
+        screen.showColour(hasColour(name))
         load(sung = true)
         carryOn?.let { listen(it) }
     }

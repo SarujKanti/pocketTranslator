@@ -31,10 +31,10 @@ def find(id=None, text=None, child_of=None):
     root = dump()
     nodes = root.iter("node")
     if child_of:
-        par = [n for n in root.iter("node") if n.get("resource-id") == f"{PKG}:id/{child_of}"]
-        nodes = [c for p in par for c in p if c.get("clickable") == "true" or len(c)]
+        par = [n for n in root.iter("node") if n.get("resource-id") in (f"{PKG}:id/{child_of}", child_of)]
+        nodes = [c for p in par for c in p.iter("node") if c is not p and c.get("clickable") == "true"] or [c for p in par for c in p if len(c)]
     for n in nodes:
-        if id and n.get("resource-id") == f"{PKG}:id/{id}":
+        if id and n.get("resource-id") in (f"{PKG}:id/{id}", id):
             return n
         if text and (n.get("text") or "").strip().lower().startswith(text.lower()):
             return n
@@ -104,7 +104,7 @@ def read_book(level, prefix):
         # Something to do: press its first answer, so the book goes on
         done = False
         for n in root.iter("node"):
-            if n.get("resource-id") == f"{PKG}:id/actAnswers":
+            if n.get("resource-id") in (f"{PKG}:id/actAnswers", "actAnswers"):
                 kids = [c for c in n.iter("node") if c.get("clickable") == "true"]
                 if kids:
                     x, y = bounds(kids[0])

@@ -42,7 +42,7 @@ def nodes_with(id=None, text=None, root=None):
     root = root if root is not None else dump()
     res = []
     for n in root.iter("node"):
-        if id and n.get("resource-id") == f"{PKG}:id/{id}":
+        if id and n.get("resource-id") in (f"{PKG}:id/{id}", id):
             res.append(n)
         elif text and (n.get("text") or "").strip().lower().startswith(text.lower()):
             res.append(n)
@@ -52,7 +52,7 @@ def children_of(id):
     root = dump()
     out = []
     for p in root.iter("node"):
-        if p.get("resource-id") == f"{PKG}:id/{id}":
+        if p.get("resource-id") in (f"{PKG}:id/{id}", id):
             for c in p.iter("node"):
                 if c is not p and c.get("clickable") == "true":
                     out.append(c)

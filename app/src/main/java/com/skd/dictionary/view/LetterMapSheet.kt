@@ -4,8 +4,8 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.ComposeView
 import android.widget.ScrollView
 import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -13,6 +13,10 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Alphabet
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.ui.Segment
+import com.skd.dictionary.ui.SegmentSwitch
+import com.skd.dictionary.ui.WordbloomTheme
+import com.skd.dictionary.ui.letComposeIn
 
 /**
  * The letter map, as a tall sheet rising from the bottom: every letter of a language as a
@@ -30,6 +34,8 @@ class LetterMapSheet(
     private val dialog = BottomSheetDialog(context)
     private val view = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_letter_map, null)
     private val map = view.findViewById<LetterMapView>(R.id.letterMap)
+    /** The group the switch shows as chosen. */
+    private val chosen = mutableIntStateOf(group)
 
     fun show() {
         val height = (dialog.context.resources.displayMetrics.heightPixels * SHEET_SHARE).toInt()
@@ -56,21 +62,23 @@ class LetterMapSheet(
 
     /** The switch between groups (ABC / abc, Vowels / Consonants), when there are two. */
     private fun setUpGroups() {
-        val switch = view.findViewById<RadioGroup>(R.id.toggleGroup)
+        val switch = view.findViewById<ComposeView>(R.id.toggleGroup)
         val groups = alphabet.groups
         switch.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size < 2) return
-        val buttons = listOf(R.id.btnGroupFirst, R.id.btnGroupSecond, R.id.btnGroupThird)
-        buttons.forEachIndexed { i, id ->
-            switch.findViewById<RadioButton>(id).apply {
-                visibility = if (i < groups.size) View.VISIBLE else View.GONE
-                if (i < groups.size) setText(groups[i].label)
+        val context = dialog.context
+        val tags = listOf("btnGroupFirst", "btnGroupSecond", "btnGroupThird")
+        val sides = groups.mapIndexed { i, g -> Segment(context.getString(g.label), tags[i]) }
+        // The sheet is a dialog of its own: Compose in it lives as long as the dialog does
+        dialog.letComposeIn(dialog)
+        switch.setContent {
+            WordbloomTheme {
+                SegmentSwitch(sides, chosen.intValue, onChoose = {
+                    chosen.intValue = it
+                    group = it
+                    showGroup()
+                })
             }
-        }
-        switch.check(buttons[group.coerceIn(0, groups.size - 1)])
-        switch.setOnCheckedChangeListener { _, checkedId ->
-            group = buttons.indexOf(checkedId).coerceAtLeast(0)
-            showGroup()
         }
     }
 

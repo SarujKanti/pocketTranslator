@@ -25,10 +25,19 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import com.skd.dictionary.R
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.skd.dictionary.R
-import com.skd.dictionary.adapter.ReadTitleAdapter
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.skd.dictionary.ui.Segment
+import com.skd.dictionary.ui.SegmentSwitch
+import com.skd.dictionary.ui.TitleItem
+import com.skd.dictionary.ui.TitleList
+import com.skd.dictionary.ui.WordbloomTheme
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.ColourPlan
@@ -57,27 +66,38 @@ import com.skd.dictionary.view.StoryStageView
 class ReadFragment : Fragment(R.layout.fragment_read) {
 
     private var ageIndex = 0
-    private var section = SECTION_POEM
+    /** Which of Poem / Story / Play / Quiz is chosen; the switch shows it. */
+    private val sectionState = mutableIntStateOf(SECTION_POEM)
+    private var section: Int
+        get() = sectionState.intValue
+        set(value) { sectionState.intValue = value }
     /** The story or poem being read, or null while the list shows. */
     private var openTitle: String? = null
     /** The whole text of the open story or poem. */
     private var openWords = ""
     private var onScreen = false
 
-    private val sectionButtons = listOf(
-        R.id.btnSectionPoem, R.id.btnSectionStory, R.id.btnSectionPlay, R.id.btnSectionQuiz, R.id.btnSectionColour
+    /** The switch's sides as they stand (Colouring after Play): section, words, and the tag the checks tap. */
+    private val sectionSides = listOf(
+        Triple(SECTION_POEM, R.string.read_poem, "btnSectionPoem"),
+        Triple(SECTION_STORY, R.string.read_story, "btnSectionStory"),
+        Triple(SECTION_PLAY, R.string.read_play, "btnSectionPlay"),
+        Triple(SECTION_COLOUR, R.string.read_colour, "btnSectionColour"),
+        Triple(SECTION_QUIZ, R.string.read_quiz, "btnSectionQuiz"),
     )
 
     private val group: AgeGroup
         get() = ReadingCatalogue.groups[ageIndex]
 
-    private var list: RecyclerView? = null
+    private var list: ComposeView? = null
     /** The Colouring section's pictures. */
     private var colourGrid: RecyclerView? = null
     private val colourPictures = ColourPictures { colourIn(it) }
     private var soon: View? = null
     private var reader: View? = null
-    private lateinit var titleAdapter: ReadTitleAdapter
+    /** The titles Compose shows, and where the list is scrolled to. */
+    private val titleItems = mutableStateOf<List<TitleItem>>(emptyList())
+    private val titleScroll = mutableStateOf(LazyGridState())
     private var player: ReadAloudPlayer? = null
     /** The screen of an opened poem. */
     private var poem: PoemReader? = null
@@ -124,11 +144,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         stage = view.findViewById<StoryStageView>(R.id.readStage).also { it.onSay = { name -> say(name) } }
         gameCard = view.findViewById(R.id.readGameCard)
         setUpGames(view)
-        titleAdapter = ReadTitleAdapter { openOrUnlock(it) }
         Coins.get(requireContext()).addListener(refreshLocks)
-        list = view.findViewById<RecyclerView>(R.id.rvReadTitles).apply {
-            layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.read_columns))
-            adapter = titleAdapter
+        list = view.findViewById<ComposeView>(R.id.rvReadTitles).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                WordbloomTheme { TitleList(titleItems.value, titleScroll.value) { openOrUnlock(it) } }
+            }
         }
         colourGrid = view.findViewById<RecyclerView>(R.id.rvColourPictures).apply {
             // Pictures two to a row on a phone, more on wider screens
@@ -137,11 +158,16 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             adapter = colourPictures
         }
         setUpAges(view)
-        view.findViewById<RadioGroup>(R.id.sectionGroup).apply {
-            check(sectionButtons[section])
-            setOnCheckedChangeListener { _, checkedId ->
-                section = sectionButtons.indexOf(checkedId)
-                showSection()
+        view.findViewById<ComposeView>(R.id.sectionGroup).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            val sides = sectionSides.map { (_, label, tag) -> Segment(getString(label), tag) }
+            setContent {
+                WordbloomTheme {
+                    SegmentSwitch(sides, sectionSides.indexOfFirst { it.first == sectionState.intValue }, onChoose = {
+                        section = sectionSides[it].first
+                        showSection()
+                    })
+                }
             }
         }
         view.findViewById<View>(R.id.btnReadBack).setOnClickListener { close() }
@@ -273,7 +299,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             else -> emptyList()
         }
         submitTitles(titles)
-        list?.scrollToPosition(0)
+        // A new section starts at its top
+        titleScroll.value = LazyGridState()
         list?.isVisible = titles.isNotEmpty()
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
         val colouring = section == SECTION_COLOUR
@@ -290,10 +317,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     private fun submitTitles(titles: List<String>) {
         val ready = readyFiles()
-        titleAdapter.submit(titles.mapIndexed { i, title ->
+        titleItems.value = titles.mapIndexed { i, title ->
             val liked = section == SECTION_POEM && ReadingCatalogue.slug(title) in settings.favouritePoems
-            ReadTitleAdapter.Item(title, fileName(title) in ready, if (isLocked(i, title)) cost() else 0, liked)
-        })
+            TitleItem(title, fileName(title) in ready, if (isLocked(i, title)) cost() else 0, liked)
+        }
     }
 
     /** Locks and prices change when coins are spent, here or on another phone. */

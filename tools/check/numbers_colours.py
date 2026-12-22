@@ -31,10 +31,10 @@ def find(id=None, text=None, child_of=None):
     root = dump()
     nodes = root.iter("node")
     if child_of:
-        par = [n for n in root.iter("node") if n.get("resource-id") == f"{PKG}:id/{child_of}"]
-        nodes = [c for p in par for c in p if c.get("clickable") == "true" or len(c)]
+        par = [n for n in root.iter("node") if n.get("resource-id") in (f"{PKG}:id/{child_of}", child_of)]
+        nodes = [c for p in par for c in p.iter("node") if c is not p and c.get("clickable") == "true"] or [c for p in par for c in p if len(c)]
     for n in nodes:
-        if id and n.get("resource-id") == f"{PKG}:id/{id}":
+        if id and n.get("resource-id") in (f"{PKG}:id/{id}", id):
             return n
         if text and (n.get("text") or "").strip().lower().startswith(text.lower()):
             return n
@@ -213,6 +213,29 @@ if tap(id="rowAdvance", wait=3):
     tap(id="btnGroupSecond", wait=2); tap(id="btnModeWrite", wait=2); shot("33-learn-consonants-write")
     tap(id="btnNextLetter", wait=2); tap(id="btnClearBoard", wait=1); shot("34-learn-next-letter")
     tap(id="rowAdvance", wait=3)
+ensure_app()
+
+# Create my story: what is missing, then a whole story made, turned and read aloud
+tap(id="tabRead", wait=2); tap(text="Nursery", wait=2); tap(id="btnSectionStory", wait=2)
+if tap(id="readCreateCard", wait=3):
+    shot("35-create")
+    tap(id="btnCreateMake", wait=1.5); shot("36-create-needs-name")
+    if tap(id="etCreateName", wait=1):
+        adb("shell", "input", "text", "Asha"); time.sleep(1)
+        adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
+    tap(id="btnCreateGirl", wait=1)
+    tap(child_of="createKinds", wait=1.5)
+    tap(child_of="createChoices", wait=1.5); shot("37-create-picked")
+    tap(id="btnCreateMake", wait=3); shot("38-create-making")
+    for _ in range(20):
+        if find(id="btnCreateTell"):
+            break
+        time.sleep(3)
+    shot("39-create-book")
+    tap(id="btnCreateNext", wait=2); shot("39b-create-page-2")
+    tap(id="btnCreateTell", wait=4); shot("39c-create-telling")
+    tap(id="btnCreateTell", wait=1); tap(id="btnCreateNew", wait=2); shot("39d-create-new")
+    back()
 ensure_app()
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out

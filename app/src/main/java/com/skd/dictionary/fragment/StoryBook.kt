@@ -1,8 +1,5 @@
 package com.skd.dictionary.fragment
 
-import androidx.appcompat.widget.AppCompatTextView
-import android.animation.ObjectAnimator
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -12,14 +9,13 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.doOnPreDraw
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.BookActivity
@@ -28,6 +24,11 @@ import com.skd.dictionary.utils.ReadAloudPlayer
 import com.skd.dictionary.utils.SpokenPart
 import com.skd.dictionary.utils.StoryBookPlan
 import com.skd.dictionary.utils.StoryBooks
+import com.skd.dictionary.ui.StoryActivityCard
+import com.skd.dictionary.ui.StoryActivityUi
+import com.skd.dictionary.ui.StoryAnswer
+import com.skd.dictionary.ui.StoryBarUi
+import com.skd.dictionary.ui.StoryPageBar
 import com.skd.dictionary.view.StoryStageView
 
 /**
@@ -50,15 +51,12 @@ class StoryBook(
     private val playColour: (String, () -> Unit) -> Unit = { _, then -> then() },
 ) {
     private val context = reader.context
-    private val bar: View = reader.findViewById(R.id.readBookBar)
-    private val counter: TextView = reader.findViewById(R.id.tvPageCount)
-    private val starsView: TextView = reader.findViewById(R.id.tvBookStars)
+    private val bar: ComposeView = reader.findViewById(R.id.readBookBar)
     private val text: TextView = reader.findViewById(R.id.tvReadText)
-    private val card: View = reader.findViewById(R.id.readActivity)
-    private val picture: TextView = reader.findViewById(R.id.tvActPicture)
-    private val prompt: TextView = reader.findViewById(R.id.tvActPrompt)
-    private val answers: LinearLayout = reader.findViewById(R.id.actAnswers)
-    private val feedback: TextView = reader.findViewById(R.id.tvActFeedback)
+    private val card: ComposeView = reader.findViewById(R.id.readActivity)
+    /** What the page bar and the page's card show; both are drawn with Compose. */
+    private val barUi = StoryBarUi()
+    private val act = StoryActivityUi()
     /** The framed picture, with the words over it; null sideways, where the words have their own column. */
     private val frame: View? = reader.findViewById(R.id.readCard)
     private val textPanel: View = reader.findViewById(R.id.readScroll)
@@ -91,9 +89,8 @@ class StoryBook(
                 if (bottom - top != oldBottom - oldTop) frame.post { fitWords() }
             }
         }
-        reader.findViewById<View>(R.id.btnPageNext).setOnClickListener { next() }
-        reader.findViewById<View>(R.id.btnPagePrev).setOnClickListener { back() }
-        reader.findViewById<View>(R.id.btnActHear).setOnClickListener { sayPrompt() }
+        bar.setContent { StoryPageBar(barUi, onBack = ::back, onNext = ::next) }
+        card.setContent { StoryActivityCard(act, onHear = ::sayPrompt) }
     }
 
     /** Opens [words], the story [name], as the book [plan] lays it out. */
@@ -178,7 +175,7 @@ class StoryBook(
             text.translationX = (if (forward) 1 else -1) * 40 * density()
             text.animate().alpha(1f).translationX(0f).setDuration(320).start()
         }
-        counter.text = context.getString(R.string.book_page_count, page + 1, plan.pages.size)
+        barUi.counter = context.getString(R.string.book_page_count, page + 1, plan.pages.size)
         showStars()
         showActivity()
         if (!fromReading) seekToPage()
@@ -356,11 +353,13 @@ class StoryBook(
         val index = undone().firstOrNull() ?: list.lastIndex
         val activity = list[index]
         card.isVisible = true
-        picture.text = activity.picture.ifEmpty { if (question >= 0) "❓" else "💡" }
-        picture.isVisible = activity.kind != BookActivity.PICK || question >= 0
-        prompt.text = activity.prompt
-        answers.removeAllViews()
-        feedback.isVisible = false
+        act.tight = tight
+        act.short = short
+        act.picture = activity.picture.ifEmpty { if (question >= 0) "❓" else "💡" }
+        act.showPicture = activity.kind != BookActivity.PICK || question >= 0
+        act.prompt = activity.prompt
+        act.answers.clear()
+        act.feedback = null
         val key = key(index)
         if (key in done) {
             showFeedback(context.getString(R.string.book_great))
@@ -372,10 +371,10 @@ class StoryBook(
             }
             BookActivity.PICK -> {
                 val right = activity.answers.firstOrNull() ?: return
-                activity.answers.shuffled().forEach { answer ->
-                    addAnswer(answer) { view ->
+                activity.answers.shuffled().forEachIndexed { i, answer ->
+                    addAnswer(answer) {
                         if (answer == right) complete(key, context.getString(R.string.book_great))
-                        else wrong(view)
+                        else wrong(i)
                     }
                 }
             }
@@ -387,7 +386,7 @@ class StoryBook(
                         complete(key, context.getString(R.string.book_found))
                     } else {
                         stage.popTarget(view, gone = false)
-                        wrong(null)
+                        wrong(-1)
                     }
                 }
             }
@@ -424,7 +423,7 @@ class StoryBook(
         tint()
         clips.sound(ClipPlayer.PAGE)
         text.text = context.getString(R.string.book_quiz_time)
-        counter.text = context.getString(R.string.book_quiz_count, index + 1, plan.quiz.size)
+        barUi.counter = context.getString(R.string.book_quiz_count, index + 1, plan.quiz.size)
         showActivity()
         sayPrompt()
     }
@@ -438,7 +437,7 @@ class StoryBook(
         stage.sparkle(24)
         stage.cheer()
         clips.sound(ClipPlayer.SPARKLE)
-        counter.text = "🏆"
+        barUi.counter = "🏆"
         text.text = context.getString(R.string.book_award_title) + "\n" +
             context.getString(R.string.book_award_stars, stars)
         text.scaleX = 0.6f
@@ -446,13 +445,13 @@ class StoryBook(
         text.animate().scaleX(1f).scaleY(1f).setDuration(500)
             .setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
         card.isVisible = true
-        picture.isVisible = true
-        picture.text = "🏆"
-        prompt.text = context.getString(R.string.book_award_title).removePrefix("🏆").trim() + "\n" +
+        act.showPicture = true
+        act.picture = "🏆"
+        act.prompt = context.getString(R.string.book_award_title).removePrefix("🏆").trim() + "\n" +
             context.getString(R.string.book_award_stars, stars)
         arrange()
-        feedback.isVisible = false
-        answers.removeAllViews()
+        act.feedback = null
+        act.answers.clear()
         addAnswer(context.getString(R.string.book_read_again), primary = true) {
             stars = 0
             done.clear()
@@ -471,7 +470,7 @@ class StoryBook(
         clips.sound(ClipPlayer.CHIME)
         stage.sparkle(14)
         showStars(bounce = true)
-        answers.removeAllViews()
+        act.answers.clear()
         showFeedback(message)
         card.animate().scaleX(1.04f).scaleY(1.04f).setDuration(140).withEndAction {
             card.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
@@ -486,24 +485,23 @@ class StoryBook(
         }, AFTER_DONE_MS)
     }
 
-    private fun wrong(view: View?) {
+    /** A wrong answer: the answer at [index] (if it is one of the card's answers) gives a little shake. */
+    private fun wrong(index: Int) {
         clips.sound(ClipPlayer.BOOP)
         showFeedback(context.getString(R.string.book_try_again))
-        view?.let { ObjectAnimator.ofFloat(it, View.TRANSLATION_X, 0f, -14f, 12f, -8f, 5f, 0f).setDuration(420).start() }
+        if (index >= 0) {
+            act.wrongAt = index
+            act.shake++
+        }
     }
 
     private fun showFeedback(message: String) {
-        feedback.text = message
-        feedback.isVisible = true
+        act.feedback = message
     }
 
     private fun showStars(bounce: Boolean = false) {
-        starsView.text = context.getString(R.string.book_stars, stars)
-        if (bounce) {
-            starsView.animate().scaleX(1.5f).scaleY(1.5f).setDuration(160).withEndAction {
-                starsView.animate().scaleX(1f).scaleY(1f).setDuration(220).start()
-            }.start()
-        }
+        barUi.stars = context.getString(R.string.book_stars, stars)
+        if (bounce) barUi.starBounce++
     }
 
     /** The reading waits here: the card bounces and says what to do. */
@@ -517,50 +515,11 @@ class StoryBook(
     private fun sayPrompt() {
         if (!card.isVisible) return
         if (player()?.isPlaying == true) player()?.pause()
-        clips.say(prompt.text.toString())
+        clips.say(act.prompt)
     }
 
-    private fun addAnswer(label: String, primary: Boolean = false, onTap: (View) -> Unit) {
-        val gap = (8 * density()).toInt()
-        val button = AppCompatTextView(context).apply {
-            text = label
-            gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tight) 16f else 18f)
-            setTypeface(typeface, Typeface.BOLD)
-            minHeight = ((if (tight || short) 46 else 52) * density()).toInt()
-            setPadding(gap * 2, gap, gap * 2, gap + (4 * density()).toInt())
-            if (primary) {
-                setBackgroundResource(R.drawable.bg_play_button)
-                setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
-            } else {
-                setBackgroundResource(R.drawable.bg_quiz_answer)
-                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            }
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { onTap(it) }
-        }
-        if (tight && !primary) {
-            // Two answers to a row, so a question fits a short screen whole
-            val last = answers.getChildAt(answers.childCount - 1) as? LinearLayout
-            val row = last?.takeIf { it.tag == ANSWER_ROW && it.childCount < 2 } ?: LinearLayout(context).apply {
-                tag = ANSWER_ROW
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                weightSum = 2f
-                answers.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    bottomMargin = gap
-                })
-            }
-            val first = row.childCount == 0
-            row.addView(button, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                if (!first) marginStart = gap
-            })
-            return
-        }
-        answers.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            bottomMargin = gap
-        })
+    private fun addAnswer(label: String, primary: Boolean = false, onTap: () -> Unit) {
+        act.answers += StoryAnswer(label, primary, onTap)
     }
 
     private fun startAmbient(sound: String) {
@@ -637,7 +596,6 @@ class StoryBook(
         const val SHORT_DP = 720
         /** Screens shorter than this (in dp) lay a question's answers two to a row. */
         const val TIGHT_DP = 480
-        const val ANSWER_ROW = "answer_row"
         /** The background stays well under the voice, and drops lower still while it speaks. */
         const val AMBIENT_VOLUME = 0.10f
         const val AMBIENT_UNDER_VOICE = 0.04f

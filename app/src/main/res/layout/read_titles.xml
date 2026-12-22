@@ -59,13 +59,12 @@
             </LinearLayout>
         </LinearLayout>
 
-        <androidx.recyclerview.widget.RecyclerView
+        <!-- The titles, drawn with Jetpack Compose -->
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/rvReadTitles"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingBottom="4dp" />
+            android:layout_weight="1" />
 
         <!-- Colouring: the pictures of this age group, to pick one to colour -->
         <androidx.recyclerview.widget.RecyclerView

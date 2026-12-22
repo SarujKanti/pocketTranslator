@@ -1,18 +1,11 @@
 package com.skd.dictionary.activity
 
-import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.RadioGroup
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
@@ -28,37 +21,35 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
-import com.skd.dictionary.utils.Glass
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.utils.SavedTranslations
 import com.skd.dictionary.utils.VersionLook
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.ComposeView
+import androidx.core.graphics.drawable.toBitmap
+import com.skd.dictionary.ui.SettingsActions
+import com.skd.dictionary.ui.SettingsScreen
+import com.skd.dictionary.ui.SettingsState
+import com.skd.dictionary.ui.WordbloomTheme
 import kotlin.concurrent.thread
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 /** The settings: theme, pencil thickness, profile, voice and the saved translations, over the menu bar. */
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var settings: AppSettings
 
-    /** The open message box, closed with the screen so it can't leak when the phone is turned. */
-    private var openDialog: Dialog? = null
-
-    private val themes = listOf(
-        Theme(R.id.btnThemeDefault, R.string.theme_default, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
-        Theme(R.id.btnThemeLight, R.string.theme_light, AppCompatDelegate.MODE_NIGHT_NO),
-        Theme(R.id.btnThemeDark, R.string.theme_dark, AppCompatDelegate.MODE_NIGHT_YES)
-    )
-    private val pencilButtons = intArrayOf(
-        R.id.btnPencil1, R.id.btnPencil2, R.id.btnPencil3, R.id.btnPencil4, R.id.btnPencil5
+    private val themeModes = listOf(
+        AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
+        AppCompatDelegate.MODE_NIGHT_NO,
+        AppCompatDelegate.MODE_NIGHT_YES,
     )
 
-    /** The rows that open: the row, what opens under it, and its arrow. */
-    private val sections = listOf(
-        Section(R.id.rowTheme, R.id.optionsTheme, R.id.ivThemeChevron),
-        Section(R.id.rowPencil, R.id.optionsPencil, R.id.ivPencilChevron),
-        Section(R.id.rowProfile, R.id.optionsProfile, R.id.ivProfileChevron)
-    )
+    /** What Compose draws; set again whenever something on the screen changes. */
+    private var state by mutableStateOf<SettingsState?>(null)
 
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -67,14 +58,14 @@ class SettingsActivity : AppCompatActivity() {
             val saved = Profile.setPhoto(applicationContext, uri)
             runOnUiThread {
                 if (!saved) Toast.makeText(this, R.string.profile_photo_failed, Toast.LENGTH_LONG).show()
-                refreshProfile()
+                refresh()
             }
         }
     }
 
     private val login =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == RESULT_OK) showAccount()
+            if (result.resultCode == RESULT_OK) refresh()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,44 +76,48 @@ class SettingsActivity : AppCompatActivity() {
         setUpWindow()
         setUpMenuBar()
         findViewById<View>(R.id.btnSettingsBack).setOnClickListener { finish() }
-
-        sections.forEach { section ->
-            findViewById<View>(section.row).setOnClickListener {
-                show(section, !findViewById<View>(section.options).isVisible)
-            }
+        val openProfile = savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_PROFILE, false)
+        refresh(openProfile)
+        val actions = SettingsActions(
+            onTheme = { i ->
+                settings.themeMode = themeModes[i]
+                refresh()
+                AppCompatDelegate.setDefaultNightMode(themeModes[i])
+            },
+            onPencil = { level ->
+                settings.pencilThickness = level
+                refresh()
+            },
+            onSaveName = { name ->
+                Profile.setName(this, name)
+                currentFocus?.let { getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it.windowToken, 0) }
+                Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show()
+                refresh()
+            },
+            onPhoto = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onAccount = {
+                if (Account.email(this) != null) {
+                    Account.signOut(this)
+                    refresh()
+                } else {
+                    login.launch(
+                        Intent(this, LoginActivity::class.java)
+                            .putExtra(LoginActivity.EXTRA_REQUIRED, true)
+                            .putExtra(LoginActivity.EXTRA_FOR_PROFILE, true)
+                    )
+                }
+            },
+            onVoice = { openVoiceSettings() },
+            onClearSaved = { SavedTranslations(this).clear() },
+        )
+        findViewById<ComposeView>(R.id.settingsContent).setContent {
+            WordbloomTheme { state?.let { SettingsScreen(it, actions) } }
         }
-        setUpTheme()
-        setUpPencil()
-        setUpProfile()
-        // A card's ripple stays inside its rounded corners
-        listOf(R.id.cardAccount, R.id.cardPreferences, R.id.cardClear)
-            .forEach { findViewById<View>(it).clipToOutline = true }
-        findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
-        findViewById<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
-
-        // Sections stay as they were when the screen is rebuilt, as after a change of theme
-        val open = savedInstanceState?.getIntArray(KEY_OPEN)
-        when {
-            open != null -> sections.filter { it.row in open }.forEach { show(it, true) }
-            intent.getBooleanExtra(EXTRA_OPEN_PROFILE, false) -> show(sections.last(), true)
-        }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        val open = sections.filter { findViewById<View>(it.options).isVisible }.map { it.row }
-        outState.putIntArray(KEY_OPEN, open.toIntArray())
     }
 
     override fun onResume() {
         super.onResume()
-        refreshProfile()
-    }
-
-    override fun onDestroy() {
-        openDialog?.dismiss()
-        openDialog = null
-        super.onDestroy()
+        refresh()
     }
 
     override fun finish() {
@@ -130,6 +125,27 @@ class SettingsActivity : AppCompatActivity() {
         // Settings behaves as one of the tabs, so it goes without sliding away
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
+    }
+
+    /** Reads the settings and the profile again, and draws them. */
+    private fun refresh(openProfile: Boolean = state?.openProfile ?: false) {
+        val density = resources.displayMetrics.density
+        val email = Account.email(this)
+        state = SettingsState(
+            theme = themeModes.indexOf(settings.themeMode).coerceAtLeast(0),
+            pencil = settings.pencilThickness,
+            pencilLevels = AppSettings.PENCIL_LEVELS,
+            pencilScale = { AppSettings.pencilScale(it) },
+            name = Profile.name(this).orEmpty(),
+            title = Profile.name(this) ?: getString(R.string.profile),
+            accountLine = if (email != null) getString(R.string.profile_signed_in, email) else getString(R.string.profile_signed_out),
+            signedIn = email != null,
+            canSignIn = Account.isSetUp(this),
+            rowPicture = (44 * density).toInt().let { Profile.avatar(this, it).toBitmap(it, it).asImageBitmap() },
+            bigPicture = (84 * density).toInt().let { Profile.avatar(this, it).toBitmap(it, it).asImageBitmap() },
+            openProfile = openProfile,
+        )
+        Profile.fetchGooglePhoto(this) { if (!isDestroyed) refresh() }
     }
 
     /** The main screen's menu bar, with Settings picked. Another tab goes back to that one. */
@@ -182,106 +198,6 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun show(section: Section, open: Boolean) {
-        findViewById<View>(section.options).isVisible = open
-        findViewById<View>(section.chevron).rotation = if (open) 180f else 0f
-    }
-
-    private fun setUpTheme() {
-        val current = themes.firstOrNull { it.mode == settings.themeMode } ?: themes.first()
-        findViewById<TextView>(R.id.tvThemeValue).setText(current.label)
-        val group = findViewById<RadioGroup>(R.id.optionsTheme)
-        group.check(current.button)
-        group.setOnCheckedChangeListener { _, checkedId ->
-            val picked = themes.first { it.button == checkedId }
-            settings.themeMode = picked.mode
-            findViewById<TextView>(R.id.tvThemeValue).setText(picked.label)
-            AppCompatDelegate.setDefaultNightMode(picked.mode)
-        }
-    }
-
-    private fun setUpPencil() {
-        val group = findViewById<RadioGroup>(R.id.groupPencil)
-        group.check(pencilButtons[settings.pencilThickness - 1])
-        group.setOnCheckedChangeListener { _, checkedId ->
-            val level = pencilButtons.indexOf(checkedId) + 1
-            settings.pencilThickness = level
-            showPencil(level)
-        }
-        showPencil(settings.pencilThickness)
-    }
-
-    private fun showPencil(level: Int) {
-        findViewById<TextView>(R.id.tvPencilValue).text =
-            getString(R.string.pencil_level, level, AppSettings.PENCIL_LEVELS)
-        val height = PREVIEW_DP * AppSettings.pencilScale(level) * resources.displayMetrics.density
-        findViewById<View>(R.id.viewPencilPreview).updateLayoutParams {
-            this.height = height.roundToInt()
-        }
-    }
-
-    private fun setUpProfile() {
-        val name = findViewById<EditText>(R.id.etProfileName)
-        val save = {
-            Profile.setName(this, name.text.toString())
-            name.setText(Profile.name(this).orEmpty())
-            name.clearFocus()
-            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(name.windowToken, 0)
-            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show()
-            refreshProfile()
-        }
-        findViewById<View>(R.id.btnProfileSave).setOnClickListener { save() }
-        name.setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_DONE) save()
-            action == EditorInfo.IME_ACTION_DONE
-        }
-        val choosePhoto = View.OnClickListener {
-            pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }
-        findViewById<View>(R.id.btnProfilePhoto).setOnClickListener(choosePhoto)
-        findViewById<View>(R.id.ivProfilePhoto).setOnClickListener(choosePhoto)
-        showAccount()
-    }
-
-    /** The name, and who is signed in with the button to change that. */
-    private fun showAccount() {
-        findViewById<EditText>(R.id.etProfileName).setText(Profile.name(this).orEmpty())
-        val email = Account.email(this)
-        findViewById<TextView>(R.id.tvProfileAccount).text =
-            if (email != null) getString(R.string.profile_signed_in, email)
-            else getString(R.string.profile_signed_out)
-        val button = findViewById<Button>(R.id.btnProfileAccount)
-        button.setText(if (email != null) R.string.coins_sign_out else R.string.login_google)
-        button.isVisible = Account.isSetUp(this)
-        button.setOnClickListener {
-            if (email != null) {
-                Account.signOut(this)
-                showAccount()
-            } else {
-                login.launch(
-                    Intent(this, LoginActivity::class.java)
-                        .putExtra(LoginActivity.EXTRA_REQUIRED, true)
-                        .putExtra(LoginActivity.EXTRA_FOR_PROFILE, true)
-                )
-            }
-        }
-        refreshProfile()
-    }
-
-    /** Draws the name and picture again, after either has changed. */
-    private fun refreshProfile() {
-        val density = resources.displayMetrics.density
-        findViewById<TextView>(R.id.tvProfileTitle).text =
-            Profile.name(this) ?: getString(R.string.profile)
-        findViewById<TextView>(R.id.tvProfileValue).text =
-            Account.email(this) ?: getString(R.string.profile_signed_out)
-        findViewById<ImageView>(R.id.ivProfileRow)
-            .setImageDrawable(Profile.avatar(this, (44 * density).toInt()))
-        findViewById<ImageView>(R.id.ivProfilePhoto)
-            .setImageDrawable(Profile.avatar(this, (84 * density).toInt()))
-        Profile.fetchGooglePhoto(this) { if (!isDestroyed) refreshProfile() }
-    }
-
     private fun openVoiceSettings() {
         try {
             startActivity(Intent("com.android.settings.TTS_SETTINGS"))
@@ -290,28 +206,11 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun confirmClearSaved() {
-        Glass.alert(this)
-            .setTitle(R.string.clear_saved)
-            .setMessage(R.string.clear_saved_confirm)
-            .setPositiveButton(R.string.delete_all) { _, _ -> SavedTranslations(this).clear() }
-            .setNegativeButton(R.string.cancel, null)
-            .create().also { Glass.style(it); openDialog?.dismiss(); openDialog = it }.show()
-    }
-
-    private class Theme(val button: Int, val label: Int, val mode: Int)
-
-    private class Section(val row: Int, val options: Int, val chevron: Int)
-
     companion object {
         /** True to arrive with the Profile section already open. */
         const val EXTRA_OPEN_PROFILE = "open_profile"
 
         /** In the result: the tab of the main screen picked from the menu bar. */
         const val EXTRA_TAB = "tab"
-        private const val KEY_OPEN = "open_sections"
-
-        /** Height of the preview line at the middle thickness. */
-        private const val PREVIEW_DP = 12f
     }
 }

@@ -1,7 +1,5 @@
 package com.skd.dictionary.fragment
 
-import com.skd.dictionary.utils.EmojiText
-import androidx.appcompat.widget.AppCompatTextView
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
@@ -9,23 +7,15 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.style.BackgroundColorSpan
-import android.view.Gravity
-import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
-import android.widget.EditText
-import android.widget.FrameLayout
-import android.widget.GridLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.isVisible
+import com.skd.dictionary.ui.CreateActions
+import com.skd.dictionary.ui.CreateStep
+import com.skd.dictionary.ui.CreateStory
+import com.skd.dictionary.ui.CreateTile
+import com.skd.dictionary.ui.CreateUi
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.LivePainter
@@ -47,7 +37,7 @@ import kotlin.random.Random
  * [StoryMaker.check], a story from the app's own book is used, so the child always gets one.
  */
 class CreateStoryScreen(
-    private val root: View,
+    private val root: ComposeView,
     private val clips: ClipPlayer,
     private val onClose: () -> Unit,
 ) {
@@ -56,28 +46,8 @@ class CreateStoryScreen(
 
     /** Only the storyteller's waits, so stopping the story never cancels the picture timers. */
     private val tellTimer = Handler(Looper.getMainLooper())
-    private val form: View = root.findViewById(R.id.createForm)
-    private val making: View = root.findViewById(R.id.createMaking)
-    private val story: View = root.findViewById(R.id.createStory)
-    private val nameBox: EditText = root.findViewById(R.id.etCreateName)
-    private val boy: TextView = root.findViewById(R.id.btnCreateBoy)
-    private val girlButton: TextView = root.findViewById(R.id.btnCreateGirl)
-    private val kindGrid: GridLayout = root.findViewById(R.id.createKinds)
-    private val choiceRow: LinearLayout = root.findViewById(R.id.createChoices)
-    private val pickLabel: View = root.findViewById(R.id.tvCreatePick)
-    private val note: TextView = root.findViewById(R.id.tvCreateNote)
-    private val picture: ImageView = root.findViewById(R.id.ivCreatePicture)
-    private val pictureFrame: View = root.findViewById(R.id.createPictureFrame)
-    private val emoji: TextView = root.findViewById(R.id.tvCreateEmoji)
-    private val sparkles: FrameLayout = root.findViewById(R.id.createSparkles)
-    private val pageText: TextView = root.findViewById(R.id.tvCreatePage)
-    private val count: TextView = root.findViewById(R.id.tvCreateCount)
-    private val tell: Button = root.findViewById(R.id.btnCreateTell)
-    private val colours = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
-    private val baseOf = mutableMapOf<View, Int>()
-    private var made = 0
-    private val magic: View = root.findViewById(R.id.tvCreateMagic)
-    private val painting: TextView = root.findViewById(R.id.tvCreatePainting)
+    /** What the screen shows; drawn with Compose ([CreateStory]). */
+    private val ui = CreateUi()
 
     /** Paints a new picture for each page with a free picture maker; the ready-made ones stay until then. */
     private val painter = LivePainter()
@@ -107,39 +77,29 @@ class CreateStoryScreen(
     val isOpen get() = root.isVisible
 
     init {
-        root.findViewById<View>(R.id.btnCreateBack).setOnClickListener { onClose() }
-        boy.setOnClickListener { pickGirl(false) }
-        girlButton.setOnClickListener { pickGirl(true) }
-        // Boy in blue, girl in pink
-        baseOf[boy] = R.drawable.bg_quiz_tile_4
-        baseOf[girlButton] = R.drawable.bg_quiz_tile_3
-        boy.setBackgroundResource(R.drawable.bg_quiz_tile_4)
-        girlButton.setBackgroundResource(R.drawable.bg_quiz_tile_3)
-        root.findViewById<View>(R.id.btnCreateMake).setOnClickListener { make() }
-        root.findViewById<View>(R.id.btnCreatePrev).setOnClickListener { stopTelling(); showPage(page - 1, back = true) }
-        root.findViewById<View>(R.id.btnCreateNext).setOnClickListener { stopTelling(); showPage(page + 1) }
-        root.findViewById<View>(R.id.btnCreateNew).setOnClickListener { stopTelling(); stopPainting(); showStep(form) }
-        tell.setOnClickListener { if (telling) stopTelling() else startTelling() }
-        nameBox.setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_DONE) hideKeyboard()
-            false
-        }
-        kinds.forEach { k ->
-            kindGrid.addView(tile("${k.emoji}\n${k.name}") { pickKind(k) }.apply {
-                tag = k.id
-                layoutParams = GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                ).apply { width = 0; setMargins(gap, gap, gap, gap) }
-            })
+        ui.kinds += kinds.map { CreateTile(it.id, it.emoji, it.name) }
+        root.setContent {
+            CreateStory(
+                ui,
+                CreateActions(
+                    onBack = onClose,
+                    onGirl = ::pickGirl,
+                    onKind = { id -> kinds.firstOrNull { it.id == id }?.let(::pickKind) },
+                    onChoice = { id -> kind?.choices?.firstOrNull { it.id == id }?.let(::pickChoice) },
+                    onMake = ::make,
+                    onPrevious = { stopTelling(); showPage(page - 1, back = true) },
+                    onNext = { stopTelling(); showPage(page + 1) },
+                    onTell = { if (telling) stopTelling() else startTelling() },
+                    onNew = { stopTelling(); stopPainting(); showStep(CreateStep.FORM) },
+                ),
+            )
         }
     }
-
-    private val gap get() = (5 * context.resources.displayMetrics.density).toInt()
 
     fun open(level: String) {
         this.level = level
         root.isVisible = true
-        showStep(if (pages.isNotEmpty()) story else form)
+        showStep(if (pages.isNotEmpty()) CreateStep.STORY else CreateStep.FORM)
     }
 
     fun close() {
@@ -160,65 +120,37 @@ class CreateStoryScreen(
         tellTimer.removeCallbacksAndMessages(null)
     }
 
-    private fun showStep(step: View) {
-        form.isVisible = step === form
-        making.isVisible = step === making
-        story.isVisible = step === story
-        root.findViewById<ScrollView>(R.id.createScroll).scrollTo(0, 0)
-        if (step === making) spin() else magic.animate().cancel()
+    private fun showStep(step: CreateStep) {
+        ui.step = step
     }
 
     private fun pickGirl(isGirl: Boolean) {
         girl = isGirl
-        mark(boy, !isGirl)
-        mark(girlButton, isGirl)
+        ui.girl = isGirl
         clips.sound(ClipPlayer.POP)
-        note.isVisible = false
+        ui.note = null
     }
 
     private fun pickKind(k: StoryKind) {
         kind = k
         choice = null
-        for (i in 0 until kindGrid.childCount) kindGrid.getChildAt(i).let { mark(it, it.tag == k.id) }
-        choiceRow.removeAllViews()
-        k.choices.forEach { c ->
-            choiceRow.addView(tile("${c.emoji}\n${c.name}") { pickChoice(c) }.apply {
-                tag = c.id
-                textSize = 15f
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                    .apply { setMargins(gap, gap, gap, gap) }
-            })
-        }
-        pickLabel.isVisible = true
+        ui.kind = k.id
+        ui.choice = null
+        ui.choices.clear()
+        ui.choices += k.choices.map { CreateTile(it.id, it.emoji, it.name) }
         clips.sound(ClipPlayer.POP)
-        note.isVisible = false
+        ui.note = null
     }
 
     private fun pickChoice(c: StoryChoice) {
         choice = c
-        for (i in 0 until choiceRow.childCount) choiceRow.getChildAt(i).let { mark(it, it.tag == c.id) }
+        ui.choice = c.id
         clips.sound(ClipPlayer.POP)
-        note.isVisible = false
-    }
-
-    /** Each tile has its own bright colour; a picked one turns white with a thick violet edge, and grows. */
-
-    private fun mark(view: View, on: Boolean) {
-        view.setBackgroundResource(if (on) R.drawable.bg_create_picked else baseOf[view] ?: R.drawable.bg_game_choice)
-        view.animate().scaleX(if (on) 1.08f else 1f).scaleY(if (on) 1.08f else 1f).setDuration(180)
-            .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
-    }
-
-    private fun tile(text: String, onTap: () -> Unit) = TextView(context, null, 0, R.style.CreateTile).apply {
-        this.text = EmojiText.of(text)
-        val base = colours[made++ % colours.size]
-        baseOf[this] = base
-        setBackgroundResource(base)
-        setOnClickListener { onTap() }
+        ui.note = null
     }
 
     private fun make() {
-        val name = StoryMaker.cleanName(nameBox.text.toString())
+        val name = StoryMaker.cleanName(ui.name)
         val k = kind
         val c = choice
         val g = girl
@@ -230,17 +162,14 @@ class CreateStoryScreen(
             else -> 0
         }
         if (missing != 0) {
-            note.setText(missing)
-            note.isVisible = true
+            ui.note = context.getString(missing)
+            ui.noteShake++
             clips.sound(ClipPlayer.BOOP)
-            note.animate().translationX(12f).setDuration(60).withEndAction {
-                note.animate().translationX(0f).setDuration(60).start()
-            }.start()
             return
         }
         hideKeyboard()
-        nameBox.setText(name)
-        showStep(making)
+        ui.name = name
+        showStep(CreateStep.MAKING)
         val mine = ++ask
         val prompt = StoryMaker.prompt(k!!, c!!, g!!, level)
         Thread {
@@ -260,13 +189,12 @@ class CreateStoryScreen(
                     else -> templates["${k.id} ${c.id}"]?.let { StoryMaker.fromBook(it, name, g) }.orEmpty()
                 }
                 if (made.isEmpty()) {
-                    showStep(form)
-                    note.setText(R.string.create_try_again)
-                    note.isVisible = true
+                    showStep(CreateStep.FORM)
+                    ui.note = context.getString(R.string.create_try_again)
                     return@post
                 }
                 pages = made
-                showStep(story)
+                showStep(CreateStep.STORY)
                 clips.sound(ClipPlayer.CHIME)
                 startPainting(k, c, g)
                 showPage(0)
@@ -295,28 +223,19 @@ class CreateStoryScreen(
         val c = choice ?: return
         val g = girl ?: return
         val bitmap = painted[index] ?: readyMade(k, c, g, index)
-        picture.setImageBitmap(bitmap)
-        painting.isVisible = painted[index] == null && System.currentTimeMillis() < paintingUntil
-        emoji.isVisible = bitmap == null
-        emoji.text = if (index == 1) c.emoji else k.emoji
-        pageText.setText(pages[index], TextView.BufferType.SPANNABLE)
-        count.text = context.getString(R.string.book_page_count, index + 1, pages.size)
-        root.findViewById<View>(R.id.btnCreatePrev).alpha = if (index > 0) 1f else 0.35f
-        root.findViewById<View>(R.id.btnCreateNext).alpha = if (index < pages.lastIndex) 1f else 0.35f
+        ui.picture = bitmap?.asImageBitmap()
+        ui.painting = painted[index] == null && System.currentTimeMillis() < paintingUntil
+        ui.emoji = if (index == 1) c.emoji else k.emoji
+        ui.words = pages[index]
+        ui.lit = null
+        ui.count = context.getString(R.string.book_page_count, index + 1, pages.size)
+        ui.canBack = index > 0
+        ui.canNext = index < pages.lastIndex
         // Effects: the page slides in, the picture drifts slowly closer, and sparkles fall
-        val from = (if (back) -1 else 1) * pictureFrame.width.coerceAtLeast(300) * 0.3f
-        listOf(pictureFrame, pageText).forEach {
-            it.alpha = 0f
-            it.translationX = from
-            it.animate().alpha(1f).translationX(0f).setDuration(350).start()
-        }
-        picture.animate().cancel()
-        picture.alpha = 1f
-        picture.scaleX = 1f
-        picture.scaleY = 1f
-        picture.animate().scaleX(1.08f).scaleY(1.08f).setDuration(9000).start()
+        ui.turnedBack = back
+        ui.turned++
         if (index > 0 || back) clips.sound(ClipPlayer.PAGE)
-        sparkle()
+        ui.sparkles++
         if (index == pages.lastIndex) main.postDelayed({ if (page == pages.lastIndex) clips.sound(ClipPlayer.SPARKLE) }, 500)
     }
 
@@ -340,7 +259,7 @@ class CreateStoryScreen(
             main.post {
                 if (mine != ask) return@post
                 paintingUntil = 0L
-                painting.isVisible = false
+                ui.painting = false
             }
         }) { index, bitmap ->
             main.post {
@@ -349,60 +268,21 @@ class CreateStoryScreen(
                 if (index == page) fadeIn(bitmap)
             }
         }
-        main.postDelayed({ if (mine == ask) painting.isVisible = false }, LivePainter.GIVE_UP_MS)
-        pulse()
+        main.postDelayed({ if (mine == ask) ui.painting = false }, LivePainter.GIVE_UP_MS)
     }
 
     private fun stopPainting() {
         painter.stop()
         paintingUntil = 0L
-        painting.isVisible = false
+        ui.painting = false
     }
 
+    /** A new picture fades in over the ready-made one, with falling stars. */
     private fun fadeIn(bitmap: Bitmap) {
-        painting.isVisible = false
-        picture.animate().alpha(0f).setDuration(250).withEndAction {
-            picture.setImageBitmap(bitmap)
-            emoji.isVisible = false
-            picture.animate().alpha(1f).setDuration(500).start()
-            sparkle()
-            clips.sound(ClipPlayer.SPARKLE)
-        }.start()
-    }
-
-    /** The "Painting your picture" label breathes gently while it waits. */
-    private fun pulse() {
-        if (!painting.isVisible && System.currentTimeMillis() >= paintingUntil) return
-        painting.animate().alpha(0.55f).setDuration(700).withEndAction {
-            painting.animate().alpha(1f).setDuration(700).withEndAction { pulse() }.start()
-        }.start()
-    }
-
-    private fun sparkle() {
-        val w = sparkles.width.takeIf { it > 0 } ?: return
-        val h = sparkles.height
-        repeat(6) { i ->
-            val star = AppCompatTextView(context).apply {
-                text = listOf("✨", "⭐", "🌟")[i % 3]
-                textSize = 22f
-                gravity = Gravity.CENTER
-                x = Random.nextInt(0, (w - 60).coerceAtLeast(1)).toFloat()
-                y = -40f
-                alpha = 0f
-            }
-            sparkles.addView(star, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
-            star.animate().alpha(1f).translationYBy(h * (0.4f + Random.nextFloat() * 0.5f)).rotation(Random.nextFloat() * 180f)
-                .setStartDelay(i * 90L).setDuration(1100)
-                .withEndAction { star.animate().alpha(0f).setDuration(300).withEndAction { sparkles.removeView(star) }.start() }
-                .start()
-        }
-    }
-
-    private fun spin() {
-        magic.rotation = 0f
-        magic.animate().rotationBy(360f).scaleX(1.15f).scaleY(1.15f).setDuration(1400).withEndAction {
-            if (making.isVisible) spin()
-        }.start()
+        ui.painting = false
+        ui.picture = bitmap.asImageBitmap()
+        ui.sparkles++
+        clips.sound(ClipPlayer.SPARKLE)
     }
 
     // --- Tell my story: the phone reads the story aloud, a sentence at a time, lighting it up ---
@@ -410,7 +290,7 @@ class CreateStoryScreen(
     private fun startTelling() {
         if (pages.isEmpty()) return
         telling = true
-        tell.setText(R.string.create_stop)
+        ui.telling = true
         if (storyVoice.works) tellPage() else startPhoneVoice()
     }
 
@@ -511,11 +391,7 @@ class CreateStoryScreen(
         val text = pages[page]
         val start = sentences.take(index).sumOf { it.length }
         val end = (start + sentences.getOrElse(index) { "" }.trimEnd().length).coerceAtMost(text.length)
-        val span = SpannableString(text)
-        if (index in sentences.indices) {
-            span.setSpan(BackgroundColorSpan(ContextCompat.getColor(context, R.color.read_highlight)), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        pageText.text = span
+        ui.lit = if (index in sentences.indices && start < end) start until end else null
     }
 
     fun stopTelling() {
@@ -524,14 +400,14 @@ class CreateStoryScreen(
         tellTimer.removeCallbacksAndMessages(null)
         storyVoice.stop()
         tts?.stop()
-        tell.setText(R.string.create_tell)
-        if (page in pages.indices) pageText.text = pages[page]
+        ui.telling = false
+        ui.lit = null
     }
 
     private fun hideKeyboard() {
         val keyboard = context.getSystemService(InputMethodManager::class.java)
-        keyboard?.hideSoftInputFromWindow(nameBox.windowToken, 0)
-        nameBox.clearFocus()
+        keyboard?.hideSoftInputFromWindow(root.windowToken, 0)
+        root.clearFocus()
     }
 
     private fun read(file: String): String? = try {

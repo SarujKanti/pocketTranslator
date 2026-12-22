@@ -1,22 +1,28 @@
 package com.skd.dictionary.fragment
 
-import androidx.core.content.ContextCompat
-import androidx.core.view.isVisible
 import android.media.AudioManager
 import android.os.Bundle
 import android.util.TypedValue
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.skd.dictionary.ui.CelebrateCard
+import com.skd.dictionary.ui.CelebrateUi
+import com.skd.dictionary.ui.CelebrateWord
+import com.skd.dictionary.ui.LanguageTab
+import com.skd.dictionary.ui.LanguageTabs
+import com.skd.dictionary.ui.LearnButtons
+import com.skd.dictionary.ui.Segment
+import com.skd.dictionary.ui.SegmentSwitch
+import com.skd.dictionary.ui.WordbloomTheme
 import android.widget.CompoundButton
-import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -33,7 +39,6 @@ import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.ExampleWords
 import com.skd.dictionary.utils.VolumeLevel
 import com.skd.dictionary.utils.Letter
-import com.skd.dictionary.view.LetterBadge
 import com.skd.dictionary.view.LetterGridView
 import com.skd.dictionary.view.LetterMapSheet
 import com.skd.dictionary.view.PlayView
@@ -47,11 +52,25 @@ import com.skd.dictionary.view.TracingView
  */
 class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
-    private var languageIndex = 0
-    private var groupIndex = 0
+    /** Which alphabet is shown; the language pills show it. */
+    private val languageState = mutableIntStateOf(0)
+    private var languageIndex: Int
+        get() = languageState.intValue
+        set(value) { languageState.intValue = value }
+    /** Which group of letters is shown (ABC / abc, Vowels / Consonants); the switch shows it. */
+    private val groupState = mutableIntStateOf(0)
+    private var groupIndex: Int
+        get() = groupState.intValue
+        set(value) { groupState.intValue = value }
     private var letterIndex = 0
     private var kids = false
-    private var mode = AppSettings.MODE_PLAY
+    /** Play, Trace or Write; the Trace / Write switch shows it. */
+    private val modeState = mutableIntStateOf(AppSettings.MODE_PLAY)
+    private var mode: Int
+        get() = modeState.intValue
+        set(value) { modeState.intValue = value }
+    /** The words on the two sides of the group switch, for the language shown. */
+    private val groupLabels = mutableStateOf(listOf("", ""))
     private lateinit var settings: AppSettings
 
     private var tracingView: TracingView? = null
@@ -59,12 +78,15 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var toysRow: View? = null
     private var toyButtons: List<ToyButton> = emptyList()
     private var celebrate: View? = null
+    /** What the card over the board shows when a letter is finished; drawn with Compose. */
+    private val celebrateUi = CelebrateUi()
     private var mapButton: TextView? = null
     /** Phones held sideways: the controls that lie over the corner of the board. */
     private var boardCorner: View? = null
     private var modeSwitch: View? = null
     private var groupGap = -1
-    private var clearButton: TextView? = null
+    /** The word on the middle button under the board: Clear while tracing, Replay in the game. */
+    private val clearWord = mutableStateOf(R.string.clear)
     private var mapSheet: LetterMapSheet? = null
     private var tvHint: TextView? = null
     private var tvCount: TextView? = null
@@ -73,9 +95,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var rvLetters: RecyclerView? = null
     private var languageCard: View? = null
     private var languageScroll: View? = null
-    private var languageTabs: RadioGroup? = null
     private var letterGrid: LetterGridView? = null
-    private var toggleGroup: RadioGroup? = null
+    private var toggleGroup: View? = null
     private lateinit var letterAdapter: LetterAdapter
 
     private var tts: TextToSpeech? = null
@@ -85,7 +106,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var isTtsReady = false
     private var hasVoice = false
 
-    private val modeButtons = listOf(R.id.btnModePlay, R.id.btnModeTrace, R.id.btnModeWrite)
 
     private val alphabet: Alphabet
         get() = Alphabets.all[languageIndex]
@@ -141,23 +161,37 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         }
 
-        modeSwitch = view.findViewById<RadioGroup>(R.id.toggleMode).apply {
-            check(modeButtons[mode])
-            setOnCheckedChangeListener { _, checkedId ->
-                // The kids section has no choice to make, yet after a rotation the hidden switch
-                // gets its old check back. That must not turn the game into tracing.
-                if (kids) return@setOnCheckedChangeListener
-                mode = modeButtons.indexOf(checkedId)
-                settings.learnMode = mode
-                showMode()
-                if (mode == AppSettings.MODE_PLAY) playView?.post { playView?.restart() }
+        modeSwitch = view.findViewById<ComposeView>(R.id.toggleMode).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            // Play has no side of its own: the kids section is all Play and has no switch
+            val sides = listOf(
+                Segment(getString(R.string.mode_trace), "btnModeTrace"),
+                Segment(getString(R.string.mode_write), "btnModeWrite"),
+            )
+            setContent {
+                WordbloomTheme {
+                    SegmentSwitch(sides, modeState.intValue - AppSettings.MODE_TRACE, onChoose = { side ->
+                        if (!kids) {
+                            mode = AppSettings.MODE_TRACE + side
+                            settings.learnMode = mode
+                            showMode()
+                        }
+                    })
+                }
             }
         }
 
-        toggleGroup = view.findViewById<RadioGroup?>(R.id.toggleGroup)?.apply {
-            setOnCheckedChangeListener { _, checkedId ->
-                val index = GROUP_BUTTONS.indexOf(checkedId).coerceAtLeast(0)
-                if (index != groupIndex) selectGroup(index)
+        toggleGroup = view.findViewById<ComposeView?>(R.id.toggleGroup)?.apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                WordbloomTheme {
+                    val tags = listOf("btnGroupFirst", "btnGroupSecond", "btnGroupThird")
+                    SegmentSwitch(
+                        groupLabels.value.mapIndexed { i, label -> Segment(label, tags[i]) },
+                        groupState.intValue,
+                        onChoose = { if (it != groupIndex) selectGroup(it) },
+                    )
+                }
             }
         }
 
@@ -165,11 +199,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         view.findViewById<View>(R.id.tvChooseLanguage).visibility =
             if (resources.getBoolean(R.bool.language_card_has_title)) View.VISIBLE else View.GONE
         languageScroll = view.findViewById(R.id.languageScroll)
-        // The tabs are sized from the width of their row, which is only known once it is laid out
-        languageScroll?.addOnLayoutChangeListener { row, left, _, right, _, oldLeft, _, oldRight, _ ->
-            if (right - left != oldRight - oldLeft) row.post { fitTabs(right - left) }
-        }
-        setUpLanguageTabs(view.findViewById(R.id.languageTabs))
+        setUpLanguageTabs(view.findViewById(R.id.languageScroll))
         view.findViewById<CompoundButton>(R.id.switchAdvance).apply {
             isChecked = !kids
             setOnCheckedChangeListener { _, checked -> setAdvance(checked) }
@@ -179,19 +209,18 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         }
         applyKids()
 
-        view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }
-        view.findViewById<View>(R.id.btnNextLetter).setOnClickListener { step(1) }
-        clearButton = view.findViewById(R.id.btnClearBoard)
-        clearButton?.setOnClickListener {
-            if (mode == AppSettings.MODE_PLAY) playView?.restart() else tracingView?.clear()
-        }
-        view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
-        // On a narrow phone the words of Previous and Replay need the room their icons take
-        if (resources.configuration.screenWidthDp < NARROW_DP) {
-            listOf(R.id.btnPrevLetter, R.id.btnClearBoard).forEach { id ->
-                (view.findViewById<View>(id) as? com.google.android.material.button.MaterialButton)?.icon = null
+        view.findViewById<ComposeView>(R.id.learnButtons).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                LearnButtons(
+                    clearWord,
+                    onPrevious = { step(-1) },
+                    onClear = { if (mode == AppSettings.MODE_PLAY) playView?.restart() else tracingView?.clear() },
+                    onNext = { step(1) },
+                )
             }
         }
+        view.findViewById<View>(R.id.btnSayLetter).setOnClickListener { sayLetter() }
 
         tts = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -227,7 +256,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             params.marginStart = if (kids) 0 else groupGap
             toggleGroup?.layoutParams = params
         }
-        if (!kids) (modeSwitch as? RadioGroup)?.check(modeButtons[mode])
     }
 
     /** Applies a pencil thickness picked in Settings. */
@@ -235,75 +263,26 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView?.thickness = level
     }
 
-    /** One tab for each Indian language: its own name, with the English one under it. */
-    private fun setUpLanguageTabs(tabs: RadioGroup) {
-        languageTabs = tabs
-        val density = resources.displayMetrics.density
-        val circle = ContextCompat.getColorStateList(requireContext(), R.color.language_badge)!!
-        val ink = ContextCompat.getColorStateList(requireContext(), R.color.language_badge_letter)!!
-        // English is the everyday lesson, so the tabs are for the others
-        Alphabets.all.withIndex().drop(1).forEach { (index, language) ->
-            val tab = layoutInflater.inflate(R.layout.item_language_tab, tabs, false) as RadioButton
-            tab.id = View.generateViewId()
-            tab.tag = index
-            tab.isSaveEnabled = false
-            tab.text = language.name
-            tab.contentDescription = "${language.name}, ${language.nativeName}"
-            val letter = badgeLetters[language.name] ?: language.nativeName.take(1)
-            val badge = LetterBadge(letter, (28 * density).toInt(), circle, ink)
-            tab.setCompoundDrawablesRelativeWithIntrinsicBounds(badge, null, null, null)
-            tab.setPadding((4 * density).toInt(), 0, (10 * density).toInt(), 0)
-            tab.layoutParams = (tab.layoutParams as ViewGroup.MarginLayoutParams)
-                .apply { marginEnd = (6 * density).toInt() }
-            tabs.addView(tab)
-            if (index == languageIndex) tabs.check(tab.id)
+    /** One pill for each Indian language: its letter in a badge, then its name. */
+    private fun setUpLanguageTabs(row: ComposeView) {
+        // English is the everyday lesson, so the pills are for the others
+        val tabs = Alphabets.all.withIndex().drop(1).map { (index, language) ->
+            LanguageTab(
+                index,
+                badgeLetters[language.name] ?: language.nativeName.take(1),
+                language.name,
+                "${language.name}, ${language.nativeName}",
+            )
         }
-        tabs.setOnCheckedChangeListener { group, checkedId ->
-            val index = group.findViewById<View>(checkedId)?.tag as? Int ?: return@setOnCheckedChangeListener
-            if (index != languageIndex) {
-                settings.advanceLanguage = index
-                selectLanguage(index)
-            }
+        row.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        row.setContent {
+            LanguageTabs(tabs, languageState.intValue, onPick = { index ->
+                if (index != languageIndex) {
+                    settings.advanceLanguage = index
+                    selectLanguage(index)
+                }
+            })
         }
-        showPickedTab()
-    }
-
-    /**
-     * Pads the tabs so that the row ends half way along one of them, which shows there are more to
-     * swipe to. Where they all fit, they share the row instead.
-     */
-    private fun fitTabs(width: Int) {
-        val tabs = languageTabs ?: return
-        val count = tabs.childCount
-        if (width <= 0 || count == 0) return
-        val density = tabs.resources.displayMetrics.density
-        val gap = (6 * density).toInt()
-        val start = (4 * density).toInt()
-        val end = (10 * density).toInt()
-        val chips = (0 until count).map { tabs.getChildAt(it) as RadioButton }
-        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        val natural = chips.map { chip ->
-            chip.setPadding(start, 0, end, 0)
-            chip.measure(free, free)
-            chip.measuredWidth
-        }
-        val total = natural.sum() + gap * (count - 1)
-        val extra = if (total <= width) {
-            (width - total) / count
-        } else {
-            // The most whole tabs that still leave half of the next, each padded to suit
-            fun extraFor(whole: Int) =
-                ((width - natural.take(whole).sum() - gap * whole - natural[whole] / 2) / (whole + 0.5f)).toInt()
-            val tightest = -(4 * density).toInt()
-            val whole = (count - 1 downTo 1).firstOrNull { extraFor(it) >= tightest } ?: 1
-            extraFor(whole).coerceAtLeast(tightest)
-        }
-        chips.forEachIndexed { i, chip ->
-            chip.setPadding(start + extra / 2, 0, end + extra - extra / 2, 0)
-            chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams)
-                .apply { marginEnd = if (i == count - 1) 0 else gap }
-        }
-        showPickedTab()
     }
 
     /** The lessons in the other languages have more to fit, so their switches are a little lower. */
@@ -313,20 +292,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         )
         listOfNotNull(modeSwitch, toggleGroup).forEach { switch ->
             switch.layoutParams = switch.layoutParams.apply { this.height = height }
-        }
-    }
-
-    /** Scrolls the tabs so the picked language is in view. */
-    private fun showPickedTab() {
-        val tabs = languageTabs ?: return
-        // Switching the other languages on changes the language without a tap on its tab
-        tabs.findViewWithTag<RadioButton>(languageIndex)?.let { tabs.check(it.id) }
-        tabs.post {
-            val picked = tabs.findViewById<View>(tabs.checkedRadioButtonId) ?: return@post
-            val scroller = tabs.parent as? HorizontalScrollView ?: return@post
-            // Stays at the start while the picked tab shows there; otherwise the one before it leads
-            val before = tabs.getChildAt(tabs.indexOfChild(picked) - 1)
-            scroller.scrollTo(if (picked.right <= scroller.width) 0 else before?.left ?: 0, 0)
         }
     }
 
@@ -346,7 +311,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         applyVoice()
         selectLetter(0)
         rvLetters?.scrollToPosition(0)
-        if (on) showPickedTab() else playView?.post { playView?.restart() }
+        if (!on) playView?.post { playView?.restart() }
     }
 
     /** Switches language and starts again from its first letter. */
@@ -372,13 +337,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val groups = alphabet.groups
         toggle.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
         if (groups.size > 1) {
-            GROUP_BUTTONS.forEachIndexed { i, id ->
-                toggle.findViewById<RadioButton>(id).apply {
-                    isVisible = i < groups.size
-                    if (i < groups.size) setText(groups[i].label)
-                }
-            }
-            toggle.check(GROUP_BUTTONS[groupIndex.coerceIn(0, groups.size - 1)])
+            groupLabels.value = groups.map { getString(it.label) }
             // "Consonants" needs more room than "abc". Only in a row: sideways on a phone the
             // switch is under Trace/Write, where a weight would stretch its height instead.
             if ((toggle.parent as? LinearLayout)?.orientation == LinearLayout.HORIZONTAL) {
@@ -409,8 +368,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         var position = Math.floorMod(sizes.take(groupIndex).sum() + letterIndex + delta, sizes.sum())
         groupIndex = 0
         while (position >= sizes[groupIndex]) position -= sizes[groupIndex++]
-        // The switch follows when Next runs on into another group
-        toggleGroup?.check(GROUP_BUTTONS[groupIndex])
         selectLetter(position)
     }
 
@@ -452,7 +409,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         tracingView?.visibility = if (playing) View.GONE else View.VISIBLE
         playView?.visibility = if (playing) View.VISIBLE else View.GONE
         toysRow?.visibility = if (playing) View.VISIBLE else View.GONE
-        clearButton?.setText(if (playing) R.string.replay else R.string.clear)
+        clearWord.value = if (playing) R.string.replay else R.string.clear
         hideCelebrate()
 
         tracingView?.showShadow = mode == AppSettings.MODE_TRACE
@@ -519,13 +476,20 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             }
         showToy()
 
-        celebrate = view.findViewById(R.id.celebrate)
-        boardCorner = view.findViewById(R.id.llBoardCorner)
-        view.findViewById<View>(R.id.btnCelebrateNext).setOnClickListener { step(1) }
-        view.findViewById<View>(R.id.btnCelebrateAgain).setOnClickListener {
-            hideCelebrate()
-            playView?.restart()
+        celebrate = view.findViewById<ComposeView>(R.id.celebrate).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                CelebrateCard(
+                    celebrateUi,
+                    onNext = { step(1) },
+                    onAgain = {
+                        hideCelebrate()
+                        playView?.restart()
+                    },
+                )
+            }
         }
+        boardCorner = view.findViewById(R.id.llBoardCorner)
 
         mapButton = view.findViewById(R.id.btnMap)
         mapButton?.setOnClickListener { openMap() }
@@ -552,7 +516,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         mapSheet?.dismiss()
         mapSheet = LetterMapSheet(requireContext(), alphabet, groupIndex, letterIndex, settings) { group, index ->
             groupIndex = group
-            toggleGroup?.check(GROUP_BUTTONS[group])
             selectLetter(index)
         }.also { it.show() }
     }
@@ -592,61 +555,16 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun showCelebration(letter: Letter) {
         val overlay = celebrate ?: return
         boardCorner?.visibility = View.INVISIBLE
-        overlay.findViewById<TextView>(R.id.tvCelebrateLetter).apply {
-            textLocale = alphabet.locales.first()
-            text = letter.glyph
-        }
-        val examples = overlay.findViewById<LinearLayout>(R.id.llExamples)
-        examples.removeAllViews()
-        for (example in letter.examples) {
-            val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_example, examples, false)
-            card.findViewById<TextView>(R.id.tvExampleEmoji).apply {
-                text = example.emoji
-                // Things to count (two rows of up to five) get smaller pictures, so all of them show
-                if ('\n' in example.emoji) setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
-            }
-            card.findViewById<TextView>(R.id.tvExampleWord).apply {
-                textLocale = alphabet.locales.first()
-                text = alphabet.said(letter.glyph, example.word)
-            }
+        celebrateUi.locale = alphabet.locales.first()
+        celebrateUi.letter = letter.glyph
+        celebrateUi.words = letter.examples.map { example ->
             // Touching a word says it again.
-            card.setOnClickListener { speakWords(letter, example) }
-            examples.addView(card)
+            CelebrateWord(example.emoji, alphabet.said(letter.glyph, example.word)) { speakWords(letter, example) }
         }
-        layOutExamples(examples)
-
-        val card = overlay.findViewById<View>(R.id.celebrateCard)
-        val star = overlay.findViewById<View>(R.id.tvCelebrateStar)
+        celebrateUi.shown++
         overlay.visibility = View.VISIBLE
         overlay.alpha = 0f
         overlay.animate().alpha(1f).setDuration(160).start()
-        card.scaleX = 0.6f
-        card.scaleY = 0.6f
-        card.animate().scaleX(1f).scaleY(1f).setDuration(380)
-            .setInterpolator(OvershootInterpolator()).start()
-        star.rotation = -40f
-        star.animate().rotation(0f).setDuration(520).setInterpolator(OvershootInterpolator()).start()
-    }
-
-    /** The words side by side where they fit; long ones and large text go one above the other. */
-    private fun layOutExamples(examples: LinearLayout) {
-        val density = resources.displayMetrics.density
-        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        val cards = (0 until examples.childCount).map { examples.getChildAt(it) }
-        // Held sideways the cards already share the row, each shrinking to fit
-        if (cards.any { (it.layoutParams as LinearLayout.LayoutParams).weight > 0f }) return
-        val needed = cards.sumOf { card ->
-            card.measure(free, free)
-            val margins = card.layoutParams as ViewGroup.MarginLayoutParams
-            card.measuredWidth + margins.marginStart + margins.marginEnd
-        }
-        // The board less the card's own padding
-        val room = (playView?.width ?: 0) - (CELEBRATE_PADDING * density).toInt()
-        val stacked = needed > room
-        examples.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-        if (stacked) cards.drop(1).forEach { card ->
-            (card.layoutParams as ViewGroup.MarginLayoutParams).topMargin = (6 * density).toInt()
-        }
     }
 
     private fun hideCelebrate() {
@@ -774,18 +692,14 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         celebrate = null
         boardCorner = null
         mapButton = null
-        clearButton = null
         tvHint = null
         rvLetters = null
         languageCard = null
         languageScroll = null
-        languageTabs = null
         letterGrid = null
     }
 
     private companion object {
-        /** Narrower than this (dp), the Previous and Replay buttons drop their icons. */
-        const val NARROW_DP = 380
 
         /** The letter in each language's badge; any other shows the first of its own name. */
         val badgeLetters = mapOf(
@@ -801,8 +715,5 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         /** A little slower than usual, so a child can follow. */
         const val SPEECH_RATE = 0.85f
         /** The room the celebration card and its scrim take from the board, in dp. */
-        const val CELEBRATE_PADDING = 44
-        /** The sides of the group switch, in the order of the groups (ABC, abc, 123). */
-        val GROUP_BUTTONS = listOf(R.id.btnGroupFirst, R.id.btnGroupSecond, R.id.btnGroupThird)
     }
 }
