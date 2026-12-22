@@ -144,7 +144,9 @@ class ColourStudio(
         open { column, width, height ->
             val ask = if (free) ColourLines.askFree(thing) else ColourLines.askPaint(thing)
             showAsk(column, ask)
-            val wide = width > height * 1.15f
+            // The screen's shape decides, not the room left under a game's ask: upright phones
+            // get the upright layout even when that room is short and wide
+            val wide = parent.width > parent.height * 1.15f && width > height
             var picked: String? = null
             var misses = 0
             val missesOn = mutableMapOf<Int, Int>()
@@ -263,7 +265,10 @@ class ColourStudio(
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
                 }
-                left.addView(lookLabel(free))
+                left.addView(lookLabel(free).apply {
+                    gravity = Gravity.CENTER
+                    maxWidth = (side * 0.6f).toInt().coerceAtLeast(dp(110f))
+                })
                 left.addView(reference, LinearLayout.LayoutParams((side * 0.45f).toInt(), (side * 0.45f).toInt()).apply {
                     topMargin = dp(6f)
                 })
