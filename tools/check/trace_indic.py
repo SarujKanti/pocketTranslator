@@ -113,7 +113,8 @@ def start():
     adb("shell", "am", "force-stop", PKG)
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(12)
-    if not tap(text="Skip"):
+    # The sign-in offer may show after the splash; Back only when something other than the app is on top
+    if not tap(text="Skip") and not in_app():
         adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
 
 def ensure():
@@ -192,7 +193,15 @@ for lang in ("Hindi", "Telugu"):
                 titles = children_of("rvReadTitles")
                 if ti >= len(titles):
                     continue
+                if ti > 0:
+                    # The last title can sit under the bottom bar: bring it up first
+                    swipe(*centre(titles[0]), centre(titles[0])[0], centre(titles[0])[1] - 400)
+                    titles = children_of("rvReadTitles")
+                    ti = len(titles) - 1
                 press_xy(*centre(titles[ti]), wait=4); shot(f"{lang}-{section}-a{ai}-t{ti}")
+                if not nodes_with(id=play_id):
+                    log.write(f"{lang} {section} age {ai} title {ti}: did not open\n")
+                    continue
                 tap(id=play_id, wait=6); shot(f"{lang}-{section}-a{ai}-t{ti}-playing")
                 if section == "btnSectionPoem":
                     tap(id="btnReadAlong", wait=4); shot(f"{lang}-poem-a{ai}-t{ti}-switched")
