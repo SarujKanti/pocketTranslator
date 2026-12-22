@@ -449,7 +449,9 @@ class StoryBook(
         val share = (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare ?: 0.5f
         val room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
             textPanel.paddingTop - textPanel.paddingBottom -
-            ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
+            ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
+            // The caption's ink border and a little air, so the last line is never cut
+            (10 * density()).toInt()
         val width = text.width
         if (room <= 0 || width <= 0) return
         var chosen = WORD_SIZES.last()
@@ -754,7 +756,7 @@ class StoryBook(
         /** Height over width of the pictures (768 x 448). */
         const val PICTURE_SHAPE = 448f / 768f
         /** Letter sizes tried, largest first, until a page's words fit their panel; past the last they scroll. */
-        val WORD_SIZES = listOf(19f, 18f, 17f, 16f, 15f, 14f)
+        val WORD_SIZES = listOf(19f, 18f, 17f, 16f, 15f, 14f, 13f)
         /** Upright screens shorter than this (in dp) give a page's activity the read-aloud buttons' room. */
         const val SHORT_DP = 720
         /** Screens shorter than this (in dp) lay a question's answers two to a row. */
