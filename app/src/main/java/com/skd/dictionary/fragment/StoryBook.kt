@@ -412,6 +412,16 @@ class StoryBook(
         // words, the picture and the activity all have room
         val busy = (tight || short) && card.isVisible && question < 0 && !award && undone().isNotEmpty()
         controls.isVisible = question < 0 && !award && !busy
+        // On a short screen a finished activity steps aside after its cheer, so the page has room again
+        if (short && card.isVisible && question < 0 && !award && undone().isEmpty()) {
+            val shownPage = page
+            card.postDelayed({
+                if (page == shownPage && question < 0 && !award && undone().isEmpty() && card.isVisible) {
+                    card.isVisible = false
+                    arrange()
+                }
+            }, DONE_PAUSE_MS)
+        }
         // Once the screen has its new layout, the words are fitted to the room on the card
         frame?.doOnPreDraw {
             fitWords()
@@ -765,6 +775,9 @@ class StoryBook(
         /** Screens shorter than this (in dp) lay a question's answers two to a row. */
         const val TIGHT_DP = 480
         const val ANSWER_ROW = "answer_row"
+
+        /** How long a finished activity's cheer stays on a short screen. */
+        const val DONE_PAUSE_MS = 1200L
         /** The background stays well under the voice, and drops lower still while it speaks. */
         const val AMBIENT_VOLUME = 0.10f
         const val AMBIENT_UNDER_VOICE = 0.04f
