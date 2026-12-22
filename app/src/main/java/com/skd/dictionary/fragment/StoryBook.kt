@@ -517,21 +517,26 @@ class StoryBook(
 
     /** How tall the words of the story's longest page are at [sizeSp], padding included. */
     private fun storyWordsHeight(sizeSp: Float, width: Int): Int {
-        val paint = android.text.TextPaint(text.paint).apply {
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics)
-        }
+        // Measured by the page's own text view, so the wrapping is exactly what the child sees
+        val shown = text.text
+        val oldSize = text.textSize
+        val oldMin = text.minHeight
+        text.minHeight = 0
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        val full = width + text.paddingLeft + text.paddingRight
         var most = 0
         for (range in ranges) {
-            val page = words.substring(range.first, range.last + 1)
-            val layout = android.text.StaticLayout.Builder.obtain(page, 0, page.length, paint, width)
-                .setLineSpacing(text.lineSpacingExtra, text.lineSpacingMultiplier)
-                .setIncludePad(text.includeFontPadding)
-                .setBreakStrategy(text.breakStrategy)
-                .setHyphenationFrequency(text.hyphenationFrequency)
-                .build()
-            most = maxOf(most, layout.height)
+            text.text = words.substring(range.first, range.last + 1)
+            text.measure(
+                View.MeasureSpec.makeMeasureSpec(full, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            most = maxOf(most, text.measuredHeight)
         }
-        return most + text.paddingTop + text.paddingBottom
+        text.setText(shown, TextView.BufferType.SPANNABLE)
+        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, oldSize)
+        text.minHeight = oldMin
+        return most
     }
 
     private fun fillActivity() {
