@@ -90,6 +90,10 @@ class StoryBook(
             frame.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
                 if (bottom - top != oldBottom - oldTop) frame.post { fitWords() }
             }
+            // The painting always sits under the words, never behind them
+            val refit = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitPicture() }
+            textPanel.addOnLayoutChangeListener(refit)
+            stage.addOnLayoutChangeListener(refit)
         }
         reader.findViewById<View>(R.id.btnPageNext).setOnClickListener { next() }
         reader.findViewById<View>(R.id.btnPagePrev).setOnClickListener { back() }
@@ -306,7 +310,10 @@ class StoryBook(
         val busy = (tight || short) && card.isVisible && question < 0 && !award && undone().isNotEmpty()
         controls.isVisible = question < 0 && !award && !busy
         // Once the screen has its new layout, the words are fitted to the room on the card
-        frame?.doOnPreDraw { fitWords() }
+        frame?.doOnPreDraw {
+            fitWords()
+            fitPicture()
+        }
     }
 
     /** A small phone held upright: a page with an activity is short of room. */
@@ -321,6 +328,14 @@ class StoryBook(
      * Makes the words of the page fit their panel whole: long pages get slightly smaller letters
      * rather than words a child would have to scroll to.
      */
+    /** Sets the painting in the card's room under the words, with a small gap (all of it when the words are hidden). */
+    private fun fitPicture() {
+        if (frame == null) return
+        val gap = (8 * context.resources.displayMetrics.density).toInt()
+        val clear = if (textPanel.isVisible && textPanel.height > 0) (textPanel.bottom - stage.top + gap).coerceAtLeast(0) else 0
+        stage.fitPicture(clear)
+    }
+
     private fun fitWords() {
         val frame = frame ?: return
         // The panel may take up to half the card (its own cap); its margin and padding come off that

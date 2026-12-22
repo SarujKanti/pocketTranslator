@@ -4,7 +4,7 @@
     android:id="@+id/celebrate"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/play_scrim"
+    android:background="@drawable/bg_celebrate"
     android:clickable="true"
     android:focusable="true"
     android:padding="8dp"
