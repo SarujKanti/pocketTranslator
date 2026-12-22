@@ -184,6 +184,39 @@ if menu_tile("Colour match", "28-ukg-colour-match", wait=6):
 back(); back(); ensure_app()
 tap(id="tabRead", wait=2); tap(id="btnSectionQuiz"); tap(id="btnGameStart", wait=3); shot("30-quiz")
 back(); back(); ensure_app()
+
+# Learn in the other languages: the language pills, the group switch and the buttons under the board
+tap(id="tabLearn", wait=3)
+if tap(id="rowAdvance", wait=3):
+    shot("31-learn-languages")
+    tap(text="Tamil", wait=3); shot("32-learn-tamil")
+    tap(id="btnGroupSecond", wait=2); tap(id="btnModeWrite", wait=2); shot("33-learn-consonants-write")
+    tap(id="btnNextLetter", wait=2); tap(id="btnClearBoard", wait=1); shot("34-learn-next-letter")
+    tap(id="rowAdvance", wait=3)
+ensure_app()
+
+# Create my story: what is missing, then a whole story made, turned and read aloud
+tap(id="tabRead", wait=2); tap(text="Nursery", wait=2); tap(id="btnSectionStory", wait=2)
+if tap(id="readCreateCard", wait=3):
+    shot("35-create")
+    tap(id="btnCreateMake", wait=1.5); shot("36-create-needs-name")
+    if tap(id="etCreateName", wait=1):
+        adb("shell", "input", "text", "Asha"); time.sleep(1)
+        adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
+    tap(id="btnCreateGirl", wait=1)
+    tap(child_of="createKinds", wait=1.5)
+    tap(child_of="createChoices", wait=1.5); shot("37-create-picked")
+    tap(id="btnCreateMake", wait=3); shot("38-create-making")
+    for _ in range(20):
+        if find(id="btnCreateTell"):
+            break
+        time.sleep(3)
+    shot("39-create-book")
+    tap(id="btnCreateNext", wait=2); shot("39b-create-page-2")
+    tap(id="btnCreateTell", wait=4); shot("39c-create-telling")
+    tap(id="btnCreateTell", wait=1); tap(id="btnCreateNew", wait=2); shot("39d-create-new")
+    back()
+ensure_app()
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out
 open(os.path.join(OUT, "logcat.txt"), "w").write(out)
