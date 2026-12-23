@@ -45,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROMPTS_FILE: tools/pictures/horde_tries.txt
           DRAW_MINUTES: "300"
-          SEED_SHIFT: "29"
+          SEED_SHIFT: "41"
           # The storybook FLUX model has almost no free helpers today; this open picture-book model has many
           HORDE_MODEL: "AlbedoBase XL (SDXL)"
           HORDE_W: "1024"

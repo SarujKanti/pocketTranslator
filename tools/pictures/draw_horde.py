@@ -45,6 +45,7 @@ def call(method, path, body=None):
 
 
 SOURCES = {}   # file -> a picture of the same story to start from, so characters and style stay the same
+DENOISE = {}   # file -> how far the new picture may go from that start (0 to 1)
 ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "app", "src", "main", "assets", "read", "en", "pictures")
 
 
@@ -65,7 +66,7 @@ def ask(prompt, seed, file=None):
         buf = io.BytesIO(); im.save(buf, "WEBP", quality=90)
         body["source_image"] = base64.b64encode(buf.getvalue()).decode()
         body["source_processing"] = "img2img"
-        body["params"]["denoising_strength"] = float(os.environ.get("HORDE_DENOISE", "0.72"))
+        body["params"]["denoising_strength"] = DENOISE.get(file, float(os.environ.get("HORDE_DENOISE", "0.72")))
     return call("POST", "/generate/async", body)["id"]
 
 
@@ -89,6 +90,8 @@ def own_prompts(path):
         file, scene = parts[0], parts[1]
         if len(parts) > 2 and parts[2]:
             SOURCES[file] = parts[2]
+        if len(parts) > 3 and parts[3]:
+            DENOISE[file] = float(parts[3])
         yield file, f"{scene}. {df.STYLE}. {df.RULES}", sum(map(ord, file)) % 100000
 
 
