@@ -39,7 +39,11 @@
             android:gravity="center"
             android:maxLines="2"
             android:textSize="@dimen/poem_text_size"
-            android:textStyle="bold" />
+            android:textStyle="bold" 
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="12sp"
+            app:autoSizeMaxTextSize="@dimen/poem_text_size"
+            app:autoSizeStepGranularity="1sp"/>
 
         <!-- The rhyme's colour game; hidden for rhymes that have none -->
         <ImageButton

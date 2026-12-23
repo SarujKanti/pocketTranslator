@@ -43,7 +43,11 @@
                 android:autoSizeMinTextSize="9sp"
                 android:autoSizeMaxTextSize="21sp"
                 android:autoSizeStepGranularity="1sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" 
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeMaxTextSize="21sp"
+                app:autoSizeStepGranularity="1sp"/>
 
             <TextView
                 android:id="@+id/tvTagline"
@@ -57,7 +61,11 @@
                 android:autoSizeTextType="uniform"
                 android:autoSizeMinTextSize="8sp"
                 android:autoSizeMaxTextSize="13sp"
-                android:autoSizeStepGranularity="1sp" />
+                android:autoSizeStepGranularity="1sp" 
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="13sp"
+                app:autoSizeStepGranularity="1sp"/>
         </LinearLayout>
 
         <!-- Learn and Read: adds the Translate tab to the bottom bar -->
