@@ -104,7 +104,10 @@ class SettingsActivity : AppCompatActivity() {
             .forEach { findViewById<View>(it).clipToOutline = true }
         findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
         findViewById<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
-        findViewById<View>(R.id.rowParents).setOnClickListener { askGrownUp() }
+        // The user asked for no sum lock: the report opens straight away
+        findViewById<View>(R.id.rowParents).setOnClickListener {
+            startActivity(android.content.Intent(this, ParentsReportActivity::class.java))
+        }
 
         // Sections stay as they were when the screen is rebuilt, as after a change of theme
         val open = savedInstanceState?.getIntArray(KEY_OPEN)
@@ -321,26 +324,4 @@ class SettingsActivity : AppCompatActivity() {
         private const val PREVIEW_DP = 12f
     }
 
-    /** The parents' report opens after a sum a small child can't do yet. */
-    private fun askGrownUp() {
-        val a = (6..9).random()
-        val b = (6..9).random()
-        val answer = EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            setPadding(48, 24, 48, 24)
-        }
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.parents_gate_title)
-            .setMessage(getString(R.string.parents_gate_ask, a, b))
-            .setView(answer)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                if (answer.text.toString().trim() == (a * b).toString()) {
-                    startActivity(Intent(this, ParentsReportActivity::class.java))
-                } else {
-                    Toast.makeText(this, R.string.parents_gate_wrong, Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
 }

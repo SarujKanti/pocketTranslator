@@ -383,9 +383,6 @@
     <string name="parents_part_play">Word games</string>
     <string name="parents_part_quiz">Quiz</string>
     <string name="parents_part_create">Create my story</string>
-    <string name="parents_gate_title">For grown-ups</string>
-    <string name="parents_gate_ask">What is %1$d × %2$d?</string>
-    <string name="parents_gate_wrong">That is not right. Ask a grown-up to help.</string>
     <!-- Scores and questions -->
     <string name="score_best">Your best: %1$d of %2$d</string>
     <string name="score_new_best">New best score! %1$d of %2$d</string>

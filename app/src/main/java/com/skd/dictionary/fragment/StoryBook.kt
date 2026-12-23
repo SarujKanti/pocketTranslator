@@ -1039,6 +1039,15 @@ class StoryBook(
         onDark(true)
     }
 
+    init {
+        // When the room for the page changes after the page was laid out (a theme switch rebuilds
+        // the screen and the system bars arrive a moment later), lay the page out again, so the
+        // picture keeps its size in every theme
+        reader.findViewById<View>(R.id.readBottom)?.addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (plan != null && inCard && bottom - top != oldBottom - oldTop && bottom - top > 0) v.post { if (plan != null) layoutPage() }
+        }
+    }
+
     private val titleView: TextView? = reader.findViewById(R.id.tvReadTitle)
     private val backView: android.widget.ImageView? = reader.findViewById(R.id.btnReadBack)
     private var plainColours: List<android.content.res.ColorStateList?>? = null
