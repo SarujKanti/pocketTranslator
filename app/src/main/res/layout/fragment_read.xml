@@ -109,85 +109,101 @@
             </com.skd.dictionary.view.CappedScrollView>
         </FrameLayout>
 
-        <!-- A story book: its page bar -->
-        <include layout="@layout/read_book_bar" />
-
-        <!-- A story book: something to do on this page, under the picture -->
-        <include
-            layout="@layout/read_activity"
+        <!-- Under the page: the page bar, what to do and the reading buttons. On a story book the page
+             keeps one size, so this part scrolls if it needs more room -->
+        <ScrollView
+            android:id="@+id/readBottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="0dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="0dp"
-            android:layout_marginBottom="0dp" />
-
-        <!-- Read aloud: start again, play or pause, next title -->
-        <LinearLayout
-            android:id="@+id/readControls"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="4dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/btnReadRestart"
-                xmlns:app="http://schemas.android.com/apk/res-auto"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:background="@drawable/bg_round_button"
-                android:contentDescription="@string/read_again"
-                android:src="@drawable/ic_refresh"
-                app:tint="@color/primary" />
+            android:fillViewport="true"
+            android:overScrollMode="never">
 
             <LinearLayout
-                android:id="@+id/btnReadPlay"
-                android:layout_width="wrap_content"
-                android:layout_height="60dp"
-                android:layout_marginStart="18dp"
-                android:layout_marginEnd="18dp"
-                android:background="@drawable/bg_play_button"
-                android:clickable="true"
-                android:focusable="true"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <!-- A story book: its page bar -->
+            <include layout="@layout/read_book_bar" />
+
+            <!-- A story book: something to do on this page, under the picture -->
+            <include
+                layout="@layout/read_activity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="0dp"
+                android:layout_marginBottom="0dp" />
+
+            <!-- Read aloud: start again, play or pause, next title -->
+            <LinearLayout
+                android:id="@+id/readControls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="4dp"
                 android:gravity="center"
-                android:minWidth="168dp"
-                android:orientation="horizontal"
-                android:paddingStart="22dp"
-                android:paddingEnd="26dp"
-                android:paddingBottom="4dp">
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:id="@+id/ivReadPlay"
+                <ImageButton
+                    android:id="@+id/btnReadRestart"
                     xmlns:app="http://schemas.android.com/apk/res-auto"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_play"
-                    app:tint="@color/play_on_sun" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_round_button"
+                    android:contentDescription="@string/read_again"
+                    android:src="@drawable/ic_refresh"
+                    app:tint="@color/primary" />
 
-                <TextView
-                    android:id="@+id/tvReadPlay"
+                <LinearLayout
+                    android:id="@+id/btnReadPlay"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/read_to_me"
-                    android:textColor="@color/play_on_sun"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:layout_height="60dp"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginEnd="18dp"
+                    android:background="@drawable/bg_play_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="168dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="22dp"
+                    android:paddingEnd="26dp"
+                    android:paddingBottom="4dp">
 
-            <ImageButton
-                android:id="@+id/btnReadNext"
-                xmlns:app="http://schemas.android.com/apk/res-auto"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:background="@drawable/bg_round_button"
-                android:contentDescription="@string/read_next"
-                android:src="@drawable/ic_skip_next"
-                app:tint="@color/primary" />
-        </LinearLayout>
+                    <ImageView
+                        android:id="@+id/ivReadPlay"
+                        xmlns:app="http://schemas.android.com/apk/res-auto"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_play"
+                        app:tint="@color/play_on_sun" />
+
+                    <TextView
+                        android:id="@+id/tvReadPlay"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/read_to_me"
+                        android:textColor="@color/play_on_sun"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnReadNext"
+                    xmlns:app="http://schemas.android.com/apk/res-auto"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_round_button"
+                    android:contentDescription="@string/read_next"
+                    android:src="@drawable/ic_skip_next"
+                    app:tint="@color/primary" />
+            </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
     </LinearLayout>
 
     <!-- An opened poem has a screen of its own -->

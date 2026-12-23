@@ -153,10 +153,50 @@ class StoryBook(
         stopAmbient()
     }
 
+    /**
+     * A story book's page keeps one size from the first page to the last, whatever each page has to
+     * do: the picture and the words never shrink for an activity card, which sits under the page
+     * in its own space and scrolls when it needs more room.
+     */
+    private fun fixPage(book: Boolean) {
+        val sheet = frame ?: return
+        val bottom = reader.findViewById<View>(R.id.readBottom) ?: return
+        val pageParams = sheet.layoutParams as? LinearLayout.LayoutParams ?: return
+        val bottomParams = bottom.layoutParams as? LinearLayout.LayoutParams ?: return
+        if (!book) {
+            pageParams.height = 0
+            pageParams.weight = 1f
+            bottomParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+            bottomParams.weight = 0f
+            sheet.layoutParams = pageParams
+            bottom.layoutParams = bottomParams
+            return
+        }
+        reader.post {
+            if (plan == null) return@post
+            val above = sheet.top - reader.paddingTop
+            val room = reader.height - reader.paddingTop - reader.paddingBottom - above
+            if (room <= 0) return@post
+            // Room under the page for the page bar, an activity and the reading buttons; the page
+            // keeps between half and two thirds of the screen
+            val under = (300 * density()).toInt()
+            val height = (room - under).coerceIn((room * 0.5f).toInt(), (room * 0.68f).toInt())
+            pageParams.height = height
+            pageParams.weight = 0f
+            bottomParams.height = 0
+            bottomParams.weight = 1f
+            sheet.layoutParams = pageParams
+            bottom.layoutParams = bottomParams
+        }
+    }
+
     /** The picture is the heart of a book page, so the stage grows to show it whole. */
     private fun growStage(book: Boolean) {
-        // In its framed card the picture fills the card, so there is nothing to size
-        if (frame != null) return
+        // In its framed card the picture fills the card: the card itself keeps one size
+        if (frame != null) {
+            fixPage(book)
+            return
+        }
         stage.post {
             val params = stage.layoutParams
             // Phones turned sideways put the picture in its own column beside the words:
