@@ -1,0 +1,109 @@
+tap Skip: ok
+tap tabRead: ok
+tap Nursery: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+shot nursery-00
+tap btnPageNext: ok
+shot nursery-01
+tap btnPageNext: ok
+shot nursery-02
+tap btnPageNext: ok
+shot nursery-03
+tap 🎨 Colour time: ok
+shot nursery-03-colouring
+tap btnPageNext: ok
+shot nursery-04
+tap btnPageNext: ok
+shot nursery-05
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+shot lkg-00
+tap btnPageNext: ok
+shot lkg-01
+tap btnPageNext: ok
+shot lkg-02
+tap btnPageNext: ok
+shot lkg-03
+tap btnPageNext: ok
+shot lkg-04
+tap 🎨 Colour time: ok
+shot lkg-04-colouring
+tap btnPageNext: ok
+shot lkg-05
+tap btnPageNext: ok
+shot lkg-06
+tap btnPageNext: ok
+shot lkg-07
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap UKG: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+shot ukg-00
+tap btnPageNext: ok
+shot ukg-01
+tap btnPageNext: ok
+shot ukg-02
+tap btnPageNext: ok
+shot ukg-03
+tap btnPageNext: ok
+shot ukg-04
+tap 🎨 Colour time: ok
+shot ukg-04-colouring
+tap btnPageNext: ok
+shot ukg-05
+tap btnPageNext: ok
+shot ukg-06
+tap btnPageNext: ok
+shot ukg-07
+tap btnPageNext: ok
+shot ukg-08
+tap btnPageNext: ok
+shot ukg-09
+tap btnPageNext: ok
+shot ukg-10
+tap btnPageNext: ok
+shot ukg-11
+tap btnPageNext: ok
+shot ukg-12
+tap btnPageNext: ok
+shot ukg-13
+tap btnPageNext: ok
+shot ukg-14
+tap btnPageNext: ok
+shot ukg-15
+tap btnPageNext: ok
+shot ukg-16
+tap btnPageNext: ok
+shot ukg-17
+tap btnPageNext: ok
+shot ukg-18
+tap btnPageNext: ok
+shot ukg-19
+tap btnPageNext: ok
+shot ukg-20
+tap btnPageNext: ok
+shot ukg-21
+tap btnPageNext: ok
+shot ukg-22
+tap btnPageNext: ok
+shot ukg-23
+tap btnPageNext: ok
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+shot theme-0-light
+shot theme-1-dark
+shot theme-2-light-again
+no crash
