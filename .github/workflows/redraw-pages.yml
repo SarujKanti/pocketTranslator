@@ -1,0 +1,49 @@
+# Draws a few tries of chosen story pages (tools/pictures/redraw_pages.txt) with FLUX, free and
+# with no key, and keeps them on the pictures-tries branch to be picked by eye.
+name: Redraw story pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["pictures/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet pillow
+      - run: python tools/pictures/redraw_pages.py out ${{ matrix.shard }} 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tries-${{ matrix.shard }}
+          path: out
+          if-no-files-found: ignore
+
+  save:
+    needs: draw
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tries-*
+          merge-multiple: true
+          path: /tmp/new
+      - run: |
+          mkdir -p /tmp/new /tmp/out && cd /tmp/out && git init -q -b pictures-tries
+          cp -r /tmp/new/. .
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Tries from ${GITHUB_SHA}" || exit 0
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-tries
