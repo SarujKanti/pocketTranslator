@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of a picture book: cream paper with a white rim, the same by day and at night -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/book_paper" />
+    <stroke android:width="3dp" android:color="@color/book_rim" />
+    <corners android:radius="20dp" />
+</shape>

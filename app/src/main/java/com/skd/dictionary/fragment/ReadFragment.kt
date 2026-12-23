@@ -618,6 +618,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             }
         })
         view.findViewById<View>(R.id.btnReadPlay).setOnClickListener {
+            // During a story book's question the button hears the quiz; at its end it reads again
+            if (book?.playPressed() == true) return@setOnClickListener
             if (player?.isPlaying != true) warnIfQuiet()
             player?.toggle()
         }
@@ -626,6 +628,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             player?.restart()
         }
         view.findViewById<View>(R.id.btnReadNext).setOnClickListener {
+            if (book?.skipPressed() == true) return@setOnClickListener
             val next = neighbour(1) ?: return@setOnClickListener
             open(next)
             player?.play()
@@ -640,6 +643,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
         view.findViewById<TextView>(R.id.tvReadPlay)
             .setText(if (playing) R.string.read_pause else R.string.read_to_me)
+        book?.relabel()
     }
 
     /** Lights up the part being read, and scrolls so the child can follow it. */

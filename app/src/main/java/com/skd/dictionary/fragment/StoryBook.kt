@@ -71,6 +71,37 @@ class StoryBook(
     private val textPanel: View = reader.findViewById(R.id.readScroll)
     private val controls: View = reader.findViewById(R.id.readControls)
 
+    // The parts of a picture-book page inside the card (the upright reader), laid out like the
+    // school reader and the comic the user gave as reference
+    private val foot: View? = reader.findViewById(R.id.readFoot)
+    private val listenLabel: TextView? = reader.findViewById(R.id.tvListenWords)
+    private val bookmark: android.widget.ImageView? = reader.findViewById(R.id.btnBookmark)
+    private val strip: View? = reader.findViewById(R.id.readStrip)
+    private val stripPrompt: TextView? = reader.findViewById(R.id.tvStripPrompt)
+    private val stripThings: LinearLayout? = reader.findViewById(R.id.stripThings)
+    private val ask: View? = reader.findViewById(R.id.readAsk)
+    private val askBadge: TextView? = reader.findViewById(R.id.tvAskBadge)
+    private val askTitle: TextView? = reader.findViewById(R.id.tvAskTitle)
+    private val askLine: TextView? = reader.findViewById(R.id.tvAskLine)
+    private val askSmall: TextView? = reader.findViewById(R.id.tvAskSmall)
+    private val askAnswers: LinearLayout? = reader.findViewById(R.id.askAnswers)
+    private val bubble: TextView? = reader.findViewById(R.id.readBubble)
+    private val inset: View? = reader.findViewById(R.id.readComicInset)
+    private val insetPicture: android.widget.ImageView? = reader.findViewById(R.id.ivComicInset)
+    private val sound: TextView? = reader.findViewById(R.id.tvComicSound)
+    private val dashes: LinearLayout? = reader.findViewById(R.id.pageDashes)
+    private val prevButton: View = reader.findViewById(R.id.btnPagePrev)
+    private val nextButton: View = reader.findViewById(R.id.btnPageNext)
+    /** The page lays its parts out in its card: the upright reader. */
+    private val inCard: Boolean get() = frame != null
+    /** What the child is asked now, for the voice. */
+    private var askText = ""
+    /** A question with answers is on the page (in place of the words). */
+    private var asking = false
+    /** The play button and the button beside it as the reader had them, before a question changed them. */
+    private var skipShown = View.VISIBLE
+    private val marks get() = context.getSharedPreferences("story_bookmarks", Context.MODE_PRIVATE)
+
     private var plan: StoryBookPlan? = null
     private var name = ""
     private var words = ""
@@ -104,16 +135,26 @@ class StoryBook(
 
     init {
         if (frame != null) {
-            stage.cover = textPanel
-            // When the card changes size (a new screen, a page with or without something to do),
-            // the words are fitted to it again
-            frame.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-                if (bottom - top != oldBottom - oldTop) frame.post { fitWords() }
+            // The words never lie over the painting: it has the top of the card to itself
+            stage.cover = null
+            // When the room for the page changes (a new screen, bigger letters), it is laid out again
+            reader.findViewById<View>(R.id.readBottom)?.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top != oldBottom - oldTop && plan != null) frame.post { layoutPage() }
             }
-            // The painting always sits under the words, never behind them
-            val refit = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitPicture() }
-            textPanel.addOnLayoutChangeListener(refit)
-            stage.addOnLayoutChangeListener(refit)
+            reader.findViewById<View>(R.id.btnListenWords)?.setOnClickListener { listen() }
+            bookmark?.setOnClickListener { toggleBookmark() }
+            reader.findViewById<View>(R.id.btnStripHear)?.setOnClickListener { sayPrompt() }
+            bubble?.background = com.skd.dictionary.view.SpeechBubbleDrawable(INK, 2.5f * density(), 10 * density())
+            insetPicture?.clipToOutline = true
+            insetPicture?.outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, 8 * density())
+                }
+            }
+            inset?.foreground = GradientDrawable().apply {
+                setStroke((2.5f * density()).toInt(), INK)
+                cornerRadius = 8 * density()
+            }
         }
         comicChip?.setOnClickListener { chooseStyle(comic = true) }
         bookChip?.setOnClickListener { chooseStyle(comic = false) }
@@ -147,8 +188,11 @@ class StoryBook(
         styleSwitch?.isVisible = frame != null
         markStyle()
         stage.usePages(name, plan.pages.size)
+        starsView.isVisible = true
         growStage(true)
-        showPage(0, forward = true, turn = false)
+        // A page the child kept with the bookmark opens first
+        val kept = marks.getInt(name, -1).takeIf { it in plan.pages.indices } ?: 0
+        showPage(kept, forward = true, turn = false)
         startAmbient(plan.sound)
     }
 
@@ -162,63 +206,19 @@ class StoryBook(
         textPanel.isVisible = true
         controls.isVisible = true
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, WORD_SIZES.first())
+        starsView.isVisible = false
         stage.clearTargets()
+        resetCard()
+        relabel()
         growStage(false)
         stopAmbient()
-    }
-
-    /**
-     * A story book's page keeps one size from the first page to the last, whatever each page has to
-     * do: the picture and the words never shrink for an activity card, which sits under the page
-     * in its own space and scrolls when it needs more room.
-     */
-    private fun fixPage(book: Boolean) {
-        val sheet = frame ?: return
-        val bottom = reader.findViewById<View>(R.id.readBottom) ?: return
-        val pageParams = sheet.layoutParams as? LinearLayout.LayoutParams ?: return
-        val bottomParams = bottom.layoutParams as? LinearLayout.LayoutParams ?: return
-        if (!book) {
-            pageParams.height = 0
-            pageParams.weight = 1f
-            bottomParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
-            bottomParams.weight = 0f
-            sheet.layoutParams = pageParams
-            bottom.layoutParams = bottomParams
-            return
-        }
-        reader.post {
-            if (plan == null) return@post
-            val above = sheet.top - reader.paddingTop
-            val room = reader.height - reader.paddingTop - reader.paddingBottom - above
-            if (room <= 0) return@post
-            // Room under the page for the page bar and the reading buttons (the things to do come
-            // after the story, and scroll there if they need more); the page keeps most of the screen
-            val under = (bottomNeeded() + 8 * density()).toInt()
-            val height = (room - under).coerceIn((room * 0.55f).toInt(), (room * 0.84f).toInt())
-            pageParams.height = height
-            pageParams.weight = 0f
-            bottomParams.height = 0
-            bottomParams.weight = 1f
-            sheet.layoutParams = pageParams
-            bottom.layoutParams = bottomParams
-        }
-    }
-
-    /** How tall the page bar and the reading buttons under the page are. */
-    private fun bottomNeeded(): Int {
-        fun tall(v: View): Int {
-            if (v.height > 0) return v.height + ((v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
-            v.measure(View.MeasureSpec.makeMeasureSpec(reader.width, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            return v.measuredHeight + ((v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
-        }
-        return tall(bar) + tall(controls)
     }
 
     /** The picture is the heart of a book page, so the stage grows to show it whole. */
     private fun growStage(book: Boolean) {
         // In its framed card the picture fills the card: the card itself keeps one size
         if (frame != null) {
-            fixPage(book)
+            if (book) frame.post { layoutPage() } else resetCard()
             return
         }
         stage.post {
@@ -266,6 +266,7 @@ class StoryBook(
         } else {
             context.getString(R.string.book_page_count, page + 1, plan.pages.size)
         }
+        comicBits(words.substring(range.first, range.last + 1), page, null)
         showStars()
         showActivity()
         if (!fromReading && !practice) seekToPage()
@@ -277,6 +278,10 @@ class StoryBook(
      */
     private fun tint() {
         val frame = frame ?: return
+        if (plan != null) {
+            lookCard()
+            return
+        }
         val colour = stage.pictureColour() ?: ContextCompat.getColor(context, R.color.primary)
         val base = ContextCompat.getColor(context, R.color.surface)
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -368,8 +373,8 @@ class StoryBook(
         markStyle()
         tint()
         frame?.post {
-            fitWords()
-            fitPicture()
+            layoutPage()
+            showAgain()
         }
     }
 
@@ -500,6 +505,10 @@ class StoryBook(
      * over the picture, as its card says it all.
      */
     private fun arrange() {
+        if (inCard && plan != null) {
+            arrangeCard()
+            return
+        }
         // The words stay on the picture while there is something to do; the award's card says it all
         // During the quiz the question card says it all, so the painting gets the whole page
         if (frame != null) textPanel.isVisible = !award && question < 0
@@ -542,6 +551,10 @@ class StoryBook(
     /** Sets the painting in the card's room under the words, with a small gap (all of it when the words are hidden). */
     private fun fitPicture() {
         if (frame == null) return
+        if (plan != null) {
+            stage.fitPicture(0, 0, fill = true)
+            return
+        }
         val gap = (8 * context.resources.displayMetrics.density).toInt()
         val words = textPanel.isVisible && textPanel.height > 0
         when {
@@ -556,6 +569,7 @@ class StoryBook(
 
     private fun fitWords() {
         val frame = frame ?: return
+        if (plan != null) return
         val panel = textPanel as? com.skd.dictionary.view.CappedScrollView
         val width = text.width - text.paddingLeft - text.paddingRight
         if (width <= 0) return
@@ -654,6 +668,11 @@ class StoryBook(
             practice -> plan.pages[page].activities
             else -> emptyList()
         }
+        if (inCard) {
+            card.isVisible = false
+            fillCard(list)
+            return
+        }
         if (list.isEmpty()) {
             card.isVisible = false
             return
@@ -731,6 +750,7 @@ class StoryBook(
         clips.sound(ClipPlayer.PAGE)
         text.text = context.getString(R.string.book_quiz_time)
         counter.text = context.getString(R.string.book_quiz_count, index + 1, plan.quiz.size)
+        comicBits("", plan.pages.lastIndex, context.getString(R.string.book_bubble_quiz))
         showActivity()
         sayPrompt()
     }
@@ -745,6 +765,10 @@ class StoryBook(
         stage.sparkle(24)
         stage.cheer()
         clips.sound(ClipPlayer.SPARKLE)
+        if (inCard) {
+            awardCard()
+            return
+        }
         counter.text = "🏆"
         text.text = context.getString(R.string.book_award_title) + "\n" +
             context.getString(R.string.book_award_stars, stars)
@@ -779,6 +803,8 @@ class StoryBook(
         stage.sparkle(14)
         showStars(bounce = true)
         answers.removeAllViews()
+        stripThings?.removeAllViews()
+        askAnswers?.let { list -> for (i in 0 until list.childCount) list.getChildAt(i).isClickable = false }
         showFeedback(message)
         card.animate().scaleX(1.04f).scaleY(1.04f).setDuration(140).withEndAction {
             card.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
@@ -800,12 +826,22 @@ class StoryBook(
     }
 
     private fun showFeedback(message: String) {
+        if (inCard && plan != null) {
+            if (asking || award) {
+                askSmall?.text = message
+                askSmall?.isVisible = true
+            } else {
+                stripPrompt?.text = message
+            }
+            return
+        }
         feedback.text = message
         feedback.isVisible = true
     }
 
     private fun showStars(bounce: Boolean = false) {
         starsView.text = context.getString(R.string.book_stars, stars)
+        markBookmark()
         if (bounce) {
             starsView.animate().scaleX(1.5f).scaleY(1.5f).setDuration(160).withEndAction {
                 starsView.animate().scaleX(1f).scaleY(1f).setDuration(220).start()
@@ -815,6 +851,14 @@ class StoryBook(
 
     /** The reading waits here: the card bounces and says what to do. */
     private fun nudge() {
+        if (inCard) {
+            val shown = listOfNotNull(strip, ask).firstOrNull { it.isVisible } ?: frame ?: return
+            shown.animate().translationY(-8 * density()).setDuration(160).withEndAction {
+                shown.animate().translationY(0f).setDuration(220).start()
+            }.start()
+            sayPrompt()
+            return
+        }
         card.animate().translationY(-10 * density()).setDuration(160).withEndAction {
             card.animate().translationY(0f).setDuration(220).start()
         }.start()
@@ -822,6 +866,12 @@ class StoryBook(
     }
 
     private fun sayPrompt() {
+        if (inCard && plan != null) {
+            if (askText.isEmpty()) return
+            if (player()?.isPlaying == true) player()?.pause()
+            clips.say(askText)
+            return
+        }
         if (!card.isVisible) return
         if (player()?.isPlaying == true) player()?.pause()
         clips.say(prompt.text.toString())
@@ -928,6 +978,461 @@ class StoryBook(
         ambient = null
     }
 
+    // ---- The page in its card, like the reference pages ----
+
+    /**
+     * Lays the page out like the reference: the painting across the top at one size (three wide
+     * by two high), the words under it at one letter size and line spacing, and a foot with
+     * "Listen to the words" (a comic puts a small panel with a sound word beside a yellow caption).
+     * The card keeps this size on every page of the story, the questions and the award too.
+     */
+    private fun layoutPage() {
+        val sheet = frame ?: return
+        val plan = plan ?: return
+        val body = reader.findViewById<View>(R.id.readBottom) ?: return
+        if (sheet.width <= 0 || body.height <= 0) {
+            sheet.post { if (this.plan != null) layoutPage() }
+            return
+        }
+        val d = density()
+        val pad = (8 * d).toInt()
+        sheet.setPadding(pad, pad, pad, pad)
+        val w = sheet.width - 2 * pad
+        val comic = settings.comicStory
+        val gap = (6 * d).toInt()
+        val footH = (44 * d).toInt()
+        val scale = context.resources.configuration.fontScale.coerceIn(1f, 1.15f)
+
+        // The words: one face, one letter size and one line spacing in every story
+        val sizeSp = if (comic) COMIC_SP else BOOK_SP
+        text.typeface = storyFont()
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        androidx.core.widget.TextViewCompat.setLineHeight(text, (text.textSize * (if (comic) COMIC_LINE else BOOK_LINE)).toInt())
+        val insetW = if (comic) (w * 0.3f).toInt() else 0
+        val textW = if (comic) w - insetW - gap else w
+        if (comic) text.setPadding((10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt())
+        else text.setPadding((14 * d).toInt(), (14 * d).toInt(), (14 * d).toInt(), (4 * d).toInt())
+        text.minHeight = 0
+        var wordsH = storyWordsHeight(sizeSp, textW - text.paddingLeft - text.paddingRight, everyStory = false)
+        if (comic) wordsH = maxOf(wordsH, (insetW * 0.8f).toInt())
+        var under = (if (comic) gap else 0) + wordsH + footH
+        // A question and its three answers, or the award, take the same room under the painting
+        val least = (UNDER_DP * d * scale).toInt()
+        if (under < least) {
+            wordsH += least - under
+            under = least
+        }
+
+        // The painting: three wide by two high, as in the reference; only a short screen trims it
+        fun tall(v: View): Int {
+            if (!v.isVisible) return 0
+            val m = v.layoutParams as? ViewGroup.MarginLayoutParams
+            if (v.height <= 0) v.measure(View.MeasureSpec.makeMeasureSpec(body.width, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            return (if (v.height > 0) v.height else v.measuredHeight) + (m?.topMargin ?: 0) + (m?.bottomMargin ?: 0)
+        }
+        val cardMargin = (sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0
+        val room = body.height - tall(bar) - tall(controls) - cardMargin
+        val wanted = (w / PAGE_SHAPE).toInt()
+        val smallest = (w / SHORTEST_SHAPE).toInt()
+        val picH = (room - 2 * pad - under).coerceIn(smallest, wanted)
+
+        fun place(v: View?, width: Int, height: Int, gravity: Int, top: Int, side: Int = 0) {
+            v ?: return
+            val lp = (v.layoutParams as? android.widget.FrameLayout.LayoutParams)
+                ?: android.widget.FrameLayout.LayoutParams(width, height)
+            lp.width = width
+            lp.height = height
+            lp.gravity = gravity
+            lp.setMargins(side, top, side, 0)
+            v.layoutParams = lp
+        }
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+        place(stage, match, picH, Gravity.TOP, 0)
+        (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare = 1f
+        if (comic) {
+            place(textPanel, textW, wordsH, Gravity.TOP or Gravity.END, picH + gap)
+            place(inset, insetW, wordsH, Gravity.TOP or Gravity.START, picH + gap)
+        } else {
+            place(textPanel, match, wordsH, Gravity.TOP, picH)
+        }
+        place(foot, match, footH, Gravity.TOP, picH + under - footH)
+        place(strip, match, footH - (6 * d).toInt(), Gravity.TOP, picH + under - footH + (3 * d).toInt(), (4 * d).toInt())
+        place(ask, match, under, Gravity.TOP, picH)
+        bubble?.let { b ->
+            b.maxWidth = (w * 0.46f).toInt()
+            place(b, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END, (8 * d).toInt())
+            (b.layoutParams as ViewGroup.MarginLayoutParams).marginEnd = (8 * d).toInt()
+        }
+        val params = sheet.layoutParams as LinearLayout.LayoutParams
+        params.height = 2 * pad + picH + under
+        params.weight = 0f
+        sheet.layoutParams = params
+        stage.post { stage.fitPicture(0, 0, fill = true) }
+    }
+
+    /** Puts the card back as plain stories and poems use it: the words over the picture. */
+    private fun resetCard() {
+        val sheet = frame ?: return
+        listOf(foot, strip, ask, bubble, inset).forEach { it?.isVisible = false }
+        textPanel.isVisible = true
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+        stage.layoutParams = android.widget.FrameLayout.LayoutParams(match, match)
+        textPanel.layoutParams = android.widget.FrameLayout.LayoutParams(match, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
+            setMargins((8 * density()).toInt(), (8 * density()).toInt(), (8 * density()).toInt(), (8 * density()).toInt())
+        }
+        (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare = 0.5f
+        textPanel.setBackgroundResource(R.drawable.bg_story_panel)
+        textPanel.rotation = 0f
+        text.setPadding((14 * density()).toInt(), (12 * density()).toInt(), (14 * density()).toInt(), (12 * density()).toInt())
+        text.setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+        text.minHeight = 0
+        sheet.setBackgroundResource(R.drawable.bg_story_frame)
+        val pad = (5 * density()).toInt()
+        sheet.setPadding(pad, pad, pad, pad)
+        stage.pictureFrame(18 * density())
+        val params = sheet.layoutParams as? LinearLayout.LayoutParams ?: return
+        params.height = 0
+        params.weight = 1f
+        sheet.layoutParams = params
+    }
+
+    /** The card's look: cream paper with a white rim; the comic adds ink lines and a yellow caption. */
+    private fun lookCard() {
+        val sheet = frame ?: return
+        val d = density()
+        sheet.setBackgroundResource(R.drawable.bg_book_card)
+        sheet.elevation = 6 * d
+        textPanel.rotation = 0f
+        text.typeface = storyFont()
+        if (settings.comicStory) {
+            textPanel.background = GradientDrawable().apply {
+                setColor(0xFFFFE45C.toInt())
+                setStroke((2.5f * d).toInt(), INK)
+                cornerRadius = 8 * d
+            }
+            text.setTextColor(INK)
+            stage.pictureFrame(10 * d, INK, 3 * d)
+            listenLabel?.setText(R.string.book_listen_comic)
+        } else {
+            textPanel.background = null
+            text.setTextColor(ContextCompat.getColor(context, R.color.book_ink))
+            stage.pictureFrame(12 * d)
+            listenLabel?.setText(R.string.book_listen_words)
+        }
+    }
+
+    /** Shows what belongs on the card now: the words and the foot, a strip to do, or a question. */
+    private fun arrangeCard() {
+        val comic = settings.comicStory
+        val strip = this.strip
+        val doing = practice && !asking && !award && question < 0
+        ask?.isVisible = asking || award
+        textPanel.isVisible = !(asking || award)
+        inset?.isVisible = comic && !(asking || award)
+        strip?.isVisible = doing
+        foot?.isVisible = !(asking || award) && !doing
+        controls.isVisible = true
+        card.isVisible = false
+        showBar()
+        relabel()
+    }
+
+    /** The page bar: which page, a dash for each page, and the arrows dimmed where they lead nowhere. */
+    private fun showBar() {
+        val plan = plan ?: return
+        val dashes = dashes ?: return
+        val total = plan.pages.size
+        val filled = if (question >= 0 || award || practice) total else page + 1
+        val d = density()
+        if (dashes.childCount != total) {
+            dashes.removeAllViews()
+            repeat(total) { i ->
+                dashes.addView(View(context).apply { setBackgroundResource(R.drawable.bg_page_dash) },
+                    LinearLayout.LayoutParams((22 * d).toInt(), ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                        if (i > 0) marginStart = (5 * d).toInt()
+                    })
+            }
+        }
+        val on = ContextCompat.getColor(context, R.color.page_dash_on)
+        val off = ContextCompat.getColor(context, R.color.page_dash_off)
+        for (i in 0 until dashes.childCount) {
+            dashes.getChildAt(i).background.mutate().setTint(if (i < filled) on else off)
+        }
+        val first = question < 0 && !award && !practice && page == 0
+        prevButton.alpha = if (first) 0.45f else 1f
+        nextButton.alpha = if (award) 0.45f else 1f
+    }
+
+    /** Fills the card for this page's thing to do or the question. */
+    private fun fillCard(list: List<BookActivity>) {
+        asking = false
+        askText = ""
+        stripThings?.removeAllViews()
+        askAnswers?.removeAllViews()
+        askBadge?.isVisible = false
+        askLine?.isVisible = false
+        askSmall?.isVisible = false
+        if (list.isEmpty()) return
+        val index = undone().firstOrNull() ?: list.lastIndex
+        val activity = list[index]
+        val key = key(index)
+        askText = activity.prompt
+        val great = context.getString(R.string.book_great)
+        if (question >= 0 || activity.kind == BookActivity.PICK) {
+            asking = true
+            askTitle?.text = activity.prompt
+            if (key in done) {
+                showFeedback(great)
+                return
+            }
+            val right = activity.answers.firstOrNull() ?: return
+            activity.answers.shuffled().forEachIndexed { i, answer ->
+                addOption(i, answer) { view ->
+                    if (answer == right) complete(key, great) else wrong(view)
+                }
+            }
+            return
+        }
+        stripPrompt?.text = activity.prompt
+        if (key in done) {
+            stripPrompt?.text = great
+            return
+        }
+        when (activity.kind) {
+            BookActivity.ACT -> addStripChip(context.getString(R.string.book_did_it_short)) { complete(key, great) }
+            BookActivity.COLOUR -> addStripChip(context.getString(R.string.colour_time)) {
+                player()?.pause()
+                playColour(name) { complete(key, great) }
+            }
+            BookActivity.FIND -> {
+                val all = (activity.answers + activity.picture).shuffled()
+                stage.showTargets(all) { i, view ->
+                    if (all[i] == activity.picture) {
+                        stage.popTarget(view, gone = true)
+                        complete(key, context.getString(R.string.book_found))
+                    } else {
+                        stage.popTarget(view, gone = false)
+                        wrong(null)
+                    }
+                }
+            }
+            BookActivity.COUNT -> {
+                // The things to count sit in the strip, as in the reference: tap each one
+                var counted = 0
+                repeat(activity.count.coerceIn(1, 8)) {
+                    val thing = AppCompatTextView(context).apply {
+                        text = activity.picture
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+                        gravity = Gravity.CENTER
+                        setPadding((2 * density()).toInt(), 0, (2 * density()).toInt(), 0)
+                        isClickable = true
+                        setOnClickListener { view ->
+                            if (!view.isClickable) return@setOnClickListener
+                            view.isClickable = false
+                            counted++
+                            view.animate().scaleX(1.4f).scaleY(1.4f).alpha(0.3f).setDuration(220).start()
+                            clips.sound(ClipPlayer.POP)
+                            clips.say(NUMBERS.getOrElse(counted - 1) { counted.toString() })
+                            if (counted == activity.count.coerceIn(1, 8)) complete(key, context.getString(R.string.book_counted, counted))
+                        }
+                    }
+                    stripThings?.addView(thing, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                }
+            }
+        }
+    }
+
+    /** A quiz answer on the card: a soft row with its letter. */
+    private fun addOption(index: Int, label: String, onTap: (View) -> Unit) {
+        val list = askAnswers ?: return
+        val d = density()
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_book_chip)
+            minimumHeight = (34 * d).toInt()
+            setPadding((8 * d).toInt(), (4 * d).toInt(), (10 * d).toInt(), (4 * d).toInt())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onTap(it) }
+        }
+        row.addView(AppCompatTextView(context).apply {
+            text = ('A' + index).toString()
+            gravity = Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_book_letter)
+            setTextColor(ContextCompat.getColor(context, R.color.book_soft))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            typeface = storyFont()
+        }, LinearLayout.LayoutParams((22 * d).toInt(), (22 * d).toInt()))
+        row.addView(AppCompatTextView(context).apply {
+            text = label
+            setTextColor(ContextCompat.getColor(context, R.color.book_ink))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_500)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (10 * d).toInt() })
+        list.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = (6 * d).toInt()
+        })
+    }
+
+    /** A small yellow button in the strip, such as "I did it!". */
+    private fun addStripChip(label: String, onTap: () -> Unit) {
+        val d = density()
+        stripThings?.addView(AppCompatTextView(context).apply {
+            text = label
+            gravity = Gravity.CENTER
+            setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = storyFont()
+            maxLines = 1
+            background = GradientDrawable().apply {
+                setColor(ContextCompat.getColor(context, R.color.play_sun))
+                cornerRadius = 14 * d
+            }
+            setPadding((12 * d).toInt(), 0, (12 * d).toInt(), 0)
+            isClickable = true
+            setOnClickListener { onTap() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (30 * d).toInt()).apply { marginStart = (6 * d).toInt() })
+    }
+
+    /** The end of the story on the card: the trophy, well done, the stars earned. */
+    private fun awardCard() {
+        val plan = plan ?: return
+        asking = false
+        askText = context.getString(R.string.book_award_heading)
+        counter.setText(R.string.book_story_complete)
+        stage.showPage(plan.pages.lastIndex, forward = true)
+        comicBits("", plan.pages.lastIndex, context.getString(R.string.book_bubble_award))
+        askAnswers?.removeAllViews()
+        askBadge?.isVisible = true
+        askTitle?.setText(R.string.book_award_heading)
+        askLine?.text = if (stars == 1) context.getString(R.string.book_award_earned_one)
+            else context.getString(R.string.book_award_earned, stars)
+        askLine?.isVisible = true
+        askSmall?.isVisible = false
+        askBadge?.scaleX = 0.5f
+        askBadge?.scaleY = 0.5f
+        askBadge?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(500)
+            ?.setInterpolator(android.view.animation.OvershootInterpolator(2f))?.start()
+        arrange()
+        clips.say(askText)
+    }
+
+    /** A comic page's extras: the speech bubble on the panel, the close look and its sound word. */
+    private fun comicBits(pageWords: String, index: Int, line: String?) {
+        if (!inCard) return
+        val comic = settings.comicStory
+        val said = line ?: bubbleLine(pageWords)
+        bubble?.text = said.orEmpty()
+        bubble?.isVisible = comic && !said.isNullOrBlank()
+        if (!comic) return
+        sound?.text = soundWord(pageWords, index)
+        stage.post {
+            val picture = stage.shownPicture ?: return@post
+            // A close look at the lower left of the painting, where the story's things often are
+            val x = (picture.width * 0.05f).toInt()
+            val y = (picture.height * 0.4f).toInt()
+            val size = (picture.height * 0.55f).toInt().coerceAtMost(picture.width - x)
+            insetPicture?.setImageBitmap(android.graphics.Bitmap.createBitmap(picture, x, y, size, (picture.height - y).coerceAtMost(size)))
+        }
+    }
+
+    /** A short thing a character says on this page, in quotes, for the speech bubble. */
+    private fun bubbleLine(pageWords: String): String? {
+        val found = Regex("[\"“]([^\"”]{2,48})[\"”]").find(pageWords) ?: return null
+        val said = found.groupValues[1].trim()
+        return said.takeIf { it.split(' ').size <= 7 }
+    }
+
+    private fun soundWord(pageWords: String, index: Int): String {
+        val lower = pageWords.lowercase()
+        SOUNDS.firstOrNull { lower.contains(it.first) }?.let { return it.second }
+        return OTHER_SOUNDS[index % OTHER_SOUNDS.size]
+    }
+
+    /** Re-draws what is on the card now, after the look changes. */
+    private fun showAgain() {
+        when {
+            award -> awardCard()
+            question >= 0 -> showQuestion(question)
+            practice -> showPage(practicePages.getOrElse(practiceIndex) { page }, forward = true, turn = false, fromReading = true, practising = true)
+            else -> showPage(page, forward = true, turn = false, fromReading = true)
+        }
+    }
+
+    /** "Listen to the words": reads this page aloud. */
+    private fun listen() {
+        seekToPage()
+        player()?.let { if (!it.isPlaying) it.play() }
+    }
+
+    private fun toggleBookmark() {
+        if (marks.getInt(name, -1) == page) marks.edit().remove(name).apply()
+        else {
+            marks.edit().putInt(name, page).apply()
+            clips.sound(ClipPlayer.CHIME)
+        }
+        markBookmark()
+    }
+
+    private fun markBookmark() {
+        val kept = plan != null && marks.getInt(name, -1) == page && question < 0 && !award
+        bookmark?.setImageResource(if (kept) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark)
+    }
+
+    /** The play button during a question ("Hear quiz") or at the end ("Read again"). */
+    fun playPressed(): Boolean {
+        if (!inCard || plan == null) return false
+        return when {
+            question >= 0 -> { sayPrompt(); true }
+            award -> { readAgain(); true }
+            else -> false
+        }
+    }
+
+    /** The button beside play hears the question or the award again, in place of the next story. */
+    fun skipPressed(): Boolean {
+        if (!inCard || plan == null) return false
+        if (question < 0 && !award) return false
+        if (askText.isNotEmpty()) clips.say(askText)
+        return true
+    }
+
+    /** Gives the play button and the one beside it their words and pictures for what is on the card. */
+    fun relabel() {
+        val icon = reader.findViewById<android.widget.ImageView>(R.id.ivReadPlay) ?: return
+        val label = reader.findViewById<TextView>(R.id.tvReadPlay) ?: return
+        val skip = reader.findViewById<android.widget.ImageButton>(R.id.btnReadNext) ?: return
+        val special = inCard && plan != null && (question >= 0 || award)
+        if (special) {
+            if (skip.getTag(R.id.btnReadNext) == null) {
+                skip.setTag(R.id.btnReadNext, true)
+                skipShown = skip.visibility
+            }
+            icon.setImageResource(if (award) R.drawable.ic_book_open else R.drawable.ic_speaker_line)
+            label.setText(if (award) R.string.book_read_again_short else R.string.book_hear_quiz)
+            skip.setImageResource(R.drawable.ic_speaker_line)
+            skip.visibility = View.VISIBLE
+            return
+        }
+        if (skip.getTag(R.id.btnReadNext) != null) {
+            skip.setTag(R.id.btnReadNext, null)
+            skip.visibility = skipShown
+        }
+        skip.setImageResource(R.drawable.ic_skip_next)
+        val playing = player()?.isPlaying == true
+        icon.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+        label.setText(if (playing) R.string.read_pause else R.string.read_to_me)
+    }
+
+    private fun readAgain() {
+        stars = 0
+        done.clear()
+        player()?.pause()
+        player()?.seekToPart(0)
+        showPage(0, forward = false)
+    }
+
     fun release() {
         close()
         stopAmbient()
@@ -943,6 +1448,23 @@ class StoryBook(
         // since all are measured against the longest pages of all the stories
         val WORD_SIZES = listOf(21f, 20f, 19f, 18f, 17f, 16f, 15f, 14f, 13f, 12f)
         const val LINE_GAP_DP = 5f
+        /** The reference pages: the picture three wide by two high, 17 sp words on 27 dp lines (a comic's caption 15 on 23). */
+        const val PAGE_SHAPE = 1.5f
+        const val SHORTEST_SHAPE = 2.0f
+        const val BOOK_SP = 17f
+        const val BOOK_LINE = 27f / 17f
+        const val COMIC_SP = 15f
+        const val COMIC_LINE = 23f / 15f
+        /** Room under the painting for a question with three answers, or the award. */
+        const val UNDER_DP = 186f
+        const val INK = 0xFF141414.toInt()
+        val SOUNDS = listOf(
+            "plop" to "PLOP!", "splash" to "SPLASH!", "drink" to "SLURP!", "roar" to "ROAR!", "knock" to "KNOCK!",
+            "crash" to "CRASH!", "bang" to "BANG!", "buzz" to "BUZZ!", "laugh" to "HA HA!", "cried" to "BOO HOO!",
+            "idea" to "AHA!", "sleep" to "ZZZ...", "jump" to "BOING!", "ate " to "YUM!", "wolf" to "AWOO!",
+            "think" to "HMM...", "thirsty" to "PHEW!", "found" to "AHA!", "ran " to "ZOOM!", "fell" to "THUD!",
+        )
+        val OTHER_SOUNDS = listOf("WOW!", "HMM...", "AHA!", "YAY!", "OOH!")
         private const val SHARED_SMALLEST = 15f
 
         /** The longest few pages of all the stories in the reading language, by length. */

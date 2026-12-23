@@ -104,4 +104,16 @@
     <color name="language_badge_plain">#CFE4FF</color>
     <color name="language_badge_ink">#0A2463</color>
     <color name="language_picked">#0036AC</color>
+    <!-- The story book page, drawn like the school reader the user gave as reference -->
+    <color name="page_button">#FFE3EAF7</color>
+    <color name="page_button_icon">#FF2A3A66</color>
+    <color name="page_dash_on">#FFFFC203</color>
+    <color name="page_dash_off">#FFC5D0E6</color>
+    <color name="style_switch_bg">#FFE1E8F5</color>
+    <color name="book_paper">#FFFFFBF0</color>
+    <color name="book_rim">#FFFFFFFF</color>
+    <color name="book_ink">#FF1E2A44</color>
+    <color name="book_soft">#FF4A6FA8</color>
+    <color name="book_chip">#FFE8EEFA</color>
+    <color name="page_text">#FF1E2A44</color>
 </resources>

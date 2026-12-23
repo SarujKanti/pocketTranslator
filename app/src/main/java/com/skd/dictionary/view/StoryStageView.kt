@@ -86,7 +86,7 @@ class StoryStageView @JvmOverloads constructor(
         // Round corners, as the picture sits inside the card with room around it
         outlineProvider = object : android.view.ViewOutlineProvider() {
             override fun getOutline(view: View, outline: android.graphics.Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, 18 * context.resources.displayMetrics.density)
+                outline.setRoundRect(0, 0, view.width, view.height, artRadius)
             }
         }
         setOnClickListener { cheer() }
@@ -203,6 +203,21 @@ class StoryStageView @JvmOverloads constructor(
         if (placers.isNotEmpty()) post { placers.toList().forEach { it() } }
         return h
     }
+
+    /** The picture shown now, for a close look in a comic's small panel. */
+    val shownPicture: Bitmap? get() = art.getOrNull(artShown.coerceAtLeast(0))
+
+    /** Rounds the painting's corners to [radius] with no border, or a border of [ink] [width] wide. */
+    fun pictureFrame(radius: Float, ink: Int = 0, width: Float = 0f) {
+        artRadius = radius
+        artView.invalidateOutline()
+        artView.foreground = if (width <= 0f) null else android.graphics.drawable.GradientDrawable().apply {
+            setStroke(width.toInt(), ink)
+            cornerRadius = radius
+        }
+    }
+
+    private var artRadius = 18 * context.resources.displayMetrics.density
 
     /** Gives the painting a thick ink border, like a comic panel. */
     fun comicBorder(ink: Int, width: Float) {

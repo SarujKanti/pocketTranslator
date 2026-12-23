@@ -1,60 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A story book's page bar: back a page, which page this is, stars earned, next page -->
+<!-- A story book's page bar: back a page, which page this is with a dash for each page, next page -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/readBookBar"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="6dp"
+    android:layout_marginTop="12dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:visibility="gone">
 
-    <TextView
+    <ImageButton
         android:id="@+id/btnPagePrev"
-        android:layout_width="wrap_content"
-        android:layout_height="44dp"
-        android:background="@drawable/bg_quiz_answer"
+        android:layout_width="52dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_page_button"
         android:contentDescription="@string/book_page_back"
-        android:gravity="center"
-        android:minWidth="64dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="4dp"
-        android:text="◀"
-        android:textColor="@color/primary"
-        android:textSize="20sp" />
+        android:src="@drawable/ic_chevron_left"
+        app:tint="@color/page_button_icon" />
 
-    <TextView
-        android:id="@+id/tvPageCount"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="center"
-        android:textColor="@color/text_secondary"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvBookStars"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="10dp"
-        android:textColor="@color/text_primary"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvPageCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_600"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/page_text"
+            android:textSize="15sp" />
 
-    <TextView
+        <LinearLayout
+            android:id="@+id/pageDashes"
+            android:layout_width="wrap_content"
+            android:layout_height="5dp"
+            android:layout_marginTop="7dp"
+            android:orientation="horizontal" />
+    </LinearLayout>
+
+    <ImageButton
         android:id="@+id/btnPageNext"
-        android:layout_width="wrap_content"
-        android:layout_height="44dp"
-        android:background="@drawable/bg_quiz_answer"
+        android:layout_width="52dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_page_button"
         android:contentDescription="@string/book_page_next"
-        android:gravity="center"
-        android:minWidth="64dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="4dp"
-        android:text="▶"
-        android:textColor="@color/primary"
-        android:textSize="20sp" />
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/page_button_icon" />
 </LinearLayout>
