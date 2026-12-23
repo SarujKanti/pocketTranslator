@@ -1,5 +1,6 @@
 package com.skd.dictionary
 
+import com.skd.dictionary.constant.StringConstant
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.LanguageConstants
 import org.junit.Assert.assertEquals
@@ -75,26 +76,17 @@ class AlphabetsTest {
     }
 
     @Test
-    fun `only English is ready for the kids section and it is the first language`() {
+    fun `English, Hindi and Telugu are ready for the kids section and English is the first language`() {
         assertEquals(false, Alphabets.all.first().kidsComingSoon)
         assertEquals("English", Alphabets.all.first().name)
-        val waiting = Alphabets.all.filter { it.kidsComingSoon }.map { it.name }
-        assertEquals(8, waiting.size)
-        assertTrue(waiting.none { it == "English" })
+        val ready = Alphabets.all.filter { !it.kidsComingSoon }.map { it.name }.toSet()
+        assertEquals(setOf("English", StringConstant.HINDI, StringConstant.TELUGU), ready)
+        assertEquals(6, Alphabets.all.count { it.kidsComingSoon })
     }
 
     @Test
-    fun `English has 1 to 10 after ABC and abc, each with that many things to count`() {
-        val english = Alphabets.all.first()
-        assertEquals(3, english.groups.size)
-        val numbers = english.groups[2].letters
-        assertEquals((1..10).map { "$it" }, numbers.map { it.glyph })
-        numbers.forEachIndexed { i, number ->
-            val things = number.examples.single().emoji.replace("\n", "")
-            val emoji = things.codePoints().toArray().filter { it != 0xFE0F }.size
-            assertEquals(number.glyph, i + 1, emoji)
-        }
-        // The other languages keep their two groups
-        assertTrue(Alphabets.all.drop(1).all { it.groups.size <= 2 })
+    fun `Learn keeps to letters, the numbers live in the Numbers tab`() {
+        assertEquals(2, Alphabets.all.first().groups.size)
+        assertTrue(Alphabets.all.all { it.groups.size <= 2 })
     }
 }

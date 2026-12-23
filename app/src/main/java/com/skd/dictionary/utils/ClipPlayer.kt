@@ -9,7 +9,6 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import java.util.Locale
 
 /**
  * Says the short lines of the quiz and the balloon game, and plays their little sounds.
@@ -60,7 +59,7 @@ class ClipPlayer(context: Context) {
     fun say(words: String, then: (() -> Unit)? = null) {
         stopSpeaking()
         val player = try {
-            context.assets.openFd("$CLIPS/${slug(words)}.ogg").use { file ->
+            context.assets.openFd(ReadLanguage.path("audio/clips/${slug(words)}.ogg")).use { file ->
                 MediaPlayer().apply {
                     setAudioAttributes(
                         AudioAttributes.Builder()
@@ -98,6 +97,12 @@ class ClipPlayer(context: Context) {
         player.start()
     }
 
+    /** Speaks the language the Read tab now shows, from the next line on. */
+    fun setLanguage() {
+        stopSpeaking()
+        if (ttsReady) tts?.language = ReadLanguage.locale
+    }
+
     /** Plays one of the little sounds: [POP], [CHIME], [BOOP], [PAGE] or [SPARKLE]. */
     fun sound(name: String) {
         soundIds[name]?.let { sounds.play(it, 0.9f, 0.9f, 1, 0, 1f) }
@@ -114,7 +119,7 @@ class ClipPlayer(context: Context) {
                 then?.invoke()
             }
             if (ttsReady) {
-                tts?.language = Locale.US
+                tts?.language = ReadLanguage.locale
                 tts?.setSpeechRate(0.9f * pace)
                 waiting?.let { speak(it) }
                 waiting = null
@@ -176,8 +181,20 @@ class ClipPlayer(context: Context) {
         const val SPARKLE = "sparkle"
         const val CLAP = "clap"
 
-        /** The file name of the recording of [words], as make_clips.py names it. */
-        fun slug(words: String): String = words.lowercase()
+        /**
+         * The file name of the recording of [words], as make_clips.py names it. A line in another
+         * script is named "u" and the start of the SHA-1 of its words, since its letters are not
+         * a-z.
+         */
+        fun slug(words: String): String {
+            if (words.any { it.code > 127 && it.isLetter() }) {
+                val digest = java.security.MessageDigest.getInstance("SHA-1").digest(words.trim().toByteArray())
+                return "u" + digest.take(8).joinToString("") { "%02x".format(it) }
+            }
+            return asciiSlug(words)
+        }
+
+        private fun asciiSlug(words: String): String = words.lowercase()
             .replace("'", "").replace("’", "")
             .replace(Regex("[^a-z0-9]+"), "_")
             .trim('_')

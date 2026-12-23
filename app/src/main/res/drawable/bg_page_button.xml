@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A soft rounded square for the page arrows and the reading buttons around "Read to me" -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFC203">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/page_button" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</ripple>

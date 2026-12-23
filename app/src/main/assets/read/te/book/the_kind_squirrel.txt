@@ -1,0 +1,8 @@
+look: a small red squirrel with a bushy tail, a little grey rabbit, a big oak tree, snowy winter woods
+sound: wind
+page 1-2: one small red squirrel carrying nuts to a hole in a big oak tree, then snow falling on the woods
+page 3-4: one little grey rabbit standing in the snow at the bottom of the oak tree, the red squirrel looking down from her hole
+count: గింజలను లెక్కపెట్టు! | 🌰 | 4
+page 5-6: the red squirrel and the grey rabbit sitting together inside the cosy tree, eating nuts and smiling
+act: ఈరోజు ఒక స్నేహితుడితో ఏదైనా పంచుకో! | 🤝
+quiz: ఉడుత ఏం పంచుకుంది? | తన గింజలు | తన మంచం | తన బంతి

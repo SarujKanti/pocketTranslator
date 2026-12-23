@@ -1,0 +1,10 @@
+look: a smiling gingerbread man with white icing buttons, a little old woman and old man, a sly fox, a river
+sound: calm
+page 1-2: the gingerbread man jumping out of the oven and running away
+act: ఉన్న చోటే వేగంగా పరిగెత్తు! | 🏃
+page 3: the old woman and old man running after him along a country road
+find: Find the gingerbread man! | 🍪 | 🍎 🍞 🧁
+page 4-5: the gingerbread man at the river and the fox offering a ride
+page 6-7: the fox swimming across the river with the gingerbread man on his nose
+page 8: the quiet river bank
+quiz: బిస్కెట్ బాబు ఎవరిని నమ్మాడు? | నక్కను | ఆవును | అవ్వను

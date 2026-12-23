@@ -71,6 +71,11 @@ import kotlin.math.max
 
 class DictionaryActivity : AppCompatActivity() {
 
+    // Very big letters in the phone's settings are held to a size the screens fit
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.skd.dictionary.utils.KidScale.wrap(newBase))
+    }
+
     private lateinit var translatorHelper: TranslatorHelper
     private lateinit var savedTranslations: SavedTranslations
     private lateinit var dictionaryViewModel: DictionaryViewModel
@@ -125,6 +130,8 @@ class DictionaryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // New questions from the online question bank, at most once a day (does nothing offline)
+        com.skd.dictionary.utils.QuestionFile.refresh(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_dictionary)
         com.skd.dictionary.utils.VersionLook.applyBars(
@@ -648,8 +655,14 @@ class DictionaryActivity : AppCompatActivity() {
         Profile.fetchGooglePhoto(this) { if (!isDestroyed) showProfile() }
     }
 
+    override fun onPause() {
+        super.onPause()
+        com.skd.dictionary.utils.KidRecord.pause(this)
+    }
+
     override fun onResume() {
         super.onResume()
+        com.skd.dictionary.utils.KidRecord.resume(this)
         // The profile, the sign-in and the pencil are changed on other screens
         showProfile()
         val learn = supportFragmentManager.findFragmentById(R.id.learnContainer)
@@ -687,6 +700,9 @@ class DictionaryActivity : AppCompatActivity() {
         val reading = tabId == R.id.tabRead
         val counting = tabId == R.id.tabNumbers
         if (!translating) hideKeyboard()
+        // The parents' report times the Learn tab as writing letters; the other tabs time their own screens
+        if (learning) com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.LETTERS)
+        else com.skd.dictionary.utils.KidRecord.end(this)
         findViewById<View>(R.id.scrollContent).isVisible = translating
         findViewById<View>(R.id.learnContainer).isVisible = learning
         findViewById<View>(R.id.numbersContainer).isVisible = counting

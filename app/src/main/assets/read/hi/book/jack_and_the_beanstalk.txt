@@ -1,0 +1,9 @@
+look: a boy called Jack in a brown cap and patched shirt, his mother, a huge green beanstalk, a giant's castle in the clouds, a golden hen
+sound: wind
+page 1-2: a boy in a brown cap holding five magic beans, his mother at a cottage window
+page 3-4: a huge green beanstalk rising into the clouds and a castle on the clouds
+count: जादुई बीज गिनो! | 🫘 | 5
+page 5: a big friendly-looking giant asleep in a chair and a golden hen on the table
+page 6-7: the boy climbing down the beanstalk holding the golden hen, his mother waiting below
+act: एक बेल पर ऊपर चढ़ने का नाटक करो! | 🧗
+quiz: जैक घर क्या लाया? | सोने की मुर्गी | गाय | बड़ा केक

@@ -1,0 +1,10 @@
+look: a cap seller with a basket of colourful caps, playful little monkeys in a big tree, a village road
+sound: calm
+page 1-2: the cap seller sleeping under a big tree with his basket
+page 3: little monkeys in the tree wearing colourful caps
+find: Find the monkey! | 🐒 | 🐘 🦋 🐿️
+page 4-5: the cap seller shaking his fist and the monkeys copying him
+act: हाथ हिलाओ! बंदर तुम्हारी नकल करेंगे! | 👋
+page 6-7: the cap seller throwing his cap down and the monkeys throwing their caps down too
+count: टोपियाँ गिनो! | 🧢 | 4
+quiz: बंदरों ने क्या किया? | टोपीवाले की नकल की | टोपियाँ खा लीं | सो गए

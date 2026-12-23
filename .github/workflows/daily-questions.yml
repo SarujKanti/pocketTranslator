@@ -1,0 +1,58 @@
+# Adds new questions to Wordbloom's question file on GitHub Pages every day (gh-pages, folder
+# questions/). The app takes its Numbers, word game and Quiz questions only from these files and
+# fetches them once a day. Free, with no sign-up: it runs on GitHub's own machines.
+# It runs by itself each morning once this file is on the main branch; a push to a questions/**
+# branch or "Run workflow" runs it at once.
+name: Daily questions
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 6:00 in the morning, India time
+  workflow_dispatch:
+  push:
+    branches:
+      - "questions/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-questions
+  cancel-in-progress: false
+
+jobs:
+  questions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The app's files and the question builder
+        uses: actions/checkout@v4
+        with:
+          path: app-src
+
+      - name: The GitHub Pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Add today's new questions
+        run: |
+          python3 app-src/tools/questions/make_questions.py app-src/app/src/main/assets pages/questions --per-day 12
+
+      - name: Publish them
+        working-directory: pages
+        run: |
+          git config user.name "wordbloom-questions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add questions
+          if git diff --cached --quiet; then
+            echo "No new questions today"
+            exit 0
+          fi
+          git commit -m "New questions for $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4; do
+            git push origin HEAD:gh-pages && exit 0
+            sleep $((i * 10))
+            git pull --rebase origin gh-pages
+          done
+          exit 1

@@ -1,0 +1,9 @@
+look: a friendly traveller with a big cooking pot, a small village of cottages, smiling villagers carrying vegetables
+sound: home
+page 1-2: one friendly traveller putting a smooth grey stone into a big pot of water over a small fire in a village square
+page 3-4: an old woman bringing a carrot to the pot, the traveller smiling
+page 5: a boy carrying a potato and a girl carrying an onion to the big pot
+pick: What makes the soup good? | Everyone sharing | The stone | The fire
+page 6-7: the whole village sitting together at a long table eating soup from bowls, the traveller in the middle
+count: కూరగాయలు లెక్కపెట్టు! | 🥕 | 3
+quiz: బాటసారి గిన్నెలో ముందు ఏం వేశాడు? | రాయి | క్యారెట్ | చేప

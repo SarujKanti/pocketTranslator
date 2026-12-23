@@ -1,0 +1,11 @@
+look: a little boy in a yellow shirt, a glass jar full of nuts on a kitchen table, his smiling mother
+sound: home
+page 1-2: the boy reaching into a jar full of nuts on a high shelf
+page 3-4: the boy pulling and pulling his hand stuck in the jar
+act: గుప్పిట బిగించి లాగు, లాగు, లాగు! | ✊
+page 5-7: the mother kindly smiling and talking to the boy
+page 8-9: the happy boy eating a few nuts
+count: వేరుశనగలు లెక్కపెట్టు! | 🥜 | 3
+page 10: the boy smiling with a small bowl of nuts
+quiz: అతని చెయ్యి ఎందుకు ఇరుక్కుంది? | మరీ ఎక్కువ వేరుశనగలు తీసుకున్నాడు | కుండ వేడిగా ఉంది | అలసిపోయాడు
+quiz: అబ్బాయికి ఎవరు సాయం చేశారు? | అతని అమ్మ | కుక్క | టీచర్

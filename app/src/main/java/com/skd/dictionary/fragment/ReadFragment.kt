@@ -48,8 +48,12 @@ import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ReadGames
+import com.skd.dictionary.utils.QuestionDiary
+import com.skd.dictionary.utils.QuestionFile
+import com.skd.dictionary.utils.KidRecord
 import com.skd.dictionary.utils.ReadAloudPlayer
 import com.skd.dictionary.utils.ReadingCatalogue
+import com.skd.dictionary.utils.ReadLanguage
 import com.skd.dictionary.utils.SpokenPart
 import com.skd.dictionary.utils.StoryBookPlan
 import com.skd.dictionary.utils.StoryBooks
@@ -87,7 +91,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     )
 
     private val group: AgeGroup
-        get() = ReadingCatalogue.groups[ageIndex]
+        get() = levels()[ageIndex.coerceIn(levels().indices)]
 
     private var list: ComposeView? = null
     /** The Colouring section's pictures. */
@@ -123,7 +127,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.let {
-            ageIndex = it.getInt(KEY_AGE).coerceIn(ReadingCatalogue.groups.indices)
+            ageIndex = it.getInt(KEY_AGE).coerceAtLeast(0)
             section = it.getInt(KEY_SECTION)
             openTitle = it.getString(KEY_TITLE)
         }
@@ -197,13 +201,46 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         }
     }
 
+    /**
+     * The Read tab reads in the language picked on the Learn tab: Hindi or Telugu when the Learn tab's
+     * Indian languages are on and that language has stories and rhymes, otherwise English.
+     */
+    private fun followLearnLanguage() {
+        if (view == null) return
+        val name = if (settings.advanceLearn) {
+            Alphabets.all[settings.advanceLanguage.coerceIn(1, Alphabets.all.lastIndex)].name
+        } else ReadLanguage.nameOf(ReadLanguage.ENGLISH)
+        val wanted = if (ReadLanguage.isReady(name)) name else ReadLanguage.nameOf(ReadLanguage.ENGLISH)
+        if (ReadLanguage.nameOf(ReadLanguage.code) != wanted) switchLanguage(wanted)
+    }
+
+    /** Shows the stories, rhymes and games of another language, from its first level. */
+    private fun switchLanguage(name: String) {
+        val view = view ?: return
+        closeGame()
+        if (openTitle != null) close()
+        ReadLanguage.select(name)
+        clips?.setLanguage()
+        player?.setLanguage()
+        ageIndex = 0
+        play?.setCheers(readCheers())
+        quiz?.setCheers(readCheers())
+        setUpAges(view)
+        showSection()
+    }
+
+    /** The levels of the language being read. */
+    private fun levels(): List<AgeGroup> = ReadingCatalogue.groupsFor(requireContext(), ReadLanguage.code)
+
     private fun setUpAges(view: View) {
         val ages = view.findViewById<RadioGroup>(R.id.ageGroups)
         val inRow = ages.orientation == RadioGroup.HORIZONTAL
         val gap = (6 * resources.displayMetrics.density).toInt()
         // Every chip gets the width of the widest name, so no name wraps and they line up.
         val chipWidth = chipWidth()
-        ReadingCatalogue.groups.forEachIndexed { index, age ->
+        ages.removeAllViews()
+        ageIndex = ageIndex.coerceIn(levels().indices)
+        levels().forEachIndexed { index, age ->
             val chip = layoutInflater.inflate(R.layout.item_age_group, ages, false) as RadioButton
             chip.tag = index
             chip.id = View.generateViewId()
@@ -278,7 +315,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun chipWidth(): Int {
         val probe = layoutInflater.inflate(R.layout.item_age_group, null, false) as RadioButton
         val paint = probe.paint
-        val widest = ReadingCatalogue.groups.maxOf { age ->
+        val widest = levels().maxOf { age ->
             maxOf(
                 paint.measureText(age.name),
                 paint.measureText(getString(R.string.read_ages, age.ages)) * 0.75f,
@@ -311,7 +348,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         }
         soon?.isVisible = titles.isEmpty() && game == null && !colouring
         gameCard?.isVisible = game != null
-        view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY
+        view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY && ReadLanguage.isEnglish
         if (game != null) showGameCard()
     }
 
@@ -337,7 +374,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
      * Nursery, LKG and UKG lists have extra titles past the 10 free ones.
      */
     private fun isLocked(position: Int, title: String): Boolean =
-        Coins.LOCKS_ON && ageIndex < COIN_LEVELS && (section == SECTION_STORY || section == SECTION_POEM) &&
+        Coins.LOCKS_ON && ReadLanguage.isEnglish && ageIndex < COIN_LEVELS && (section == SECTION_STORY || section == SECTION_POEM) &&
             Coins.get(requireContext()).isLocked(position, ReadingCatalogue.slug(title))
 
     private fun cost() = if (section == SECTION_POEM) Coins.POEM_COST else Coins.STORY_COST
@@ -394,8 +431,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun gameFile(): String? {
         val kind = if (section == SECTION_QUIZ) "quiz" else "play"
         val file = ReadGames.level(group) + ".txt"
-        val files = requireContext().assets.list("read/en/$kind").orEmpty()
-        return if (file in files) "read/en/$kind/$file" else null
+        val files = requireContext().assets.list(ReadLanguage.path(kind)).orEmpty()
+        return if (file in files) ReadLanguage.path("$kind/$file") else null
     }
 
     private fun showGameCard() {
@@ -429,6 +466,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         view.findViewById<View>(R.id.btnGameStart).setOnClickListener { startGame() }
         view.findViewById<View>(R.id.readCreateCard).setOnClickListener {
             player?.pause()
+            KidRecord.begin(requireContext(), KidRecord.CREATE)
             create?.open(ReadGames.level(group))
             updateBack()
         }
@@ -436,28 +474,59 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     /** What is said for a right answer, a wrong one, and at the end. */
     private fun readCheers(): Map<String, List<String>> = try {
-        ReadGames.parseCheers(requireContext().assets.open("read/en/cheers.txt").bufferedReader().use { it.readText() })
+        ReadGames.parseCheers(requireContext().assets.open(ReadLanguage.withFallback(requireContext(), "cheers.txt")).bufferedReader().use { it.readText() })
     } catch (e: Exception) {
         emptyMap()
     }
 
     private fun startGame() {
-        val file = gameFile() ?: return
-        val text = requireContext().assets.open(file).bufferedReader().use { it.readText() }
+        val context = context ?: return
+        val level = ReadGames.level(group)
+        val isQuiz = section == SECTION_QUIZ
+        // The questions come only from the question file online, kept on the phone and fetched
+        // again each day, with questions this child has had before only once the rest are used up
+        val rows = QuestionFile.rows(context, "${ReadLanguage.code}/${if (isQuiz) "quiz" else "play"}_$level.txt")
+        val text = rows.joinToString("\n")
+        val questions = if (isQuiz) ReadGames.parseQuiz(text) else emptyList()
+        val rounds = if (isQuiz) emptyList() else ReadGames.parsePlay(text)
+        if (questions.isEmpty() && rounds.isEmpty()) {
+            showNoQuestions()
+            return
+        }
         warnIfQuiet()
-        if (section == SECTION_QUIZ) quiz?.start(ReadGames.parseQuiz(text).shuffled().take(GAME_ROUNDS))
-        else play?.open(ReadGames.level(group), ReadGames.parsePlay(text))
+        if (isQuiz) {
+            KidRecord.begin(context, KidRecord.QUIZ)
+            quiz?.scoreKey = "quiz_${ReadLanguage.code}_$level"
+            quiz?.scoreLabel = "Quiz · ${level.uppercase()}"
+            quiz?.start(QuestionDiary.fresh(context, "quiz_${ReadLanguage.code}_$level", questions.distinctBy { it.prompt }, GAME_ROUNDS) { it.prompt })
+        }
+        else play?.open(level, rounds)
         updateBack()
     }
 
+    /** No questions on the phone yet (no internet so far): a friendly word, and try again. */
+    private fun showNoQuestions() {
+        val context = context ?: return
+        clips?.say(getString(R.string.questions_none_title))
+        AlertDialog.Builder(context)
+            .setTitle("🌈 " + getString(R.string.questions_none_title))
+            .setMessage(R.string.questions_none)
+            .setPositiveButton(R.string.questions_try_again) { _, _ ->
+                QuestionFile.refresh(context, force = true) { ok -> if (ok && isAdded) startGame() else if (isAdded) showNoQuestions() }
+            }
+            .setNegativeButton(R.string.questions_later, null)
+            .show()
+    }
+
     private fun closeGame() {
+        context?.let { KidRecord.end(it) }
         quiz?.close()
         play?.close()
         create?.close()
         updateBack()
     }
 
-    private fun folder() = "read/en/" + folderName()
+    private fun folder() = ReadLanguage.path(folderName())
 
     private fun fileName(title: String) = ReadingCatalogue.slug(title) + ".txt"
 
@@ -474,6 +543,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .bufferedReader()
             .use { it.readText().trim() }
         openWords = words
+        KidRecord.opened(requireContext(), if (section == SECTION_POEM) "poem" else "story", title)
+        KidRecord.begin(requireContext(), if (section == SECTION_POEM) KidRecord.RHYMES else KidRecord.STORIES)
         if (section == SECTION_POEM) {
             poem?.open(ReadingCatalogue.slug(title), title, words, neighbour(-1) != null, neighbour(1) != null)
             updateBack()
@@ -501,7 +572,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     /** How story [name] is laid out as a picture book, when it has a plan. */
     private fun bookPlan(name: String): StoryBookPlan? = try {
-        StoryBooks.parse(requireContext().assets.open("read/en/book/$name.txt").bufferedReader().use { it.readText() })
+        StoryBooks.parse(requireContext().assets.open(ReadLanguage.path("book/$name.txt")).bufferedReader().use { it.readText() })
     } catch (e: Exception) {
         null
     }
@@ -549,6 +620,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         player?.stop()
         book?.close()
         poem?.close()
+        context?.let { KidRecord.end(it) }
         openTitle = null
         reader?.isVisible = false
         // A heart given or taken in the poem shows in the list
@@ -559,6 +631,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** Called by the screen as tabs change, so Back only closes a story that can be seen. */
     fun setOnScreen(visible: Boolean) {
         onScreen = visible
+        if (visible) followLearnLanguage()
         if (!visible) {
             player?.pause()
             poem?.pause()
@@ -601,6 +674,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             }
         })
         view.findViewById<View>(R.id.btnReadPlay).setOnClickListener {
+            // During a story book's question the button hears the quiz; at its end it reads again
+            if (book?.playPressed() == true) return@setOnClickListener
             if (player?.isPlaying != true) warnIfQuiet()
             player?.toggle()
         }
@@ -609,6 +684,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             player?.restart()
         }
         view.findViewById<View>(R.id.btnReadNext).setOnClickListener {
+            if (book?.skipPressed() == true) return@setOnClickListener
             val next = neighbour(1) ?: return@setOnClickListener
             open(next)
             player?.play()
@@ -623,6 +699,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
         view.findViewById<TextView>(R.id.tvReadPlay)
             .setText(if (playing) R.string.read_pause else R.string.read_to_me)
+        book?.relabel()
     }
 
     /** Lights up the part being read, and scrolls so the child can follow it. */
@@ -676,7 +753,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     override fun onResume() {
         super.onResume()
+        followLearnLanguage()
         if (onScreen) book?.resumeSound()
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) followLearnLanguage()
     }
 
     private fun updateBack() {
@@ -708,6 +791,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             else -> ColourStudio.Mode.MATCH
         }
         colour?.paint(spec, mode, done)
+        KidRecord.begin(requireContext(), KidRecord.COLOURING)
         updateBack()
     }
 
@@ -719,10 +803,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             else -> ColourStudio.Mode.MATCH_ALL
         }
         colour?.paint(spec, mode) { closeColour() }
+        KidRecord.begin(requireContext(), KidRecord.COLOURING)
         updateBack()
     }
 
     private fun closeColour() {
+        // Back to the story or rhyme it came from, or out of colouring
+        context?.let { c -> if (openTitle != null) KidRecord.begin(c, if (section == SECTION_POEM) KidRecord.RHYMES else KidRecord.STORIES) else KidRecord.end(c) }
         colour?.close()
         clips?.stopSpeaking()
         updateBack()

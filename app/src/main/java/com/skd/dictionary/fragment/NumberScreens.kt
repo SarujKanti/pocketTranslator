@@ -86,6 +86,7 @@ abstract class NumberScreen(
         if (closed) return
         closed = true
         turn++
+        com.skd.dictionary.utils.KidRecord.end(context)
         clips.stopSpeaking()
         confetti.clear()
         parent.removeView(frame)
@@ -262,7 +263,20 @@ class NumberGameScreen(
 
     private fun start() {
         turn++
-        rounds = NumberGames.rounds(level, game)
+        com.skd.dictionary.utils.KidRecord.begin(context, com.skd.dictionary.utils.KidRecord.NUMBERS)
+        // The rounds come only from the question file online, kept on the phone: questions this
+        // child has not had before come first, and once a game's questions run out it starts over
+        val bank = "numbers_${level}_$game"
+        val all = com.skd.dictionary.utils.QuestionFile.rows(context, "numbers/${level}_$game.txt")
+            .mapNotNull(com.skd.dictionary.utils.QuestionFile::parseNumberRound)
+            .filter { it.game == game }
+        if (all.isEmpty()) {
+            showNoQuestions()
+            return
+        }
+        rounds = com.skd.dictionary.utils.QuestionDiary.fresh(context, bank, all, NumberGames.ROUNDS, NumberGames::key)
+            // A little harder as the game goes on: the smaller numbers first
+            .sortedBy { (it.groups.sum() + (it.answers.getOrNull(it.right)?.toIntOrNull() ?: 0)) }
         index = 0
         allMisses = 0
         showScore()
@@ -420,6 +434,40 @@ class NumberGameScreen(
         }
     }
 
+    /** No questions on the phone yet: a friendly card, and a way to fetch them again. */
+    private fun showNoQuestions() {
+        column.removeAllViews()
+        column.addView(AppCompatTextView(context).apply {
+            text = "🌈"
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 64f)
+        })
+        column.addView(AppCompatTextView(context).apply {
+            text = context.getString(R.string.questions_none_title) + "\n" + context.getString(R.string.questions_none)
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(DARK)
+            background = pill(0xE6FFFFFF.toInt())
+            setPadding(dp(18f), dp(12f), dp(18f), dp(12f))
+        }, lp(WRAP, WRAP, dp(12f)))
+        column.addView(AppCompatTextView(context).apply {
+            text = context.getString(R.string.questions_try_again)
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
+            setBackgroundResource(R.drawable.bg_play_button)
+            setPadding(dp(28f), dp(12f), dp(28f), dp(16f))
+            isClickable = true
+            setOnClickListener {
+                isEnabled = false
+                com.skd.dictionary.utils.QuestionFile.refresh(context, force = true) { start() }
+            }
+        }, lp(WRAP, WRAP, dp(20f)))
+        clips.say(context.getString(R.string.questions_none_title))
+    }
+
     private fun finish() {
         turn++
         column.removeAllViews()
@@ -430,6 +478,12 @@ class NumberGameScreen(
             else -> 1
         }
         onStars(earned)
+        // The score: rounds right at the first try. Every score is kept, and the best one shown
+        val got = (rounds.size - allMisses).coerceIn(0, rounds.size)
+        val key = "numbers_${level}_$game"
+        val newBest = com.skd.dictionary.utils.KidRecord.score(context, key,
+            "Numbers · ${level.uppercase()} · ${NumberGames.intro(game)}", got, rounds.size)
+        val best = com.skd.dictionary.utils.KidRecord.best(context, key)
         column.addView(AppCompatTextView(context).apply {
             text = "🎉"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 72f)
@@ -449,6 +503,13 @@ class NumberGameScreen(
                 .withStartAction { if (i < earned) clips.sound(ClipPlayer.SPARKLE) }.start()
         })
         column.addView(stars)
+        if (best != null) column.addView(AppCompatTextView(context).apply {
+            text = context.getString(if (newBest && best.plays > 1) R.string.score_new_best else R.string.score_best, best.best, best.outOf)
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(DARK)
+        }, lp(WRAP, WRAP, dp(8f)))
         column.addView(AppCompatTextView(context).apply {
             text = context.getString(R.string.numbers_done)
             gravity = Gravity.CENTER
@@ -682,10 +743,13 @@ class NumberChartScreen(
         val wide = parent.width > parent.height * 1.3f
         val columns = if (top == 100 || wide) 10 else 5
         val rows = (top + columns - 1) / columns
-        val byWidth = (parent.width - dp(40f)) / columns - dp(6f)
+        // Every column fits the screen's width whatever the phone's display size: the chart's own
+        // side padding and each tile's margins come off first
+        val margin = if (columns == 10) dp(2f) else dp(3f)
+        val byWidth = (parent.width - dp(20f) - dp(8f)) / columns - 2 * margin
         val room = parent.height - dp(64f) - (if (top <= 20) dp(62f) else 0) - dp(84f)
         val byHeight = if (top <= 20 && room > 0) room / rows - dp(6f) else Int.MAX_VALUE
-        val tileSize = minOf(byWidth, byHeight, dp(if (top == 100) 64f else 96f)).coerceAtLeast(dp(34f))
+        val tileSize = minOf(byWidth, byHeight, dp(if (top == 100) 64f else 96f)).coerceAtLeast(dp(20f))
         if (top <= 20) {
             stars.apply {
                 gravity = Gravity.CENTER
@@ -713,12 +777,14 @@ class NumberChartScreen(
                     setOnClickListener { stop(); show(n, this) }
                 }
                 tiles += t
-                row.addView(t, LinearLayout.LayoutParams(tileSize, tileSize).apply { setMargins(dp(3f), dp(3f), dp(3f), dp(3f)) })
+                row.addView(t, LinearLayout.LayoutParams(tileSize, tileSize).apply { setMargins(margin, margin, margin, margin) })
             }
             column.addView(row)
         }
         val buttons = LinearLayout(context).apply { gravity = Gravity.CENTER }
-        if (top <= 20) buttons.addView(action(R.string.numbers_count_with_me) { countAlong(1) })
+        if (top <= 20) buttons.addView(action(R.string.numbers_count_with_me) { countAlong(1) }.apply {
+            layoutParams = LinearLayout.LayoutParams(WRAP, WRAP)
+        })
         else {
             buttons.addView(action(R.string.numbers_by_tens) { countAlong(10) })
             buttons.addView(action(R.string.numbers_by_fives) { countAlong(5) })
@@ -742,10 +808,15 @@ class NumberChartScreen(
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
         setBackgroundResource(R.drawable.bg_play_button)
-        setPadding(dp(14f), dp(10f), dp(14f), dp(14f))
+        setPadding(dp(10f), dp(10f), dp(10f), dp(14f))
+        maxLines = 1
+        // Three buttons share the width equally and shrink their words rather than run off the screen
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            this, 11, 17, 1, TypedValue.COMPLEX_UNIT_SP,
+        )
         isClickable = true
         setOnClickListener { onTap() }
-        layoutParams = LinearLayout.LayoutParams(WRAP, WRAP).apply { setMargins(dp(5f), 0, dp(5f), 0) }
+        layoutParams = LinearLayout.LayoutParams(0, WRAP, 1f).apply { setMargins(dp(5f), 0, dp(5f), 0) }
     }
 
     private fun show(n: Int, tile: TextView, then: (() -> Unit)? = null) {

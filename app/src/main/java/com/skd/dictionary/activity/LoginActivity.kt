@@ -25,6 +25,11 @@ import com.skd.dictionary.ui.WordbloomTheme
  */
 class LoginActivity : AppCompatActivity() {
 
+    // Very big letters in the phone's settings are held to a size the screens fit
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.skd.dictionary.utils.KidScale.wrap(newBase))
+    }
+
 
     private val required: Boolean
         get() = intent.getBooleanExtra(EXTRA_REQUIRED, false)

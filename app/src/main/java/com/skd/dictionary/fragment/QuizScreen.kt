@@ -25,9 +25,14 @@ import com.skd.dictionary.view.ConfettiView
 class QuizScreen(
     private val root: View,
     private val clips: ClipPlayer,
-    private val cheers: Map<String, List<String>>,
+    private var cheers: Map<String, List<String>>,
     private val onClose: () -> Unit,
 ) {
+
+    /** The cheers of the language now being read. */
+    fun setCheers(said: Map<String, List<String>>) {
+        cheers = said
+    }
     private val context = root.context
     private val confetti: ConfettiView = root.findViewById(R.id.quizConfetti)
     private val friends = listOf("🦉", "🐼", "🦊", "🐨", "🐯", "🐰", "🐸", "🐶", "🐱", "🐵")
@@ -58,6 +63,10 @@ class QuizScreen(
     }
 
     val isOpen get() = root.isVisible
+
+    /** Which quiz this is, for its saved scores, and its name in the parents' report. */
+    var scoreKey = ""
+    var scoreLabel = ""
 
     fun start(list: List<QuizQuestion>) {
         turn++
@@ -164,7 +173,15 @@ class QuizScreen(
 
     private fun finish() {
         ui.streak = 0
-        ui.doneText = context.getString(R.string.quiz_done, score, questions.size)
+        var said = context.getString(R.string.quiz_done, score, questions.size)
+        if (scoreKey.isNotEmpty()) {
+            val newBest = com.skd.dictionary.utils.KidRecord.score(context, scoreKey, scoreLabel, score, questions.size)
+            val best = com.skd.dictionary.utils.KidRecord.best(context, scoreKey)
+            if (best != null) said += "
+" + context.getString(
+                if (newBest && best.plays > 1) R.string.score_new_best else R.string.score_best, best.best, best.outOf)
+        }
+        ui.doneText = said
         ui.doneStars = when {
             score * 10 >= questions.size * 8 -> 3
             score * 2 >= questions.size -> 2

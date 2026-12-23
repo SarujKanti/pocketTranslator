@@ -49,6 +49,11 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_TOY, null) ?: "Car"
         set(value) = prefs.edit().putString(KEY_TOY, value).apply()
 
+    /** How a story book looks: a comic book (true) or a picture book like a school reader. */
+    var comicStory: Boolean
+        get() = prefs.getBoolean(KEY_COMIC, true)
+        set(value) = prefs.edit().putBoolean(KEY_COMIC, value).apply()
+
     /** True when a poem starts again each time it ends. */
     var repeatPoem: Boolean
         get() = prefs.getBoolean(KEY_REPEAT, false)
@@ -103,6 +108,7 @@ class AppSettings(context: Context) {
         private const val KEY_MODE = "learn_mode"
         private const val KEY_TOY = "toy"
         private const val KEY_REPEAT = "repeat_poem"
+        private const val KEY_COMIC = "comic_story"
         private const val KEY_FAVOURITES = "favourite_poems"
         private const val KEY_DONE = "finished_"
     }

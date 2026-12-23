@@ -53,4 +53,9 @@
     <dimen name="language_card_padding">9dp</dimen>
     <!-- Previous, Clear and Next -->
     <dimen name="learn_button_height">42dp</dimen>
+    <dimen name="page_arrow_h">42dp</dimen>
+    <dimen name="page_bar_top">6dp</dimen>
+    <dimen name="read_side_button">46dp</dimen>
+    <dimen name="read_play_h">52dp</dimen>
+    <dimen name="read_controls_top">8dp</dimen>
 </resources>

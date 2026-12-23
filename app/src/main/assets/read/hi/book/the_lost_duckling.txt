@@ -1,0 +1,8 @@
+look: a small fluffy yellow duckling, a white mother duck, a green frog, a blue pond with reeds
+sound: stream
+page 1-2: one small yellow duckling alone on a grassy path, looking around
+page 3-4: the yellow duckling talking with one green frog sitting on a lily leaf
+act: छोटी बत्तख की तरह ठुमक-ठुमक चलो! | 🦆
+page 5-6: the white mother duck hugging the yellow duckling by the blue pond, the frog watching
+find: Find the green frog! | 🐸 | 🦆 🐞 🐟
+quiz: बत्तख की मदद किसने की? | मेंढक ने | बिल्ली ने | मछली ने

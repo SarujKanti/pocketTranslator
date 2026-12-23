@@ -125,7 +125,7 @@ object NumberGames {
 
     const val ROUNDS = 6
 
-    fun rounds(level: String, game: String, random: Random = Random): List<NumberRound> {
+    fun rounds(level: String, game: String, random: Random = Random, isNew: (String) -> Boolean = { true }): List<NumberRound> {
         val out = mutableListOf<NumberRound>()
         val seen = mutableSetOf<String>()
         var tries = 0
@@ -133,10 +133,15 @@ object NumberGames {
             tries++
             // The rounds get a little harder as the game goes on
             val r = round(level, game, out.size, random)
-            if (seen.add(r.prompt + r.sum + r.train + r.groups)) out += r
+            val k = key(r)
+            // A question the child has had before is used only when no new one turns up
+            if ((isNew(k) || tries > 120) && seen.add(k)) out += r
         }
         return out
     }
+
+    /** What makes a round the same question as another, for remembering which were asked. */
+    fun key(r: NumberRound): String = r.game + "|" + r.prompt + "|" + r.sum + "|" + r.train + "|" + r.groups
 
     private fun pick(random: Random) = THINGS[random.nextInt(THINGS.size)]
 

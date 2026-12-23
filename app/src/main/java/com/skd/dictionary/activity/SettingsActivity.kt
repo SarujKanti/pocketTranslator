@@ -79,6 +79,7 @@ class SettingsActivity : AppCompatActivity() {
         val openProfile = savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_PROFILE, false)
         refresh(openProfile)
         val actions = SettingsActions(
+            onParents = { askGrownUp() },
             onTheme = { i ->
                 settings.themeMode = themeModes[i]
                 refresh()
@@ -212,5 +213,28 @@ class SettingsActivity : AppCompatActivity() {
 
         /** In the result: the tab of the main screen picked from the menu bar. */
         const val EXTRA_TAB = "tab"
+    }
+
+    /** The parents' report opens after a sum a small child can't do yet. */
+    private fun askGrownUp() {
+        val a = (6..9).random()
+        val b = (6..9).random()
+        val answer = android.widget.EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setPadding(48, 24, 48, 24)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.parents_gate_title)
+            .setMessage(getString(R.string.parents_gate_ask, a, b))
+            .setView(answer)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                if (answer.text.toString().trim() == (a * b).toString()) {
+                    startActivity(android.content.Intent(this, ParentsReportActivity::class.java))
+                } else {
+                    android.widget.Toast.makeText(this, R.string.parents_gate_wrong, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }

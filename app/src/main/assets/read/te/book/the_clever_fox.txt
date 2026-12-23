@@ -1,0 +1,9 @@
+look: an orange fox and a white goat with little horns, an old stone well in the countryside
+sound: calm
+page 1-2: the fox stuck at the bottom of a deep stone well
+page 3-4: the goat looking down into the well
+pick: Should the goat jump in? | No, look first | Yes, jump in | Splash in
+page 5-6: the goat in the well and the fox climbing out on the goat's back
+act: మేకలా దూకు! చప్! | 🐐
+page 7-9: the goat in the well looking up and the fox looking down
+quiz: నక్క బయటికి ఎలా వచ్చింది? | మేక వీపు మీద ఎక్కి | నిచ్చెనతో | ఎగిరి

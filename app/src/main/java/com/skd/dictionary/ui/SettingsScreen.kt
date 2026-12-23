@@ -87,6 +87,8 @@ class SettingsActions(
     val onAccount: () -> Unit,
     val onVoice: () -> Unit,
     val onClearSaved: () -> Unit,
+    /** The parents' report, after a grown-up's sum. */
+    val onParents: () -> Unit = {},
 )
 
 /**
@@ -161,6 +163,17 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
                     title = stringResource(R.string.voice_settings),
                     value = stringResource(R.string.voice_settings_value),
                     leading = { RowIcon(R.drawable.ic_speaker) },
+                    turns = false,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Card {
+                ExpandRow(
+                    open = false,
+                    onToggle = actions.onParents,
+                    title = stringResource(R.string.parents_row),
+                    value = stringResource(R.string.parents_row_value),
+                    leading = { RowIcon(R.drawable.ic_book_open) },
                     turns = false,
                 )
             }
