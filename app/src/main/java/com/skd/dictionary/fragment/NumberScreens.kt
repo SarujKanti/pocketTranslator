@@ -569,7 +569,7 @@ class NumberGameScreen(
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = card()
-            setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
+            setPadding(dp(10f), dp(12f), dp(10f), dp(12f))
             tag = GROUP
         }
         var counted = 0
@@ -629,7 +629,8 @@ class NumberGameScreen(
     private fun pictureSize(boxWidth: Int, count: Int): Float {
         val across = count.coerceIn(1, 5)
         val cell = (boxWidth - dp(16f) - across * dp(4f)).toFloat() / across
-        val most = dp(if (count <= 5) 44f else 36f).toFloat()
+        // Big, friendly things to count: a small group fills its card
+        val most = dp(if (count <= 3) 64f else if (count <= 5) 54f else 40f).toFloat()
         // An emoji is about as wide as its text size, with a little room to spare
         return (cell * 0.82f).coerceIn(dp(14f).toFloat(), most)
     }
