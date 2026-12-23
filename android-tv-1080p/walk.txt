@@ -1,0 +1,213 @@
+tap Skip: ok
+tap tabRead: ok
+tap Nursery: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+shot nursery-00
+tap btnPageNext: ok
+shot nursery-01
+tap btnPageNext: ok
+shot nursery-02
+tap btnPageNext: ok
+shot nursery-03
+tap btnPageNext: ok
+shot nursery-04
+tap btnPageNext: ok
+shot nursery-05
+shot nursery-05-answered
+tap 🎨 Colour time: ok
+shot nursery-05-colouring
+tap btnPageNext: ok
+shot nursery-06
+shot nursery-06-answered
+tap btnPageNext: ok
+shot nursery-07
+shot nursery-07-answered
+tap btnPageNext: ok
+shot nursery-08
+tap btnPageNext: ok
+shot nursery-09
+tap btnPageNext: ok
+shot nursery-10
+tap btnPageNext: ok
+shot nursery-11
+tap btnPageNext: ok
+shot nursery-12
+shot nursery-12-answered
+tap 🎨 Colour time: ok
+shot nursery-12-colouring
+tap btnPageNext: ok
+shot nursery-13
+shot nursery-13-answered
+tap btnPageNext: ok
+shot nursery-14
+shot nursery-14-answered
+tap btnPageNext: ok
+shot nursery-15
+tap btnPageNext: ok
+shot nursery-16
+tap btnPageNext: ok
+shot nursery-17
+tap btnPageNext: ok
+shot nursery-18
+tap btnPageNext: ok
+shot nursery-19
+shot nursery-19-answered
+tap 🎨 Colour time: ok
+shot nursery-19-colouring
+tap btnPageNext: ok
+shot nursery-20
+shot nursery-20-answered
+tap btnPageNext: ok
+shot nursery-21
+shot nursery-21-answered
+tap btnPageNext: ok
+shot nursery-22
+tap btnPageNext: ok
+shot nursery-23
+tap btnPageNext: ok
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+shot lkg-00
+tap btnPageNext: ok
+shot lkg-01
+tap btnPageNext: ok
+shot lkg-02
+tap btnPageNext: ok
+shot lkg-03
+tap btnPageNext: ok
+shot lkg-04
+tap btnPageNext: ok
+shot lkg-05
+tap btnPageNext: ok
+shot lkg-06
+shot lkg-06-answered
+tap btnPageNext: ok
+shot lkg-07
+shot lkg-07-answered
+tap 🎨 Colour time: ok
+shot lkg-07-colouring
+tap btnPageNext: ok
+shot lkg-08
+shot lkg-08-answered
+tap btnPageNext: ok
+shot lkg-09
+shot lkg-09-answered
+tap btnPageNext: ok
+shot lkg-10
+tap btnPageNext: ok
+shot lkg-11
+tap btnPageNext: ok
+shot lkg-12
+tap btnPageNext: ok
+shot lkg-13
+tap btnPageNext: ok
+shot lkg-14
+tap btnPageNext: ok
+shot lkg-15
+shot lkg-15-answered
+tap btnPageNext: ok
+shot lkg-16
+shot lkg-16-answered
+tap 🎨 Colour time: ok
+shot lkg-16-colouring
+tap btnPageNext: ok
+shot lkg-17
+shot lkg-17-answered
+tap btnPageNext: ok
+shot lkg-18
+shot lkg-18-answered
+tap btnPageNext: ok
+shot lkg-19
+tap btnPageNext: ok
+shot lkg-20
+tap btnPageNext: ok
+shot lkg-21
+tap btnPageNext: ok
+shot lkg-22
+tap btnPageNext: ok
+shot lkg-23
+tap btnPageNext: ok
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap UKG: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+shot ukg-00
+tap btnPageNext: ok
+shot ukg-01
+tap btnPageNext: ok
+shot ukg-02
+tap btnPageNext: ok
+shot ukg-03
+tap btnPageNext: ok
+shot ukg-04
+tap btnPageNext: ok
+shot ukg-05
+shot ukg-05-answered
+tap btnPageNext: ok
+shot ukg-06
+tap btnPageNext: ok
+shot ukg-07
+shot ukg-07-answered
+tap 🎨 Colour time: ok
+shot ukg-07-colouring
+tap btnPageNext: ok
+shot ukg-08
+shot ukg-08-answered
+tap btnPageNext: ok
+shot ukg-09
+shot ukg-09-answered
+tap btnPageNext: ok
+shot ukg-10
+tap btnPageNext: ok
+shot ukg-11
+tap btnPageNext: ok
+shot ukg-12
+tap btnPageNext: ok
+shot ukg-13
+tap btnPageNext: ok
+shot ukg-14
+shot ukg-14-answered
+tap btnPageNext: ok
+shot ukg-15
+tap btnPageNext: ok
+shot ukg-16
+shot ukg-16-answered
+tap 🎨 Colour time: ok
+shot ukg-16-colouring
+tap btnPageNext: ok
+shot ukg-17
+shot ukg-17-answered
+tap btnPageNext: ok
+shot ukg-18
+shot ukg-18-answered
+tap btnPageNext: ok
+shot ukg-19
+tap btnPageNext: ok
+shot ukg-20
+tap btnPageNext: ok
+shot ukg-21
+tap btnPageNext: ok
+shot ukg-22
+tap btnPageNext: ok
+shot ukg-23
+shot ukg-23-answered
+tap btnPageNext: ok
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+shot theme-0-light
+shot theme-1-dark
+shot theme-2-light-again
+no crash
