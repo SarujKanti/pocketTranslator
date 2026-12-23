@@ -26,3 +26,51 @@ How many books? | 📖📖📖📖 | 4 ~ four | 7 ~ seven | 6 ~ six
 Which shape is a triangle? | | 🔺 ~ triangle | 🔷 ~ diamond | ⭐ ~ star
 Which one is the snail? | | 🐌 ~ snail | 🍉 ~ watermelon | 🚁 ~ helicopter
 Which animal says croak? | | 🐸 ~ frog | 🐴 ~ horse | 🐔 ~ hen
+Which one is the door? | | 🚪 ~ door | 🐴 ~ horse | 🐜 ~ ant
+Which one is the grapes? | | 🍇 ~ grapes | 🐟 ~ fish | 🐍 ~ snake
+Which one is a vehicle? | | 🚗 ~ car | 🐜 ~ ant | 🦆 ~ duck
+Which one is a fruit? | | 🍋 ~ lemon | 🐱 ~ cat | 🧅 ~ onion
+How many keys? | 🔑🔑 | 2 ~ two | 5 ~ five | 3 ~ three
+Which one is a vegetable? | | 🧄 ~ garlic | 🐻 ~ bear | ☂️ ~ umbrella
+How many beds? | 🛏️🛏️🛏️🛏️🛏️ | 5 ~ five | 6 ~ six | 3 ~ three
+Which one is the carrot? | | 🥕 ~ carrot | 🥒 ~ cucumber | 📖 ~ book
+Which one is the rocket? | | 🚀 ~ rocket | ⚽ ~ ball | 🐰 ~ rabbit
+Which one is the gift? | | 🎁 ~ gift | 🔑 ~ key | 🛏️ ~ bed
+How many coconuts? | 🥥🥥🥥 | 3 ~ three | 6 ~ six | 1 ~ one
+Which one is the whale? | | 🐳 ~ whale | 🚜 ~ tractor | 🥦 ~ broccoli
+Which shape is a star? | | ⭐ ~ star | ❤️ ~ heart | ⚪ ~ circle
+How many grapes? | 🍇🍇🍇🍇🍇 | 5 ~ five | 4 ~ four | 3 ~ three
+Which shape is a heart? | | ❤️ ~ heart | 🔺 ~ triangle | ⭐ ~ star
+What colour is a milk? | 🥛 | ⚪ ~ white | 🟠 ~ orange | 🟡 ~ yellow
+What colour is a corn? | 🌽 | 🟡 ~ yellow | 🔵 ~ blue | ⚪ ~ white
+Which animal says meow? | | 🐱 ~ cat | 🐶 ~ dog | 🐮 ~ cow
+Which one is purple? | | 🟣 ~ purple | 🔵 ~ blue | 🔴 ~ red
+Which one is the cake? | | 🎂 ~ cake | ☂️ ~ umbrella | 🚚 ~ truck
+Which one is the plane? | | ✈️ ~ plane | 🌙 ~ moon | 🍎 ~ apple
+How many strawberries? | 🍓🍓🍓 | 3 ~ three | 1 ~ one | 2 ~ two
+Which shape is a square? | | 🟥 ~ square | ⚪ ~ circle | ⭐ ~ star
+Which one is the train? | | 🚂 ~ train | 🍑 ~ peach | 🐧 ~ penguin
+Which one is black? | | ⚫ ~ black | 🔵 ~ blue | 🟣 ~ purple
+What colour is a brinjal? | 🍆 | 🟣 ~ purple | 🟡 ~ yellow | 🔴 ~ red
+Which animal says buzz? | | 🐝 ~ bee | 🐍 ~ snake | 🐴 ~ horse
+Which one is the house? | | 🏠 ~ house | 🍍 ~ pineapple | 🌧️ ~ rain
+Which one is orange? | | 🟠 ~ orange | 🟣 ~ purple | 🔴 ~ red
+How many pears? | 🍐🍐 | 2 ~ two | 1 ~ one | 4 ~ four
+What colour is a bear? | 🐻 | 🟤 ~ brown | 🟡 ~ yellow | 🔵 ~ blue
+Which one is blue? | | 🔵 ~ blue | 🟠 ~ orange | 🟤 ~ brown
+Which one is the pepper? | | 🫑 ~ pepper | 🧅 ~ onion | 🍇 ~ grapes
+How many cups? | 🥤🥤 | 2 ~ two | 5 ~ five | 1 ~ one
+How many clocks? | ⏰⏰⏰⏰⏰ | 5 ~ five | 4 ~ four | 8 ~ eight
+Which one is the rabbit? | | 🐰 ~ rabbit | 🏠 ~ house | 🐍 ~ snake
+How many kites? | 🪁🪁🪁🪁🪁 | 5 ~ five | 2 ~ two | 3 ~ three
+Which one is an animal? | | 🦉 ~ owl | 🍞 ~ bread | 🍍 ~ pineapple
+How many beds? | 🛏️🛏️🛏️🛏️ | 4 ~ four | 2 ~ two | 1 ~ one
+Which one is the pen? | | 🖊️ ~ pen | 🦚 ~ peacock | 🏠 ~ house
+Which one is the pear? | | 🍐 ~ pear | ☂️ ~ umbrella | ⏰ ~ clock
+Which shape is a circle? | | ⚪ ~ circle | ⭐ ~ star | 🟥 ~ square
+How many books? | 📖📖📖📖📖 | 5 ~ five | 6 ~ six | 2 ~ two
+How many hats? | 🎩🎩🎩 | 3 ~ three | 5 ~ five | 4 ~ four
+Which animal says baa? | | 🐑 ~ sheep | 🦆 ~ duck | 🐮 ~ cow
+Which one is the mango? | | 🥭 ~ mango | 🥛 ~ milk | 🍆 ~ brinjal
+Which one is an animal? | | 🐝 ~ bee | 🌽 ~ corn | 🚢 ~ ship
+Which one is green? | | 🟢 ~ green | ⚫ ~ black | 🟣 ~ purple

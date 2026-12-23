@@ -26,3 +26,51 @@ Which letter comes after R? | R | S ~ S | P ~ P | V ~ V
 Which one is the biggest? | | 🚢 ~ ship | ⛵ ~ boat | 🥤 ~ cup
 Where does a cow live? | 🐮 | 🏚️ ~ shed | 🌊 ~ water | 🏠 ~ kennel
 Which word starts with E? | E | 🥚 ~ egg | 🌽 ~ corn | 🐰 ~ rabbit
+How many apples? | 🍎🍎🍎 | 3 ~ three | 5 ~ five | 1 ~ one
+Which word starts with B? | B | 🍌 ~ banana | 🐐 ~ goat | ⭐ ~ star
+How many peaches? | 🍑🍑🍑 | 3 ~ three | 1 ~ one | 5 ~ five
+Which letter comes after L? | L | M ~ M | V ~ V | A ~ A
+Which word starts with S? | S | 🥄 ~ spoon | 🐝 ~ bee | 🐵 ~ monkey
+How many legs does a peacock have? | 🦚 | 2 ~ two | 8 ~ eight | 6 ~ six
+Which word starts with C? | C | 🥥 ~ coconut | 🐐 ~ goat | 💡 ~ lamp
+Which word starts with W? | W | 🍉 ~ watermelon | 🐦 ~ bird | 🥭 ~ mango
+Which one is the biggest? | | 🚚 ~ truck | 🚗 ~ car | ⚽ ~ ball
+Which one is the biggest? | | 🐴 ~ horse | 🐱 ~ cat | 📖 ~ book
+Which word starts with P? | P | 🍑 ~ peach | 🧅 ~ onion | 🐫 ~ camel
+What colour is a brinjal? | 🍆 | 🟣 ~ purple | 🔵 ~ blue | 🟠 ~ orange
+How many kites? | 🪁🪁🪁 | 3 ~ three | 2 ~ two | 5 ~ five
+Which word starts with D? | D | 🐶 ~ dog | 👟 ~ shoe | 🐱 ~ cat
+Which word starts with T? | T | 🐢 ~ turtle | 🥛 ~ milk | 🐜 ~ ant
+How many legs does a giraffe have? | 🦒 | 4 ~ four | 2 ~ two | 6 ~ six
+How many legs does a zebra have? | 🦓 | 4 ~ four | 8 ~ eight | 0 ~ zero
+Which one is an animal? | | 🐯 ~ tiger | 🪁 ~ kite | 🍍 ~ pineapple
+Which word starts with P? | P | 🦜 ~ parrot | 🍌 ~ banana | 🌙 ~ moon
+Which letter comes after A? | A | B ~ B | U ~ U | X ~ X
+Which one is the biggest? | | 🐻 ~ bear | 🐝 ~ bee | 🍎 ~ apple
+Which one is a vehicle? | | 🚜 ~ tractor | 🍃 ~ leaf | 🐫 ~ camel
+How many lemons? | 🍋🍋🍋🍋🍋 | 5 ~ five | 6 ~ six | 7 ~ seven
+Which word starts with B? | B | 🐻 ~ bear | 💡 ~ lamp | 🌙 ~ moon
+How many pears? | 🍐🍐🍐 | 3 ~ three | 2 ~ two | 1 ~ one
+Which animal says quack? | | 🦆 ~ duck | 🐑 ~ sheep | 🐮 ~ cow
+Which word starts with B? | B | 📖 ~ book | 🥁 ~ drum | 🔑 ~ key
+Which word starts with B? | B | 📦 ~ box | 🐌 ~ snail | 🍊 ~ orange
+What colour is a sun? | ☀️ | 🟡 ~ yellow | ⚪ ~ white | 🟢 ~ green
+How many hats? | 🎩🎩🎩🎩🎩🎩 | 6 ~ six | 3 ~ three | 9 ~ nine
+Which word starts with T? | T | 🚜 ~ tractor | 🍐 ~ pear | 🐵 ~ monkey
+Which animal says hiss? | | 🐍 ~ snake | 🐶 ~ dog | 🦁 ~ lion
+Which animal says squeak? | | 🐭 ~ mouse | 🐮 ~ cow | 🐝 ~ bee
+What colour is a leaf? | 🍃 | 🟢 ~ green | 🟠 ~ orange | ⚫ ~ black
+Where does a ant live? | 🐜 | ⛰️ ~ anthill | 🍯 ~ hive | 🏠 ~ kennel
+Which one is the biggest? | | 🐫 ~ camel | 🐔 ~ hen | 🍇 ~ grapes
+What colour is a apple? | 🍎 | 🔴 ~ red | 🟠 ~ orange | 🟡 ~ yellow
+Which one is the biggest? | | 🐘 ~ elephant | 🐭 ~ mouse | 🍑 ~ peach
+Which letter comes after H? | H | I ~ I | Q ~ Q | Y ~ Y
+Which animal says hoot? | | 🦉 ~ owl | 🐮 ~ cow | 🐍 ~ snake
+Which one is a fruit? | | 🥭 ~ mango | ⛵ ~ boat | 🐫 ~ camel
+Which word starts with G? | G | 🎁 ~ gift | 🍎 ~ apple | 🐰 ~ rabbit
+Which one is the biggest? | | 🐳 ~ whale | 🐟 ~ fish | 🍐 ~ pear
+How many legs does a ant have? | 🐜 | 6 ~ six | 10 ~ ten | 4 ~ four
+Which one is the biggest? | | 🚌 ~ bus | 🚲 ~ bike | 🍒 ~ cherry
+Which one is the biggest? | | 🦒 ~ giraffe | 🐰 ~ rabbit | 🍒 ~ cherry
+Which animal says moo? | | 🐮 ~ cow | 🐔 ~ hen | 🐭 ~ mouse
+Which letter comes after Q? | Q | R ~ R | H ~ H | D ~ D

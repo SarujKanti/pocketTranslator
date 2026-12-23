@@ -81,3 +81,51 @@ fish | at | | an, it, as
 rhyme | white | kite | mat, egg, moon
 fish | and | | hand, an, ant
 build | bird | 🐦 |
+read | a big elephant | 🐘 | 🍉, 🐝
+fish | my | | by, me, may
+fish | see | | she, sea, bee
+read | a happy cat | 🐱 | 🍑, 🥛
+rhyme | socks | fox | horse, cake, ant
+read | a happy dog | 🐶 | 🍎, 🥛
+rhyme | shell | bell | chair, boat, rain
+read | a red hat | 🎩 | 🐘, 🦓
+rhyme | chair | pear | sock, box, log
+build | tree | 🌳 |
+read | a green pepper | 🫑 | 🏠, 🍆
+build | boat | ⛵ |
+build | chair | 🪑 |
+build | snail | 🐌 |
+rhyme | star | jar | rain, gift, frog
+rhyme | swing | ring | peach, fire, mat
+rhyme | duck | truck | sun, horse, chair
+build | clock | ⏰ |
+fish | big | | pig, bag, dig
+rhyme | tree | key | hat, dog, plane
+rhyme | mat | bat | bird, bread, run
+build | crab | 🦀 |
+read | a yellow lemon | 🍋 | 🐳, 🍍
+build | moon | 🌙 |
+build | drum | 🥁 |
+fish | on | | one, in, no
+build | lamp | 💡 |
+read | a little mouse | 🐭 | 🌽, 🐸
+rhyme | run | sun | drum, owl, snail
+fish | up | | cup, pup, us
+rhyme | bell | shell | dish, camel, ten
+read | a happy monkey | 🐵 | 🏠, 🔔
+rhyme | key | tree | train, hen, ball
+fish | play | | plate, pay, clay
+fish | to | | too, so, two
+fish | go | | no, so, got
+build | mango | 🥭 |
+rhyme | bat | cat | swing, peach, mango
+read | a little fish | 🐟 | 🐴, 🥭
+fish | he | | we, her, she
+build | plane | ✈️ |
+rhyme | train | plane | van, cloud, onion
+rhyme | car | star | lion, ring, pear
+build | lemon | 🍋 |
+rhyme | dog | log | cat, hat, coat
+read | a red ball | ⚽ | 🔑, 🦀
+rhyme | hen | pen | moon, onion, bed
+read | a red flower | 🌸 | 🐢, 🎒

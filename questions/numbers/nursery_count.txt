@@ -1,101 +1,101 @@
 # Wordbloom Numbers rounds, nursery, count. Updated 2026-12-23. One round a line, cells split by tabs: game, prompt, answers, right, said, after, thing, groups, sum, tap, groups are answers, take away, train
-count	How many ladybirds?	2¦4¦3	0	two¦four¦three	Two ladybirds!	🐞¦ladybird¦ladybirds	2		1	0	0	
-count	How many cookies?	8¦5¦9	0	eight¦five¦nine	Eight cookies!	🍪¦cookie¦cookies	8		1	0	0	
-count	How many chicks?	7¦6¦9	2	seven¦six¦nine	Nine chicks!	🐥¦chick¦chicks	9		1	0	0	
-count	How many ladybirds?	10¦8¦9	2	ten¦eight¦nine	Nine ladybirds!	🐞¦ladybird¦ladybirds	9		1	0	0	
-count	How many cookies?	1¦2¦3	2	one¦two¦three	Three cookies!	🍪¦cookie¦cookies	3		1	0	0	
-count	How many stars?	8¦5¦6	2	eight¦five¦six	Six stars!	⭐¦star¦stars	6		1	0	0	
-count	How many fish?	4¦1¦3	1	four¦one¦three	One fish!	🐟¦fish¦fish	1		1	0	0	
-count	How many cookies?	3¦2¦5	2	three¦two¦five	Five cookies!	🍪¦cookie¦cookies	5		1	0	0	
-count	How many ladybirds?	1¦4¦2	1	one¦four¦two	Four ladybirds!	🐞¦ladybird¦ladybirds	4		1	0	0	
-count	How many apples?	3¦4¦5	0	three¦four¦five	Three apples!	🍎¦apple¦apples	3		1	0	0	
-count	How many stars?	1¦4¦2	0	one¦four¦two	One star!	⭐¦star¦stars	1		1	0	0	
-count	How many stars?	4¦2¦5	0	four¦two¦five	Four stars!	⭐¦star¦stars	4		1	0	0	
-count	How many flowers?	5¦2¦3	0	five¦two¦three	Five flowers!	🌸¦flower¦flowers	5		1	0	0	
-count	How many ladybirds?	5¦2¦4	0	five¦two¦four	Five ladybirds!	🐞¦ladybird¦ladybirds	5		1	0	0	
-count	How many ladybirds?	3¦5¦1	0	three¦five¦one	Three ladybirds!	🐞¦ladybird¦ladybirds	3		1	0	0	
-count	How many stars?	3¦2¦5	0	three¦two¦five	Three stars!	⭐¦star¦stars	3		1	0	0	
-count	How many stars?	9¦7¦10	1	nine¦seven¦ten	Seven stars!	⭐¦star¦stars	7		1	0	0	
-count	How many chicks?	7¦8¦9	1	seven¦eight¦nine	Eight chicks!	🐥¦chick¦chicks	8		1	0	0	
-count	How many bananas?	2¦3¦1	0	two¦three¦one	Two bananas!	🍌¦banana¦bananas	2		1	0	0	
-count	How many balloons?	3¦2¦1	2	three¦two¦one	One balloon!	🎈¦balloon¦balloons	1		1	0	0	
-count	How many fish?	3¦5¦2	0	three¦five¦two	Three fish!	🐟¦fish¦fish	3		1	0	0	
-count	How many fish?	3¦2¦1	1	three¦two¦one	Two fish!	🐟¦fish¦fish	2		1	0	0	
-count	How many flowers?	9¦7¦10	0	nine¦seven¦ten	Nine flowers!	🌸¦flower¦flowers	9		1	0	0	
-count	How many cookies?	1¦2¦3	0	one¦two¦three	One cookie!	🍪¦cookie¦cookies	1		1	0	0	
-count	How many cars?	2¦5¦3	1	two¦five¦three	Five cars!	🚗¦car¦cars	5		1	0	0	
-count	How many cars?	3¦1¦4	1	three¦one¦four	One car!	🚗¦car¦cars	1		1	0	0	
-count	How many balloons?	6¦7¦5	2	six¦seven¦five	Five balloons!	🎈¦balloon¦balloons	5		1	0	0	
-count	How many flowers?	3¦1¦4	1	three¦one¦four	One flower!	🌸¦flower¦flowers	1		1	0	0	
-count	How many flowers?	5¦3¦2	1	five¦three¦two	Three flowers!	🌸¦flower¦flowers	3		1	0	0	
-count	How many chicks?	8¦5¦6	1	eight¦five¦six	Five chicks!	🐥¦chick¦chicks	5		1	0	0	
-count	How many chicks?	1¦3¦2	1	one¦three¦two	Three chicks!	🐥¦chick¦chicks	3		1	0	0	
-count	How many ladybirds?	8¦5¦7	0	eight¦five¦seven	Eight ladybirds!	🐞¦ladybird¦ladybirds	8		1	0	0	
-count	How many chicks?	3¦4¦1	1	three¦four¦one	Four chicks!	🐥¦chick¦chicks	4		1	0	0	
-count	How many apples?	2¦4¦1	0	two¦four¦one	Two apples!	🍎¦apple¦apples	2		1	0	0	
-count	How many ladybirds?	6¦4¦3	0	six¦four¦three	Six ladybirds!	🐞¦ladybird¦ladybirds	6		1	0	0	
-count	How many balloons?	1¦3¦4	1	one¦three¦four	Three balloons!	🎈¦balloon¦balloons	3		1	0	0	
-count	How many balloons?	8¦9¦7	0	eight¦nine¦seven	Eight balloons!	🎈¦balloon¦balloons	8		1	0	0	
-count	How many flowers?	4¦2¦5	1	four¦two¦five	Two flowers!	🌸¦flower¦flowers	2		1	0	0	
-count	How many chicks?	2¦1¦3	0	two¦one¦three	Two chicks!	🐥¦chick¦chicks	2		1	0	0	
-count	How many apples?	2¦5¦4	1	two¦five¦four	Five apples!	🍎¦apple¦apples	5		1	0	0	
-count	How many fish?	3¦5¦4	2	three¦five¦four	Four fish!	🐟¦fish¦fish	4		1	0	0	
-count	How many balloons?	2¦1¦4	2	two¦one¦four	Four balloons!	🎈¦balloon¦balloons	4		1	0	0	
-count	How many chicks?	10¦7¦8	0	ten¦seven¦eight	Ten chicks!	🐥¦chick¦chicks	10		1	0	0	
-count	How many balloons?	6¦7¦4	0	six¦seven¦four	Six balloons!	🎈¦balloon¦balloons	6		1	0	0	
-count	How many flowers?	5¦3¦6	2	five¦three¦six	Six flowers!	🌸¦flower¦flowers	6		1	0	0	
-count	How many stars?	6¦9¦10	1	six¦nine¦ten	Nine stars!	⭐¦star¦stars	9		1	0	0	
-count	How many bananas?	1¦3¦4	0	one¦three¦four	One banana!	🍌¦banana¦bananas	1		1	0	0	
-count	How many cars?	2¦5¦3	2	two¦five¦three	Three cars!	🚗¦car¦cars	3		1	0	0	
-count	How many fish?	6¦10¦7	2	six¦ten¦seven	Seven fish!	🐟¦fish¦fish	7		1	0	0	
-count	How many cars?	8¦5¦7	0	eight¦five¦seven	Eight cars!	🚗¦car¦cars	8		1	0	0	
-count	How many cars?	3¦1¦2	2	three¦one¦two	Two cars!	🚗¦car¦cars	2		1	0	0	
-count	How many cars?	3¦4¦1	1	three¦four¦one	Four cars!	🚗¦car¦cars	4		1	0	0	
-count	How many bananas?	3¦1¦6	0	three¦one¦six	Three bananas!	🍌¦banana¦bananas	3		1	0	0	
-count	How many bananas?	5¦3¦4	2	five¦three¦four	Four bananas!	🍌¦banana¦bananas	4		1	0	0	
-count	How many apples?	7¦6¦3	1	seven¦six¦three	Six apples!	🍎¦apple¦apples	6		1	0	0	
-count	How many flowers?	7¦8¦10	2	seven¦eight¦ten	Ten flowers!	🌸¦flower¦flowers	10		1	0	0	
-count	How many stars?	4¦5¦2	1	four¦five¦two	Five stars!	⭐¦star¦stars	5		1	0	0	
-count	How many cookies?	5¦8¦7	2	five¦eight¦seven	Seven cookies!	🍪¦cookie¦cookies	7		1	0	0	
-count	How many bananas?	8¦9¦7	1	eight¦nine¦seven	Nine bananas!	🍌¦banana¦bananas	9		1	0	0	
-count	How many apples?	9¦8¦10	2	nine¦eight¦ten	Ten apples!	🍎¦apple¦apples	10		1	0	0	
-count	How many apples?	3¦4¦1	2	three¦four¦one	One apple!	🍎¦apple¦apples	1		1	0	0	
-count	How many apples?	3¦2¦4	2	three¦two¦four	Four apples!	🍎¦apple¦apples	4		1	0	0	
-count	How many bananas?	5¦3¦4	0	five¦three¦four	Five bananas!	🍌¦banana¦bananas	5		1	0	0	
-count	How many cookies?	2¦1¦3	0	two¦one¦three	Two cookies!	🍪¦cookie¦cookies	2		1	0	0	
-count	How many bananas?	10¦7¦9	0	ten¦seven¦nine	Ten bananas!	🍌¦banana¦bananas	10		1	0	0	
-count	How many fish?	3¦2¦5	2	three¦two¦five	Five fish!	🐟¦fish¦fish	5		1	0	0	
-count	How many chicks?	7¦5¦4	0	seven¦five¦four	Seven chicks!	🐥¦chick¦chicks	7		1	0	0	
-count	How many ladybirds?	1¦4¦3	0	one¦four¦three	One ladybird!	🐞¦ladybird¦ladybirds	1		1	0	0	
-count	How many balloons?	10¦9¦7	0	ten¦nine¦seven	Ten balloons!	🎈¦balloon¦balloons	10		1	0	0	
-count	How many balloons?	7¦8¦9	2	seven¦eight¦nine	Nine balloons!	🎈¦balloon¦balloons	9		1	0	0	
-count	How many balloons?	3¦2¦5	1	three¦two¦five	Two balloons!	🎈¦balloon¦balloons	2		1	0	0	
-count	How many chicks?	4¦2¦1	2	four¦two¦one	One chick!	🐥¦chick¦chicks	1		1	0	0	
-count	How many ladybirds?	7¦10¦9	1	seven¦ten¦nine	Ten ladybirds!	🐞¦ladybird¦ladybirds	10		1	0	0	
-count	How many chicks?	7¦6¦8	1	seven¦six¦eight	Six chicks!	🐥¦chick¦chicks	6		1	0	0	
-count	How many stars?	8¦5¦6	0	eight¦five¦six	Eight stars!	⭐¦star¦stars	8		1	0	0	
-count	How many fish?	10¦9¦8	1	ten¦nine¦eight	Nine fish!	🐟¦fish¦fish	9		1	0	0	
-count	How many cookies?	3¦6¦4	2	three¦six¦four	Four cookies!	🍪¦cookie¦cookies	4		1	0	0	
-count	How many apples?	6¦8¦7	1	six¦eight¦seven	Eight apples!	🍎¦apple¦apples	8		1	0	0	
-count	How many stars?	3¦1¦2	2	three¦one¦two	Two stars!	⭐¦star¦stars	2		1	0	0	
-count	How many bananas?	7¦5¦8	2	seven¦five¦eight	Eight bananas!	🍌¦banana¦bananas	8		1	0	0	
-count	How many flowers?	3¦4¦1	1	three¦four¦one	Four flowers!	🌸¦flower¦flowers	4		1	0	0	
-count	How many bananas?	6¦4¦7	0	six¦four¦seven	Six bananas!	🍌¦banana¦bananas	6		1	0	0	
-count	How many fish?	7¦9¦8	2	seven¦nine¦eight	Eight fish!	🐟¦fish¦fish	8		1	0	0	
-count	How many apples?	8¦6¦9	2	eight¦six¦nine	Nine apples!	🍎¦apple¦apples	9		1	0	0	
-count	How many cars?	5¦7¦6	1	five¦seven¦six	Seven cars!	🚗¦car¦cars	7		1	0	0	
-count	How many cookies?	3¦9¦6	2	three¦nine¦six	Six cookies!	🍪¦cookie¦cookies	6		1	0	0	
-count	How many flowers?	9¦7¦6	1	nine¦seven¦six	Seven flowers!	🌸¦flower¦flowers	7		1	0	0	
-count	How many cookies?	7¦6¦9	2	seven¦six¦nine	Nine cookies!	🍪¦cookie¦cookies	9		1	0	0	
-count	How many balloons?	8¦7¦10	1	eight¦seven¦ten	Seven balloons!	🎈¦balloon¦balloons	7		1	0	0	
-count	How many bananas?	5¦10¦7	2	five¦ten¦seven	Seven bananas!	🍌¦banana¦bananas	7		1	0	0	
-count	How many apples?	9¦6¦7	2	nine¦six¦seven	Seven apples!	🍎¦apple¦apples	7		1	0	0	
-count	How many fish?	10¦7¦8	0	ten¦seven¦eight	Ten fish!	🐟¦fish¦fish	10		1	0	0	
-count	How many cookies?	8¦7¦10	2	eight¦seven¦ten	Ten cookies!	🍪¦cookie¦cookies	10		1	0	0	
-count	How many stars?	8¦10¦7	1	eight¦ten¦seven	Ten stars!	⭐¦star¦stars	10		1	0	0	
-count	How many fish?	3¦7¦6	2	three¦seven¦six	Six fish!	🐟¦fish¦fish	6		1	0	0	
-count	How many flowers?	8¦6¦10	0	eight¦six¦ten	Eight flowers!	🌸¦flower¦flowers	8		1	0	0	
-count	How many cars?	7¦8¦10	2	seven¦eight¦ten	Ten cars!	🚗¦car¦cars	10		1	0	0	
-count	How many ladybirds?	7¦4¦5	0	seven¦four¦five	Seven ladybirds!	🐞¦ladybird¦ladybirds	7		1	0	0	
-count	How many cars?	4¦6¦8	1	four¦six¦eight	Six cars!	🚗¦car¦cars	6		1	0	0	
-count	How many cars?	9¦8¦7	0	nine¦eight¦seven	Nine cars!	🚗¦car¦cars	9		1	0	0	
+count	Count the ladybirds. How many are there?	10¦9¦7	1	ten¦nine¦seven	Nine ladybirds!	🐞¦ladybird¦ladybirds	9		1	0	0	
+count	Count the balloons. How many are there?	8¦7¦5	2	eight¦seven¦five	Five balloons!	🎈¦balloon¦balloons	5		1	0	0	
+count	Count the cookies. How many are there?	5¦8¦7	0	five¦eight¦seven	Five cookies!	🍪¦cookie¦cookies	5		1	0	0	
+count	Count the apples. How many are there?	6¦10¦9	2	six¦ten¦nine	Nine apples!	🍎¦apple¦apples	9		1	0	0	
+count	Count the ladybirds. How many are there?	3¦5¦4	1	three¦five¦four	Five ladybirds!	🐞¦ladybird¦ladybirds	5		1	0	0	
+count	Count the flowers. How many are there?	7¦5¦4	2	seven¦five¦four	Four flowers!	🌸¦flower¦flowers	4		1	0	0	
+count	Count the balloons. How many are there?	4¦1¦3	2	four¦one¦three	Three balloons!	🎈¦balloon¦balloons	3		1	0	0	
+count	Count the cookies. How many are there?	4¦1¦2	0	four¦one¦two	Four cookies!	🍪¦cookie¦cookies	4		1	0	0	
+count	Count the stars. How many are there?	3¦1¦4	2	three¦one¦four	Four stars!	⭐¦star¦stars	4		1	0	0	
+count	Count the flowers. How many are there?	2¦3¦1	2	two¦three¦one	One flower!	🌸¦flower¦flowers	1		1	0	0	
+count	Count the balloons. How many are there?	3¦2¦1	2	three¦two¦one	One balloon!	🎈¦balloon¦balloons	1		1	0	0	
+count	Count the chicks. How many are there?	5¦4¦3	2	five¦four¦three	Three chicks!	🐥¦chick¦chicks	3		1	0	0	
+count	Count the bananas. How many are there?	4¦2¦5	2	four¦two¦five	Five bananas!	🍌¦banana¦bananas	5		1	0	0	
+count	Count the cars. How many are there?	4¦2¦1	2	four¦two¦one	One car!	🚗¦car¦cars	1		1	0	0	
+count	Count the ladybirds. How many are there?	4¦3¦2	1	four¦three¦two	Three ladybirds!	🐞¦ladybird¦ladybirds	3		1	0	0	
+count	Count the apples. How many are there?	4¦3¦5	1	four¦three¦five	Three apples!	🍎¦apple¦apples	3		1	0	0	
+count	Count the flowers. How many are there?	5¦3¦2	0	five¦three¦two	Five flowers!	🌸¦flower¦flowers	5		1	0	0	
+count	Count the cars. How many are there?	3¦5¦2	2	three¦five¦two	Two cars!	🚗¦car¦cars	2		1	0	0	
+count	Count the bananas. How many are there?	1¦2¦3	1	one¦two¦three	Two bananas!	🍌¦banana¦bananas	2		1	0	0	
+count	Count the fish. How many are there?	3¦1¦4	1	three¦one¦four	One fish!	🐟¦fish¦fish	1		1	0	0	
+count	Count the cookies. How many are there?	6¦7¦5	1	six¦seven¦five	Seven cookies!	🍪¦cookie¦cookies	7		1	0	0	
+count	Count the chicks. How many are there?	6¦5¦8	2	six¦five¦eight	Eight chicks!	🐥¦chick¦chicks	8		1	0	0	
+count	Count the fish. How many are there?	1¦4¦5	1	one¦four¦five	Four fish!	🐟¦fish¦fish	4		1	0	0	
+count	Count the cars. How many are there?	9¦6¦8	2	nine¦six¦eight	Eight cars!	🚗¦car¦cars	8		1	0	0	
+count	Count the cookies. How many are there?	4¦1¦3	2	four¦one¦three	Three cookies!	🍪¦cookie¦cookies	3		1	0	0	
+count	Count the cookies. How many are there?	9¦8¦10	2	nine¦eight¦ten	Ten cookies!	🍪¦cookie¦cookies	10		1	0	0	
+count	Count the ladybirds. How many are there?	1¦2¦3	0	one¦two¦three	One ladybird!	🐞¦ladybird¦ladybirds	1		1	0	0	
+count	Count the bananas. How many are there?	8¦9¦7	2	eight¦nine¦seven	Seven bananas!	🍌¦banana¦bananas	7		1	0	0	
+count	Count the flowers. How many are there?	1¦3¦2	1	one¦three¦two	Three flowers!	🌸¦flower¦flowers	3		1	0	0	
+count	Count the chicks. How many are there?	5¦2¦3	0	five¦two¦three	Five chicks!	🐥¦chick¦chicks	5		1	0	0	
+count	Count the ladybirds. How many are there?	1¦2¦3	1	one¦two¦three	Two ladybirds!	🐞¦ladybird¦ladybirds	2		1	0	0	
+count	Count the cookies. How many are there?	5¦8¦7	1	five¦eight¦seven	Eight cookies!	🍪¦cookie¦cookies	8		1	0	0	
+count	Count the flowers. How many are there?	5¦10¦8	2	five¦ten¦eight	Eight flowers!	🌸¦flower¦flowers	8		1	0	0	
+count	Count the bananas. How many are there?	8¦9¦10	2	eight¦nine¦ten	Ten bananas!	🍌¦banana¦bananas	10		1	0	0	
+count	Count the cars. How many are there?	7¦10¦9	1	seven¦ten¦nine	Ten cars!	🚗¦car¦cars	10		1	0	0	
+count	Count the cars. How many are there?	3¦4¦5	2	three¦four¦five	Five cars!	🚗¦car¦cars	5		1	0	0	
+count	Count the stars. How many are there?	4¦1¦2	1	four¦one¦two	One star!	⭐¦star¦stars	1		1	0	0	
+count	Count the cookies. How many are there?	2¦1¦3	0	two¦one¦three	Two cookies!	🍪¦cookie¦cookies	2		1	0	0	
+count	Count the fish. How many are there?	2¦5¦3	2	two¦five¦three	Three fish!	🐟¦fish¦fish	3		1	0	0	
+count	Count the stars. How many are there?	10¦7¦6	1	ten¦seven¦six	Seven stars!	⭐¦star¦stars	7		1	0	0	
+count	Count the balloons. How many are there?	4¦5¦7	2	four¦five¦seven	Seven balloons!	🎈¦balloon¦balloons	7		1	0	0	
+count	Count the chicks. How many are there?	3¦4¦2	1	three¦four¦two	Four chicks!	🐥¦chick¦chicks	4		1	0	0	
+count	Count the chicks. How many are there?	2¦5¦4	0	two¦five¦four	Two chicks!	🐥¦chick¦chicks	2		1	0	0	
+count	Count the balloons. How many are there?	3¦5¦4	2	three¦five¦four	Four balloons!	🎈¦balloon¦balloons	4		1	0	0	
+count	Count the stars. How many are there?	6¦10¦9	2	six¦ten¦nine	Nine stars!	⭐¦star¦stars	9		1	0	0	
+count	Count the balloons. How many are there?	2¦4¦5	0	two¦four¦five	Two balloons!	🎈¦balloon¦balloons	2		1	0	0	
+count	Count the chicks. How many are there?	6¦9¦3	0	six¦nine¦three	Six chicks!	🐥¦chick¦chicks	6		1	0	0	
+count	Count the apples. How many are there?	7¦8¦10	2	seven¦eight¦ten	Ten apples!	🍎¦apple¦apples	10		1	0	0	
+count	Count the cars. How many are there?	4¦3¦6	1	four¦three¦six	Three cars!	🚗¦car¦cars	3		1	0	0	
+count	Count the chicks. How many are there?	1¦3¦2	0	one¦three¦two	One chick!	🐥¦chick¦chicks	1		1	0	0	
+count	Count the stars. How many are there?	1¦3¦5	1	one¦three¦five	Three stars!	⭐¦star¦stars	3		1	0	0	
+count	Count the cookies. How many are there?	3¦2¦1	2	three¦two¦one	One cookie!	🍪¦cookie¦cookies	1		1	0	0	
+count	Count the apples. How many are there?	2¦5¦3	1	two¦five¦three	Five apples!	🍎¦apple¦apples	5		1	0	0	
+count	Count the apples. How many are there?	1¦2¦3	0	one¦two¦three	One apple!	🍎¦apple¦apples	1		1	0	0	
+count	Count the flowers. How many are there?	3¦4¦2	2	three¦four¦two	Two flowers!	🌸¦flower¦flowers	2		1	0	0	
+count	Count the bananas. How many are there?	6¦8¦3	0	six¦eight¦three	Six bananas!	🍌¦banana¦bananas	6		1	0	0	
+count	Count the bananas. How many are there?	5¦3¦6	1	five¦three¦six	Three bananas!	🍌¦banana¦bananas	3		1	0	0	
+count	Count the apples. How many are there?	2¦4¦5	0	two¦four¦five	Two apples!	🍎¦apple¦apples	2		1	0	0	
+count	Count the bananas. How many are there?	1¦5¦4	2	one¦five¦four	Four bananas!	🍌¦banana¦bananas	4		1	0	0	
+count	Count the bananas. How many are there?	2¦1¦4	1	two¦one¦four	One banana!	🍌¦banana¦bananas	1		1	0	0	
+count	Count the ladybirds. How many are there?	8¦7¦10	1	eight¦seven¦ten	Seven ladybirds!	🐞¦ladybird¦ladybirds	7		1	0	0	
+count	Count the fish. How many are there?	3¦5¦4	1	three¦five¦four	Five fish!	🐟¦fish¦fish	5		1	0	0	
+count	Count the stars. How many are there?	5¦3¦4	0	five¦three¦four	Five stars!	⭐¦star¦stars	5		1	0	0	
+count	Count the fish. How many are there?	4¦6¦7	2	four¦six¦seven	Seven fish!	🐟¦fish¦fish	7		1	0	0	
+count	Count the apples. How many are there?	3¦4¦2	1	three¦four¦two	Four apples!	🍎¦apple¦apples	4		1	0	0	
+count	Count the balloons. How many are there?	8¦9¦6	0	eight¦nine¦six	Eight balloons!	🎈¦balloon¦balloons	8		1	0	0	
+count	Count the cars. How many are there?	3¦4¦5	1	three¦four¦five	Four cars!	🚗¦car¦cars	4		1	0	0	
+count	Count the stars. How many are there?	6¦8¦9	1	six¦eight¦nine	Eight stars!	⭐¦star¦stars	8		1	0	0	
+count	Count the cookies. How many are there?	10¦9¦7	1	ten¦nine¦seven	Nine cookies!	🍪¦cookie¦cookies	9		1	0	0	
+count	Count the ladybirds. How many are there?	8¦5¦9	0	eight¦five¦nine	Eight ladybirds!	🐞¦ladybird¦ladybirds	8		1	0	0	
+count	Count the fish. How many are there?	2¦5¦1	0	two¦five¦one	Two fish!	🐟¦fish¦fish	2		1	0	0	
+count	Count the fish. How many are there?	6¦9¦8	0	six¦nine¦eight	Six fish!	🐟¦fish¦fish	6		1	0	0	
+count	Count the fish. How many are there?	5¦6¦8	2	five¦six¦eight	Eight fish!	🐟¦fish¦fish	8		1	0	0	
+count	Count the flowers. How many are there?	8¦10¦9	1	eight¦ten¦nine	Ten flowers!	🌸¦flower¦flowers	10		1	0	0	
+count	Count the balloons. How many are there?	9¦7¦8	0	nine¦seven¦eight	Nine balloons!	🎈¦balloon¦balloons	9		1	0	0	
+count	Count the cars. How many are there?	8¦9¦6	2	eight¦nine¦six	Six cars!	🚗¦car¦cars	6		1	0	0	
+count	Count the apples. How many are there?	9¦6¦3	1	nine¦six¦three	Six apples!	🍎¦apple¦apples	6		1	0	0	
+count	Count the stars. How many are there?	1¦2¦4	1	one¦two¦four	Two stars!	⭐¦star¦stars	2		1	0	0	
+count	Count the stars. How many are there?	9¦7¦10	2	nine¦seven¦ten	Ten stars!	⭐¦star¦stars	10		1	0	0	
+count	Count the bananas. How many are there?	7¦9¦6	1	seven¦nine¦six	Nine bananas!	🍌¦banana¦bananas	9		1	0	0	
+count	Count the cars. How many are there?	9¦6¦8	0	nine¦six¦eight	Nine cars!	🚗¦car¦cars	9		1	0	0	
+count	Count the ladybirds. How many are there?	9¦6¦7	1	nine¦six¦seven	Six ladybirds!	🐞¦ladybird¦ladybirds	6		1	0	0	
+count	Count the balloons. How many are there?	9¦8¦10	2	nine¦eight¦ten	Ten balloons!	🎈¦balloon¦balloons	10		1	0	0	
+count	Count the chicks. How many are there?	8¦10¦9	2	eight¦ten¦nine	Nine chicks!	🐥¦chick¦chicks	9		1	0	0	
+count	Count the flowers. How many are there?	7¦5¦9	0	seven¦five¦nine	Seven flowers!	🌸¦flower¦flowers	7		1	0	0	
+count	Count the cars. How many are there?	6¦9¦7	2	six¦nine¦seven	Seven cars!	🚗¦car¦cars	7		1	0	0	
+count	Count the flowers. How many are there?	5¦6¦7	1	five¦six¦seven	Six flowers!	🌸¦flower¦flowers	6		1	0	0	
+count	Count the cookies. How many are there?	8¦7¦6	2	eight¦seven¦six	Six cookies!	🍪¦cookie¦cookies	6		1	0	0	
+count	Count the apples. How many are there?	9¦8¦6	1	nine¦eight¦six	Eight apples!	🍎¦apple¦apples	8		1	0	0	
+count	Count the fish. How many are there?	9¦7¦8	0	nine¦seven¦eight	Nine fish!	🐟¦fish¦fish	9		1	0	0	
+count	Count the ladybirds. How many are there?	2¦3¦4	2	two¦three¦four	Four ladybirds!	🐞¦ladybird¦ladybirds	4		1	0	0	
+count	Count the fish. How many are there?	9¦7¦10	2	nine¦seven¦ten	Ten fish!	🐟¦fish¦fish	10		1	0	0	
+count	Count the apples. How many are there?	7¦4¦6	0	seven¦four¦six	Seven apples!	🍎¦apple¦apples	7		1	0	0	
+count	Count the balloons. How many are there?	9¦3¦6	2	nine¦three¦six	Six balloons!	🎈¦balloon¦balloons	6		1	0	0	
+count	Count the ladybirds. How many are there?	8¦9¦10	2	eight¦nine¦ten	Ten ladybirds!	🐞¦ladybird¦ladybirds	10		1	0	0	
+count	Count the bananas. How many are there?	6¦9¦8	2	six¦nine¦eight	Eight bananas!	🍌¦banana¦bananas	8		1	0	0	
+count	Count the chicks. How many are there?	10¦9¦8	0	ten¦nine¦eight	Ten chicks!	🐥¦chick¦chicks	10		1	0	0	
+count	Count the flowers. How many are there?	6¦7¦9	2	six¦seven¦nine	Nine flowers!	🌸¦flower¦flowers	9		1	0	0	
+count	Count the chicks. How many are there?	6¦7¦4	1	six¦seven¦four	Seven chicks!	🐥¦chick¦chicks	7		1	0	0	
+count	Count the stars. How many are there?	8¦5¦6	2	eight¦five¦six	Six stars!	⭐¦star¦stars	6		1	0	0	

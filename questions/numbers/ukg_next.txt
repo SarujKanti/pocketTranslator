@@ -1,181 +1,181 @@
 # Wordbloom Numbers rounds, ukg, next. Updated 2026-12-23. One round a line, cells split by tabs: game, prompt, answers, right, said, after, thing, groups, sum, tap, groups are answers, take away, train
-next	What comes between forty-two and forty-four?	41¦43¦42	1	forty-one¦forty-three¦forty-two	Forty-three!				0	0	0	42¦?¦44
-next	What comes between fifty-two and fifty-four?	54¦51¦53	2	fifty-four¦fifty-one¦fifty-three	Fifty-three!				0	0	0	52¦?¦54
-next	What comes before forty-three?	43¦42¦39	1	forty-three¦forty-two¦thirty-nine	Forty-two!				0	0	0	?¦43¦44¦45
-next	What comes after forty-four?	44¦42¦45	2	forty-four¦forty-two¦forty-five	Forty-five!				0	0	0	43¦44¦?¦46
-next	What comes between sixty-two and sixty-four?	64¦65¦63	2	sixty-four¦sixty-five¦sixty-three	Sixty-three!				0	0	0	62¦?¦64
-next	What comes after eighty-five?	86¦89¦87	0	eighty-six¦eighty-nine¦eighty-seven	Eighty-six!				0	0	0	84¦85¦?¦87
-next	What comes before forty-one?	38¦42¦40	2	thirty-eight¦forty-two¦forty	Forty!				0	0	0	?¦41¦42¦43
-next	What comes between fifty-three and fifty-five?	57¦54¦51	1	fifty-seven¦fifty-four¦fifty-one	Fifty-four!				0	0	0	53¦?¦55
-next	What comes between ninety and ninety-two?	88¦91¦90	1	eighty-eight¦ninety-one¦ninety	Ninety-one!				0	0	0	90¦?¦92
-next	What comes between two and four?	3¦6¦5	0	three¦six¦five	Three!				0	0	0	2¦?¦4
-next	What comes after eighty-four?	85¦83¦82	0	eighty-five¦eighty-three¦eighty-two	Eighty-five!				0	0	0	83¦84¦?¦86
-next	What comes between eighty-three and eighty-five?	84¦87¦82	0	eighty-four¦eighty-seven¦eighty-two	Eighty-four!				0	0	0	83¦?¦85
-next	What comes before sixty-four?	60¦63¦61	1	sixty¦sixty-three¦sixty-one	Sixty-three!				0	0	0	?¦64¦65¦66
-next	What comes before ninety-five?	97¦94¦93	1	ninety-seven¦ninety-four¦ninety-three	Ninety-four!				0	0	0	?¦95¦96¦97
-next	What comes before thirty-three?	30¦34¦32	2	thirty¦thirty-four¦thirty-two	Thirty-two!				0	0	0	?¦33¦34¦35
-next	What comes between fifty-six and fifty-eight?	57¦56¦55	0	fifty-seven¦fifty-six¦fifty-five	Fifty-seven!				0	0	0	56¦?¦58
-next	What comes before sixty-two?	60¦61¦58	1	sixty¦sixty-one¦fifty-eight	Sixty-one!				0	0	0	?¦62¦63¦64
-next	What comes before seventy-one?	70¦73¦72	0	seventy¦seventy-three¦seventy-two	Seventy!				0	0	0	?¦71¦72¦73
-next	What comes between thirty-six and thirty-eight?	36¦38¦37	2	thirty-six¦thirty-eight¦thirty-seven	Thirty-seven!				0	0	0	36¦?¦38
-next	What comes after twenty-eight?	28¦29¦26	1	twenty-eight¦twenty-nine¦twenty-six	Twenty-nine!				0	0	0	27¦28¦?¦30
-next	What comes after thirteen?	16¦14¦17	1	sixteen¦fourteen¦seventeen	Fourteen!				0	0	0	12¦13¦?¦15
-next	What comes after seventeen?	20¦19¦18	2	twenty¦nineteen¦eighteen	Eighteen!				0	0	0	16¦17¦?¦19
-next	What comes between twelve and fourteen?	13¦11¦15	0	thirteen¦eleven¦fifteen	Thirteen!				0	0	0	12¦?¦14
-next	What comes before sixty-eight?	68¦67¦69	1	sixty-eight¦sixty-seven¦sixty-nine	Sixty-seven!				0	0	0	?¦68¦69¦70
-next	What comes after eighty-three?	86¦84¦85	1	eighty-six¦eighty-four¦eighty-five	Eighty-four!				0	0	0	82¦83¦?¦85
-next	What comes after sixty-four?	65¦64¦68	0	sixty-five¦sixty-four¦sixty-eight	Sixty-five!				0	0	0	63¦64¦?¦66
-next	What comes after two?	5¦3¦1	1	five¦three¦one	Three!				0	0	0	1¦2¦?¦4
-next	What comes before forty-seven?	44¦48¦46	2	forty-four¦forty-eight¦forty-six	Forty-six!				0	0	0	?¦47¦48¦49
-next	What comes between fifty-four and fifty-six?	57¦58¦55	2	fifty-seven¦fifty-eight¦fifty-five	Fifty-five!				0	0	0	54¦?¦56
-next	What comes before fifty?	49¦47¦46	0	forty-nine¦forty-seven¦forty-six	Forty-nine!				0	0	0	?¦50¦51¦52
-next	What comes after fourteen?	18¦15¦17	1	eighteen¦fifteen¦seventeen	Fifteen!				0	0	0	13¦14¦?¦16
-next	What comes before sixty-nine?	66¦67¦68	2	sixty-six¦sixty-seven¦sixty-eight	Sixty-eight!				0	0	0	?¦69¦70¦71
-next	What comes after twenty-nine?	33¦30¦31	1	thirty-three¦thirty¦thirty-one	Thirty!				0	0	0	28¦29¦?¦31
-next	What comes between sixty-four and sixty-six?	63¦67¦65	2	sixty-three¦sixty-seven¦sixty-five	Sixty-five!				0	0	0	64¦?¦66
-next	What comes after twenty-seven?	28¦30¦26	0	twenty-eight¦thirty¦twenty-six	Twenty-eight!				0	0	0	26¦27¦?¦29
-next	What comes after eighty-seven?	90¦91¦88	2	ninety¦ninety-one¦eighty-eight	Eighty-eight!				0	0	0	86¦87¦?¦89
-next	What comes between ten and twelve?	14¦11¦8	1	fourteen¦eleven¦eight	Eleven!				0	0	0	10¦?¦12
-next	What comes after ninety-nine?	99¦97¦100	2	ninety-nine¦ninety-seven¦one hundred	One hundred!				0	0	0	98¦99¦?
-next	What comes after fifty?	52¦50¦51	2	fifty-two¦fifty¦fifty-one	Fifty-one!				0	0	0	49¦50¦?¦52
-next	What comes after forty-three?	46¦44¦42	1	forty-six¦forty-four¦forty-two	Forty-four!				0	0	0	42¦43¦?¦45
-next	What comes after ninety-two?	93¦91¦94	0	ninety-three¦ninety-one¦ninety-four	Ninety-three!				0	0	0	91¦92¦?¦94
-next	What comes between eighty-one and eighty-three?	84¦83¦82	2	eighty-four¦eighty-three¦eighty-two	Eighty-two!				0	0	0	81¦?¦83
-next	What comes before thirteen?	9¦12¦14	1	nine¦twelve¦fourteen	Twelve!				0	0	0	?¦13¦14¦15
-next	What comes between eighteen and twenty?	21¦19¦17	1	twenty-one¦nineteen¦seventeen	Nineteen!				0	0	0	18¦?¦20
-next	What comes after eighty-two?	85¦86¦83	2	eighty-five¦eighty-six¦eighty-three	Eighty-three!				0	0	0	81¦82¦?¦84
-next	What comes before nineteen?	18¦15¦20	0	eighteen¦fifteen¦twenty	Eighteen!				0	0	0	?¦19¦20¦21
-next	What comes before sixty-five?	61¦63¦64	2	sixty-one¦sixty-three¦sixty-four	Sixty-four!				0	0	0	?¦65¦66¦67
-next	What comes between forty-five and forty-seven?	46¦43¦44	0	forty-six¦forty-three¦forty-four	Forty-six!				0	0	0	45¦?¦47
-next	What comes before sixty-three?	59¦62¦64	1	fifty-nine¦sixty-two¦sixty-four	Sixty-two!				0	0	0	?¦63¦64¦65
-next	What comes after forty-six?	49¦44¦47	2	forty-nine¦forty-four¦forty-seven	Forty-seven!				0	0	0	45¦46¦?¦48
-next	What comes after sixty-nine?	70¦69¦73	0	seventy¦sixty-nine¦seventy-three	Seventy!				0	0	0	68¦69¦?¦71
-next	What comes after eighty-eight?	92¦89¦88	1	ninety-two¦eighty-nine¦eighty-eight	Eighty-nine!				0	0	0	87¦88¦?¦90
-next	What comes between seventy-six and seventy-eight?	76¦77¦78	1	seventy-six¦seventy-seven¦seventy-eight	Seventy-seven!				0	0	0	76¦?¦78
-next	What comes between eighty and eighty-two?	83¦80¦81	2	eighty-three¦eighty¦eighty-one	Eighty-one!				0	0	0	80¦?¦82
-next	What comes after forty-one?	39¦43¦42	2	thirty-nine¦forty-three¦forty-two	Forty-two!				0	0	0	40¦41¦?¦43
-next	What comes after sixty-eight?	67¦69¦72	1	sixty-seven¦sixty-nine¦seventy-two	Sixty-nine!				0	0	0	67¦68¦?¦70
-next	What comes between seventy-eight and eighty?	80¦79¦76	1	eighty¦seventy-nine¦seventy-six	Seventy-nine!				0	0	0	78¦?¦80
-next	What comes before twenty-three?	21¦22¦20	1	twenty-one¦twenty-two¦twenty	Twenty-two!				0	0	0	?¦23¦24¦25
-next	What comes after thirty-one?	33¦32¦31	1	thirty-three¦thirty-two¦thirty-one	Thirty-two!				0	0	0	30¦31¦?¦33
-next	What comes between sixty and sixty-two?	64¦61¦58	1	sixty-four¦sixty-one¦fifty-eight	Sixty-one!				0	0	0	60¦?¦62
-next	What comes between thirty-seven and thirty-nine?	39¦37¦38	2	thirty-nine¦thirty-seven¦thirty-eight	Thirty-eight!				0	0	0	37¦?¦39
-next	What comes before twenty-six?	25¦27¦28	0	twenty-five¦twenty-seven¦twenty-eight	Twenty-five!				0	0	0	?¦26¦27¦28
-next	What comes before fifty-nine?	58¦59¦55	0	fifty-eight¦fifty-nine¦fifty-five	Fifty-eight!				0	0	0	?¦59¦60¦61
-next	What comes before fifty-four?	53¦51¦52	0	fifty-three¦fifty-one¦fifty-two	Fifty-three!				0	0	0	?¦54¦55¦56
-next	What comes between ninety-one and ninety-three?	92¦93¦95	0	ninety-two¦ninety-three¦ninety-five	Ninety-two!				0	0	0	91¦?¦93
-next	What comes between twenty-five and twenty-seven?	25¦23¦26	2	twenty-five¦twenty-three¦twenty-six	Twenty-six!				0	0	0	25¦?¦27
-next	What comes after sixty-six?	65¦66¦67	2	sixty-five¦sixty-six¦sixty-seven	Sixty-seven!				0	0	0	65¦66¦?¦68
-next	What comes between ninety-two and ninety-four?	93¦94¦90	0	ninety-three¦ninety-four¦ninety	Ninety-three!				0	0	0	92¦?¦94
-next	What comes before eighty-eight?	85¦89¦87	2	eighty-five¦eighty-nine¦eighty-seven	Eighty-seven!				0	0	0	?¦88¦89¦90
-next	What comes after twelve?	13¦10¦14	0	thirteen¦ten¦fourteen	Thirteen!				0	0	0	11¦12¦?¦14
-next	What comes after eighty-one?	82¦84¦79	0	eighty-two¦eighty-four¦seventy-nine	Eighty-two!				0	0	0	80¦81¦?¦83
-next	What comes after thirty-two?	35¦33¦36	1	thirty-five¦thirty-three¦thirty-six	Thirty-three!				0	0	0	31¦32¦?¦34
-next	What comes after thirty-four?	35¦32¦38	0	thirty-five¦thirty-two¦thirty-eight	Thirty-five!				0	0	0	33¦34¦?¦36
-next	What comes between thirty-nine and forty-one?	39¦40¦43	1	thirty-nine¦forty¦forty-three	Forty!				0	0	0	39¦?¦41
-next	What comes between six and eight?	8¦7¦9	1	eight¦seven¦nine	Seven!				0	0	0	6¦?¦8
-next	What comes after seventy?	69¦71¦70	1	sixty-nine¦seventy-one¦seventy	Seventy-one!				0	0	0	69¦70¦?¦72
-next	What comes before ninety-eight?	95¦97¦100	1	ninety-five¦ninety-seven¦one hundred	Ninety-seven!				0	0	0	?¦98¦99¦100
-next	What comes before forty-six?	45¦42¦44	0	forty-five¦forty-two¦forty-four	Forty-five!				0	0	0	?¦46¦47¦48
-next	What comes after seventy-nine?	83¦80¦79	1	eighty-three¦eighty¦seventy-nine	Eighty!				0	0	0	78¦79¦?¦81
-next	What comes after eighty-nine?	90¦91¦87	0	ninety¦ninety-one¦eighty-seven	Ninety!				0	0	0	88¦89¦?¦91
-next	What comes between forty-three and forty-five?	44¦46¦41	0	forty-four¦forty-six¦forty-one	Forty-four!				0	0	0	43¦?¦45
-next	What comes after ten?	9¦10¦11	2	nine¦ten¦eleven	Eleven!				0	0	0	9¦10¦?¦12
-next	What comes after ninety-seven?	98¦96¦97	0	ninety-eight¦ninety-six¦ninety-seven	Ninety-eight!				0	0	0	96¦97¦?¦99
-next	What comes before forty-eight?	49¦45¦47	2	forty-nine¦forty-five¦forty-seven	Forty-seven!				0	0	0	?¦48¦49¦50
-next	What comes between twenty-seven and twenty-nine?	26¦27¦28	2	twenty-six¦twenty-seven¦twenty-eight	Twenty-eight!				0	0	0	27¦?¦29
-next	What comes before twenty-four?	23¦26¦24	0	twenty-three¦twenty-six¦twenty-four	Twenty-three!				0	0	0	?¦24¦25¦26
-next	What comes before six?	4¦5¦8	1	four¦five¦eight	Five!				0	0	0	?¦6¦7¦8
-next	What comes between thirty and thirty-two?	28¦31¦33	1	twenty-eight¦thirty-one¦thirty-three	Thirty-one!				0	0	0	30¦?¦32
-next	What comes after eleven?	12¦14¦15	0	twelve¦fourteen¦fifteen	Twelve!				0	0	0	10¦11¦?¦13
-next	What comes before seventeen?	15¦16¦19	1	fifteen¦sixteen¦nineteen	Sixteen!				0	0	0	?¦17¦18¦19
-next	What comes between twenty-two and twenty-four?	23¦20¦26	0	twenty-three¦twenty¦twenty-six	Twenty-three!				0	0	0	22¦?¦24
-next	What comes between forty-one and forty-three?	42¦40¦41	0	forty-two¦forty¦forty-one	Forty-two!				0	0	0	41¦?¦43
-next	What comes after eight?	9¦10¦7	0	nine¦ten¦seven	Nine!				0	0	0	7¦8¦?¦10
-next	What comes between thirty-two and thirty-four?	33¦32¦36	0	thirty-three¦thirty-two¦thirty-six	Thirty-three!				0	0	0	32¦?¦34
-next	What comes after fifty-four?	55¦57¦52	0	fifty-five¦fifty-seven¦fifty-two	Fifty-five!				0	0	0	53¦54¦?¦56
-next	What comes between forty-nine and fifty-one?	47¦50¦52	1	forty-seven¦fifty¦fifty-two	Fifty!				0	0	0	49¦?¦51
-next	What comes between sixty-six and sixty-eight?	68¦67¦69	1	sixty-eight¦sixty-seven¦sixty-nine	Sixty-seven!				0	0	0	66¦?¦68
-next	What comes between nineteen and twenty-one?	21¦20¦18	1	twenty-one¦twenty¦eighteen	Twenty!				0	0	0	19¦?¦21
-next	What comes before eighty-five?	87¦84¦85	1	eighty-seven¦eighty-four¦eighty-five	Eighty-four!				0	0	0	?¦85¦86¦87
-next	What comes before forty-nine?	47¦48¦46	1	forty-seven¦forty-eight¦forty-six	Forty-eight!				0	0	0	?¦49¦50¦51
-next	What comes before four?	2¦3¦5	1	two¦three¦five	Three!				0	0	0	?¦4¦5¦6
-next	What comes between sixty-nine and seventy-one?	70¦71¦69	0	seventy¦seventy-one¦sixty-nine	Seventy!				0	0	0	69¦?¦71
-next	What comes between thirty-three and thirty-five?	34¦37¦35	0	thirty-four¦thirty-seven¦thirty-five	Thirty-four!				0	0	0	33¦?¦35
-next	What comes before five?	1¦4¦2	1	one¦four¦two	Four!				0	0	0	?¦5¦6¦7
-next	What comes after thirty-eight?	36¦39¦40	1	thirty-six¦thirty-nine¦forty	Thirty-nine!				0	0	0	37¦38¦?¦40
-next	What comes before fifty-one?	48¦50¦52	1	forty-eight¦fifty¦fifty-two	Fifty!				0	0	0	?¦51¦52¦53
-next	What comes between seventy-two and seventy-four?	70¦75¦73	2	seventy¦seventy-five¦seventy-three	Seventy-three!				0	0	0	72¦?¦74
-next	What comes between three and five?	1¦4¦3	1	one¦four¦three	Four!				0	0	0	3¦?¦5
-next	What comes after seventy-five?	76¦78¦77	0	seventy-six¦seventy-eight¦seventy-seven	Seventy-six!				0	0	0	74¦75¦?¦77
-next	What comes between twenty-eight and thirty?	30¦32¦29	2	thirty¦thirty-two¦twenty-nine	Twenty-nine!				0	0	0	28¦?¦30
-next	What comes after eighteen?	18¦19¦22	1	eighteen¦nineteen¦twenty-two	Nineteen!				0	0	0	17¦18¦?¦20
-next	What comes after fifty-six?	58¦57¦55	1	fifty-eight¦fifty-seven¦fifty-five	Fifty-seven!				0	0	0	55¦56¦?¦58
-next	What comes between thirty-five and thirty-seven?	39¦37¦36	2	thirty-nine¦thirty-seven¦thirty-six	Thirty-six!				0	0	0	35¦?¦37
-next	What comes after sixty-two?	63¦65¦62	0	sixty-three¦sixty-five¦sixty-two	Sixty-three!				0	0	0	61¦62¦?¦64
-next	What comes between fifty-seven and fifty-nine?	58¦59¦61	0	fifty-eight¦fifty-nine¦sixty-one	Fifty-eight!				0	0	0	57¦?¦59
-next	What comes after seventy-eight?	76¦79¦77	1	seventy-six¦seventy-nine¦seventy-seven	Seventy-nine!				0	0	0	77¦78¦?¦80
-next	What comes before thirty-four?	33¦32¦31	0	thirty-three¦thirty-two¦thirty-one	Thirty-three!				0	0	0	?¦34¦35¦36
-next	What comes between twenty-six and twenty-eight?	25¦29¦27	2	twenty-five¦twenty-nine¦twenty-seven	Twenty-seven!				0	0	0	26¦?¦28
-next	What comes between ninety-three and ninety-five?	97¦94¦92	1	ninety-seven¦ninety-four¦ninety-two	Ninety-four!				0	0	0	93¦?¦95
-next	What comes after ninety-eight?	100¦99¦98	1	one hundred¦ninety-nine¦ninety-eight	Ninety-nine!				0	0	0	97¦98¦?¦100
-next	What comes after forty-seven?	51¦46¦48	2	fifty-one¦forty-six¦forty-eight	Forty-eight!				0	0	0	46¦47¦?¦49
-next	What comes after seventy-seven?	75¦79¦78	2	seventy-five¦seventy-nine¦seventy-eight	Seventy-eight!				0	0	0	76¦77¦?¦79
-next	What comes between sixty-seven and sixty-nine?	68¦71¦66	0	sixty-eight¦seventy-one¦sixty-six	Sixty-eight!				0	0	0	67¦?¦69
-next	What comes between seventy-nine and eighty-one?	82¦77¦80	2	eighty-two¦seventy-seven¦eighty	Eighty!				0	0	0	79¦?¦81
-next	What comes after sixteen?	15¦17¦19	1	fifteen¦seventeen¦nineteen	Seventeen!				0	0	0	15¦16¦?¦18
-next	What comes after four?	7¦5¦2	1	seven¦five¦two	Five!				0	0	0	3¦4¦?¦6
-next	What comes before seventy-seven?	77¦74¦76	2	seventy-seven¦seventy-four¦seventy-six	Seventy-six!				0	0	0	?¦77¦78¦79
-next	What comes between twenty-three and twenty-five?	27¦24¦26	1	twenty-seven¦twenty-four¦twenty-six	Twenty-four!				0	0	0	23¦?¦25
-next	What comes after seven?	8¦10¦5	0	eight¦ten¦five	Eight!				0	0	0	6¦7¦?¦9
-next	What comes between twenty-one and twenty-three?	20¦19¦22	2	twenty¦nineteen¦twenty-two	Twenty-two!				0	0	0	21¦?¦23
-next	What comes after forty-nine?	50¦52¦48	0	fifty¦fifty-two¦forty-eight	Fifty!				0	0	0	48¦49¦?¦51
-next	What comes after fifty-nine?	63¦60¦58	1	sixty-three¦sixty¦fifty-eight	Sixty!				0	0	0	58¦59¦?¦61
-next	What comes after forty-five?	46¦47¦48	0	forty-six¦forty-seven¦forty-eight	Forty-six!				0	0	0	44¦45¦?¦47
-next	What comes between eighty-two and eighty-four?	85¦82¦83	2	eighty-five¦eighty-two¦eighty-three	Eighty-three!				0	0	0	82¦?¦84
-next	What comes before thirty?	31¦27¦29	2	thirty-one¦twenty-seven¦twenty-nine	Twenty-nine!				0	0	0	?¦30¦31¦32
-next	What comes before eighty-one?	78¦80¦82	1	seventy-eight¦eighty¦eighty-two	Eighty!				0	0	0	?¦81¦82¦83
-next	What comes before eighty?	76¦79¦82	1	seventy-six¦seventy-nine¦eighty-two	Seventy-nine!				0	0	0	?¦80¦81¦82
-next	What comes before seven?	6¦3¦9	0	six¦three¦nine	Six!				0	0	0	?¦7¦8¦9
-next	What comes after fifty-two?	50¦51¦53	2	fifty¦fifty-one¦fifty-three	Fifty-three!				0	0	0	51¦52¦?¦54
-next	What comes between fifty-one and fifty-three?	50¦52¦51	1	fifty¦fifty-two¦fifty-one	Fifty-two!				0	0	0	51¦?¦53
-next	What comes after twenty-four?	28¦25¦24	1	twenty-eight¦twenty-five¦twenty-four	Twenty-five!				0	0	0	23¦24¦?¦26
-next	What comes after thirty-five?	35¦36¦34	1	thirty-five¦thirty-six¦thirty-four	Thirty-six!				0	0	0	34¦35¦?¦37
-next	What comes before fifty-seven?	56¦55¦57	0	fifty-six¦fifty-five¦fifty-seven	Fifty-six!				0	0	0	?¦57¦58¦59
-next	What comes before ninety-six?	95¦92¦96	0	ninety-five¦ninety-two¦ninety-six	Ninety-five!				0	0	0	?¦96¦97¦98
-next	What comes between seventy-five and seventy-seven?	79¦76¦77	1	seventy-nine¦seventy-six¦seventy-seven	Seventy-six!				0	0	0	75¦?¦77
-next	What comes between eighty-nine and ninety-one?	89¦90¦87	1	eighty-nine¦ninety¦eighty-seven	Ninety!				0	0	0	89¦?¦91
-next	What comes after seventy-six?	78¦76¦77	2	seventy-eight¦seventy-six¦seventy-seven	Seventy-seven!				0	0	0	75¦76¦?¦78
-next	What comes before nine?	9¦6¦8	2	nine¦six¦eight	Eight!				0	0	0	?¦9¦10¦11
-next	What comes before twenty-two?	21¦20¦23	0	twenty-one¦twenty¦twenty-three	Twenty-one!				0	0	0	?¦22¦23¦24
-next	What comes between twenty-four and twenty-six?	25¦27¦26	0	twenty-five¦twenty-seven¦twenty-six	Twenty-five!				0	0	0	24¦?¦26
-next	What comes before eighty-seven?	87¦86¦85	1	eighty-seven¦eighty-six¦eighty-five	Eighty-six!				0	0	0	?¦87¦88¦89
-next	What comes after ninety-one?	89¦92¦93	1	eighty-nine¦ninety-two¦ninety-three	Ninety-two!				0	0	0	90¦91¦?¦93
-next	What comes before ninety-nine?	96¦95¦98	2	ninety-six¦ninety-five¦ninety-eight	Ninety-eight!				0	0	0	?¦99¦100
-next	What comes between fifteen and seventeen?	16¦18¦15	0	sixteen¦eighteen¦fifteen	Sixteen!				0	0	0	15¦?¦17
-next	What comes before seventy-nine?	77¦81¦78	2	seventy-seven¦eighty-one¦seventy-eight	Seventy-eight!				0	0	0	?¦79¦80¦81
-next	What comes between ninety-six and ninety-eight?	97¦98¦94	0	ninety-seven¦ninety-eight¦ninety-four	Ninety-seven!				0	0	0	96¦?¦98
-next	What comes between ninety-seven and ninety-nine?	96¦98¦97	1	ninety-six¦ninety-eight¦ninety-seven	Ninety-eight!				0	0	0	97¦?¦99
-next	What comes between seventeen and nineteen?	20¦18¦19	1	twenty¦eighteen¦nineteen	Eighteen!				0	0	0	17¦?¦19
-next	What comes after fifty-eight?	60¦59¦58	1	sixty¦fifty-nine¦fifty-eight	Fifty-nine!				0	0	0	57¦58¦?¦60
-next	What comes before ninety?	86¦89¦92	1	eighty-six¦eighty-nine¦ninety-two	Eighty-nine!				0	0	0	?¦90¦91¦92
-next	What comes between thirty-eight and forty?	42¦38¦39	2	forty-two¦thirty-eight¦thirty-nine	Thirty-nine!				0	0	0	38¦?¦40
-next	What comes between ninety-four and ninety-six?	95¦94¦97	0	ninety-five¦ninety-four¦ninety-seven	Ninety-five!				0	0	0	94¦?¦96
-next	What comes after fifty-one?	52¦51¦55	0	fifty-two¦fifty-one¦fifty-five	Fifty-two!				0	0	0	50¦51¦?¦53
-next	What comes between twenty and twenty-two?	19¦22¦21	2	nineteen¦twenty-two¦twenty-one	Twenty-one!				0	0	0	20¦?¦22
-next	What comes after twenty-five?	23¦26¦24	1	twenty-three¦twenty-six¦twenty-four	Twenty-six!				0	0	0	24¦25¦?¦27
-next	What comes between five and seven?	4¦9¦6	2	four¦nine¦six	Six!				0	0	0	5¦?¦7
-next	What comes between forty-seven and forty-nine?	45¦48¦50	1	forty-five¦forty-eight¦fifty	Forty-eight!				0	0	0	47¦?¦49
-next	What comes before sixty-one?	60¦63¦58	0	sixty¦sixty-three¦fifty-eight	Sixty!				0	0	0	?¦61¦62¦63
-next	What comes before twenty?	22¦16¦19	2	twenty-two¦sixteen¦nineteen	Nineteen!				0	0	0	?¦20¦21¦22
-next	What comes between one and three?	5¦2¦3	1	five¦two¦three	Two!				0	0	0	1¦?¦3
-next	What comes before forty-two?	41¦42¦44	0	forty-one¦forty-two¦forty-four	Forty-one!				0	0	0	?¦42¦43¦44
-next	What comes before seventy-eight?	78¦77¦79	1	seventy-eight¦seventy-seven¦seventy-nine	Seventy-seven!				0	0	0	?¦78¦79¦80
-next	What comes between fifty and fifty-two?	52¦50¦51	2	fifty-two¦fifty¦fifty-one	Fifty-one!				0	0	0	50¦?¦52
-next	What comes between sixty-five and sixty-seven?	64¦66¦63	1	sixty-four¦sixty-six¦sixty-three	Sixty-six!				0	0	0	65¦?¦67
-next	What comes before thirty-five?	35¦33¦34	2	thirty-five¦thirty-three¦thirty-four	Thirty-four!				0	0	0	?¦35¦36¦37
-next	What comes after thirty-nine?	40¦39¦37	0	forty¦thirty-nine¦thirty-seven	Forty!				0	0	0	38¦39¦?¦41
-next	What comes before ninety-seven?	94¦99¦96	2	ninety-four¦ninety-nine¦ninety-six	Ninety-six!				0	0	0	?¦97¦98¦99
-next	What comes before sixty-six?	67¦68¦65	2	sixty-seven¦sixty-eight¦sixty-five	Sixty-five!				0	0	0	?¦66¦67¦68
-next	What comes after eighty-six?	89¦87¦88	1	eighty-nine¦eighty-seven¦eighty-eight	Eighty-seven!				0	0	0	85¦86¦?¦88
-next	What comes after twenty-two?	23¦20¦21	0	twenty-three¦twenty¦twenty-one	Twenty-three!				0	0	0	21¦22¦?¦24
+next	Which number comes before twenty-four?	23¦22¦25	0	twenty-three¦twenty-two¦twenty-five	Twenty-three!				0	0	0	?¦24¦25¦26
+next	Which number sits between six and eight?	6¦7¦5	1	six¦seven¦five	Seven!				0	0	0	6¦?¦8
+next	Which number comes before thirty-three?	32¦30¦35	0	thirty-two¦thirty¦thirty-five	Thirty-two!				0	0	0	?¦33¦34¦35
+next	Which number comes before ninety-eight?	97¦99¦98	0	ninety-seven¦ninety-nine¦ninety-eight	Ninety-seven!				0	0	0	?¦98¦99¦100
+next	Which number sits between forty-three and forty-five?	42¦44¦47	1	forty-two¦forty-four¦forty-seven	Forty-four!				0	0	0	43¦?¦45
+next	Which number comes after ninety-nine?	97¦99¦100	2	ninety-seven¦ninety-nine¦one hundred	One hundred!				0	0	0	98¦99¦?
+next	Which number comes before sixty-two?	62¦61¦60	1	sixty-two¦sixty-one¦sixty	Sixty-one!				0	0	0	?¦62¦63¦64
+next	Which number comes before twenty?	16¦19¦18	1	sixteen¦nineteen¦eighteen	Nineteen!				0	0	0	?¦20¦21¦22
+next	Which number comes after eighty?	82¦84¦81	2	eighty-two¦eighty-four¦eighty-one	Eighty-one!				0	0	0	79¦80¦?¦82
+next	Which number comes before ninety-six?	98¦95¦92	1	ninety-eight¦ninety-five¦ninety-two	Ninety-five!				0	0	0	?¦96¦97¦98
+next	Which number comes after twenty-seven?	28¦26¦30	0	twenty-eight¦twenty-six¦thirty	Twenty-eight!				0	0	0	26¦27¦?¦29
+next	Which number sits between fourteen and sixteen?	15¦17¦12	0	fifteen¦seventeen¦twelve	Fifteen!				0	0	0	14¦?¦16
+next	Which number sits between eighty-two and eighty-four?	84¦82¦83	2	eighty-four¦eighty-two¦eighty-three	Eighty-three!				0	0	0	82¦?¦84
+next	Which number comes after three?	6¦2¦4	2	six¦two¦four	Four!				0	0	0	2¦3¦?¦5
+next	Which number comes after fifty-three?	54¦56¦51	0	fifty-four¦fifty-six¦fifty-one	Fifty-four!				0	0	0	52¦53¦?¦55
+next	Which number sits between fifty-five and fifty-seven?	55¦56¦54	1	fifty-five¦fifty-six¦fifty-four	Fifty-six!				0	0	0	55¦?¦57
+next	Which number comes after eighty-six?	84¦86¦87	2	eighty-four¦eighty-six¦eighty-seven	Eighty-seven!				0	0	0	85¦86¦?¦88
+next	Which number comes after twenty-one?	25¦23¦22	2	twenty-five¦twenty-three¦twenty-two	Twenty-two!				0	0	0	20¦21¦?¦23
+next	Which number sits between thirteen and fifteen?	13¦16¦14	2	thirteen¦sixteen¦fourteen	Fourteen!				0	0	0	13¦?¦15
+next	Which number comes before seven?	8¦6¦3	1	eight¦six¦three	Six!				0	0	0	?¦7¦8¦9
+next	Which number comes before thirty-six?	32¦35¦38	1	thirty-two¦thirty-five¦thirty-eight	Thirty-five!				0	0	0	?¦36¦37¦38
+next	Which number sits between twenty and twenty-two?	24¦19¦21	2	twenty-four¦nineteen¦twenty-one	Twenty-one!				0	0	0	20¦?¦22
+next	Which number comes before forty-six?	48¦47¦45	2	forty-eight¦forty-seven¦forty-five	Forty-five!				0	0	0	?¦46¦47¦48
+next	Which number comes after fifty?	51¦52¦53	0	fifty-one¦fifty-two¦fifty-three	Fifty-one!				0	0	0	49¦50¦?¦52
+next	Which number comes before fifteen?	16¦11¦14	2	sixteen¦eleven¦fourteen	Fourteen!				0	0	0	?¦15¦16¦17
+next	Which number comes after seventy-nine?	80¦82¦78	0	eighty¦eighty-two¦seventy-eight	Eighty!				0	0	0	78¦79¦?¦81
+next	Which number comes before three?	1¦3¦2	2	one¦three¦two	Two!				0	0	0	?¦3¦4¦5
+next	Which number sits between eighteen and twenty?	22¦19¦17	1	twenty-two¦nineteen¦seventeen	Nineteen!				0	0	0	18¦?¦20
+next	Which number sits between ninety-one and ninety-three?	94¦89¦92	2	ninety-four¦eighty-nine¦ninety-two	Ninety-two!				0	0	0	91¦?¦93
+next	Which number sits between eighty-six and eighty-eight?	87¦89¦86	0	eighty-seven¦eighty-nine¦eighty-six	Eighty-seven!				0	0	0	86¦?¦88
+next	Which number comes before fifty-two?	51¦49¦53	0	fifty-one¦forty-nine¦fifty-three	Fifty-one!				0	0	0	?¦52¦53¦54
+next	Which number sits between eleven and thirteen?	14¦12¦13	1	fourteen¦twelve¦thirteen	Twelve!				0	0	0	11¦?¦13
+next	Which number sits between seventy and seventy-two?	71¦70¦73	0	seventy-one¦seventy¦seventy-three	Seventy-one!				0	0	0	70¦?¦72
+next	Which number sits between sixty-nine and seventy-one?	73¦67¦70	2	seventy-three¦sixty-seven¦seventy	Seventy!				0	0	0	69¦?¦71
+next	Which number comes after fifty-nine?	63¦60¦62	1	sixty-three¦sixty¦sixty-two	Sixty!				0	0	0	58¦59¦?¦61
+next	Which number comes before eighty-three?	84¦82¦83	1	eighty-four¦eighty-two¦eighty-three	Eighty-two!				0	0	0	?¦83¦84¦85
+next	Which number comes after thirty?	34¦31¦29	1	thirty-four¦thirty-one¦twenty-nine	Thirty-one!				0	0	0	29¦30¦?¦32
+next	Which number sits between twenty-seven and twenty-nine?	28¦31¦25	0	twenty-eight¦thirty-one¦twenty-five	Twenty-eight!				0	0	0	27¦?¦29
+next	Which number sits between seventy-nine and eighty-one?	77¦80¦83	1	seventy-seven¦eighty¦eighty-three	Eighty!				0	0	0	79¦?¦81
+next	Which number comes after thirty-seven?	35¦38¦37	1	thirty-five¦thirty-eight¦thirty-seven	Thirty-eight!				0	0	0	36¦37¦?¦39
+next	Which number comes after fifty-eight?	59¦61¦56	0	fifty-nine¦sixty-one¦fifty-six	Fifty-nine!				0	0	0	57¦58¦?¦60
+next	Which number comes before fifty-eight?	60¦57¦56	1	sixty¦fifty-seven¦fifty-six	Fifty-seven!				0	0	0	?¦58¦59¦60
+next	Which number comes before sixty-five?	63¦67¦64	2	sixty-three¦sixty-seven¦sixty-four	Sixty-four!				0	0	0	?¦65¦66¦67
+next	Which number comes before fourteen?	16¦13¦15	1	sixteen¦thirteen¦fifteen	Thirteen!				0	0	0	?¦14¦15¦16
+next	Which number sits between twenty-one and twenty-three?	23¦22¦21	1	twenty-three¦twenty-two¦twenty-one	Twenty-two!				0	0	0	21¦?¦23
+next	Which number comes after ninety-two?	93¦91¦95	0	ninety-three¦ninety-one¦ninety-five	Ninety-three!				0	0	0	91¦92¦?¦94
+next	Which number comes before twenty-one?	18¦20¦23	1	eighteen¦twenty¦twenty-three	Twenty!				0	0	0	?¦21¦22¦23
+next	Which number sits between fifteen and seventeen?	13¦15¦16	2	thirteen¦fifteen¦sixteen	Sixteen!				0	0	0	15¦?¦17
+next	Which number comes after ninety-five?	98¦99¦96	2	ninety-eight¦ninety-nine¦ninety-six	Ninety-six!				0	0	0	94¦95¦?¦97
+next	Which number comes before thirty-five?	34¦37¦36	0	thirty-four¦thirty-seven¦thirty-six	Thirty-four!				0	0	0	?¦35¦36¦37
+next	Which number comes before ninety-two?	88¦90¦91	2	eighty-eight¦ninety¦ninety-one	Ninety-one!				0	0	0	?¦92¦93¦94
+next	Which number comes before forty-four?	40¦43¦46	1	forty¦forty-three¦forty-six	Forty-three!				0	0	0	?¦44¦45¦46
+next	Which number sits between forty-five and forty-seven?	46¦45¦48	0	forty-six¦forty-five¦forty-eight	Forty-six!				0	0	0	45¦?¦47
+next	Which number comes after seventy-five?	76¦74¦77	0	seventy-six¦seventy-four¦seventy-seven	Seventy-six!				0	0	0	74¦75¦?¦77
+next	Which number sits between thirty-six and thirty-eight?	37¦34¦40	0	thirty-seven¦thirty-four¦forty	Thirty-seven!				0	0	0	36¦?¦38
+next	Which number comes before twenty-five?	26¦24¦27	1	twenty-six¦twenty-four¦twenty-seven	Twenty-four!				0	0	0	?¦25¦26¦27
+next	Which number comes before ten?	6¦10¦9	2	six¦ten¦nine	Nine!				0	0	0	?¦10¦11¦12
+next	Which number sits between seventy-six and seventy-eight?	77¦79¦76	0	seventy-seven¦seventy-nine¦seventy-six	Seventy-seven!				0	0	0	76¦?¦78
+next	Which number comes before ninety-four?	94¦93¦96	1	ninety-four¦ninety-three¦ninety-six	Ninety-three!				0	0	0	?¦94¦95¦96
+next	Which number comes before ninety-three?	92¦95¦94	0	ninety-two¦ninety-five¦ninety-four	Ninety-two!				0	0	0	?¦93¦94¦95
+next	Which number sits between fifty-seven and fifty-nine?	60¦58¦59	1	sixty¦fifty-eight¦fifty-nine	Fifty-eight!				0	0	0	57¦?¦59
+next	Which number comes before thirty-one?	31¦30¦27	1	thirty-one¦thirty¦twenty-seven	Thirty!				0	0	0	?¦31¦32¦33
+next	Which number sits between fifty and fifty-two?	54¦50¦51	2	fifty-four¦fifty¦fifty-one	Fifty-one!				0	0	0	50¦?¦52
+next	Which number comes before fifty-four?	55¦53¦51	1	fifty-five¦fifty-three¦fifty-one	Fifty-three!				0	0	0	?¦54¦55¦56
+next	Which number comes after seventy?	71¦68¦72	0	seventy-one¦sixty-eight¦seventy-two	Seventy-one!				0	0	0	69¦70¦?¦72
+next	Which number comes after twenty?	19¦21¦23	1	nineteen¦twenty-one¦twenty-three	Twenty-one!				0	0	0	19¦20¦?¦22
+next	Which number sits between five and seven?	4¦6¦3	1	four¦six¦three	Six!				0	0	0	5¦?¦7
+next	Which number comes before twenty-eight?	26¦24¦27	2	twenty-six¦twenty-four¦twenty-seven	Twenty-seven!				0	0	0	?¦28¦29¦30
+next	Which number sits between ninety and ninety-two?	88¦89¦91	2	eighty-eight¦eighty-nine¦ninety-one	Ninety-one!				0	0	0	90¦?¦92
+next	Which number sits between eighty and eighty-two?	78¦81¦82	1	seventy-eight¦eighty-one¦eighty-two	Eighty-one!				0	0	0	80¦?¦82
+next	Which number comes after five?	3¦6¦7	1	three¦six¦seven	Six!				0	0	0	4¦5¦?¦7
+next	Which number comes after six?	9¦4¦7	2	nine¦four¦seven	Seven!				0	0	0	5¦6¦?¦8
+next	Which number sits between sixty-seven and sixty-nine?	67¦68¦66	1	sixty-seven¦sixty-eight¦sixty-six	Sixty-eight!				0	0	0	67¦?¦69
+next	Which number comes after sixty?	61¦60¦62	0	sixty-one¦sixty¦sixty-two	Sixty-one!				0	0	0	59¦60¦?¦62
+next	Which number comes after sixteen?	17¦15¦18	0	seventeen¦fifteen¦eighteen	Seventeen!				0	0	0	15¦16¦?¦18
+next	Which number sits between fifty-four and fifty-six?	55¦57¦58	0	fifty-five¦fifty-seven¦fifty-eight	Fifty-five!				0	0	0	54¦?¦56
+next	Which number comes before seventy-six?	78¦75¦76	1	seventy-eight¦seventy-five¦seventy-six	Seventy-five!				0	0	0	?¦76¦77¦78
+next	Which number sits between ninety-five and ninety-seven?	96¦93¦99	0	ninety-six¦ninety-three¦ninety-nine	Ninety-six!				0	0	0	95¦?¦97
+next	Which number comes before sixty-seven?	69¦66¦65	1	sixty-nine¦sixty-six¦sixty-five	Sixty-six!				0	0	0	?¦67¦68¦69
+next	Which number comes after twelve?	11¦12¦13	2	eleven¦twelve¦thirteen	Thirteen!				0	0	0	11¦12¦?¦14
+next	Which number sits between eighty-seven and eighty-nine?	90¦88¦89	1	ninety¦eighty-eight¦eighty-nine	Eighty-eight!				0	0	0	87¦?¦89
+next	Which number comes after eighty-two?	83¦82¦80	0	eighty-three¦eighty-two¦eighty	Eighty-three!				0	0	0	81¦82¦?¦84
+next	Which number comes after twenty-six?	30¦27¦24	1	thirty¦twenty-seven¦twenty-four	Twenty-seven!				0	0	0	25¦26¦?¦28
+next	Which number comes after seventy-seven?	81¦75¦78	2	eighty-one¦seventy-five¦seventy-eight	Seventy-eight!				0	0	0	76¦77¦?¦79
+next	Which number sits between twenty-eight and thirty?	29¦32¦27	0	twenty-nine¦thirty-two¦twenty-seven	Twenty-nine!				0	0	0	28¦?¦30
+next	Which number sits between fifty-eight and sixty?	58¦59¦56	1	fifty-eight¦fifty-nine¦fifty-six	Fifty-nine!				0	0	0	58¦?¦60
+next	Which number comes before ninety-five?	94¦97¦96	0	ninety-four¦ninety-seven¦ninety-six	Ninety-four!				0	0	0	?¦95¦96¦97
+next	Which number sits between eighty-four and eighty-six?	85¦86¦82	0	eighty-five¦eighty-six¦eighty-two	Eighty-five!				0	0	0	84¦?¦86
+next	Which number comes after ten?	8¦11¦13	1	eight¦eleven¦thirteen	Eleven!				0	0	0	9¦10¦?¦12
+next	Which number comes before fifty-three?	53¦52¦51	1	fifty-three¦fifty-two¦fifty-one	Fifty-two!				0	0	0	?¦53¦54¦55
+next	Which number sits between forty-eight and fifty?	50¦46¦49	2	fifty¦forty-six¦forty-nine	Forty-nine!				0	0	0	48¦?¦50
+next	Which number sits between sixty-three and sixty-five?	64¦67¦63	0	sixty-four¦sixty-seven¦sixty-three	Sixty-four!				0	0	0	63¦?¦65
+next	Which number comes before fifty-one?	49¦50¦53	1	forty-nine¦fifty¦fifty-three	Fifty!				0	0	0	?¦51¦52¦53
+next	Which number comes before eighty-eight?	87¦90¦89	0	eighty-seven¦ninety¦eighty-nine	Eighty-seven!				0	0	0	?¦88¦89¦90
+next	Which number sits between three and five?	5¦2¦4	2	five¦two¦four	Four!				0	0	0	3¦?¦5
+next	Which number comes after thirty-eight?	40¦41¦39	2	forty¦forty-one¦thirty-nine	Thirty-nine!				0	0	0	37¦38¦?¦40
+next	Which number comes after sixty-five?	69¦63¦66	2	sixty-nine¦sixty-three¦sixty-six	Sixty-six!				0	0	0	64¦65¦?¦67
+next	Which number comes after eighty-nine?	87¦89¦90	2	eighty-seven¦eighty-nine¦ninety	Ninety!				0	0	0	88¦89¦?¦91
+next	Which number comes after forty-one?	43¦42¦44	1	forty-three¦forty-two¦forty-four	Forty-two!				0	0	0	40¦41¦?¦43
+next	Which number comes after thirty-five?	39¦35¦36	2	thirty-nine¦thirty-five¦thirty-six	Thirty-six!				0	0	0	34¦35¦?¦37
+next	Which number comes after ninety-four?	93¦97¦95	2	ninety-three¦ninety-seven¦ninety-five	Ninety-five!				0	0	0	93¦94¦?¦96
+next	Which number sits between eighty-nine and ninety-one?	93¦88¦90	2	ninety-three¦eighty-eight¦ninety	Ninety!				0	0	0	89¦?¦91
+next	Which number comes before forty-three?	43¦42¦41	1	forty-three¦forty-two¦forty-one	Forty-two!				0	0	0	?¦43¦44¦45
+next	Which number comes before seventy-seven?	73¦76¦74	1	seventy-three¦seventy-six¦seventy-four	Seventy-six!				0	0	0	?¦77¦78¦79
+next	Which number sits between ninety-six and ninety-eight?	97¦95¦100	0	ninety-seven¦ninety-five¦one hundred	Ninety-seven!				0	0	0	96¦?¦98
+next	Which number sits between twenty-six and twenty-eight?	27¦28¦29	0	twenty-seven¦twenty-eight¦twenty-nine	Twenty-seven!				0	0	0	26¦?¦28
+next	Which number sits between sixty and sixty-two?	60¦61¦59	1	sixty¦sixty-one¦fifty-nine	Sixty-one!				0	0	0	60¦?¦62
+next	Which number comes after sixty-seven?	68¦65¦70	0	sixty-eight¦sixty-five¦seventy	Sixty-eight!				0	0	0	66¦67¦?¦69
+next	Which number comes after fifty-six?	59¦55¦57	2	fifty-nine¦fifty-five¦fifty-seven	Fifty-seven!				0	0	0	55¦56¦?¦58
+next	Which number comes after seventy-two?	73¦70¦74	0	seventy-three¦seventy¦seventy-four	Seventy-three!				0	0	0	71¦72¦?¦74
+next	Which number sits between thirty-three and thirty-five?	34¦31¦36	0	thirty-four¦thirty-one¦thirty-six	Thirty-four!				0	0	0	33¦?¦35
+next	Which number comes before seventy-five?	74¦77¦75	0	seventy-four¦seventy-seven¦seventy-five	Seventy-four!				0	0	0	?¦75¦76¦77
+next	Which number comes before seventy-nine?	81¦78¦77	1	eighty-one¦seventy-eight¦seventy-seven	Seventy-eight!				0	0	0	?¦79¦80¦81
+next	Which number sits between sixty-one and sixty-three?	62¦63¦64	0	sixty-two¦sixty-three¦sixty-four	Sixty-two!				0	0	0	61¦?¦63
+next	Which number sits between fifty-two and fifty-four?	55¦53¦56	1	fifty-five¦fifty-three¦fifty-six	Fifty-three!				0	0	0	52¦?¦54
+next	Which number sits between forty-four and forty-six?	45¦46¦47	0	forty-five¦forty-six¦forty-seven	Forty-five!				0	0	0	44¦?¦46
+next	Which number comes after eighty-four?	85¦82¦84	0	eighty-five¦eighty-two¦eighty-four	Eighty-five!				0	0	0	83¦84¦?¦86
+next	Which number comes before thirty-eight?	35¦38¦37	2	thirty-five¦thirty-eight¦thirty-seven	Thirty-seven!				0	0	0	?¦38¦39¦40
+next	Which number sits between sixteen and eighteen?	18¦19¦17	2	eighteen¦nineteen¦seventeen	Seventeen!				0	0	0	16¦?¦18
+next	Which number comes after twenty-nine?	27¦30¦29	1	twenty-seven¦thirty¦twenty-nine	Thirty!				0	0	0	28¦29¦?¦31
+next	Which number comes after two?	5¦3¦4	1	five¦three¦four	Three!				0	0	0	1¦2¦?¦4
+next	Which number comes before nineteen?	21¦18¦20	1	twenty-one¦eighteen¦twenty	Eighteen!				0	0	0	?¦19¦20¦21
+next	Which number comes after sixty-three?	64¦67¦62	0	sixty-four¦sixty-seven¦sixty-two	Sixty-four!				0	0	0	62¦63¦?¦65
+next	Which number comes after twenty-five?	26¦23¦28	0	twenty-six¦twenty-three¦twenty-eight	Twenty-six!				0	0	0	24¦25¦?¦27
+next	Which number comes after fifty-four?	56¦58¦55	2	fifty-six¦fifty-eight¦fifty-five	Fifty-five!				0	0	0	53¦54¦?¦56
+next	Which number comes after sixty-eight?	67¦72¦69	2	sixty-seven¦seventy-two¦sixty-nine	Sixty-nine!				0	0	0	67¦68¦?¦70
+next	Which number sits between eighty-five and eighty-seven?	87¦86¦83	1	eighty-seven¦eighty-six¦eighty-three	Eighty-six!				0	0	0	85¦?¦87
+next	Which number sits between fifty-one and fifty-three?	55¦49¦52	2	fifty-five¦forty-nine¦fifty-two	Fifty-two!				0	0	0	51¦?¦53
+next	Which number comes before seventeen?	19¦16¦18	1	nineteen¦sixteen¦eighteen	Sixteen!				0	0	0	?¦17¦18¦19
+next	Which number comes before twenty-nine?	31¦30¦28	2	thirty-one¦thirty¦twenty-eight	Twenty-eight!				0	0	0	?¦29¦30¦31
+next	Which number comes before forty-two?	40¦41¦42	1	forty¦forty-one¦forty-two	Forty-one!				0	0	0	?¦42¦43¦44
+next	Which number comes after thirty-one?	32¦31¦33	0	thirty-two¦thirty-one¦thirty-three	Thirty-two!				0	0	0	30¦31¦?¦33
+next	Which number comes after twenty-four?	22¦25¦23	1	twenty-two¦twenty-five¦twenty-three	Twenty-five!				0	0	0	23¦24¦?¦26
+next	Which number comes after ninety-seven?	99¦98¦96	1	ninety-nine¦ninety-eight¦ninety-six	Ninety-eight!				0	0	0	96¦97¦?¦99
+next	Which number sits between twelve and fourteen?	13¦11¦14	0	thirteen¦eleven¦fourteen	Thirteen!				0	0	0	12¦?¦14
+next	Which number comes after eighteen?	19¦18¦21	0	nineteen¦eighteen¦twenty-one	Nineteen!				0	0	0	17¦18¦?¦20
+next	Which number sits between thirty-four and thirty-six?	36¦33¦35	2	thirty-six¦thirty-three¦thirty-five	Thirty-five!				0	0	0	34¦?¦36
+next	Which number comes before eighty-one?	78¦82¦80	2	seventy-eight¦eighty-two¦eighty	Eighty!				0	0	0	?¦81¦82¦83
+next	Which number comes after fifty-one?	52¦50¦54	0	fifty-two¦fifty¦fifty-four	Fifty-two!				0	0	0	50¦51¦?¦53
+next	Which number comes before ninety-seven?	94¦95¦96	2	ninety-four¦ninety-five¦ninety-six	Ninety-six!				0	0	0	?¦97¦98¦99
+next	Which number comes after forty-seven?	47¦45¦48	2	forty-seven¦forty-five¦forty-eight	Forty-eight!				0	0	0	46¦47¦?¦49
+next	Which number sits between ninety-four and ninety-six?	96¦92¦95	2	ninety-six¦ninety-two¦ninety-five	Ninety-five!				0	0	0	94¦?¦96
+next	Which number comes after forty-eight?	50¦51¦49	2	fifty¦fifty-one¦forty-nine	Forty-nine!				0	0	0	47¦48¦?¦50
+next	Which number comes before eighty-six?	87¦84¦85	2	eighty-seven¦eighty-four¦eighty-five	Eighty-five!				0	0	0	?¦86¦87¦88
+next	Which number comes before thirteen?	15¦9¦12	2	fifteen¦nine¦twelve	Twelve!				0	0	0	?¦13¦14¦15
+next	Which number comes after thirty-three?	32¦33¦34	2	thirty-two¦thirty-three¦thirty-four	Thirty-four!				0	0	0	32¦33¦?¦35
+next	Which number sits between eighty-eight and ninety?	92¦89¦87	1	ninety-two¦eighty-nine¦eighty-seven	Eighty-nine!				0	0	0	88¦?¦90
+next	Which number comes before twelve?	11¦12¦10	0	eleven¦twelve¦ten	Eleven!				0	0	0	?¦12¦13¦14
+next	Which number comes before thirty-four?	32¦33¦30	1	thirty-two¦thirty-three¦thirty	Thirty-three!				0	0	0	?¦34¦35¦36
+next	Which number sits between seventy-four and seventy-six?	72¦78¦75	2	seventy-two¦seventy-eight¦seventy-five	Seventy-five!				0	0	0	74¦?¦76
+next	Which number comes before forty-one?	40¦38¦39	0	forty¦thirty-eight¦thirty-nine	Forty!				0	0	0	?¦41¦42¦43
+next	Which number sits between seventy-two and seventy-four?	72¦70¦73	2	seventy-two¦seventy¦seventy-three	Seventy-three!				0	0	0	72¦?¦74
+next	Which number sits between twenty-two and twenty-four?	23¦21¦20	0	twenty-three¦twenty-one¦twenty	Twenty-three!				0	0	0	22¦?¦24
+next	Which number sits between fifty-six and fifty-eight?	59¦55¦57	2	fifty-nine¦fifty-five¦fifty-seven	Fifty-seven!				0	0	0	56¦?¦58
+next	Which number sits between forty-nine and fifty-one?	50¦48¦47	0	fifty¦forty-eight¦forty-seven	Fifty!				0	0	0	49¦?¦51
+next	Which number sits between twenty-nine and thirty-one?	32¦27¦30	2	thirty-two¦twenty-seven¦thirty	Thirty!				0	0	0	29¦?¦31
+next	Which number sits between thirty-one and thirty-three?	34¦31¦32	2	thirty-four¦thirty-one¦thirty-two	Thirty-two!				0	0	0	31¦?¦33
+next	Which number sits between thirty and thirty-two?	29¦30¦31	2	twenty-nine¦thirty¦thirty-one	Thirty-one!				0	0	0	30¦?¦32
+next	Which number comes before seventy-eight?	79¦80¦77	2	seventy-nine¦eighty¦seventy-seven	Seventy-seven!				0	0	0	?¦78¦79¦80
+next	Which number comes before seventy-three?	72¦69¦75	0	seventy-two¦sixty-nine¦seventy-five	Seventy-two!				0	0	0	?¦73¦74¦75
+next	Which number comes before sixty-six?	66¦65¦68	1	sixty-six¦sixty-five¦sixty-eight	Sixty-five!				0	0	0	?¦66¦67¦68
+next	Which number comes before nine?	6¦8¦7	1	six¦eight¦seven	Eight!				0	0	0	?¦9¦10¦11
+next	Which number comes before fifty-seven?	56¦59¦53	0	fifty-six¦fifty-nine¦fifty-three	Fifty-six!				0	0	0	?¦57¦58¦59
+next	Which number comes after fifteen?	15¦19¦16	2	fifteen¦nineteen¦sixteen	Sixteen!				0	0	0	14¦15¦?¦17
+next	Which number sits between sixty-eight and seventy?	70¦67¦69	2	seventy¦sixty-seven¦sixty-nine	Sixty-nine!				0	0	0	68¦?¦70
+next	Which number sits between ninety-two and ninety-four?	90¦94¦93	2	ninety¦ninety-four¦ninety-three	Ninety-three!				0	0	0	92¦?¦94
+next	Which number comes after fifty-five?	57¦56¦59	1	fifty-seven¦fifty-six¦fifty-nine	Fifty-six!				0	0	0	54¦55¦?¦57
+next	Which number comes after twenty-three?	24¦21¦25	0	twenty-four¦twenty-one¦twenty-five	Twenty-four!				0	0	0	22¦23¦?¦25
+next	Which number comes after forty-three?	45¦44¦46	1	forty-five¦forty-four¦forty-six	Forty-four!				0	0	0	42¦43¦?¦45
+next	Which number sits between forty-six and forty-eight?	44¦45¦47	2	forty-four¦forty-five¦forty-seven	Forty-seven!				0	0	0	46¦?¦48
+next	Which number sits between forty-two and forty-four?	41¦43¦42	1	forty-one¦forty-three¦forty-two	Forty-three!				0	0	0	42¦?¦44
+next	Which number sits between seventy-five and seventy-seven?	76¦78¦73	0	seventy-six¦seventy-eight¦seventy-three	Seventy-six!				0	0	0	75¦?¦77
+next	Which number comes after thirty-two?	30¦31¦33	2	thirty¦thirty-one¦thirty-three	Thirty-three!				0	0	0	31¦32¦?¦34
+next	Which number sits between forty-one and forty-three?	43¦42¦40	1	forty-three¦forty-two¦forty	Forty-two!				0	0	0	41¦?¦43
+next	Which number comes after forty-four?	44¦45¦46	1	forty-four¦forty-five¦forty-six	Forty-five!				0	0	0	43¦44¦?¦46
+next	Which number sits between forty and forty-two?	43¦39¦41	2	forty-three¦thirty-nine¦forty-one	Forty-one!				0	0	0	40¦?¦42
+next	Which number comes before forty?	42¦39¦38	1	forty-two¦thirty-nine¦thirty-eight	Thirty-nine!				0	0	0	?¦40¦41¦42
+next	Which number comes after ninety?	91¦94¦89	0	ninety-one¦ninety-four¦eighty-nine	Ninety-one!				0	0	0	89¦90¦?¦92
+next	Which number comes before thirty-nine?	38¦35¦40	0	thirty-eight¦thirty-five¦forty	Thirty-eight!				0	0	0	?¦39¦40¦41
+next	Which number comes after ninety-eight?	100¦97¦99	2	one hundred¦ninety-seven¦ninety-nine	Ninety-nine!				0	0	0	97¦98¦?¦100

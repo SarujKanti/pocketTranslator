@@ -1,21 +1,121 @@
 # Wordbloom Numbers rounds, lkg, names. Updated 2026-12-23. One round a line, cells split by tabs: game, prompt, answers, right, said, after, thing, groups, sum, tap, groups are answers, take away, train
-names	Which number is six?	6¦9¦4	0	six¦nine¦four	Six!			six	0	0	0	
-names	Which word says 9?	eight¦ten¦nine	2	eight¦ten¦nine	Nine!			9	0	0	0	
-names	Which number is nine?	7¦9¦10	1	seven¦nine¦ten	Nine!			nine	0	0	0	
-names	Which word says 2?	two¦one¦three	0	two¦one¦three	Two!			2	0	0	0	
-names	Which word says 6?	nine¦eight¦six	2	nine¦eight¦six	Six!			6	0	0	0	
-names	Which number is seven?	10¦7¦5	1	ten¦seven¦five	Seven!			seven	0	0	0	
-names	Which number is one?	1¦2¦4	0	one¦two¦four	One!			one	0	0	0	
-names	Which number is two?	2¦1¦5	0	two¦one¦five	Two!			two	0	0	0	
-names	Which number is ten?	8¦10¦9	1	eight¦ten¦nine	Ten!			ten	0	0	0	
-names	Which word says 5?	eight¦four¦five	2	eight¦four¦five	Five!			5	0	0	0	
-names	Which number is three?	2¦6¦3	2	two¦six¦three	Three!			three	0	0	0	
-names	Which word says 3?	four¦five¦three	2	four¦five¦three	Three!			3	0	0	0	
-names	Which word says 8?	five¦six¦eight	2	five¦six¦eight	Eight!			8	0	0	0	
-names	Which word says 10?	ten¦nine¦eight	0	ten¦nine¦eight	Ten!			10	0	0	0	
-names	Which word says 1?	two¦three¦one	2	two¦three¦one	One!			1	0	0	0	
-names	Which word says 4?	one¦four¦six	1	one¦four¦six	Four!			4	0	0	0	
-names	Which number is five?	7¦6¦5	2	seven¦six¦five	Five!			five	0	0	0	
-names	Which word says 7?	seven¦nine¦ten	0	seven¦nine¦ten	Seven!			7	0	0	0	
-names	Which number is eight?	7¦8¦5	1	seven¦eight¦five	Eight!			eight	0	0	0	
-names	Which number is four?	6¦4¦1	1	six¦four¦one	Four!			four	0	0	0	
+names	Count the apples. Which word says how many?	two¦three¦one	2	two¦three¦one	One apple!	🍎¦apple¦apples	1		0	0	0	
+names	Tap the number three.	1¦3¦2	1	one¦three¦two	Three!			three	0	0	0	
+names	Count the cookies. Which word says how many?	one¦six¦three	2	one¦six¦three	Three cookies!	🍪¦cookie¦cookies	3		0	0	0	
+names	Count the apples. Which word says how many?	eight¦nine¦ten	2	eight¦nine¦ten	Ten apples!	🍎¦apple¦apples	10		0	0	0	
+names	Which word says the number 1?	one¦four¦two	0	one¦four¦two	One!			1	0	0	0	
+names	Which word says the number 8?	ten¦eight¦nine	1	ten¦eight¦nine	Eight!			8	0	0	0	
+names	Which word says the number 3?	three¦one¦two	0	three¦one¦two	Three!			3	0	0	0	
+names	Which word says the number 2?	three¦two¦four	1	three¦two¦four	Two!			2	0	0	0	
+names	Which word says the number 9?	nine¦six¦ten	0	nine¦six¦ten	Nine!			9	0	0	0	
+names	Count the cars. Which word says how many?	eight¦nine¦ten	2	eight¦nine¦ten	Ten cars!	🚗¦car¦cars	10		0	0	0	
+names	Count the flowers. Which word says how many?	seven¦one¦four	2	seven¦one¦four	Four flowers!	🌸¦flower¦flowers	4		0	0	0	
+names	Tap the number four.	7¦5¦4	2	seven¦five¦four	Four!			four	0	0	0	
+names	Count the chicks. Which word says how many?	seven¦six¦eight	0	seven¦six¦eight	Seven chicks!	🐥¦chick¦chicks	7		0	0	0	
+names	Count the apples. Which word says how many?	six¦nine¦eight	1	six¦nine¦eight	Nine apples!	🍎¦apple¦apples	9		0	0	0	
+names	Count the apples. Which word says how many?	six¦three¦seven	0	six¦three¦seven	Six apples!	🍎¦apple¦apples	6		0	0	0	
+names	Count the stars. Which word says how many?	three¦four¦five	0	three¦four¦five	Three stars!	⭐¦star¦stars	3		0	0	0	
+names	Count the ladybirds. Which word says how many?	eight¦nine¦six	2	eight¦nine¦six	Six ladybirds!	🐞¦ladybird¦ladybirds	6		0	0	0	
+names	Count the ladybirds. Which word says how many?	eight¦five¦four	1	eight¦five¦four	Five ladybirds!	🐞¦ladybird¦ladybirds	5		0	0	0	
+names	Count the chicks. Which word says how many?	seven¦six¦five	1	seven¦six¦five	Six chicks!	🐥¦chick¦chicks	6		0	0	0	
+names	Which word says the number 5?	eight¦six¦five	2	eight¦six¦five	Five!			5	0	0	0	
+names	Count the stars. Which word says how many?	nine¦eight¦ten	0	nine¦eight¦ten	Nine stars!	⭐¦star¦stars	9		0	0	0	
+names	Count the cars. Which word says how many?	five¦one¦two	2	five¦one¦two	Two cars!	🚗¦car¦cars	2		0	0	0	
+names	Count the apples. Which word says how many?	four¦six¦three	0	four¦six¦three	Four apples!	🍎¦apple¦apples	4		0	0	0	
+names	Count the stars. Which word says how many?	six¦seven¦nine	1	six¦seven¦nine	Seven stars!	⭐¦star¦stars	7		0	0	0	
+names	Count the apples. Which word says how many?	five¦four¦three	2	five¦four¦three	Three apples!	🍎¦apple¦apples	3		0	0	0	
+names	Count the flowers. Which word says how many?	one¦three¦four	0	one¦three¦four	One flower!	🌸¦flower¦flowers	1		0	0	0	
+names	Count the fish. Which word says how many?	two¦four¦one	2	two¦four¦one	One fish!	🐟¦fish¦fish	1		0	0	0	
+names	Tap the number ten.	8¦7¦10	2	eight¦seven¦ten	Ten!			ten	0	0	0	
+names	Count the bananas. Which word says how many?	eight¦nine¦six	1	eight¦nine¦six	Nine bananas!	🍌¦banana¦bananas	9		0	0	0	
+names	Tap the number seven.	5¦7¦6	1	five¦seven¦six	Seven!			seven	0	0	0	
+names	Count the flowers. Which word says how many?	three¦two¦one	1	three¦two¦one	Two flowers!	🌸¦flower¦flowers	2		0	0	0	
+names	Count the cookies. Which word says how many?	nine¦eight¦seven	2	nine¦eight¦seven	Seven cookies!	🍪¦cookie¦cookies	7		0	0	0	
+names	Count the balloons. Which word says how many?	five¦four¦three	0	five¦four¦three	Five balloons!	🎈¦balloon¦balloons	5		0	0	0	
+names	Tap the number six.	7¦8¦6	2	seven¦eight¦six	Six!			six	0	0	0	
+names	Count the balloons. Which word says how many?	two¦one¦four	1	two¦one¦four	One balloon!	🎈¦balloon¦balloons	1		0	0	0	
+names	Count the chicks. Which word says how many?	four¦three¦one	2	four¦three¦one	One chick!	🐥¦chick¦chicks	1		0	0	0	
+names	Count the cookies. Which word says how many?	nine¦ten¦six	0	nine¦ten¦six	Nine cookies!	🍪¦cookie¦cookies	9		0	0	0	
+names	Count the bananas. Which word says how many?	five¦six¦nine	1	five¦six¦nine	Six bananas!	🍌¦banana¦bananas	6		0	0	0	
+names	Count the ladybirds. Which word says how many?	six¦eight¦nine	1	six¦eight¦nine	Eight ladybirds!	🐞¦ladybird¦ladybirds	8		0	0	0	
+names	Count the balloons. Which word says how many?	seven¦six¦nine	0	seven¦six¦nine	Seven balloons!	🎈¦balloon¦balloons	7		0	0	0	
+names	Count the fish. Which word says how many?	one¦two¦three	1	one¦two¦three	Two fish!	🐟¦fish¦fish	2		0	0	0	
+names	Count the bananas. Which word says how many?	four¦seven¦six	1	four¦seven¦six	Seven bananas!	🍌¦banana¦bananas	7		0	0	0	
+names	Which word says the number 6?	nine¦three¦six	2	nine¦three¦six	Six!			6	0	0	0	
+names	Tap the number eight.	7¦10¦8	2	seven¦ten¦eight	Eight!			eight	0	0	0	
+names	Count the stars. Which word says how many?	six¦five¦three	1	six¦five¦three	Five stars!	⭐¦star¦stars	5		0	0	0	
+names	Count the ladybirds. Which word says how many?	four¦two¦one	1	four¦two¦one	Two ladybirds!	🐞¦ladybird¦ladybirds	2		0	0	0	
+names	Which word says the number 4?	one¦three¦four	2	one¦three¦four	Four!			4	0	0	0	
+names	Count the bananas. Which word says how many?	one¦three¦two	0	one¦three¦two	One banana!	🍌¦banana¦bananas	1		0	0	0	
+names	Count the cookies. Which word says how many?	eight¦six¦nine	0	eight¦six¦nine	Eight cookies!	🍪¦cookie¦cookies	8		0	0	0	
+names	Count the balloons. Which word says how many?	nine¦eight¦ten	2	nine¦eight¦ten	Ten balloons!	🎈¦balloon¦balloons	10		0	0	0	
+names	Count the fish. Which word says how many?	ten¦eight¦seven	0	ten¦eight¦seven	Ten fish!	🐟¦fish¦fish	10		0	0	0	
+names	Count the flowers. Which word says how many?	six¦nine¦eight	1	six¦nine¦eight	Nine flowers!	🌸¦flower¦flowers	9		0	0	0	
+names	Count the cars. Which word says how many?	six¦ten¦seven	2	six¦ten¦seven	Seven cars!	🚗¦car¦cars	7		0	0	0	
+names	Count the balloons. Which word says how many?	one¦three¦six	1	one¦three¦six	Three balloons!	🎈¦balloon¦balloons	3		0	0	0	
+names	Count the cars. Which word says how many?	six¦eight¦five	1	six¦eight¦five	Eight cars!	🚗¦car¦cars	8		0	0	0	
+names	Count the fish. Which word says how many?	four¦seven¦five	0	four¦seven¦five	Four fish!	🐟¦fish¦fish	4		0	0	0	
+names	Which word says the number 10?	nine¦ten¦seven	1	nine¦ten¦seven	Ten!			10	0	0	0	
+names	Count the cars. Which word says how many?	three¦four¦five	2	three¦four¦five	Five cars!	🚗¦car¦cars	5		0	0	0	
+names	Tap the number five.	5¦4¦3	0	five¦four¦three	Five!			five	0	0	0	
+names	Count the fish. Which word says how many?	eight¦four¦five	2	eight¦four¦five	Five fish!	🐟¦fish¦fish	5		0	0	0	
+names	Tap the number nine.	6¦9¦7	1	six¦nine¦seven	Nine!			nine	0	0	0	
+names	Count the stars. Which word says how many?	one¦two¦four	2	one¦two¦four	Four stars!	⭐¦star¦stars	4		0	0	0	
+names	Count the chicks. Which word says how many?	eight¦ten¦nine	2	eight¦ten¦nine	Nine chicks!	🐥¦chick¦chicks	9		0	0	0	
+names	Count the flowers. Which word says how many?	five¦three¦six	0	five¦three¦six	Five flowers!	🌸¦flower¦flowers	5		0	0	0	
+names	Count the chicks. Which word says how many?	ten¦nine¦eight	2	ten¦nine¦eight	Eight chicks!	🐥¦chick¦chicks	8		0	0	0	
+names	Count the fish. Which word says how many?	four¦nine¦seven	2	four¦nine¦seven	Seven fish!	🐟¦fish¦fish	7		0	0	0	
+names	Count the bananas. Which word says how many?	three¦one¦two	0	three¦one¦two	Three bananas!	🍌¦banana¦bananas	3		0	0	0	
+names	Count the flowers. Which word says how many?	seven¦ten¦five	0	seven¦ten¦five	Seven flowers!	🌸¦flower¦flowers	7		0	0	0	
+names	Count the stars. Which word says how many?	eight¦seven¦five	0	eight¦seven¦five	Eight stars!	⭐¦star¦stars	8		0	0	0	
+names	Count the flowers. Which word says how many?	ten¦six¦eight	2	ten¦six¦eight	Eight flowers!	🌸¦flower¦flowers	8		0	0	0	
+names	Count the cars. Which word says how many?	two¦four¦one	2	two¦four¦one	One car!	🚗¦car¦cars	1		0	0	0	
+names	Count the cookies. Which word says how many?	six¦eight¦seven	0	six¦eight¦seven	Six cookies!	🍪¦cookie¦cookies	6		0	0	0	
+names	Count the fish. Which word says how many?	eight¦ten¦seven	0	eight¦ten¦seven	Eight fish!	🐟¦fish¦fish	8		0	0	0	
+names	Count the chicks. Which word says how many?	two¦three¦five	0	two¦three¦five	Two chicks!	🐥¦chick¦chicks	2		0	0	0	
+names	Count the flowers. Which word says how many?	nine¦ten¦eight	1	nine¦ten¦eight	Ten flowers!	🌸¦flower¦flowers	10		0	0	0	
+names	Count the cookies. Which word says how many?	seven¦nine¦ten	2	seven¦nine¦ten	Ten cookies!	🍪¦cookie¦cookies	10		0	0	0	
+names	Count the chicks. Which word says how many?	three¦four¦five	1	three¦four¦five	Four chicks!	🐥¦chick¦chicks	4		0	0	0	
+names	Count the chicks. Which word says how many?	five¦seven¦eight	0	five¦seven¦eight	Five chicks!	🐥¦chick¦chicks	5		0	0	0	
+names	Count the apples. Which word says how many?	eight¦ten¦nine	0	eight¦ten¦nine	Eight apples!	🍎¦apple¦apples	8		0	0	0	
+names	Tap the number one.	2¦4¦1	2	two¦four¦one	One!			one	0	0	0	
+names	Count the bananas. Which word says how many?	two¦three¦four	0	two¦three¦four	Two bananas!	🍌¦banana¦bananas	2		0	0	0	
+names	Count the flowers. Which word says how many?	three¦six¦four	0	three¦six¦four	Three flowers!	🌸¦flower¦flowers	3		0	0	0	
+names	Tap the number two.	5¦1¦2	2	five¦one¦two	Two!			two	0	0	0	
+names	Count the balloons. Which word says how many?	five¦two¦three	1	five¦two¦three	Two balloons!	🎈¦balloon¦balloons	2		0	0	0	
+names	Count the stars. Which word says how many?	four¦six¦three	1	four¦six¦three	Six stars!	⭐¦star¦stars	6		0	0	0	
+names	Which word says the number 7?	nine¦seven¦eight	1	nine¦seven¦eight	Seven!			7	0	0	0	
+names	Count the chicks. Which word says how many?	ten¦seven¦eight	0	ten¦seven¦eight	Ten chicks!	🐥¦chick¦chicks	10		0	0	0	
+names	Count the bananas. Which word says how many?	seven¦eight¦six	1	seven¦eight¦six	Eight bananas!	🍌¦banana¦bananas	8		0	0	0	
+names	Count the stars. Which word says how many?	seven¦ten¦nine	1	seven¦ten¦nine	Ten stars!	⭐¦star¦stars	10		0	0	0	
+names	Count the ladybirds. Which word says how many?	four¦three¦one	1	four¦three¦one	Three ladybirds!	🐞¦ladybird¦ladybirds	3		0	0	0	
+names	Count the stars. Which word says how many?	one¦four¦three	0	one¦four¦three	One star!	⭐¦star¦stars	1		0	0	0	
+names	Count the cars. Which word says how many?	one¦six¦four	2	one¦six¦four	Four cars!	🚗¦car¦cars	4		0	0	0	
+names	Count the fish. Which word says how many?	nine¦seven¦six	0	nine¦seven¦six	Nine fish!	🐟¦fish¦fish	9		0	0	0	
+names	Count the cars. Which word says how many?	three¦one¦two	0	three¦one¦two	Three cars!	🚗¦car¦cars	3		0	0	0	
+names	Count the apples. Which word says how many?	nine¦seven¦six	1	nine¦seven¦six	Seven apples!	🍎¦apple¦apples	7		0	0	0	
+names	Count the fish. Which word says how many?	one¦four¦three	2	one¦four¦three	Three fish!	🐟¦fish¦fish	3		0	0	0	
+names	Count the cookies. Which word says how many?	four¦two¦one	2	four¦two¦one	One cookie!	🍪¦cookie¦cookies	1		0	0	0	
+names	Count the cars. Which word says how many?	ten¦six¦nine	2	ten¦six¦nine	Nine cars!	🚗¦car¦cars	9		0	0	0	
+names	Count the cookies. Which word says how many?	three¦five¦two	2	three¦five¦two	Two cookies!	🍪¦cookie¦cookies	2		0	0	0	
+names	Count the ladybirds. Which word says how many?	four¦five¦three	0	four¦five¦three	Four ladybirds!	🐞¦ladybird¦ladybirds	4		0	0	0	
+names	Count the ladybirds. Which word says how many?	eight¦six¦seven	2	eight¦six¦seven	Seven ladybirds!	🐞¦ladybird¦ladybirds	7		0	0	0	
+names	Count the ladybirds. Which word says how many?	two¦four¦one	2	two¦four¦one	One ladybird!	🐞¦ladybird¦ladybirds	1		0	0	0	
+names	Count the bananas. Which word says how many?	ten¦nine¦eight	0	ten¦nine¦eight	Ten bananas!	🍌¦banana¦bananas	10		0	0	0	
+names	Count the cookies. Which word says how many?	four¦six¦five	0	four¦six¦five	Four cookies!	🍪¦cookie¦cookies	4		0	0	0	
+names	Count the balloons. Which word says how many?	nine¦ten¦six	0	nine¦ten¦six	Nine balloons!	🎈¦balloon¦balloons	9		0	0	0	
+names	Count the stars. Which word says how many?	two¦three¦one	0	two¦three¦one	Two stars!	⭐¦star¦stars	2		0	0	0	
+names	Count the ladybirds. Which word says how many?	nine¦eight¦ten	2	nine¦eight¦ten	Ten ladybirds!	🐞¦ladybird¦ladybirds	10		0	0	0	
+names	Count the fish. Which word says how many?	eight¦six¦three	1	eight¦six¦three	Six fish!	🐟¦fish¦fish	6		0	0	0	
+names	Count the balloons. Which word says how many?	four¦two¦five	0	four¦two¦five	Four balloons!	🎈¦balloon¦balloons	4		0	0	0	
+names	Count the ladybirds. Which word says how many?	six¦ten¦nine	2	six¦ten¦nine	Nine ladybirds!	🐞¦ladybird¦ladybirds	9		0	0	0	
+names	Count the flowers. Which word says how many?	eight¦six¦five	1	eight¦six¦five	Six flowers!	🌸¦flower¦flowers	6		0	0	0	
+names	Count the cookies. Which word says how many?	four¦five¦seven	1	four¦five¦seven	Five cookies!	🍪¦cookie¦cookies	5		0	0	0	
+names	Count the balloons. Which word says how many?	five¦seven¦eight	2	five¦seven¦eight	Eight balloons!	🎈¦balloon¦balloons	8		0	0	0	
+names	Count the bananas. Which word says how many?	six¦two¦five	2	six¦two¦five	Five bananas!	🍌¦banana¦bananas	5		0	0	0	
+names	Count the bananas. Which word says how many?	one¦four¦five	1	one¦four¦five	Four bananas!	🍌¦banana¦bananas	4		0	0	0	
+names	Count the balloons. Which word says how many?	six¦four¦five	0	six¦four¦five	Six balloons!	🎈¦balloon¦balloons	6		0	0	0	
+names	Count the cars. Which word says how many?	six¦four¦three	0	six¦four¦three	Six cars!	🚗¦car¦cars	6		0	0	0	
+names	Count the chicks. Which word says how many?	three¦one¦five	0	three¦one¦five	Three chicks!	🐥¦chick¦chicks	3		0	0	0	
+names	Count the apples. Which word says how many?	seven¦three¦five	2	seven¦three¦five	Five apples!	🍎¦apple¦apples	5		0	0	0	
+names	Count the apples. Which word says how many?	one¦four¦two	2	one¦four¦two	Two apples!	🍎¦apple¦apples	2		0	0	0	

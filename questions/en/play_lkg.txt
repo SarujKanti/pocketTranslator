@@ -85,3 +85,51 @@ letter | fan | 🪭 | d, n
 letter | toy | 🧸 | d, v
 letter | bee | 🐝 | p, r
 read | fan | 🪭 | 🚐, 🦊
+letter | web | 🕸️ | s, m
+read | toy | 🧸 | 🕸️, 🪭
+read | cow | 🐮 | 🪭, 🗺️
+letter | cup | 🥤 | n, m
+build | lip | 👄 |
+read | ant | 🐜 | 🐮, 🥤
+letter | leg | 🦵 | k, n
+letter | mug | ☕ | v, g
+letter | bag | 🎒 | h, r
+read | car | 🚗 | 🦵, 🐷
+build | zip | 🤐 |
+build | ant | 🐜 |
+read | pot | 🍲 | 🐶, 🤐
+letter | ant | 🐜 | r, w
+build | van | 🚐 |
+letter | zip | 🤐 | p, v
+build | owl | 🦉 |
+letter | owl | 🦉 | p, v
+letter | egg | 🥚 | l, d
+build | pot | 🍲 |
+letter | bed | 🛏️ | f, r
+build | cow | 🐮 |
+read | net | 🥅 | 🍯, 🦵
+read | lip | 👄 | ☕, 🦵
+read | key | 🔑 | 🚌, 🪭
+build | leg | 🦵 |
+read | log | 🪵 | 🍯, 🎩
+letter | car | 🚗 | b, g
+read | box | 📦 | 🎩, 🦉
+build | rat | 🐀 |
+letter | bus | 🚌 | w, s
+build | log | 🪵 |
+letter | rat | 🐀 | g, v
+build | web | 🕸️ |
+build | bed | 🛏️ |
+letter | cow | 🐮 | z, j
+build | key | 🔑 |
+build | map | 🗺️ |
+build | toy | 🧸 |
+read | zip | 🤐 | 🎩, 🥚
+build | bat | 🦇 |
+read | pig | 🐷 | 🐝, 🐔
+read | mug | ☕ | 🔑, 🦇
+read | egg | 🥚 | ☀️, 👄
+letter | lip | 👄 | w, m
+build | mug | ☕ |
+letter | pen | 🖊️ | k, j
+build | jam | 🍯 |
