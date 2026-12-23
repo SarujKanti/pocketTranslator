@@ -1,0 +1,124 @@
+tap Skip: ok
+tap tabNumbers: ok
+shot 01-numbers-nursery
+tap Number chart: ok
+shot 02-nursery-chart
+tap 5: ok
+shot 03-nursery-chart-5
+tap Write numbers: ok
+shot 04-nursery-write
+tap Count with me: ok
+shot 05-nursery-count
+tap Find the number: ok
+shot 06-nursery-find
+tap Which has more: ok
+shot 07-nursery-more
+tap LKG: ok
+shot 08-numbers-lkg
+tap Number chart: ok
+shot 09-lkg-chart
+tap What comes next: ok
+shot 10-lkg-next
+tap Let's add: ok
+shot 11-lkg-add
+tap Number names: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap UKG: NOT FOUND
+shot 13-numbers-ukg
+shot 14-numbers-ukg-more
+tap Number chart: NOT FOUND
+tap By 10s: NOT FOUND
+shot 16-ukg-by-tens
+tap Times tables: NOT FOUND
+tap Take away: NOT FOUND
+tap Big or small: NOT FOUND
+tap Tables quiz: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap Nursery: NOT FOUND
+tap tabRead: ok
+tap Nursery: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+shot 21-story-last-page
+tap 🎨 Colour time: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionPoem: ok
+tap first in rvReadTitles: ok
+tap btnPoemColour: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap Nursery: ok
+tap btnSectionPlay: ok
+tap btnGameStart: ok
+shot 24-nursery-play-menu
+tap Colouring: ok
+shot 25-nursery-colouring
+shot 26-nursery-colouring-a
+tap desc red: ok
+tap desc green: ok
+tap desc blue: ok
+shot 26-nursery-colouring-b
+tap Colour balloons: ok
+shot 27-nursery-balloons
+tap tabRead: ok
+tap UKG: ok
+tap btnSectionPlay: ok
+tap btnGameStart: ok
+tap Colour match: ok
+shot 28-ukg-colour-match
+shot 29-ukg-colour-match-a
+tap desc brown: ok
+tap desc pink: ok
+tap desc blue: ok
+shot 29-ukg-colour-match-b
+tap tabRead: ok
+tap btnSectionQuiz: ok
+tap btnGameStart: ok
+shot 30-quiz
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabLearn: ok
+tap btnGroupThird: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionColour: ok
+shot 30d-read-colouring
+tap first in rvColourPictures: ok
+shot 30e-read-colour-match
+tap Nursery: ok
+tap btnSectionColour: ok
+tap first in rvColourPictures: ok
+shot 30f-read-colour-free
+tap tabLearn: ok
+tap rowAdvance: ok
+shot 31-learn-languages
+tap Tamil: ok
+shot 32-learn-tamil
+tap btnGroupSecond: ok
+tap btnModeWrite: ok
+shot 33-learn-consonants-write
+tap btnNextLetter: ok
+tap btnClearBoard: ok
+shot 34-learn-next-letter
+tap rowAdvance: ok
+no crash
