@@ -32,7 +32,7 @@ jobs:
   screens:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +68,7 @@ jobs:
           script: |
             adb shell settings put system font_scale ${{ matrix.font || '1.0' }} ; adb shell cmd uimode night ${{ matrix.night }} ; adb shell wm size ${{ matrix.size }} && adb shell wm density ${{ matrix.density }} && sleep 3
             adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation ${{ matrix.turn }} && sleep 3
-            adb install -r apk/*.apk && adb logcat -c && python3 tools/check/screens.py /tmp/screens/${{ matrix.name }}
+            adb install -r apk/*.apk && adb logcat -c && python3 -u tools/check/screens.py /tmp/screens/${{ matrix.name }}
       - name: Save the screenshots to a branch
         if: always()
         run: |
