@@ -1014,7 +1014,7 @@ class StoryBook(
         text.typeface = storyFont()
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         androidx.core.widget.TextViewCompat.setLineHeight(text, (text.textSize * (if (comic) COMIC_LINE else BOOK_LINE)).toInt())
-        val insetW = if (comic) (w * 0.3f).toInt() else 0
+        val insetW = if (comic) (w * 0.27f).toInt() else 0
         val textW = if (comic) w - insetW - gap else w
         if (comic) text.setPadding((10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt())
         else text.setPadding((14 * d).toInt(), (14 * d).toInt(), (14 * d).toInt(), (4 * d).toInt())
@@ -1030,8 +1030,9 @@ class StoryBook(
         }
 
         // The painting: three wide by two high, as in the reference; only a short screen trims it
+        // The page bar and the reading buttons are always shown under the card, so they are
+        // measured even before they first show
         fun tall(v: View): Int {
-            if (!v.isVisible) return 0
             val m = v.layoutParams as? ViewGroup.MarginLayoutParams
             if (v.height <= 0) v.measure(View.MeasureSpec.makeMeasureSpec(body.width, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
             return (if (v.height > 0) v.height else v.measuredHeight) + (m?.topMargin ?: 0) + (m?.bottomMargin ?: 0)
@@ -1041,6 +1042,14 @@ class StoryBook(
         val wanted = (w / PAGE_SHAPE).toInt()
         val smallest = (w / SHORTEST_SHAPE).toInt()
         val picH = (room - 2 * pad - under).coerceIn(smallest, wanted)
+        // On a short screen the page still leaves the page bar and the buttons in view: the words'
+        // box gets what is left, and its longest pages scroll
+        val over = 2 * pad + picH + under - room
+        if (over > 0 && room > 0) {
+            val shrink = minOf(over, wordsH - (48 * d).toInt()).coerceAtLeast(0)
+            wordsH -= shrink
+            under -= shrink
+        }
 
         fun place(v: View?, width: Int, height: Int, gravity: Int, top: Int, side: Int = 0) {
             v ?: return
@@ -1339,18 +1348,20 @@ class StoryBook(
         stage.post {
             val picture = stage.shownPicture ?: return@post
             // A close look at the lower left of the painting, where the story's things often are
-            val x = (picture.width * 0.05f).toInt()
-            val y = (picture.height * 0.4f).toInt()
-            val size = (picture.height * 0.55f).toInt().coerceAtMost(picture.width - x)
+            val size = (picture.height * 0.55f).toInt()
+            val x = ((picture.width - size) * 0.62f).toInt().coerceAtLeast(0)
+            val y = (picture.height * 0.4f).toInt().coerceAtMost(picture.height - 1)
             insetPicture?.setImageBitmap(android.graphics.Bitmap.createBitmap(picture, x, y, size, (picture.height - y).coerceAtMost(size)))
         }
     }
 
     /** A short thing a character says on this page, in quotes, for the speech bubble. */
     private fun bubbleLine(pageWords: String): String? {
-        val found = Regex("[\"“]([^\"”]{2,48})[\"”]").find(pageWords) ?: return null
-        val said = found.groupValues[1].trim()
-        return said.takeIf { it.split(' ').size <= 7 }
+        val found = Regex("[\"“]([^\"”]{2,48})[\"”]").find(pageWords)
+        val said = found?.groupValues?.get(1)?.trim()
+        if (said != null && said.split(' ').size <= 7) return said
+        val lower = pageWords.lowercase()
+        return BUBBLES.firstOrNull { lower.contains(it.first) }?.second
     }
 
     private fun soundWord(pageWords: String, index: Int): String {
@@ -1474,6 +1485,17 @@ class StoryBook(
             "think" to "HMM...", "thirsty" to "PHEW!", "found" to "AHA!", "ran " to "ZOOM!", "fell" to "THUD!",
         )
         val OTHER_SOUNDS = listOf("WOW!", "HMM...", "AHA!", "YAY!", "OOH!")
+        /** What a character might say on a page about this, when the page has no words in quotes. */
+        val BUBBLES = listOf(
+            "thirsty" to "I'm so thirsty!", "hungry" to "I'm so hungry!", "idea" to "I have an idea!",
+            "too low" to "I can't reach it!", "drank" to "Ahh! That's better!", "drink" to "Ahh! That's better!",
+            "wolf" to "Wolf! Wolf!", "help" to "Help! Help!", "sorry" to "I'm sorry!", "thank" to "Thank you!",
+            "laugh" to "Ha ha ha!", "cried" to "Boo hoo!", "sleep" to "Zzz...", "asleep" to "Zzz...",
+            "happy" to "Hooray!", "won" to "I did it!", "found" to "Look what I found!", "saw" to "Look at that!",
+            "ran" to "Run, run!", "race" to "Ready, go!", "gold" to "Gold! So shiny!", "friend" to "Let's be friends!",
+            "share" to "Let's share!", "big" to "It's so big!", "sky" to "Look up high!", "knock" to "Knock knock!",
+            "hello" to "Hello!",
+        )
         private const val SHARED_SMALLEST = 15f
 
         /** The longest few pages of all the stories in the reading language, by length. */
