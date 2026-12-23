@@ -193,8 +193,8 @@ class StoryBook(
             if (room <= 0) return@post
             // Room under the page for the page bar and the reading buttons (the things to do come
             // after the story, and scroll there if they need more); the page keeps most of the screen
-            val under = (150 * density()).toInt()
-            val height = (room - under).coerceIn((room * 0.55f).toInt(), (room * 0.8f).toInt())
+            val under = (bottomNeeded() + 8 * density()).toInt()
+            val height = (room - under).coerceIn((room * 0.55f).toInt(), (room * 0.84f).toInt())
             pageParams.height = height
             pageParams.weight = 0f
             bottomParams.height = 0
@@ -202,6 +202,16 @@ class StoryBook(
             sheet.layoutParams = pageParams
             bottom.layoutParams = bottomParams
         }
+    }
+
+    /** How tall the page bar and the reading buttons under the page are. */
+    private fun bottomNeeded(): Int {
+        fun tall(v: View): Int {
+            if (v.height > 0) return v.height + ((v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
+            v.measure(View.MeasureSpec.makeMeasureSpec(reader.width, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            return v.measuredHeight + ((v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
+        }
+        return tall(bar) + tall(controls)
     }
 
     /** The picture is the heart of a book page, so the stage grows to show it whole. */
@@ -564,7 +574,7 @@ class StoryBook(
         for (attempt in 0..1) {
           if (found) break
           if (attempt == 1) measureAll = false
-          for (share in listOf(base, base + 0.1f, base + 0.2f)) {
+          for (share in listOf(base, base + 0.1f, base + 0.2f, base + 0.28f)) {
             room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
                 textPanel.paddingTop - textPanel.paddingBottom -
                 ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
