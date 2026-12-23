@@ -44,8 +44,12 @@ def call(method, path, body=None):
         return json.loads(r.read())
 
 
-def ask(prompt, seed):
-    return call("POST", "/generate/async", {
+SOURCES = {}   # file -> a picture of the same story to start from, so characters and style stay the same
+ASSETS = os.path.join(os.path.dirname(__file__), "..", "..", "app", "src", "main", "assets", "read", "en", "pictures")
+
+
+def ask(prompt, seed, file=None):
+    body = {
         "prompt": prompt,
         "params": {"width": int(os.environ.get("HORDE_W", "640")), "height": int(os.environ.get("HORDE_H", "384")),
                    "steps": int(os.environ.get("HORDE_STEPS", "4")), "cfg_scale": float(os.environ.get("HORDE_CFG", "1")),
@@ -53,7 +57,16 @@ def ask(prompt, seed):
                    "seed": str(seed), "n": 1},
         "models": [MODEL], "nsfw": False, "censor_nsfw": True, "r2": False, "shared": False,
         "slow_workers": True, "extra_slow_workers": True,
-    })["id"]
+    }
+    source = SOURCES.get(file)
+    if source:
+        w, h = body["params"]["width"], body["params"]["height"]
+        im = Image.open(os.path.join(ASSETS, source)).convert("RGB").resize((w, h), Image.LANCZOS)
+        buf = io.BytesIO(); im.save(buf, "WEBP", quality=90)
+        body["source_image"] = base64.b64encode(buf.getvalue()).decode()
+        body["source_processing"] = "img2img"
+        body["params"]["denoising_strength"] = float(os.environ.get("HORDE_DENOISE", "0.72"))
+    return call("POST", "/generate/async", body)["id"]
 
 
 def fetch(job):
@@ -72,7 +85,10 @@ def own_prompts(path):
     for line in open(path, encoding="utf-8"):
         if line.startswith("#") or "|" not in line:
             continue
-        file, scene = (x.strip() for x in line.split("|", 1))
+        parts = [x.strip() for x in line.split("|")]
+        file, scene = parts[0], parts[1]
+        if len(parts) > 2 and parts[2]:
+            SOURCES[file] = parts[2]
         yield file, f"{scene}. {df.STYLE}. {df.RULES}", sum(map(ord, file)) % 100000
 
 
@@ -118,7 +134,7 @@ def main():
         while todo and len(waiting) < IN_FLIGHT:
             file, prompt, seed = todo[0]
             try:
-                job = ask(prompt, seed + SHIFT + 1000 * tries.get(file, 0))
+                job = ask(prompt, seed + SHIFT + 1000 * tries.get(file, 0), file)
             except urllib.error.HTTPError as e:
                 print(f"  ask {file}: {e.code} {e.read()[:200]!r}", flush=True)
                 time.sleep(30)
