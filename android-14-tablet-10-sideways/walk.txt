@@ -1,0 +1,115 @@
+tap Skip: ok
+tap tabNumbers: NOT FOUND
+shot 01-numbers-nursery
+tap Number chart: NOT FOUND
+tap 5: NOT FOUND
+shot 03-nursery-chart-5
+tap Write numbers: NOT FOUND
+tap Count with me: NOT FOUND
+tap Find the number: NOT FOUND
+tap Which has more: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap LKG: NOT FOUND
+shot 08-numbers-lkg
+tap Number chart: NOT FOUND
+tap What comes next: NOT FOUND
+tap Let's add: NOT FOUND
+tap Number names: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap UKG: NOT FOUND
+shot 13-numbers-ukg
+shot 14-numbers-ukg-more
+tap Number chart: NOT FOUND
+tap By 10s: NOT FOUND
+shot 16-ukg-by-tens
+tap Times tables: NOT FOUND
+tap Take away: NOT FOUND
+tap Big or small: NOT FOUND
+tap Tables quiz: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap Nursery: NOT FOUND
+tap tabRead: ok
+tap Nursery: ok
+tap btnSectionStory: ok
+tap first in rvReadTitles: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+tap btnPageNext: ok
+shot 21-story-last-page
+tap 🎨 Colour time: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionPoem: ok
+tap first in rvReadTitles: ok
+tap btnPoemColour: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap Nursery: ok
+tap btnSectionPlay: ok
+tap btnGameStart: ok
+shot 24-nursery-play-menu
+tap Colouring: ok
+shot 25-nursery-colouring
+shot 26-nursery-colouring-a
+tap desc red: NOT FOUND
+tap desc green: NOT FOUND
+tap desc blue: NOT FOUND
+shot 26-nursery-colouring-b
+tap Colour balloons: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap UKG: ok
+tap btnSectionPlay: ok
+tap btnGameStart: ok
+tap Colour match: NOT FOUND
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabRead: ok
+tap btnSectionQuiz: ok
+tap btnGameStart: ok
+shot 30-quiz
+app was not in front: opening it again
+tap Skip: NOT FOUND
+tap tabLearn: ok
+tap btnGroupThird: NOT FOUND
+tap tabRead: ok
+tap LKG: ok
+tap btnSectionColour: ok
+shot 30d-read-colouring
+tap first in rvColourPictures: ok
+shot 30e-read-colour-match
+tap Nursery: ok
+tap btnSectionColour: ok
+tap first in rvColourPictures: ok
+shot 30f-read-colour-free
+tap tabLearn: ok
+tap rowAdvance: ok
+shot 31-learn-languages
+tap Tamil: ok
+shot 32-learn-tamil
+tap btnGroupSecond: NOT FOUND
+tap btnModeWrite: ok
+shot 33-learn-consonants-write
+tap btnNextLetter: ok
+tap btnClearBoard: ok
+shot 34-learn-next-letter
+tap rowAdvance: ok
+no crash
