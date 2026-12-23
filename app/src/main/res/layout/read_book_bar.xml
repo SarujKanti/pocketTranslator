@@ -5,7 +5,7 @@
     android:id="@+id/readBookBar"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
+    android:layout_marginTop="@dimen/page_bar_top"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:visibility="gone">
@@ -13,7 +13,7 @@
     <ImageButton
         android:id="@+id/btnPagePrev"
         android:layout_width="52dp"
-        android:layout_height="48dp"
+        android:layout_height="@dimen/page_arrow_h"
         android:background="@drawable/bg_page_button"
         android:contentDescription="@string/book_page_back"
         android:src="@drawable/ic_chevron_left"
@@ -47,7 +47,7 @@
     <ImageButton
         android:id="@+id/btnPageNext"
         android:layout_width="52dp"
-        android:layout_height="48dp"
+        android:layout_height="@dimen/page_arrow_h"
         android:background="@drawable/bg_page_button"
         android:contentDescription="@string/book_page_next"
         android:src="@drawable/ic_chevron_right"

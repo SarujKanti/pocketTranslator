@@ -1006,7 +1006,7 @@ class StoryBook(
         val w = sheet.width - 2 * pad
         val comic = settings.comicStory
         val gap = (6 * d).toInt()
-        val footH = (44 * d).toInt()
+        val footH = ((if (body.height < w * 1.35f) 38 else 44) * d).toInt()
         val scale = context.resources.configuration.fontScale.coerceIn(1f, 1.15f)
 
         // The words: one face, one letter size and one line spacing in every story
