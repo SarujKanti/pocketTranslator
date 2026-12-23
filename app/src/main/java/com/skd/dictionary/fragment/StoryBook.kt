@@ -208,6 +208,7 @@ class StoryBook(
         stage.quiet = false
         plainBackground?.let { reader.background = it }
         plainBackground = null
+        onDark(false)
         waiting = false
         bar.isVisible = false
         card.isVisible = false
@@ -1030,9 +1031,31 @@ class StoryBook(
         val tiny = Bitmap.createScaledBitmap(picture, 24, 16, true)
         val soft = Bitmap.createScaledBitmap(tiny, 240, 160, true)
         val blur = android.graphics.drawable.BitmapDrawable(context.resources, soft).apply { isFilterBitmap = true }
+        // Deep navy over the colours, as in the reference, so the page bar and title read clearly
+        // in light and dark mode alike
         val shade = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xB3101A3A.toInt(), 0x99101A3A.toInt(), 0xCC0E1530.toInt()))
+            intArrayOf(0xD9121C40.toInt(), 0xC7121C40.toInt(), 0xE60E1530.toInt()))
         reader.background = android.graphics.drawable.LayerDrawable(arrayOf(blur, shade))
+        onDark(true)
+    }
+
+    private val titleView: TextView? = reader.findViewById(R.id.tvReadTitle)
+    private val backView: android.widget.ImageView? = reader.findViewById(R.id.btnReadBack)
+    private var plainColours: List<android.content.res.ColorStateList?>? = null
+
+    /** White title, stars and page counter on the dark story backdrop; their own colours otherwise. */
+    private fun onDark(on: Boolean) {
+        val views = listOf(titleView, starsView, counter)
+        if (on) {
+            if (plainColours == null) plainColours = views.map { it?.textColors } + listOf(backView?.imageTintList)
+            views.forEach { it?.setTextColor(0xFFFFFFFF.toInt()) }
+            backView?.imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt())
+        } else {
+            val old = plainColours ?: return
+            views.forEachIndexed { i, v -> old[i]?.let { v?.setTextColor(it) } }
+            backView?.imageTintList = old.last()
+            plainColours = null
+        }
     }
 
     private var plainBackground: android.graphics.drawable.Drawable? = null
@@ -1088,7 +1111,7 @@ class StoryBook(
         // The reference sizes first; a shorter screen takes a slightly smaller letter size (the
         // same on every page of the story) before the painting gets wider than two to one, and
         // only a very short screen trims the painting further
-        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2)
+        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2, BOOK_SP - 3)
         var sizeSp = sizes.first()
         var wordsH = 0
         var under = 0
@@ -1108,7 +1131,9 @@ class StoryBook(
             measure(size)
             if (room <= 0 || room - 2 * pad - under >= (w / SHORTEST_SHAPE).toInt()) break
         }
+        // Still short of room: the painting gets shorter (wider) before any words are hidden
         val picH = (room - 2 * pad - under).coerceIn((w / TRIMMED_SHAPE).toInt(), wanted)
+            .let { if (room - 2 * pad - under < it) maxOf(room - 2 * pad - under, (w / LAST_SHAPE).toInt()) else it }
         // Still too tall: the words' box gives way (its longest pages scroll), never below the
         // room a question needs, so the page bar and the buttons stay in view
         val over = 2 * pad + picH + under - room
@@ -1541,8 +1566,9 @@ class StoryBook(
         const val SHORTEST_SHAPE = 2.0f
         const val TRIMMED_SHAPE = 2.2f
         // The user's reference: 15 sp words on 24 dp lines
-        const val BOOK_SP = 15f
-        const val BOOK_LINE = 24f / 15f
+        const val BOOK_SP = 16f
+        const val BOOK_LINE = 25f / 16f
+        const val LAST_SHAPE = 3.2f
         const val COMIC_SP = 15f
         const val COMIC_LINE = 23f / 15f
         /** Room under the painting for a question with three answers, or the award. */
