@@ -69,10 +69,10 @@ jobs:
                  sleep 10
                done || true
           SH
-          PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures 0 1 tools/pictures/redo_list4.txt "bash /tmp/save.sh"
+          SEED_SHIFT=$((SEED_SHIFT + 31 * SHARD)) PYTHONPATH=stub python tools/pictures/draw_local.py "$SD" m /tmp/out/pictures 0 1 tools/pictures/redo_list4.txt "bash /tmp/save.sh"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SEED_SHIFT: "${{ 120 + matrix.shard * 31 }}"
+          SEED_SHIFT: "120"
           SHARD: ${{ matrix.shard }}
           OUT_NAME: new10
           VARIANTS: "3"
