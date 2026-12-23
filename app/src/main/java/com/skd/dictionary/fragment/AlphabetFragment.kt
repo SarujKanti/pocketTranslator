@@ -589,6 +589,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         // The tracing can finish just as the child leaves this screen.
         val context = context ?: return
         val coins = Coins.get(context)
+        com.skd.dictionary.utils.KidRecord.traced(context, alphabet.name, letter.glyph)
         val earned = coins.recordTrace(alphabet.name, letter.glyph)
         val message = if (earned) {
             resources.getQuantityString(R.plurals.coin_earned, coins.balance, coins.balance)

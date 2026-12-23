@@ -77,6 +77,10 @@ class QuizScreen(
 
     val isOpen get() = root.isVisible
 
+    /** Which quiz this is, for its saved scores, and its name in the parents' report. */
+    var scoreKey = ""
+    var scoreLabel = ""
+
     fun start(list: List<QuizQuestion>) {
         turn++
         questions = list
@@ -289,6 +293,12 @@ class QuizScreen(
         board.isVisible = false
         done.isVisible = true
         doneText.text = context.getString(R.string.quiz_done, score, questions.size)
+        if (scoreKey.isNotEmpty()) {
+            val newBest = com.skd.dictionary.utils.KidRecord.score(context, scoreKey, scoreLabel, score, questions.size)
+            val best = com.skd.dictionary.utils.KidRecord.best(context, scoreKey)
+            if (best != null) doneText.append("\n" + context.getString(
+                if (newBest && best.plays > 1) R.string.score_new_best else R.string.score_best, best.best, best.outOf))
+        }
         val earned = when {
             score * 10 >= questions.size * 8 -> 3
             score * 2 >= questions.size -> 2

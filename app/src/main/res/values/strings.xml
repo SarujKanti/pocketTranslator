@@ -353,4 +353,44 @@
     <string name="play_colour_free_hint">Colour it any way you like</string>
     <string name="play_done_balloons">You popped %1$d colour balloons!</string>
     <string name="play_done_pictures">You coloured %1$d pictures!</string>
+    <!-- The parents' report -->
+    <string name="parents_title">Parents report</string>
+    <string name="parents_row">Parents report</string>
+    <string name="parents_row_value">Time, stories, scores and letters</string>
+    <string name="parents_private">Everything here is kept on this phone only. Nothing is sent anywhere.</string>
+    <string name="parents_time">Time spent</string>
+    <string name="parents_time_total">%1$s in all</string>
+    <string name="parents_stories">Stories read</string>
+    <string name="parents_rhymes">Rhymes heard</string>
+    <string name="parents_count">%1$d different</string>
+    <string name="parents_times">%1$d×</string>
+    <string name="parents_scores">Scores</string>
+    <string name="parents_scores_note">Best score, last score and how many times played</string>
+    <string name="parents_score_line">Best %1$d/%2$d · last %3$d · %4$d×</string>
+    <string name="parents_letters">Letters traced</string>
+    <string name="parents_letters_total">%1$d tracings in all</string>
+    <string name="parents_nothing_yet">Nothing yet</string>
+    <string name="parents_minutes">%1$d min</string>
+    <string name="parents_hours">%1$d h %2$d min</string>
+    <string name="parents_clear">Start the report again</string>
+    <string name="parents_clear_ask">Clear the whole report? Times, stories, scores and letters start again from zero.</string>
+    <string name="parents_clear_yes">Clear</string>
+    <string name="parents_part_stories">Stories</string>
+    <string name="parents_part_rhymes">Rhymes</string>
+    <string name="parents_part_colouring">Drawing and colouring</string>
+    <string name="parents_part_letters">Writing letters</string>
+    <string name="parents_part_numbers">Numbers</string>
+    <string name="parents_part_play">Word games</string>
+    <string name="parents_part_quiz">Quiz</string>
+    <string name="parents_part_create">Create my story</string>
+    <string name="parents_gate_title">For grown-ups</string>
+    <string name="parents_gate_ask">What is %1$d × %2$d?</string>
+    <string name="parents_gate_wrong">That is not right. Ask a grown-up to help.</string>
+    <!-- Scores and questions -->
+    <string name="score_best">Your best: %1$d of %2$d</string>
+    <string name="score_new_best">New best score! %1$d of %2$d</string>
+    <string name="questions_none_title">New questions are on their way!</string>
+    <string name="questions_none">Connect to the internet to get today\'s questions, then try again.</string>
+    <string name="questions_try_again">Try again</string>
+    <string name="questions_later">Later</string>
 </resources>

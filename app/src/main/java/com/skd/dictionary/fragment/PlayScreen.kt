@@ -231,6 +231,7 @@ class PlayScreen(
 
     private fun startGame(g: String) {
         game = g
+        com.skd.dictionary.utils.KidRecord.begin(context, com.skd.dictionary.utils.KidRecord.PLAY)
         // Words this child has not played before come first; the game's words start over once used up
         val pool = all.filter { it.game == g }
         val fresh = com.skd.dictionary.utils.QuestionDiary.fresh(
@@ -1036,6 +1037,15 @@ class PlayScreen(
             ReadGames.COLOUR_POP -> context.getString(R.string.play_done_balloons, rounds.size)
             ReadGames.COLOUR_PAINT, ReadGames.COLOUR_FREE -> context.getString(R.string.play_done_pictures, rounds.size)
             else -> context.getString(R.string.play_done, rounds.size)
+        }
+        // The score: rounds right at the first try. Every score is kept, and the best one shown
+        val got = (rounds.size - allMisses).coerceIn(0, rounds.size)
+        val key = "play_${com.skd.dictionary.utils.ReadLanguage.code}_${level}_$game"
+        val label = "Word games · ${level.uppercase()} · ${ReadGames.NAMES[game]?.first ?: game}"
+        val newBest = com.skd.dictionary.utils.KidRecord.score(context, key, label, got, rounds.size)
+        com.skd.dictionary.utils.KidRecord.best(context, key)?.let { best ->
+            doneText.append("\n" + context.getString(
+                if (newBest && best.plays > 1) R.string.score_new_best else R.string.score_best, best.best, best.outOf))
         }
         val party = root.findViewById<View>(R.id.tvPlayParty)
         party.scaleX = 0f; party.scaleY = 0f

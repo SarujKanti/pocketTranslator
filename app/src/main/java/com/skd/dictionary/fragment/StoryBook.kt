@@ -765,6 +765,12 @@ class StoryBook(
         stage.sparkle(24)
         stage.cheer()
         clips.sound(ClipPlayer.SPARKLE)
+        // The story's score: a star for each thing done and each question, kept with the best
+        plan?.let { p ->
+            val total = p.pages.sumOf { it.activities.size } + p.quiz.size
+            val title = name.split('_').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+            if (total > 0) com.skd.dictionary.utils.KidRecord.score(context, "story_$name", "Story · $title", stars.coerceAtMost(total), total)
+        }
         if (inCard) {
             awardCard()
             return
@@ -1309,7 +1315,10 @@ class StoryBook(
         askLine?.text = if (stars == 1) context.getString(R.string.book_award_earned_one)
             else context.getString(R.string.book_award_earned, stars)
         askLine?.isVisible = true
-        askSmall?.isVisible = false
+        com.skd.dictionary.utils.KidRecord.best(context, "story_$name")?.let { best ->
+            askSmall?.text = context.getString(R.string.score_best, best.best, best.outOf)
+            askSmall?.isVisible = true
+        } ?: run { askSmall?.isVisible = false }
         askBadge?.scaleX = 0.5f
         askBadge?.scaleY = 0.5f
         askBadge?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(500)

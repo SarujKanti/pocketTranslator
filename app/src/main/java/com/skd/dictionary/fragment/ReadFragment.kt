@@ -39,8 +39,9 @@ import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ReadGames
-import com.skd.dictionary.utils.QuestionBank
 import com.skd.dictionary.utils.QuestionDiary
+import com.skd.dictionary.utils.QuestionFile
+import com.skd.dictionary.utils.KidRecord
 import com.skd.dictionary.utils.ReadAloudPlayer
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.ReadLanguage
@@ -438,6 +439,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         view.findViewById<View>(R.id.btnGameStart).setOnClickListener { startGame() }
         view.findViewById<View>(R.id.readCreateCard).setOnClickListener {
             player?.pause()
+            KidRecord.begin(requireContext(), KidRecord.CREATE)
             create?.open(ReadGames.level(group))
             updateBack()
         }
@@ -451,22 +453,46 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun startGame() {
-        val file = gameFile() ?: return
-        val text = requireContext().assets.open(file).bufferedReader().use { it.readText() }
-        warnIfQuiet()
-        if (section == SECTION_QUIZ) {
-            // The app's own questions and any sent from the question bank online, with questions
-            // this child has had before only once the rest are used up
-            val level = ReadGames.level(group)
-            val extra = QuestionBank.rows(requireContext(), "${ReadLanguage.code}_quiz_$level")
-            val all = (ReadGames.parseQuiz(text) + ReadGames.parseQuiz(extra.joinToString("\n"))).distinctBy { it.prompt }
-            quiz?.start(QuestionDiary.fresh(requireContext(), "quiz_${ReadLanguage.code}_$level", all, GAME_ROUNDS) { it.prompt })
+        val context = context ?: return
+        val level = ReadGames.level(group)
+        val isQuiz = section == SECTION_QUIZ
+        // The questions come only from the question file online, kept on the phone and fetched
+        // again each day, with questions this child has had before only once the rest are used up
+        val rows = QuestionFile.rows(context, "${ReadLanguage.code}/${if (isQuiz) "quiz" else "play"}_$level.txt")
+        val text = rows.joinToString("\n")
+        val questions = if (isQuiz) ReadGames.parseQuiz(text) else emptyList()
+        val rounds = if (isQuiz) emptyList() else ReadGames.parsePlay(text)
+        if (questions.isEmpty() && rounds.isEmpty()) {
+            showNoQuestions()
+            return
         }
-        else play?.open(ReadGames.level(group), ReadGames.parsePlay(text))
+        warnIfQuiet()
+        if (isQuiz) {
+            KidRecord.begin(context, KidRecord.QUIZ)
+            quiz?.scoreKey = "quiz_${ReadLanguage.code}_$level"
+            quiz?.scoreLabel = "Quiz · ${level.uppercase()}"
+            quiz?.start(QuestionDiary.fresh(context, "quiz_${ReadLanguage.code}_$level", questions.distinctBy { it.prompt }, GAME_ROUNDS) { it.prompt })
+        }
+        else play?.open(level, rounds)
         updateBack()
     }
 
+    /** No questions on the phone yet (no internet so far): a friendly word, and try again. */
+    private fun showNoQuestions() {
+        val context = context ?: return
+        clips?.say(getString(R.string.questions_none_title))
+        AlertDialog.Builder(context)
+            .setTitle("🌈 " + getString(R.string.questions_none_title))
+            .setMessage(R.string.questions_none)
+            .setPositiveButton(R.string.questions_try_again) { _, _ ->
+                QuestionFile.refresh(context, force = true) { ok -> if (ok && isAdded) startGame() else if (isAdded) showNoQuestions() }
+            }
+            .setNegativeButton(R.string.questions_later, null)
+            .show()
+    }
+
     private fun closeGame() {
+        context?.let { KidRecord.end(it) }
         quiz?.close()
         play?.close()
         create?.close()
@@ -490,6 +516,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .bufferedReader()
             .use { it.readText().trim() }
         openWords = words
+        KidRecord.opened(requireContext(), if (section == SECTION_POEM) "poem" else "story", title)
+        KidRecord.begin(requireContext(), if (section == SECTION_POEM) KidRecord.RHYMES else KidRecord.STORIES)
         if (section == SECTION_POEM) {
             poem?.open(ReadingCatalogue.slug(title), title, words, neighbour(-1) != null, neighbour(1) != null)
             updateBack()
@@ -565,6 +593,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         player?.stop()
         book?.close()
         poem?.close()
+        context?.let { KidRecord.end(it) }
         openTitle = null
         reader?.isVisible = false
         // A heart given or taken in the poem shows in the list
@@ -735,6 +764,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             else -> ColourStudio.Mode.MATCH
         }
         colour?.paint(spec, mode, done)
+        KidRecord.begin(requireContext(), KidRecord.COLOURING)
         updateBack()
     }
 
@@ -746,10 +776,13 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             else -> ColourStudio.Mode.MATCH_ALL
         }
         colour?.paint(spec, mode) { closeColour() }
+        KidRecord.begin(requireContext(), KidRecord.COLOURING)
         updateBack()
     }
 
     private fun closeColour() {
+        // Back to the story or rhyme it came from, or out of colouring
+        context?.let { c -> if (openTitle != null) KidRecord.begin(c, if (section == SECTION_POEM) KidRecord.RHYMES else KidRecord.STORIES) else KidRecord.end(c) }
         colour?.close()
         clips?.stopSpeaking()
         updateBack()

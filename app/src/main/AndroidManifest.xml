@@ -52,6 +52,9 @@
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
+            android:name=".activity.ParentsReportActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.DictionaryActivity"
             android:windowSoftInputMode="adjustResize" />
 
