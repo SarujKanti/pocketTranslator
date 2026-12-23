@@ -1010,26 +1010,15 @@ class StoryBook(
         val scale = context.resources.configuration.fontScale.coerceIn(1f, 1.15f)
 
         // The words: one face, one letter size and one line spacing in every story
-        val sizeSp = if (comic) COMIC_SP else BOOK_SP
-        text.typeface = storyFont()
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-        androidx.core.widget.TextViewCompat.setLineHeight(text, (text.textSize * (if (comic) COMIC_LINE else BOOK_LINE)).toInt())
         val insetW = if (comic) (w * 0.27f).toInt() else 0
         val textW = if (comic) w - insetW - gap else w
         if (comic) text.setPadding((10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt())
         else text.setPadding((14 * d).toInt(), (14 * d).toInt(), (14 * d).toInt(), (4 * d).toInt())
+        text.typeface = storyFont()
         text.minHeight = 0
-        var wordsH = storyWordsHeight(sizeSp, textW - text.paddingLeft - text.paddingRight, everyStory = false)
-        if (comic) wordsH = maxOf(wordsH, (insetW * 0.8f).toInt())
-        var under = (if (comic) gap else 0) + wordsH + footH
-        // A question and its three answers, or the award, take the same room under the painting
+        // A question with three answers, or the award, takes the same room under the painting
         val least = (UNDER_DP * d * scale).toInt()
-        if (under < least) {
-            wordsH += least - under
-            under = least
-        }
 
-        // The painting: three wide by two high, as in the reference; only a short screen trims it
         // The page bar and the reading buttons are always shown under the card, so they are
         // measured even before they first show
         fun tall(v: View): Int {
@@ -1039,14 +1028,38 @@ class StoryBook(
         }
         val cardMargin = (sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0
         val room = body.height - tall(bar) - tall(controls) - cardMargin
+        // The painting three wide by two high, as in the reference
         val wanted = (w / PAGE_SHAPE).toInt()
-        val smallest = (w / SHORTEST_SHAPE).toInt()
-        val picH = (room - 2 * pad - under).coerceIn(smallest, wanted)
-        // On a short screen the page still leaves the page bar and the buttons in view: the words'
-        // box gets what is left, and its longest pages scroll
+
+        // The reference sizes first; a shorter screen takes a slightly smaller letter size (the
+        // same on every page of the story) before the painting gets wider than two to one, and
+        // only a very short screen trims the painting further
+        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2, BOOK_SP - 3)
+        var sizeSp = sizes.first()
+        var wordsH = 0
+        var under = 0
+        fun measure(size: Float) {
+            sizeSp = size
+            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            androidx.core.widget.TextViewCompat.setLineHeight(text, (text.textSize * (if (comic) COMIC_LINE else BOOK_LINE)).toInt())
+            wordsH = storyWordsHeight(size, textW - text.paddingLeft - text.paddingRight, everyStory = false)
+            if (comic) wordsH = maxOf(wordsH, (insetW * 0.8f).toInt())
+            under = (if (comic) gap else 0) + wordsH + footH
+            if (under < least) {
+                wordsH += least - under
+                under = least
+            }
+        }
+        for (size in sizes) {
+            measure(size)
+            if (room <= 0 || room - 2 * pad - under >= (w / SHORTEST_SHAPE).toInt()) break
+        }
+        val picH = (room - 2 * pad - under).coerceIn((w / TRIMMED_SHAPE).toInt(), wanted)
+        // Still too tall: the words' box gives way (its longest pages scroll), never below the
+        // room a question needs, so the page bar and the buttons stay in view
         val over = 2 * pad + picH + under - room
         if (over > 0 && room > 0) {
-            val shrink = minOf(over, wordsH - (48 * d).toInt()).coerceAtLeast(0)
+            val shrink = minOf(over, under - least).coerceAtLeast(0)
             wordsH -= shrink
             under -= shrink
         }
@@ -1265,8 +1278,8 @@ class StoryBook(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundResource(R.drawable.bg_book_chip)
-            minimumHeight = (34 * d).toInt()
-            setPadding((8 * d).toInt(), (4 * d).toInt(), (10 * d).toInt(), (4 * d).toInt())
+            minimumHeight = (32 * d).toInt()
+            setPadding((8 * d).toInt(), (3 * d).toInt(), (10 * d).toInt(), (3 * d).toInt())
             isClickable = true
             isFocusable = true
             setOnClickListener { onTap(it) }
@@ -1286,7 +1299,7 @@ class StoryBook(
             typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_500)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (10 * d).toInt() })
         list.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            bottomMargin = (6 * d).toInt()
+            bottomMargin = (5 * d).toInt()
         })
     }
 
@@ -1471,12 +1484,13 @@ class StoryBook(
         /** The reference pages: the picture three wide by two high, 17 sp words on 27 dp lines (a comic's caption 15 on 23). */
         const val PAGE_SHAPE = 1.5f
         const val SHORTEST_SHAPE = 2.0f
+        const val TRIMMED_SHAPE = 2.6f
         const val BOOK_SP = 17f
         const val BOOK_LINE = 27f / 17f
         const val COMIC_SP = 15f
         const val COMIC_LINE = 23f / 15f
         /** Room under the painting for a question with three answers, or the award. */
-        const val UNDER_DP = 186f
+        const val UNDER_DP = 168f
         const val INK = 0xFF141414.toInt()
         val SOUNDS = listOf(
             "plop" to "PLOP!", "splash" to "SPLASH!", "drink" to "SLURP!", "roar" to "ROAR!", "knock" to "KNOCK!",
