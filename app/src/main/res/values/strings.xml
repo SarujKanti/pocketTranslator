@@ -192,6 +192,7 @@
     <string name="book_hear_again">Hear it again</string>
     <string name="book_page_count">Page %1$d of %2$d</string>
     <string name="book_quiz_count">Question %1$d of %2$d</string>
+    <string name="book_activity_count">Activity %1$d of %2$d</string>
     <string name="book_stars">⭐ %1$d</string>
     <string name="book_did_it">I did it! 🎉</string>
     <string name="book_great">Great job! ⭐</string>

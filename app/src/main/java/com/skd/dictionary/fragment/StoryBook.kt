@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.content.Context
 import android.content.res.Configuration
 import android.text.Spannable
 import android.text.SpannableString
@@ -25,6 +26,7 @@ import com.skd.dictionary.R
 import com.skd.dictionary.utils.BookActivity
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ReadAloudPlayer
+import com.skd.dictionary.utils.ReadLanguage
 import com.skd.dictionary.utils.SpokenPart
 import com.skd.dictionary.utils.StoryBookPlan
 import com.skd.dictionary.utils.StoryBooks
@@ -79,6 +81,14 @@ class StoryBook(
     private var page = 0
     /** The end question being asked, or -1 while on the pages. */
     private var question = -1
+    /**
+     * The things to do come after the story, before the quiz, so every story page looks the same:
+     * [practice] is true on one of them, showing again the page it belongs to.
+     */
+    private var practice = false
+    private var practiceIndex = 0
+    private val practicePages: List<Int>
+        get() = plan?.pages?.indices?.filter { plan!!.pages[it].activities.isNotEmpty() }.orEmpty()
     private var award = false
     private var stars = 0
     private val done = mutableSetOf<String>()
@@ -125,6 +135,8 @@ class StoryBook(
         storySize = 0f
         page = 0
         question = -1
+        practice = false
+        practiceIndex = 0
         award = false
         stars = 0
         done.clear()
@@ -177,10 +189,10 @@ class StoryBook(
             val above = sheet.top - reader.paddingTop
             val room = reader.height - reader.paddingTop - reader.paddingBottom - above
             if (room <= 0) return@post
-            // Room under the page for the page bar, an activity and the reading buttons; the page
-            // keeps between half and two thirds of the screen
-            val under = (300 * density()).toInt()
-            val height = (room - under).coerceIn((room * 0.5f).toInt(), (room * 0.68f).toInt())
+            // Room under the page for the page bar and the reading buttons (the things to do come
+            // after the story, and scroll there if they need more); the page keeps most of the screen
+            val under = (170 * density()).toInt()
+            val height = (room - under).coerceIn((room * 0.55f).toInt(), (room * 0.74f).toInt())
             pageParams.height = height
             pageParams.weight = 0f
             bottomParams.height = 0
@@ -220,10 +232,11 @@ class StoryBook(
         }
     }
 
-    private fun showPage(index: Int, forward: Boolean, turn: Boolean = true, fromReading: Boolean = false) {
+    private fun showPage(index: Int, forward: Boolean, turn: Boolean = true, fromReading: Boolean = false, practising: Boolean = false) {
         val plan = plan ?: return
         page = index.coerceIn(plan.pages.indices)
         question = -1
+        practice = practising
         award = false
         val range = ranges[page]
         text.setText(tappable(words.substring(range.first, range.last + 1)), TextView.BufferType.SPANNABLE)
@@ -236,10 +249,14 @@ class StoryBook(
             text.translationX = (if (forward) 1 else -1) * 40 * density()
             text.animate().alpha(1f).translationX(0f).setDuration(320).start()
         }
-        counter.text = context.getString(R.string.book_page_count, page + 1, plan.pages.size)
+        counter.text = if (practice) {
+            context.getString(R.string.book_activity_count, practiceIndex + 1, practicePages.size)
+        } else {
+            context.getString(R.string.book_page_count, page + 1, plan.pages.size)
+        }
         showStars()
         showActivity()
-        if (!fromReading) seekToPage()
+        if (!fromReading && !practice) seekToPage()
     }
 
     /**
@@ -282,7 +299,7 @@ class StoryBook(
             cornerRadius = 4 * d
         }
         text.setTextColor(0xFF141414.toInt())
-        text.typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+        text.typeface = storyFont()
         stage.comicBorder(ink, 4 * d)
     }
 
@@ -314,7 +331,7 @@ class StoryBook(
         textPanel.rotation = 0f
         textPanel.background = null
         text.setTextColor(0xFF2B2418.toInt())
-        text.typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
+        text.typeface = storyFont()
         stage.comicBorder(ColorUtils.blendARGB(paper, colour, 0.6f), 2 * d)
     }
 
@@ -366,28 +383,46 @@ class StoryBook(
             player()?.play()
             return
         }
+        val acts = practicePages
         when {
             award -> Unit
-            question == -1 && page < plan.pages.lastIndex -> showPage(page + 1, forward = true)
+            question == -1 && !practice && page < plan.pages.lastIndex -> showPage(page + 1, forward = true)
+            // After the last page: the things to do, then the quiz
+            question == -1 && !practice && acts.isNotEmpty() -> showPractice(0, forward = true)
+            question == -1 && practice && practiceIndex < acts.lastIndex -> showPractice(practiceIndex + 1, forward = true)
             question < plan.quiz.lastIndex -> showQuestion(question + 1)
             else -> showAward()
         }
     }
 
+    /** Thing to do [index], on the page it belongs to; the reading waits while it is done. */
+    private fun showPractice(index: Int, forward: Boolean) {
+        val acts = practicePages
+        if (index !in acts.indices) return
+        practiceIndex = index
+        player()?.pause()
+        showPage(acts[index], forward = forward, fromReading = true, practising = true)
+        sayPrompt()
+    }
+
     fun back() {
         val plan = plan ?: return
         waiting = false
+        val acts = practicePages
         when {
             award && plan.quiz.isNotEmpty() -> showQuestion(plan.quiz.lastIndex)
+            (award || question == 0) && acts.isNotEmpty() -> showPractice(acts.lastIndex, forward = false)
             award || question == 0 -> showPage(plan.pages.lastIndex, forward = false)
             question > 0 -> showQuestion(question - 1)
+            practice && practiceIndex > 0 -> showPractice(practiceIndex - 1, forward = false)
+            practice -> showPage(plan.pages.lastIndex, forward = false)
             page > 0 -> showPage(page - 1, forward = false)
         }
     }
 
     /** The reading moved on to [part]: turn the page with it, and light up the part. */
     fun onPart(part: SpokenPart?) {
-        if (plan == null || question != -1 || award) return
+        if (plan == null || question != -1 || award || practice) return
         val spannable = text.text as? Spannable
         highlight?.let { spannable?.removeSpan(it) }
         highlight = null
@@ -425,9 +460,9 @@ class StoryBook(
     /** The reading reached the end: on to the questions, once this page is done. */
     fun onFinished() {
         val plan = plan ?: return
-        if (question != -1 || award) return
+        if (question != -1 || award || practice) return
         if (page == plan.pages.lastIndex && undone().isEmpty()) {
-            text.postDelayed({ if (this.plan != null && question == -1 && !award) next() }, 900)
+            text.postDelayed({ if (this.plan != null && question == -1 && !award && !practice) next() }, 900)
         }
     }
 
@@ -437,6 +472,8 @@ class StoryBook(
     private fun undone(): List<Int> {
         val plan = plan ?: return emptyList()
         if (question >= 0) return if ("q$question" in done) emptyList() else listOf(0)
+        // Story pages have nothing to do: that comes after the story
+        if (!practice) return emptyList()
         return plan.pages[page].activities.indices.filter { "p$page-$it" !in done }
     }
 
@@ -457,7 +494,7 @@ class StoryBook(
         // On a short screen the read-aloud buttons wait while a page's activity is undone, so the
         // words, the picture and the activity all have room
         val busy = (tight || short) && card.isVisible && question < 0 && !award && undone().isNotEmpty()
-        controls.isVisible = question < 0 && !award && !busy
+        controls.isVisible = question < 0 && !award && !busy && !practice
         // On a short screen a finished activity steps aside after its cheer, so the page has room again
         if (short && card.isVisible && question < 0 && !award && undone().isEmpty()) {
             val shownPage = page
@@ -513,8 +550,8 @@ class StoryBook(
         // The words may take up to their share of the card; on a short screen a long story gets a
         // little more of it, so its longest page is never cut, and the painting still keeps the rest
         val base = panel?.maxShare ?: 0.5f
-        // A short screen spaces the lines a little closer, so more of the page fits
-        text.setLineSpacing((if (short) 2f else 6f) * density(), 1f)
+        // One line spacing in every story and both looks
+        text.setLineSpacing(LINE_GAP_DP * density(), 1f)
         var chosen = WORD_SIZES.last()
         var tallest = 0
         var room = 0
@@ -557,6 +594,10 @@ class StoryBook(
         text.minHeight = tallest.coerceAtMost(room)
     }
 
+    /** One font for every story and both looks: the app's own, so it is the same on every phone. */
+    private fun storyFont(): android.graphics.Typeface =
+        androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_600) ?: android.graphics.Typeface.DEFAULT_BOLD
+
     /** How tall the words of the story's longest page are at [sizeSp], padding included. */
     private fun storyWordsHeight(sizeSp: Float, width: Int): Int {
         // Measured by the page's own text view, so the wrapping is exactly what the child sees
@@ -567,8 +608,9 @@ class StoryBook(
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         val full = width + text.paddingLeft + text.paddingRight
         var most = 0
-        for (range in ranges) {
-            text.text = words.substring(range.first, range.last + 1)
+        val pages = ranges.map { words.substring(it.first, it.last + 1) } + longestPages(context)
+        for (page in pages) {
+            text.text = page
             text.measure(
                 View.MeasureSpec.makeMeasureSpec(full, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
@@ -584,7 +626,11 @@ class StoryBook(
     private fun fillActivity() {
         val plan = plan ?: return
         stage.clearTargets()
-        val list = if (question >= 0) listOf(plan.quiz[question]) else plan.pages[page].activities
+        val list = when {
+            question >= 0 -> listOf(plan.quiz[question])
+            practice -> plan.pages[page].activities
+            else -> emptyList()
+        }
         if (list.isEmpty()) {
             card.isVisible = false
             return
@@ -653,6 +699,7 @@ class StoryBook(
         if (index !in plan.quiz.indices) return showAward()
         question = index
         award = false
+        practice = false
         highlight = null
         player()?.pause()
         stage.clearTargets()
@@ -669,6 +716,7 @@ class StoryBook(
         if (plan == null) return
         award = true
         question = -1
+        practice = false
         player()?.pause()
         stage.clearTargets()
         stage.sparkle(24)
@@ -868,7 +916,30 @@ class StoryBook(
         /** Height over width of the pictures (768 x 448). */
         const val PICTURE_SHAPE = 448f / 768f
         /** Letter sizes tried, largest first, until a page's words fit their panel; past the last they scroll. */
-        val WORD_SIZES = listOf(19f, 18f, 17f, 16f, 15f, 14f, 13f, 12f)
+        // Starts a little bigger than before; every story on a phone ends up with the same size,
+        // since all are measured against the longest pages of all the stories
+        val WORD_SIZES = listOf(21f, 20f, 19f, 18f, 17f, 16f, 15f, 14f, 13f)
+        const val LINE_GAP_DP = 5f
+
+        /** The longest few pages of all the stories in the reading language, by length. */
+        private val longest = HashMap<String, List<String>>()
+
+        fun longestPages(context: Context): List<String> = longest.getOrPut(ReadLanguage.root) {
+            val assets = context.assets
+            val all = ArrayList<String>()
+            for (file in assets.list(ReadLanguage.path("book")).orEmpty()) {
+                try {
+                    val plan = StoryBooks.parse(assets.open(ReadLanguage.path("book/$file")).bufferedReader().use { it.readText() })
+                    val words = assets.open(ReadLanguage.path("story/$file")).bufferedReader().use { it.readText().trim() }
+                    StoryBooks.pageRanges(plan, words).forEach { all += words.substring(it.first, it.last + 1) }
+                } catch (e: Exception) {
+                    // A story without its text in this language has no pages to measure
+                }
+            }
+            all.sortedByDescending { it.length }.take(LONGEST_MEASURED)
+        }
+
+        private const val LONGEST_MEASURED = 4
         /** Upright screens shorter than this (in dp) give a page's activity the read-aloud buttons' room. */
         const val SHORT_DP = 720
         /** Screens shorter than this (in dp) lay a question's answers two to a row. */
