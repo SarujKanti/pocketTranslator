@@ -177,8 +177,7 @@ class QuizScreen(
         if (scoreKey.isNotEmpty()) {
             val newBest = com.skd.dictionary.utils.KidRecord.score(context, scoreKey, scoreLabel, score, questions.size)
             val best = com.skd.dictionary.utils.KidRecord.best(context, scoreKey)
-            if (best != null) said += "
-" + context.getString(
+            if (best != null) said += "\n" + context.getString(
                 if (newBest && best.plays > 1) R.string.score_new_best else R.string.score_best, best.best, best.outOf)
         }
         ui.doneText = said
