@@ -81,6 +81,17 @@ android {
     }
 }
 
+
+// Each preview built on GitHub gets a higher version number than the one before (1000 + the run
+// number), so a phone always takes it as an update of the preview already installed. The Play
+// Store build keeps the versionCode set above.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+        if (run != null) variant.outputs.forEach { it.versionCode.set(1000 + run) }
+    }
+}
+
 dependencies {
 
     implementation(libs.androidx.core.ktx)
