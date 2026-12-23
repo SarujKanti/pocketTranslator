@@ -42,12 +42,22 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp" />
 
-    <com.skd.dictionary.view.LetterGridView
-        android:id="@+id/letterGrid"
+    <!-- On a tall tablet the letters take at most about a third of the screen (they scroll),
+         so the tracing board keeps most of it -->
+    <com.skd.dictionary.view.CappedScrollView
+        android:id="@+id/letterGridScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="8dp"
+        android:fillViewport="false"
+        android:overScrollMode="never">
+
+        <com.skd.dictionary.view.LetterGridView
+            android:id="@+id/letterGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </com.skd.dictionary.view.CappedScrollView>
 
     <include
         layout="@layout/learn_board"

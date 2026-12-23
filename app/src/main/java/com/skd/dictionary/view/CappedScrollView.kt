@@ -12,7 +12,7 @@ import android.widget.ScrollView
 class CappedScrollView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     ScrollView(context, attrs) {
 
-    var maxShare = 0.5f
+    var maxShare = if (id == com.skd.dictionary.R.id.letterGridScroll) 0.34f else 0.5f
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val room = MeasureSpec.getSize(heightMeasureSpec)

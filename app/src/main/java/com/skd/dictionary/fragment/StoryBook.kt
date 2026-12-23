@@ -205,6 +205,7 @@ class StoryBook(
         val kept = resumePage.takeIf { it in plan.pages.indices }
             ?: marks.getInt(name, -1).takeIf { it in plan.pages.indices } ?: 0
         resumePage = -1
+        overflow = 0
         showPage(kept, forward = true, turn = false)
         startAmbient(plan.sound)
     }
@@ -1095,6 +1096,23 @@ class StoryBook(
      * "Listen to the words" (a comic puts a small panel with a sound word beside a yellow caption).
      * The card keeps this size on every page of the story, the questions and the award too.
      */
+    /** Extra room taken off the card when the page and its buttons came out taller than the screen. */
+    private var overflow = 0
+
+    /** After the page is laid out, checks that the card, page bar and buttons fit the screen: if
+     *  big phone letters made them taller than measured, the card is made that much shorter. */
+    private fun checkFit(body: View) {
+        body.post {
+            if (plan == null) return@post
+            val child = (body as? ViewGroup)?.getChildAt(0) ?: return@post
+            val over = child.height - body.height
+            if (over > 0 && overflow < (200 * density()).toInt()) {
+                overflow += over + (4 * density()).toInt()
+                layoutPage()
+            }
+        }
+    }
+
     private fun layoutPage() {
         val sheet = frame ?: return
         val plan = plan ?: return
@@ -1133,14 +1151,18 @@ class StoryBook(
         }
         val cardMargin = (sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0
         // A little air at the bottom, so the yellow button's lip is never under the menu bar
-        val room = body.height - tall(bar) - tall(controls) - cardMargin - (14 * d).toInt()
+        val room = body.height - tall(bar) - tall(controls) - cardMargin - (14 * d).toInt() - overflow
         // The painting three wide by two high, as in the reference
         val wanted = (w / PAGE_SHAPE).toInt()
 
         // The reference sizes first; a shorter screen takes a slightly smaller letter size (the
         // same on every page of the story) before the painting gets wider than two to one, and
         // only a very short screen trims the painting further
-        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2, BOOK_SP - 3, BOOK_SP - 4)
+        // A tablet's wider page keeps the reference's look with letters in step with the page
+        // (the same size on every page of the story, as on a phone)
+        val wide = (w / d / 380f).coerceIn(1f, 1.45f)
+        val sizes = (if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2, BOOK_SP - 3, BOOK_SP - 4))
+            .map { kotlin.math.round(it * wide) }
         var sizeSp = sizes.first()
         var wordsH = 0
         var under = 0
@@ -1198,6 +1220,7 @@ class StoryBook(
         params.weight = 0f
         sheet.layoutParams = params
         stage.post { stage.fitPicture(0, 0, fill = true) }
+        checkFit(body)
     }
 
     /** Puts the card back as plain stories and poems use it: the words over the picture. */

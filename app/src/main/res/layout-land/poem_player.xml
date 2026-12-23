@@ -28,7 +28,11 @@
         <TextView
             android:id="@+id/tvPoemTitle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeMaxTextSize="@dimen/poem_text_size"
+            android:autoSizeStepGranularity="1sp"
             android:layout_marginHorizontal="8dp"
             android:layout_weight="1"
             android:ellipsize="end"
