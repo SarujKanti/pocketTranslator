@@ -392,5 +392,9 @@
     <string name="questions_none_title">New questions are on their way!</string>
     <string name="questions_none">Connect to the internet to get today\'s questions, then try again.</string>
     <string name="questions_try_again">Try again</string>
+    <string name="questions_unreachable">We couldn\'t fetch today\'s questions just now. Tap Try again in a moment.</string>
+    <string name="questions_getting">Getting today\'s questions…</string>
+    <string name="questions_all_done_title">You did every question!</string>
+    <string name="questions_all_done">New questions come every day. Come back tomorrow for more.</string>
     <string name="questions_later">Later</string>
 </resources>

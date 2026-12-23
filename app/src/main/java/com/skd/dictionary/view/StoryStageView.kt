@@ -205,6 +205,9 @@ class StoryStageView @JvmOverloads constructor(
     }
 
     /** The picture shown now, for a close look in a comic's small panel. */
+    /** No floating stars or sparkles over the painting (the picture book card keeps it clean). */
+    var quiet = false
+
     val shownPicture: Bitmap? get() = art.getOrNull(artShown.coerceAtLeast(0))
 
     /** Rounds the painting's corners to [radius] with no border, or a border of [ink] [width] wide. */
@@ -292,7 +295,7 @@ class StoryStageView @JvmOverloads constructor(
 
     /** Little stars and sparkles that float up over the picture and fade. */
     fun sparkle(howMany: Int = 10) {
-        if (width == 0) return
+        if (width == 0 || quiet) return
         repeat(howMany) { i ->
             val star = AppCompatTextView(context).apply {
                 text = SPARKLES[Random.nextInt(SPARKLES.size)]

@@ -126,13 +126,16 @@
         <TextView
             android:id="@+id/tvStripPrompt"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:ellipsize="end"
             android:fontFamily="@font/inter_600"
+            android:gravity="center_vertical"
             android:maxLines="2"
             android:textColor="@color/book_soft"
-            android:textSize="13sp" />
+            android:textSize="13sp"
+            app:autoSizeMaxTextSize="13sp"
+            app:autoSizeMinTextSize="9sp"
+            app:autoSizeTextType="uniform" />
 
         <LinearLayout
             android:id="@+id/stripThings"

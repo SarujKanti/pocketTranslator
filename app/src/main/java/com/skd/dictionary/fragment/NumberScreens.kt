@@ -17,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.NumberGames
@@ -267,16 +268,29 @@ class NumberGameScreen(
         // The rounds come only from the question file online, kept on the phone: questions this
         // child has not had before come first, and once a game's questions run out it starts over
         val bank = "numbers_${level}_$game"
-        val all = com.skd.dictionary.utils.QuestionFile.rows(context, "numbers/${level}_$game.txt")
-            .mapNotNull(com.skd.dictionary.utils.QuestionFile::parseNumberRound)
-            .filter { it.game == game }
-        if (all.isEmpty()) {
-            showNoQuestions()
-            return
-        }
-        rounds = com.skd.dictionary.utils.QuestionDiary.fresh(context, bank, all, NumberGames.ROUNDS, NumberGames::key)
+        val myTurn = turn
+        showMessage("⏳", context.getString(R.string.questions_getting), null, null)
+        com.skd.dictionary.utils.QuestionFile.ensure(context, "numbers/${level}_$game.txt") { lines ->
+            if (myTurn != turn) return@ensure
+            val all = lines.mapNotNull(com.skd.dictionary.utils.QuestionFile::parseNumberRound).filter { it.game == game }
+            if (all.isEmpty()) {
+                showNoQuestions()
+                return@ensure
+            }
+            val picked = com.skd.dictionary.utils.QuestionDiary.fresh(context, bank, all, NumberGames.ROUNDS, NumberGames::key)
+            if (picked.isEmpty()) {
+                showMessage("🏆", context.getString(R.string.questions_all_done_title),
+                    context.getString(R.string.questions_all_done), null)
+                clips.say(context.getString(R.string.questions_all_done_title))
+                return@ensure
+            }
             // A little harder as the game goes on: the smaller numbers first
-            .sortedBy { (it.groups.sum() + (it.answers.getOrNull(it.right)?.toIntOrNull() ?: 0)) }
+            rounds = picked.sortedBy { (it.groups.sum() + (it.answers.getOrNull(it.right)?.toIntOrNull() ?: 0)) }
+            begin()
+        }
+    }
+
+    private fun begin() {
         index = 0
         allMisses = 0
         showScore()
@@ -436,14 +450,25 @@ class NumberGameScreen(
 
     /** No questions on the phone yet: a friendly card, and a way to fetch them again. */
     private fun showNoQuestions() {
+        // Ask to connect only when the phone really is offline
+        val why = if (com.skd.dictionary.utils.QuestionFile.lastProblem == com.skd.dictionary.utils.QuestionFile.Problem.OFFLINE)
+            R.string.questions_none else R.string.questions_unreachable
+        showMessage("🌈", context.getString(R.string.questions_none_title), context.getString(why)) {
+            com.skd.dictionary.utils.QuestionFile.refresh(context, force = true) { start() }
+        }
+        clips.say(context.getString(R.string.questions_none_title))
+    }
+
+    /** A big picture, a message card and, with [retry], a Try again button. */
+    private fun showMessage(icon: String, title: String, line: String?, retry: (() -> Unit)?) {
         column.removeAllViews()
         column.addView(AppCompatTextView(context).apply {
-            text = "🌈"
+            text = icon
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 64f)
         })
         column.addView(AppCompatTextView(context).apply {
-            text = context.getString(R.string.questions_none_title) + "\n" + context.getString(R.string.questions_none)
+            text = if (line == null) title else title + "\n" + line
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
             setTypeface(typeface, Typeface.BOLD)
@@ -462,10 +487,10 @@ class NumberGameScreen(
             isClickable = true
             setOnClickListener {
                 isEnabled = false
-                com.skd.dictionary.utils.QuestionFile.refresh(context, force = true) { start() }
+                retry?.invoke()
             }
+            isVisible = retry != null
         }, lp(WRAP, WRAP, dp(20f)))
-        clips.say(context.getString(R.string.questions_none_title))
     }
 
     private fun finish() {

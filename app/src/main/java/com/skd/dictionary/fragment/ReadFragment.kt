@@ -435,6 +435,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val cheers = readCheers()
         quiz = QuizScreen(view.findViewById(R.id.readQuiz), clips, cheers) { closeGame() }
         play = PlayScreen(view.findViewById(R.id.readPlay), clips, cheers) { closeGame() }
+        play?.onAllDone = { showAllDone() }
         create = CreateStoryScreen(view.findViewById(R.id.readCreate), clips) { closeGame() }
         view.findViewById<View>(R.id.btnGameStart).setOnClickListener { startGame() }
         view.findViewById<View>(R.id.readCreateCard).setOnClickListener {
@@ -458,7 +459,15 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val isQuiz = section == SECTION_QUIZ
         // The questions come only from the question file online, kept on the phone and fetched
         // again each day, with questions this child has had before only once the rest are used up
-        val rows = QuestionFile.rows(context, "${ReadLanguage.code}/${if (isQuiz) "quiz" else "play"}_$level.txt")
+        val path = "${ReadLanguage.code}/${if (isQuiz) "quiz" else "play"}_$level.txt"
+        val have = QuestionFile.rows(context, path)
+        if (!fetchedToday) {
+            // First game since the app opened: check for today's file before playing
+            fetchedToday = true
+            QuestionFile.ensure(context, path) { if (isAdded) startGame() }
+            return
+        }
+        val rows = QuestionFile.rows(context, path)
         val text = rows.joinToString("\n")
         val questions = if (isQuiz) ReadGames.parseQuiz(text) else emptyList()
         val rounds = if (isQuiz) emptyList() else ReadGames.parsePlay(text)
@@ -471,19 +480,38 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             KidRecord.begin(context, KidRecord.QUIZ)
             quiz?.scoreKey = "quiz_${ReadLanguage.code}_$level"
             quiz?.scoreLabel = "Quiz · ${level.uppercase()}"
-            quiz?.start(QuestionDiary.fresh(context, "quiz_${ReadLanguage.code}_$level", questions.distinctBy { it.prompt }, GAME_ROUNDS) { it.prompt })
+            val picked = QuestionDiary.fresh(context, "quiz_${ReadLanguage.code}_$level", questions.distinctBy { it.prompt }, GAME_ROUNDS) { it.prompt }
+            if (picked.isEmpty()) {
+                closeGame()
+                showAllDone()
+                return
+            }
+            quiz?.start(picked)
         }
         else play?.open(level, rounds)
         updateBack()
     }
 
     /** No questions on the phone yet (no internet so far): a friendly word, and try again. */
+    private var fetchedToday = false
+
+    /** Every question of this set has been had: new ones come with tomorrow's file. */
+    fun showAllDone() {
+        val context = context ?: return
+        clips?.say(getString(R.string.questions_all_done_title))
+        AlertDialog.Builder(context)
+            .setTitle("🏆 " + getString(R.string.questions_all_done_title))
+            .setMessage(R.string.questions_all_done)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun showNoQuestions() {
         val context = context ?: return
         clips?.say(getString(R.string.questions_none_title))
         AlertDialog.Builder(context)
             .setTitle("🌈 " + getString(R.string.questions_none_title))
-            .setMessage(R.string.questions_none)
+            .setMessage(if (QuestionFile.lastProblem == QuestionFile.Problem.OFFLINE) R.string.questions_none else R.string.questions_unreachable)
             .setPositiveButton(R.string.questions_try_again) { _, _ ->
                 QuestionFile.refresh(context, force = true) { ok -> if (ok && isAdded) startGame() else if (isAdded) showNoQuestions() }
             }

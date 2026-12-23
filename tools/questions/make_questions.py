@@ -13,6 +13,7 @@ Usage: make_questions.py <app assets folder> <questions folder> [--per-day N]
 Every file ends up listed in questions/index.txt with today's date, which the app reads first.
 """
 import datetime
+import hashlib
 import os
 import random
 import sys
@@ -341,13 +342,18 @@ def number_round(level, game, step, rng):
         n = rng.randint(8 if most > 10 else 1, most)
         t = rng.choice(THINGS)
         opts = choices(n, 1, most, 3, rng)
-        return number_row("count", f"How many {t[2]}?", [str(x) for x in opts], opts.index(n), [sn(x) for x in opts],
+        return number_row("count", f"Count the {t[2]}. How many are there?", [str(x) for x in opts], opts.index(n), [sn(x) for x in opts],
                           f"{cap(sn(n))} {t[1] if n == 1 else t[2]}!", thing=t, groups=[n], tap=True)
     if game == "find":
         top = {"nursery": 10, "lkg": 20}.get(level, 100)
         n = rng.randint(1, top)
         opts = choices(n, 1, top, 4, rng)
-        return number_row("find", f"Find the number {sn(n)}!", [str(x) for x in opts], opts.index(n), [sn(x) for x in opts], f"{cap(sn(n))}!")
+        if top <= 10 and rng.random() < 0.85:
+            # Match the number to a group of things: many more fresh questions, and the child counts
+            t = rng.choice(THINGS)
+            return number_row("find", f"Count the {t[2]}. Find the number that says how many!", [str(x) for x in opts], opts.index(n),
+                              [sn(x) for x in opts], f"{cap(sn(n))} {t[1] if n == 1 else t[2]}!", thing=t, groups=[n])
+        return number_row("find", f"Can you find number {sn(n)}? Tap it!", [str(x) for x in opts], opts.index(n), [sn(x) for x in opts], f"{cap(sn(n))}!")
     if game == "more":
         most = 5 if level == "nursery" else 10
         a = rng.randint(1, most)
@@ -363,7 +369,7 @@ def number_round(level, game, step, rng):
         right = 0 if ask_more == (a > b) else 1
         word = "more" if ask_more else "fewer"
         winner = a if right == 0 else b
-        return number_row("more", f"Which side has {word} {t[2]}?", [str(a), str(b)], right, [sn(a), sn(b)],
+        return number_row("more", f"Which group has {word} {t[2]}? Tap it!", [str(a), str(b)], right, [sn(a), sn(b)],
                           f"Yes! {cap(sn(winner))} is {word}.", thing=t, groups=[a, b], groups_are_answers=True)
     if game == "next":
         top = 20 if level == "lkg" else 100
@@ -376,15 +382,15 @@ def number_round(level, game, step, rng):
             return None
         right = row[gap]
         if kind == "after":
-            prompt = f"What comes after {sn(row[gap - 1])}?"
+            prompt = f"Which number comes after {sn(row[gap - 1])}?"
         elif kind == "before":
             if len(row) < 2:
                 return None
-            prompt = f"What comes before {sn(row[1])}?"
+            prompt = f"Which number comes before {sn(row[1])}?"
         else:
             if len(row) < 3:
                 return None
-            prompt = f"What comes between {sn(row[0])} and {sn(row[2])}?"
+            prompt = f"Which number sits between {sn(row[0])} and {sn(row[2])}?"
         opts = choices(right, 1, top, 3, rng)
         return number_row("next", prompt, [str(x) for x in opts], opts.index(right), [sn(x) for x in opts], f"{cap(sn(right))}!",
                           train=["?" if i == gap else str(v) for i, v in enumerate(row)])
@@ -395,7 +401,7 @@ def number_round(level, game, step, rng):
         b = total - a
         t = rng.choice(THINGS)
         opts = choices(total, 1, most + 2, 3, rng)
-        return number_row("add", f"How many {t[2]} in all?", [str(x) for x in opts], opts.index(total), [sn(x) for x in opts],
+        return number_row("add", f"{cap(sn(a))} {t[1] if a == 1 else t[2]} and {sn(b)} more. How many {t[2]} in all?", [str(x) for x in opts], opts.index(total), [sn(x) for x in opts],
                           f"{cap(sn(a))} plus {sn(b)} is {sn(total)}!", thing=t, groups=[a, b], sum_=f"{a} + {b} = ?")
     if game == "take":
         most = 6 if step < 3 else 10
@@ -404,7 +410,7 @@ def number_round(level, game, step, rng):
         left = start - gone
         t = rng.choice(THINGS)
         opts = choices(left, 0, most, 3, rng)
-        return number_row("take", f"How many {t[2]} are left?", [str(x) for x in opts], opts.index(left), [sn(x) for x in opts],
+        return number_row("take", f"There were {sn(start)} {t[2]}. {cap(sn(gone))} went away. How many are left?", [str(x) for x in opts], opts.index(left), [sn(x) for x in opts],
                           f"{cap(sn(start))} take away {sn(gone)} is {sn(left)}!", thing=t, groups=[start],
                           sum_=f"{start} − {gone} = ?", take_away=gone)
     if game == "sign":
@@ -413,8 +419,8 @@ def number_round(level, game, step, rng):
         signs = [">", "<", "="]
         right = ">" if a > b else "<" if a < b else "="
         said = ["is bigger than", "is smaller than", "is equal to"]
-        return number_row("sign", "Which sign goes in the middle?", signs, signs.index(right), said,
-                          " | ".join([sn(a), said[signs.index(right)], sn(b)]), sum_=f"{a}  ?  {b}")
+        return number_row("sign", f"Is {sn(a)} bigger than, smaller than, or the same as {sn(b)}?", signs, signs.index(right), said,
+                          f"{cap(sn(a))} {said[signs.index(right)]} {sn(b)}!", sum_=f"{a}  ?  {b}")
     if game == "tables":
         table = rng.choice([2, 3, 4, 5])
         times = rng.randint(1, 10)
@@ -423,17 +429,22 @@ def number_round(level, game, step, rng):
         opts = [total] + rng.sample(same, 2)
         rng.shuffle(opts)
         t = rng.choice(THINGS)
-        line = f"{cap(sn(table))} {plural_number(times)} {'is' if times == 1 else 'are'} {sn(total)}."
-        return number_row("tables", f"{cap(sn(table))} times {sn(times)}?", [str(x) for x in opts], opts.index(total),
-                          [sn(x) for x in opts], line, thing=t, groups=[table] * times, sum_=f"{table} × {times} = ?")
+        line = f"{cap(sn(times))} {plural_number(table) if times > 1 else sn(table)} {'is' if times == 1 else 'are'} {sn(total)}."
+        return number_row("tables", f"{cap(sn(times))} {'group' if times == 1 else 'groups'} of {sn(table)} {t[2]}. How many {t[2]}?",
+                          [str(x) for x in opts], opts.index(total),
+                          [sn(x) for x in opts], line, thing=t, groups=[table] * times, sum_=f"{times} × {table} = ?")
     if game == "names":
         top = 10 if level == "lkg" else 20
         n = rng.randint(1, top)
         opts = choices(n, 1, top, 3, rng)
+        if n <= 10 and rng.random() < 0.6:
+            t = rng.choice(THINGS)
+            return number_row("names", f"Count the {t[2]}. Which word says how many?", [sn(x) for x in opts], opts.index(n),
+                              [sn(x) for x in opts], f"{cap(sn(n))} {t[1] if n == 1 else t[2]}!", thing=t, groups=[n])
         if rng.random() < 0.5:
-            return number_row("names", f"Which word says {n}?", [sn(x) for x in opts], opts.index(n), [sn(x) for x in opts],
+            return number_row("names", f"Which word says the number {n}?", [sn(x) for x in opts], opts.index(n), [sn(x) for x in opts],
                               f"{cap(sn(n))}!", sum_=str(n))
-        return number_row("names", f"Which number is {sn(n)}?", [str(x) for x in opts], opts.index(n), [sn(x) for x in opts],
+        return number_row("names", f"Tap the number {sn(n)}.", [str(x) for x in opts], opts.index(n), [sn(x) for x in opts],
                           f"{cap(sn(n))}!", sum_=sn(n))
     return None
 
@@ -514,7 +525,10 @@ def main():
             if name == "index.txt":
                 continue
             rel = os.path.relpath(os.path.join(root, name), out).replace(os.sep, "/")
-            index_lines.append(f"{rel}\t{today}")
+            # The day and a short fingerprint of the file, so a phone fetches it again whenever it changed
+            with open(os.path.join(root, name), "rb") as fh:
+                mark = hashlib.sha1(fh.read()).hexdigest()[:10]
+            index_lines.append(f"{rel}\t{today}-{mark}")
     with open(os.path.join(out, "index.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(sorted(index_lines)) + "\n")
     print("\n".join(f"{os.path.relpath(p, out)}: +{n}" for p, n in sorted(made.items())))

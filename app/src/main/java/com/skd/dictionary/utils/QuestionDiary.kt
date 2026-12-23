@@ -35,23 +35,16 @@ object QuestionDiary {
     }
 
     /**
-     * Picks [count] questions of [all] that this child has not had yet, in today's order, and
-     * marks them as had. When fewer than [count] are left, the bank starts over (the ones not yet
-     * had still come first).
+     * Picks up to [count] questions of [all] that this child has not had yet, in today's order, and
+     * marks them as had. A question never comes back (the user's rule): when the bank is used up the
+     * list is short or empty, and new questions arrive with the next day's file.
      */
     fun <T> fresh(context: Context, bank: String, all: List<T>, count: Int, key: (T) -> String): List<T> {
         if (all.isEmpty()) return emptyList()
         val random = Random(today(bank).nextLong() + System.nanoTime() % 1000)
         val had = seen(context, bank)
         val unseen = all.filter { key(it) !in had }.shuffled(random)
-        val picked = if (unseen.size >= count) {
-            unseen.take(count)
-        } else {
-            // The bank is used up: start it again, after the last few that were still new
-            forget(context, bank)
-            val keys = unseen.map(key).toSet()
-            unseen + all.filter { key(it) !in keys }.shuffled(random).take(count - unseen.size)
-        }
+        val picked = unseen.take(count)
         mark(context, bank, picked.map(key))
         return picked
     }

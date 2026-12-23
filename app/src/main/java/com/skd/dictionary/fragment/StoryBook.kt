@@ -3,6 +3,7 @@ package com.skd.dictionary.fragment
 import androidx.appcompat.widget.AppCompatTextView
 import android.animation.ObjectAnimator
 import android.graphics.Typeface
+import android.graphics.Bitmap
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -121,7 +122,8 @@ class StoryBook(
     private var practice = false
     private var practiceIndex = 0
     private val practicePages: List<Int>
-        get() = plan?.pages?.indices?.filter { plan!!.pages[it].activities.isNotEmpty() }.orEmpty()
+        get() = if (inCard) emptyList()
+        else plan?.pages?.indices?.filter { plan!!.pages[it].activities.isNotEmpty() }.orEmpty()
     private var award = false
     private var stars = 0
     private val done = mutableSetOf<String>()
@@ -185,8 +187,11 @@ class StoryBook(
         done.clear()
         waiting = false
         bar.isVisible = true
-        styleSwitch?.isVisible = frame != null
+        // Only the picture book look now (the user asked to take the comic away)
+        settings.comicStory = false
+        styleSwitch?.isVisible = false
         markStyle()
+        stage.quiet = frame != null
         stage.usePages(name, plan.pages.size)
         starsView.isVisible = true
         growStage(true)
@@ -200,6 +205,9 @@ class StoryBook(
         if (plan == null) return
         plan = null
         styleSwitch?.isVisible = false
+        stage.quiet = false
+        plainBackground?.let { reader.background = it }
+        plainBackground = null
         waiting = false
         bar.isVisible = false
         card.isVisible = false
@@ -252,7 +260,9 @@ class StoryBook(
         award = false
         val range = ranges[page]
         text.setText(tappable(words.substring(range.first, range.last + 1)), TextView.BufferType.SPANNABLE)
+        (text.text as? Spannable)?.let { shortParagraphGaps(it) }
         highlight = null
+        storyBackdrop()
         stage.showPage(page, forward)
         tint()
         if (turn) {
@@ -489,8 +499,8 @@ class StoryBook(
     private fun undone(): List<Int> {
         val plan = plan ?: return emptyList()
         if (question >= 0) return if ("q$question" in done) emptyList() else listOf(0)
-        // Story pages have nothing to do: that comes after the story
-        if (!practice) return emptyList()
+        // In the book card a page's thing to do sits in its foot, as in the user's reference
+        if (!practice && !inCard) return emptyList()
         return plan.pages[page].activities.indices.filter { "p$page-$it" !in done }
     }
 
@@ -647,7 +657,7 @@ class StoryBook(
         var most = 0
         val pages = ranges.map { words.substring(it.first, it.last + 1) } + (if (everyStory) longestPages(context) else emptyList())
         for (page in pages) {
-            text.text = page
+            text.text = android.text.SpannableString(page).also { shortParagraphGaps(it) }
             text.measure(
                 View.MeasureSpec.makeMeasureSpec(full, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
@@ -665,7 +675,7 @@ class StoryBook(
         stage.clearTargets()
         val list = when {
             question >= 0 -> listOf(plan.quiz[question])
-            practice -> plan.pages[page].activities
+            practice || inCard -> plan.pages[page].activities
             else -> emptyList()
         }
         if (inCard) {
@@ -986,6 +996,47 @@ class StoryBook(
 
     // ---- The page in its card, like the reference pages ----
 
+    /** The empty line between two paragraphs is a short gap, as in the user's reference. */
+    private fun shortParagraphGaps(s: Spannable) {
+        val gap = (4 * density()).toInt()
+        var i = s.indexOf("\n\n")
+        while (i >= 0) {
+            s.setSpan(object : android.text.style.LineHeightSpan {
+                override fun chooseHeight(t: CharSequence, start: Int, end: Int, spanstartv: Int, lineHeight: Int, fm: android.graphics.Paint.FontMetricsInt) {
+                    if (end - start > 1) return
+                    fm.ascent = -gap
+                    fm.top = -gap
+                    fm.descent = 0
+                    fm.bottom = 0
+                }
+            }, i + 1, i + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            i = s.indexOf("\n\n", i + 2)
+        }
+    }
+
+    /**
+     * Behind the card, the page's own painting, blurred and darkened, so each story's screen takes
+     * its colours from its picture and the white title stays easy to read.
+     */
+    private fun storyBackdrop() {
+        if (!inCard) return
+        val picture = stage.shownPicture
+        if (picture == null) {
+            stage.post { if (plan != null && stage.shownPicture != null) storyBackdrop() }
+            return
+        }
+        if (plainBackground == null) plainBackground = reader.background ?: android.graphics.drawable.ColorDrawable(0)
+        // A tiny copy stretched back up is a soft blur on every Android version
+        val tiny = Bitmap.createScaledBitmap(picture, 24, 16, true)
+        val soft = Bitmap.createScaledBitmap(tiny, 240, 160, true)
+        val blur = android.graphics.drawable.BitmapDrawable(context.resources, soft).apply { isFilterBitmap = true }
+        val shade = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xB3101A3A.toInt(), 0x99101A3A.toInt(), 0xCC0E1530.toInt()))
+        reader.background = android.graphics.drawable.LayerDrawable(arrayOf(blur, shade))
+    }
+
+    private var plainBackground: android.graphics.drawable.Drawable? = null
+
     /**
      * Lays the page out like the reference: the painting across the top at one size (three wide
      * by two high), the words under it at one letter size and line spacing, and a foot with
@@ -1006,14 +1057,14 @@ class StoryBook(
         val w = sheet.width - 2 * pad
         val comic = settings.comicStory
         val gap = (6 * d).toInt()
-        val footH = ((if (body.height < w * 1.35f) 38 else 44) * d).toInt()
+        val footH = (40 * d).toInt()
         val scale = context.resources.configuration.fontScale.coerceIn(1f, 1.15f)
 
         // The words: one face, one letter size and one line spacing in every story
         val insetW = if (comic) (w * 0.27f).toInt() else 0
         val textW = if (comic) w - insetW - gap else w
         if (comic) text.setPadding((10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt())
-        else text.setPadding((14 * d).toInt(), (14 * d).toInt(), (14 * d).toInt(), (4 * d).toInt())
+        else text.setPadding((10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt(), (4 * d).toInt())
         text.typeface = storyFont()
         text.minHeight = 0
         // A question with three answers, or the award, takes the same room under the painting
@@ -1037,7 +1088,7 @@ class StoryBook(
         // The reference sizes first; a shorter screen takes a slightly smaller letter size (the
         // same on every page of the story) before the painting gets wider than two to one, and
         // only a very short screen trims the painting further
-        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2, BOOK_SP - 3)
+        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2)
         var sizeSp = sizes.first()
         var wordsH = 0
         var under = 0
@@ -1087,7 +1138,7 @@ class StoryBook(
             place(textPanel, match, wordsH, Gravity.TOP, picH)
         }
         place(foot, match, footH, Gravity.TOP, picH + under - footH)
-        place(strip, match, footH - (6 * d).toInt(), Gravity.TOP, picH + under - footH + (3 * d).toInt(), (4 * d).toInt())
+        place(strip, match, footH - (2 * d).toInt(), Gravity.TOP, picH + under - footH + (1 * d).toInt(), (2 * d).toInt())
         place(ask, match, under, Gravity.TOP, picH)
         bubble?.let { b ->
             b.maxWidth = (w * 0.46f).toInt()
@@ -1156,7 +1207,8 @@ class StoryBook(
     private fun arrangeCard() {
         val comic = settings.comicStory
         val strip = this.strip
-        val doing = practice && !asking && !award && question < 0
+        val doing = (practice || inCard) && !asking && !award && question < 0 &&
+            plan?.pages?.getOrNull(page)?.activities?.isNotEmpty() == true
         ask?.isVisible = asking || award
         textPanel.isVisible = !(asking || award)
         inset?.isVisible = comic && !(asking || award)
@@ -1487,9 +1539,10 @@ class StoryBook(
         /** The reference pages: the picture three wide by two high, 17 sp words on 27 dp lines (a comic's caption 15 on 23). */
         const val PAGE_SHAPE = 1.5f
         const val SHORTEST_SHAPE = 2.0f
-        const val TRIMMED_SHAPE = 2.8f
-        const val BOOK_SP = 17f
-        const val BOOK_LINE = 27f / 17f
+        const val TRIMMED_SHAPE = 2.2f
+        // The user's reference: 15 sp words on 24 dp lines
+        const val BOOK_SP = 15f
+        const val BOOK_LINE = 24f / 15f
         const val COMIC_SP = 15f
         const val COMIC_LINE = 23f / 15f
         /** Room under the painting for a question with three answers, or the award. */
