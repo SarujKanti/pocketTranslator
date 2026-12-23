@@ -1111,7 +1111,7 @@ class StoryBook(
         // The reference sizes first; a shorter screen takes a slightly smaller letter size (the
         // same on every page of the story) before the painting gets wider than two to one, and
         // only a very short screen trims the painting further
-        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2, BOOK_SP - 3)
+        val sizes = if (comic) listOf(COMIC_SP, COMIC_SP - 1, COMIC_SP - 2) else listOf(BOOK_SP, BOOK_SP - 1, BOOK_SP - 2, BOOK_SP - 3, BOOK_SP - 4)
         var sizeSp = sizes.first()
         var wordsH = 0
         var under = 0
@@ -1136,13 +1136,7 @@ class StoryBook(
             .let { if (room - 2 * pad - under < it) maxOf(room - 2 * pad - under, (w / LAST_SHAPE).toInt()) else it }
         // Still too tall: the words' box gives way (its longest pages scroll), never below the
         // room a question needs, so the page bar and the buttons stay in view
-        val over = 2 * pad + picH + under - room
-        if (over > 0 && room > 0) {
-            val shrink = minOf(over, under - least).coerceAtLeast(0)
-            wordsH -= shrink
-            under -= shrink
-        }
-
+        // Words are never hidden: on the very smallest phones the page scrolls a little instead
         fun place(v: View?, width: Int, height: Int, gravity: Int, top: Int, side: Int = 0) {
             v ?: return
             val lp = (v.layoutParams as? android.widget.FrameLayout.LayoutParams)
