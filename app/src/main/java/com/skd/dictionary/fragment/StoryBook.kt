@@ -1029,7 +1029,8 @@ class StoryBook(
             return (if (v.height > 0) v.height else v.measuredHeight) + (m?.topMargin ?: 0) + (m?.bottomMargin ?: 0)
         }
         val cardMargin = (sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0
-        val room = body.height - tall(bar) - tall(controls) - cardMargin
+        // A little air at the bottom, so the yellow button's lip is never under the menu bar
+        val room = body.height - tall(bar) - tall(controls) - cardMargin - (14 * d).toInt()
         // The painting three wide by two high, as in the reference
         val wanted = (w / PAGE_SHAPE).toInt()
 
