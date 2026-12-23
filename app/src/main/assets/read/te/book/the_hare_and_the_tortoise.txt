@@ -1,0 +1,9 @@
+look: a fast brown hare and a slow green tortoise, a race path through a meadow, a finish line with a ribbon
+sound: calm
+page 1-2: the hare laughing at the tortoise
+page 3: the race starting, the hare running far ahead
+act: తాబేలులా అడుగు అడుగు నెమ్మదిగా నడువు! | 🐢
+page 4: the hare sleeping under a tree
+page 5-6: the tortoise crossing the finish line and the hare waking up surprised
+quiz: పందెం ఎవరు గెలిచారు? | తాబేలు | కుందేలు | నక్క
+quiz: కుందేలు ఎందుకు ఓడిపోయింది? | అది నిద్రపోయింది | అది కింద పడింది | అది చాలా నెమ్మది

@@ -1,0 +1,9 @@
+look: a black crow, a clay pot with a little water, small pebbles, a hot sunny day
+sound: calm
+page 1-2: the crow flying on a hot day and finding a clay pot
+page 3: the crow looking into the pot with little water at the bottom
+page 4-5: the crow dropping pebbles into the pot
+count: రాళ్లను లెక్కపెట్టు! | ⚫ | 4
+act: కాకిలా రెక్కలు ఆడించి ఎగురు! | 👐
+page 6: the happy crow drinking the water
+quiz: నీళ్లు ఎలా పైకి వచ్చాయి? | కాకి రాళ్లు వేసింది | వాన పడింది | ఒక అబ్బాయి పోశాడు

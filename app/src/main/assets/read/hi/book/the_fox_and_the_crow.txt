@@ -1,0 +1,9 @@
+look: a black crow with a piece of yellow cheese, a sly orange fox, a tree in the forest
+sound: calm
+page 1-2: the crow on a branch with cheese in her beak and the fox below
+page 3-5: the fox smiling up at the proud crow
+act: कौवी की तरह बोलो, काँव! काँव! | 🗣️
+page 6-7: the cheese falling and the fox catching it
+page 8-10: the fox running away and the crow sad on the branch
+quiz: कौवी के पास क्या था? | रोटी | सेब | कीड़ा
+quiz: रोटी क्यों गिरी? | कौवी ने गाने के लिए चोंच खोली | हवा चली | लोमड़ी ने पेड़ हिलाया

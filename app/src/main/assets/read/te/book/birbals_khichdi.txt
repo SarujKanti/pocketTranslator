@@ -1,0 +1,9 @@
+look: Emperor Akbar in a royal Mughal palace, clever Birbal in a turban, a poor man, a cooking pot hanging high above a small fire
+sound: home
+page 1-2: King Akbar on his throne in a royal palace talking, a poor man standing before him
+page 3-4: the poor man standing in a cold lake at night, a small lamp shining far away in a palace window
+page 5: Birbal in a turban sitting by a tiny fire with a cooking pot hanging very high on a long rope above it, King Akbar looking surprised
+act: పైన ఉన్న కుండ వైపు చూపించు! | 👆
+page 6-7: King Akbar laughing, then giving a bag of gold coins to the happy poor man, Birbal smiling
+pick: Was it fair to take away the prize? | No | Yes
+quiz: బీర్బల్ కుండను ఎక్కడ వేలాడదీశాడు? | మంటకు చాలా పైన | సరస్సులో | చక్రవర్తి తల మీద

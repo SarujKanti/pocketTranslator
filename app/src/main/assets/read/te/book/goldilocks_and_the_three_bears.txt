@@ -1,0 +1,9 @@
+look: a little girl with golden curly hair in a blue dress, a big father bear, a mother bear, a small baby bear, a cosy cottage in the woods
+sound: home
+page 1-2: three bears of three sizes walking out of their cottage, a girl with golden curls coming through the trees
+page 3: the girl with golden curls at a table with three bowls of porridge, big, middle and little
+count: గిన్నెలను లెక్కపెట్టు! | 🥣 | 3
+page 4-5: the girl with golden curls asleep in a little bed upstairs
+page 6-7: three bears at the bedroom door and the girl with golden curls waking up surprised
+pick: What should Goldilocks say? | Sorry! | Nothing | Go away!
+quiz: ఏ గిన్నెలోని పాయసం సరిగ్గా ఉంది? | చిన్న గిన్నె | పెద్ద గిన్నె | మధ్య గిన్నె

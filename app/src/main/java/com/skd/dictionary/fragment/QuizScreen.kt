@@ -30,9 +30,14 @@ import kotlin.random.Random
 class QuizScreen(
     private val root: View,
     private val clips: ClipPlayer,
-    private val cheers: Map<String, List<String>>,
+    private var cheers: Map<String, List<String>>,
     private val onClose: () -> Unit,
 ) {
+
+    /** The cheers of the language now being read. */
+    fun setCheers(said: Map<String, List<String>>) {
+        cheers = said
+    }
     private val context = root.context
     private val stars: LinearLayout = root.findViewById(R.id.quizStars)
     private val picture: TextView = root.findViewById(R.id.tvQuizPicture)

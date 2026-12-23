@@ -1,0 +1,8 @@
+look: a group of little grey mice, a big orange cat, a small silver bell on a ribbon, a cosy old house
+sound: home
+page 1-2: a meeting of little grey mice in a corner of an old house
+page 3-4: one young mouse standing up holding a small silver bell on a ribbon, the other mice clapping
+act: సంతోషంగా ఉన్న ఎలుకల్లా చప్పట్లు కొట్టు! | 👏
+page 5-7: one old grey mouse speaking and all the mice looking at the floor, a big orange cat sleeping far away
+count: ఎలుకలను లెక్కపెట్టు! | 🐭 | 5
+quiz: ఉపాయంలో కష్టం ఏంటి? | గంట ఎవరూ కట్టలేరు | గంట పోయింది | పిల్లి వెళ్ళిపోయింది

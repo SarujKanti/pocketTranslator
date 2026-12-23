@@ -1,0 +1,10 @@
+look: a cap seller with a basket of colourful caps, playful little monkeys in a big tree, a village road
+sound: calm
+page 1-2: the cap seller sleeping under a big tree with his basket
+page 3: little monkeys in the tree wearing colourful caps
+find: Find the monkey! | 🐒 | 🐘 🦋 🐿️
+page 4-5: the cap seller shaking his fist and the monkeys copying him
+act: చేతులు ఊపు! కోతులు నిన్ను అనుకరిస్తాయి! | 👋
+page 6-7: the cap seller throwing his cap down and the monkeys throwing their caps down too
+count: టోపీలను లెక్కపెట్టు! | 🧢 | 4
+quiz: కోతులు ఏం చేశాయి? | వ్యాపారిని అనుకరించాయి | టోపీలు తిన్నాయి | నిద్రపోయాయి

@@ -1,0 +1,15 @@
+look: King Midas, a kind round-faced king with a golden crown and a red robe, his little daughter Marygold with curly brown hair and a blue dress, a glowing kind fairy, a sunny palace garden
+sound: calm
+page 1: the king in his palace counting tall piles of shiny gold coins
+page 2-4: a glowing kind fairy floating in the palace garden in front of the surprised king
+pick: What do you think the king will wish for? | More gold | A pet dog | A big cake
+page 5: the king touching a chair and roses, and they shine like gold
+act: మైడాస్ రాజులా నీ ముక్కు ముట్టుకో. హమ్మయ్య, బంగారం కాలేదు! | 👃
+page 6: the king sitting sadly at a table with golden bread and a golden apple
+page 7-8: the little girl shining like a golden statue in the garden, the king looking surprised
+page 9-10: the king crying and the kind fairy pointing to a blue river
+page 11: the king sprinkling river water from a jug, his smiling daughter hugging him
+count: రాజు బంగారు నాణేలు లెక్కపెట్టు! | 💰 | 4
+page 12-13: the king and his daughter sharing gold with happy smiling villagers
+quiz: బంగారం కంటే విలువైనది ఎవరు? | అతని కూతురు సోని | అతని కుర్చీ | అతని రొట్టె
+quiz: రాజు ఎక్కడ స్నానం చేశాడు? | నదిలో | తొట్టిలో | సముద్రంలో

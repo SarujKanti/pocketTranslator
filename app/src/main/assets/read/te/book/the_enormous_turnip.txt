@@ -1,0 +1,9 @@
+look: an old grandpa with a white beard, a grandma in a shawl, a little girl, a brown dog, a grey cat, a tiny mouse, one giant white and purple turnip in a vegetable garden
+sound: calm
+page 1-2: an old grandpa pulling one giant white and purple turnip in the garden
+page 3-4: a line pulling the giant turnip: grandpa, grandma, a little girl, a dog and a cat
+act: బలం అంతా పెట్టి లాగు, లాగు, లాగు! | 💪
+page 5-6: the tiny mouse joining the line and everyone falling over as the giant turnip pops out
+count: సాయం చేసినవాళ్ళను లెక్కపెట్టు! | 🙂 | 6
+page 7: everyone eating turnip soup at a wooden table
+quiz: చివరికి ఎవరు సాయం చేశారు? | చిన్న ఎలుక | పెద్ద ఆవు | గుర్రం

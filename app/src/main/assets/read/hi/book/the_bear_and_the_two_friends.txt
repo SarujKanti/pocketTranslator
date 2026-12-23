@@ -1,0 +1,9 @@
+look: two boys in simple village clothes, one in a blue shirt and one in a green shirt, a big brown bear, a forest path and a tall tree
+sound: wind
+page 1-2: two boys walking on a forest path, a big brown bear coming out of the trees
+page 3-4: one boy in a tree and the other boy lying very still on the ground
+act: अर्जुन की तरह बिलकुल चुपचाप रहो! | 🤫
+page 5: the brown bear sniffing the still boy and then walking away
+page 6-7: the two boys talking on the forest path, one looking sorry
+pick: What does a good friend do? | Helps you | Runs away | Laughs at you
+quiz: भालू को देखकर रवि ने क्या किया? | पेड़ पर चढ़ गया | गाना गाया | भालू को खाना दिया
