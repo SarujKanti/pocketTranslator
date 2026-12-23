@@ -1,0 +1,40 @@
+# Draws three tries of each picture in tools/pictures/horde_tries.txt on the free AI Horde
+# (anonymous, no account), to be picked by eye, and keeps them on the pictures-horde-tries branch.
+name: Picture tries (AI Horde)
+
+on:
+  push:
+    branches: ["tries/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --quiet pillow
+          mkdir -p stub/torch stub/diffusers
+          echo "" > stub/torch/__init__.py
+          printf "DiffusionPipeline = None\nLCMScheduler = None\n" > stub/diffusers/__init__.py
+      - name: Draw
+        run: |
+          mkdir -p /tmp/out
+          cat > /tmp/save.sh <<'SH'
+          cd /tmp/out && rm -rf .git && git init -q -b tries && git add -A \
+            && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "AI Horde tries" \
+            && git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-horde-tries || true
+          SH
+          PYTHONPATH=stub python tools/pictures/draw_horde.py /tmp/out 0 1 --save "bash /tmp/save.sh"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROMPTS_FILE: tools/pictures/horde_tries.txt
+          DRAW_MINUTES: "40"
