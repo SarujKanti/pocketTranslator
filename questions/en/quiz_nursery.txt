@@ -1,0 +1,28 @@
+# Wordbloom quiz questions, en, nursery. Updated 2026-12-23. Same lines as the app's own files.
+Which one is the cat? | | 🐱 ~ cat | 🐶 ~ dog | 🐮 ~ cow
+Which one is red? | | 🔴 ~ red | 🔵 ~ blue | ⚫ ~ black
+Which animal says moo? | | 🐮 ~ cow | 🐔 ~ hen | 🐑 ~ sheep
+How many balls can you see? | ⚽⚽ | 2 ~ two | 1 ~ one | 3 ~ three
+Which one is a circle? | | ⚪ ~ circle | 🔺 ~ triangle | ⬛ ~ square
+Which one can fly? | | 🐦 ~ bird | 🐟 ~ fish | 🐢 ~ tortoise
+Which one is a banana? | | 🍌 ~ banana | 🍇 ~ grapes | 🍓 ~ strawberry
+What do we wear on our feet? | | 👟 ~ shoes | 🎩 ~ hat | 👓 ~ glasses
+Which one shines at night? | | 🌙 ~ moon | ☀️ ~ sun | 🌈 ~ rainbow
+Which one has wheels? | | 🚗 ~ car | 🏠 ~ house | 🌳 ~ tree
+What colour is the sun? | ☀️ | 🟡 ~ yellow | 🔵 ~ blue | 🟢 ~ green
+Which one is green? | | 🐸 ~ frog | 🐷 ~ pig | 🐥 ~ chick
+What colour is the strawberry? | 🍓 | 🔴 ~ red | 🟡 ~ yellow | 🔵 ~ blue
+Which one is blue? | | 🐳 ~ whale | 🍊 ~ orange | 🐥 ~ chick
+What colour is milk? | 🥛 | ⚪ ~ white | ⚫ ~ black | 🟤 ~ brown
+Which animal says quack? | | 🦆 ~ duck | 🐮 ~ cow | 🦉 ~ owl
+What colour is a watermelon? | 🍉 | 🟢 ~ green | 🔴 ~ red | ⚫ ~ black
+Which one is the potato? | | 🥔 ~ potato | 🚲 ~ bike | 📖 ~ book
+Which shape is a diamond? | | 🔷 ~ diamond | ⚪ ~ circle | ❤️ ~ heart
+Which one is white? | | ⚪ ~ white | 🔵 ~ blue | 🟣 ~ purple
+How many cups? | 🥤 | 1 ~ one | 4 ~ four | 3 ~ three
+What colour is a strawberry? | 🍓 | 🔴 ~ red | 🟡 ~ yellow | 🟠 ~ orange
+Which one is the scooter? | | 🛵 ~ scooter | 🍆 ~ brinjal | 🦁 ~ lion
+How many books? | 📖📖📖📖 | 4 ~ four | 7 ~ seven | 6 ~ six
+Which shape is a triangle? | | 🔺 ~ triangle | 🔷 ~ diamond | ⭐ ~ star
+Which one is the snail? | | 🐌 ~ snail | 🍉 ~ watermelon | 🚁 ~ helicopter
+Which animal says croak? | | 🐸 ~ frog | 🐴 ~ horse | 🐔 ~ hen

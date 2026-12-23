@@ -1,0 +1,28 @@
+# Wordbloom quiz questions, en, lkg. Updated 2026-12-23. Same lines as the app's own files.
+Apple starts with which letter? | 🍎 | A ~ ~ The letter A | B ~ ~ The letter B | C ~ ~ The letter C
+How many stars can you see? | ⭐⭐⭐⭐⭐ | 5 ~ five | 4 ~ four | 6 ~ six
+What is the opposite of hot? | 🔥 | ❄️ ~ cold | ☀️ ~ sunny | 🌶️ ~ spicy
+Ball starts with which letter? | ⚽ | B ~ ~ The letter B | D ~ ~ The letter D | P ~ ~ The letter P
+Where does a fish live? | 🐟 | 🌊 ~ water | 🌳 ~ tree | 🏜️ ~ desert
+Which number comes next? 5, 6, 7… | | 8 ~ eight | 4 ~ four | 9 ~ nine
+Who climbed up the water spout? | 🌧️ | 🕷️ ~ spider | 🐜 ~ ant | 🐌 ~ snail
+Which one is a vegetable? | | 🥕 ~ carrot | 🍎 ~ apple | 🍰 ~ cake
+A puppy grows up to be a… | 🐾 | 🐶 ~ dog | 🐱 ~ cat | 🐔 ~ hen
+Who sat on a wall and had a great fall? | | 🥚 ~ Humpty Dumpty | 🐑 ~ black sheep | 🐭 ~ mouse
+What colour is a carrot? | 🥕 | 🟠 ~ orange | 🟣 ~ purple | 🟢 ~ green
+What colour are leaves? | 🌳 | 🟢 ~ green | 🔴 ~ red | 🟣 ~ purple
+Which fruit is purple? | | 🍇 ~ grapes | 🍌 ~ banana | 🍊 ~ orange
+What colour is the sky on a sunny day? | ☀️ | 🔵 ~ blue | 🟤 ~ brown | 🟠 ~ orange
+Which one is the same colour as a tomato? | 🍅 | 🍓 ~ strawberry | 🍌 ~ banana | 🥦 ~ broccoli
+Which word starts with P? | P | 🫑 ~ pepper | 🛵 ~ scooter | 🍃 ~ leaf
+Which one is a vegetable? | | 🥦 ~ broccoli | 🚚 ~ truck | ☁️ ~ cloud
+Which word starts with A? | A | 🐜 ~ ant | 🚀 ~ rocket | 🔑 ~ key
+What colour is a coconut? | 🥥 | 🟤 ~ brown | 🟣 ~ purple | 🟠 ~ orange
+Which one is the biggest? | | 🌳 ~ tree | 🌸 ~ flower | 🍉 ~ watermelon
+How many legs does a penguin have? | 🐧 | 2 ~ two | 6 ~ six | 0 ~ zero
+Which word starts with C? | C | 🐮 ~ cow | 🐜 ~ ant | 🦋 ~ butterfly
+Which word starts with B? | B | ⛵ ~ boat | 🚚 ~ truck | 🐍 ~ snake
+Which letter comes after R? | R | S ~ S | P ~ P | V ~ V
+Which one is the biggest? | | 🚢 ~ ship | ⛵ ~ boat | 🥤 ~ cup
+Where does a cow live? | 🐮 | 🏚️ ~ shed | 🌊 ~ water | 🏠 ~ kennel
+Which word starts with E? | E | 🥚 ~ egg | 🌽 ~ corn | 🐰 ~ rabbit

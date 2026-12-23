@@ -1,0 +1,21 @@
+# Wordbloom Numbers rounds, lkg, names. Updated 2026-12-23. One round a line, cells split by tabs: game, prompt, answers, right, said, after, thing, groups, sum, tap, groups are answers, take away, train
+names	Which number is six?	6¦9¦4	0	six¦nine¦four	Six!			six	0	0	0	
+names	Which word says 9?	eight¦ten¦nine	2	eight¦ten¦nine	Nine!			9	0	0	0	
+names	Which number is nine?	7¦9¦10	1	seven¦nine¦ten	Nine!			nine	0	0	0	
+names	Which word says 2?	two¦one¦three	0	two¦one¦three	Two!			2	0	0	0	
+names	Which word says 6?	nine¦eight¦six	2	nine¦eight¦six	Six!			6	0	0	0	
+names	Which number is seven?	10¦7¦5	1	ten¦seven¦five	Seven!			seven	0	0	0	
+names	Which number is one?	1¦2¦4	0	one¦two¦four	One!			one	0	0	0	
+names	Which number is two?	2¦1¦5	0	two¦one¦five	Two!			two	0	0	0	
+names	Which number is ten?	8¦10¦9	1	eight¦ten¦nine	Ten!			ten	0	0	0	
+names	Which word says 5?	eight¦four¦five	2	eight¦four¦five	Five!			5	0	0	0	
+names	Which number is three?	2¦6¦3	2	two¦six¦three	Three!			three	0	0	0	
+names	Which word says 3?	four¦five¦three	2	four¦five¦three	Three!			3	0	0	0	
+names	Which word says 8?	five¦six¦eight	2	five¦six¦eight	Eight!			8	0	0	0	
+names	Which word says 10?	ten¦nine¦eight	0	ten¦nine¦eight	Ten!			10	0	0	0	
+names	Which word says 1?	two¦three¦one	2	two¦three¦one	One!			1	0	0	0	
+names	Which word says 4?	one¦four¦six	1	one¦four¦six	Four!			4	0	0	0	
+names	Which number is five?	7¦6¦5	2	seven¦six¦five	Five!			five	0	0	0	
+names	Which word says 7?	seven¦nine¦ten	0	seven¦nine¦ten	Seven!			7	0	0	0	
+names	Which number is eight?	7¦8¦5	1	seven¦eight¦five	Eight!			eight	0	0	0	
+names	Which number is four?	6¦4¦1	1	six¦four¦one	Four!			four	0	0	0	
