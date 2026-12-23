@@ -30,7 +30,7 @@ jobs:
           curl -s -A wordbloom-build "https://aihorde.net/api/v2/status/models?type=image" | python3 -c "
           import json,sys
           for m in json.load(sys.stdin):
-              if 'flux' in m['name'].lower(): print(m['name'], 'workers', m['count'], 'queued', m['queued'], 'wait', m.get('eta'))
+              if m['count'] >= 3: print(m['name'], 'workers', m['count'], 'queued', m['queued'], 'wait', m.get('eta'))
           " || true
       - name: Draw
         run: |
@@ -45,3 +45,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROMPTS_FILE: tools/pictures/horde_tries.txt
           DRAW_MINUTES: "300"
+          # The storybook FLUX model has almost no free helpers today; this open picture-book model has many
+          HORDE_MODEL: "AlbedoBase XL (SDXL)"
+          HORDE_W: "1024"
+          HORDE_H: "576"
+          HORDE_STEPS: "28"
+          HORDE_CFG: "6"
+          HORDE_SAMPLER: "k_dpmpp_2m"

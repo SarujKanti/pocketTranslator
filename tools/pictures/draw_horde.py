@@ -30,7 +30,7 @@ import draw_free as df  # noqa: E402
 API = "https://aihorde.net/api/v2"
 HEADERS = {"apikey": "0000000000", "Client-Agent": "wordbloom-build:1:anon",
            "User-Agent": "wordbloom-build/1.0", "Content-Type": "application/json"}
-MODEL = "Flux.1-Schnell fp8 (Compact)"
+MODEL = os.environ.get("HORDE_MODEL", "Flux.1-Schnell fp8 (Compact)")
 IN_FLIGHT = 10          # pictures asked for at once on each machine
 GIVE_UP = 25 * 60       # seconds to wait for one picture before asking again
 SHIFT = int(os.environ.get("SEED_SHIFT", "0"))   # a new seed draws a new picture for the same words
@@ -47,7 +47,9 @@ def call(method, path, body=None):
 def ask(prompt, seed):
     return call("POST", "/generate/async", {
         "prompt": prompt,
-        "params": {"width": 640, "height": 384, "steps": 4, "cfg_scale": 1, "sampler_name": "k_euler",
+        "params": {"width": int(os.environ.get("HORDE_W", "640")), "height": int(os.environ.get("HORDE_H", "384")),
+                   "steps": int(os.environ.get("HORDE_STEPS", "4")), "cfg_scale": float(os.environ.get("HORDE_CFG", "1")),
+                   "sampler_name": os.environ.get("HORDE_SAMPLER", "k_euler"),
                    "seed": str(seed), "n": 1},
         "models": [MODEL], "nsfw": False, "censor_nsfw": True, "r2": False, "shared": False,
         "slow_workers": True, "extra_slow_workers": True,
