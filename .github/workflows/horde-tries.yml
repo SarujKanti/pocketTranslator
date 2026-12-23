@@ -13,7 +13,7 @@ permissions:
 jobs:
   draw:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +25,13 @@ jobs:
           mkdir -p stub/torch stub/diffusers
           echo "" > stub/torch/__init__.py
           printf "DiffusionPipeline = None\nLCMScheduler = None\n" > stub/diffusers/__init__.py
+      - name: How busy the free service is for this model
+        run: |
+          curl -s -A wordbloom-build "https://aihorde.net/api/v2/status/models?type=image" | python3 -c "
+          import json,sys
+          for m in json.load(sys.stdin):
+              if 'flux' in m['name'].lower(): print(m['name'], 'workers', m['count'], 'queued', m['queued'], 'wait', m.get('eta'))
+          " || true
       - name: Draw
         run: |
           mkdir -p /tmp/out
@@ -37,4 +44,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROMPTS_FILE: tools/pictures/horde_tries.txt
-          DRAW_MINUTES: "40"
+          DRAW_MINUTES: "300"
