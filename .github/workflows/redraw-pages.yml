@@ -41,9 +41,9 @@ jobs:
           merge-multiple: true
           path: /tmp/new
       - run: |
-          mkdir -p /tmp/new /tmp/out && cd /tmp/out && git init -q -b pictures-tries
+          mkdir -p /tmp/new /tmp/out && cd /tmp/out && git init -q -b tries
           cp -r /tmp/new/. .
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -qm "Tries from ${GITHUB_SHA}" || exit 0
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-tries
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" HEAD:pictures-tries-${GITHUB_RUN_ID}

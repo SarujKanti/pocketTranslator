@@ -9,9 +9,11 @@ import io, os, sys, time, urllib.parse, urllib.request
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STYLE = ("bright children's picture book illustration, smooth soft painted shading, warm golden afternoon light, "
-         "cute friendly rounded crow, clear simple composition with the crow large in the front")
-RULES = "no text, no letters, no watermark, no stars, no sparkles, no wall, no building, nothing floating in the air, nothing extra"
+STYLE = ("bright cheerful children's picture book illustration, smooth soft painted shading, vivid happy colours, "
+         "cute friendly rounded characters, a full detailed background scene, clear simple composition with the "
+         "main characters large in the front, safe and happy for small children")
+RULES = ("every character appears only once, nothing extra, no text, no letters, no watermark, no stars, no sparkles, "
+         "nothing floating in the air")
 W, H = 768, 512
 
 
