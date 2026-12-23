@@ -124,7 +124,15 @@ tap(child_of="menuTiles", wait=3); shot("15-game"); back(); ensure_app()
 tap(id="tabRead", wait=2)
 tap(id="btnSectionQuiz"); shot("16-quiz-card")
 tap(id="btnGameStart", wait=3); shot("17-quiz"); back(); ensure_app()
+ensure_app(); tap(id="tabNumbers", wait=3); shot("19-numbers")
+tap(child_of="numbersTiles", wait=6); shot("20-numbers-game"); back(); ensure_app()
 tap(id="tabSettings", wait=3); shot("18-settings")
+W, H = screen_size()
+for _ in range(3):
+    adb("shell", "input", "swipe", str(W // 2), str(H * 8 // 10), str(W // 2), str(H * 3 // 10), "300"); time.sleep(1)
+shot("21-settings-bottom")
+if tap(id="rowParents", wait=4):
+    shot("22-parents-report"); back()
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out
 open(os.path.join(OUT, "logcat.txt"), "w").write(out)
