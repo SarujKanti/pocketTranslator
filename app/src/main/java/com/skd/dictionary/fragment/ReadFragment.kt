@@ -39,6 +39,8 @@ import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ReadGames
+import com.skd.dictionary.utils.QuestionBank
+import com.skd.dictionary.utils.QuestionDiary
 import com.skd.dictionary.utils.ReadAloudPlayer
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.ReadLanguage
@@ -452,7 +454,14 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val file = gameFile() ?: return
         val text = requireContext().assets.open(file).bufferedReader().use { it.readText() }
         warnIfQuiet()
-        if (section == SECTION_QUIZ) quiz?.start(ReadGames.parseQuiz(text).shuffled().take(GAME_ROUNDS))
+        if (section == SECTION_QUIZ) {
+            // The app's own questions and any sent from the question bank online, with questions
+            // this child has had before only once the rest are used up
+            val level = ReadGames.level(group)
+            val extra = QuestionBank.rows(requireContext(), "${ReadLanguage.code}_quiz_$level")
+            val all = (ReadGames.parseQuiz(text) + ReadGames.parseQuiz(extra.joinToString("\n"))).distinctBy { it.prompt }
+            quiz?.start(QuestionDiary.fresh(requireContext(), "quiz_${ReadLanguage.code}_$level", all, GAME_ROUNDS) { it.prompt })
+        }
         else play?.open(ReadGames.level(group), ReadGames.parsePlay(text))
         updateBack()
     }

@@ -125,6 +125,8 @@ class DictionaryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // New questions from the online question bank, at most once a day (does nothing offline)
+        com.skd.dictionary.utils.QuestionBank.refresh(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_dictionary)
         com.skd.dictionary.utils.VersionLook.applyBars(

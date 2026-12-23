@@ -37,3 +37,21 @@ The app builds and runs without this; sign-in says "coming soon" until `app/goog
 - Release to Internal testing first, install from Play and sign in, then release to everyone.
 
 Each signed-in person appears under Authentication > Users, with a `users/<id>` record in Firestore.
+
+# The daily question bank (no sign-in)
+
+The app fetches new questions from Firestore at most once a day and keeps them on the phone. Only
+questions come down; nothing about the child goes up. Without the Firebase file the app uses the
+questions inside it, and a child never gets the same question again until a bank is used up
+(remembered on the phone).
+
+1. Firestore Database > Rules: add the `questionBank` block from `firestore.rules` > Publish.
+2. Firestore Database > Data > Start collection `questionBank`. One document per bank, its ID made
+   of language, subject and level, for example `en_quiz_nursery`, `en_quiz_lkg`, `en_quiz_ukg`.
+   Each document has one field `rows` (an array of strings), each string one question written like
+   the app's own quiz files: `question | picture | right answer | wrong answer | wrong answer`.
+3. For the preview builds to fetch them: Project settings > Your apps > Add app > Android, package
+   `com.saruj.dictionary.preview`, add the test builds' SHA-1 above, then download the new
+   `google-services.json` (it lists both apps) and save its whole text in GitHub:
+   pocketTranslator > Settings > Secrets and variables > Actions > New repository secret, name
+   `GOOGLE_SERVICES_JSON`. The next preview build picks it up.

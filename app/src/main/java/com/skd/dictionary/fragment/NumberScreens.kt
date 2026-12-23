@@ -262,7 +262,13 @@ class NumberGameScreen(
 
     private fun start() {
         turn++
-        rounds = NumberGames.rounds(level, game)
+        // Questions this child has not had before; once a game's questions run low, it starts over
+        val bank = "numbers_${level}_$game"
+        val had = com.skd.dictionary.utils.QuestionDiary.seen(context, bank)
+        rounds = NumberGames.rounds(level, game) { it !in had }
+        val keys = rounds.map(NumberGames::key)
+        if (keys.count { it in had } > 0) com.skd.dictionary.utils.QuestionDiary.forget(context, bank)
+        com.skd.dictionary.utils.QuestionDiary.mark(context, bank, keys)
         index = 0
         allMisses = 0
         showScore()

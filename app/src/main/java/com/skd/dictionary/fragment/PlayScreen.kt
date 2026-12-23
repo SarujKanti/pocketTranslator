@@ -231,7 +231,12 @@ class PlayScreen(
 
     private fun startGame(g: String) {
         game = g
-        start(ReadGames.mix(all.filter { it.game == g }, ReadGames.roundsOf(g)))
+        // Words this child has not played before come first; the game's words start over once used up
+        val pool = all.filter { it.game == g }
+        val fresh = com.skd.dictionary.utils.QuestionDiary.fresh(
+            context, "play_${com.skd.dictionary.utils.ReadLanguage.code}_${level}_$g", pool, ReadGames.roundsOf(g),
+        ) { it.game + "|" + it.word }
+        start(ReadGames.mix(fresh, ReadGames.roundsOf(g)))
     }
 
     private fun start(list: List<WordRound>) {
