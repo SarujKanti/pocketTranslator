@@ -1051,11 +1051,11 @@ class StoryBook(
         val hsv = FloatArray(3)
         android.graphics.Color.RGBToHSV((r / n).toInt(), (g / n).toInt(), (b / n).toInt(), hsv)
         fun deep(value: Float, alpha: Int): Int {
-            val c = android.graphics.Color.HSVToColor(floatArrayOf(hsv[0], hsv[1].coerceIn(0.35f, 0.7f), value))
+            val c = android.graphics.Color.HSVToColor(floatArrayOf(hsv[0], hsv[1].coerceIn(0.5f, 0.85f), value))
             return (alpha shl 24) or (c and 0xFFFFFF)
         }
         val shade = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(deep(0.30f, 0xB8), deep(0.36f, 0x99), deep(0.22f, 0xD0)))
+            intArrayOf(deep(0.34f, 0xB0), deep(0.40f, 0x8C), deep(0.24f, 0xCC)))
         reader.background = android.graphics.drawable.LayerDrawable(arrayOf(blur, shade))
         onDark(true)
     }
