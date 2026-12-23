@@ -78,6 +78,8 @@ class StoryBook(
 
     /** The story's one letter size, kept as its pages turn. */
     private var storySize = 0f
+    /** True while the words are fitted to the longest pages of all the stories, not only this one. */
+    private var measureAll = true
     private var page = 0
     /** The end question being asked, or -1 while on the pages. */
     private var question = -1
@@ -555,7 +557,14 @@ class StoryBook(
         var chosen = WORD_SIZES.last()
         var tallest = 0
         var room = 0
-        for (share in listOf(base, base + 0.1f, base + 0.2f)) {
+        // Every story gets the one size that fits the longest pages of all the stories; on a
+        // phone too small for that, each story keeps one size that fits its own longest page
+        measureAll = true
+        var found = false
+        for (attempt in 0..1) {
+          if (found) break
+          if (attempt == 1) measureAll = false
+          for (share in listOf(base, base + 0.1f, base + 0.2f)) {
             room = ((frame.height - frame.paddingTop - frame.paddingBottom) * share).toInt() -
                 textPanel.paddingTop - textPanel.paddingBottom -
                 ((textPanel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0) -
@@ -576,13 +585,17 @@ class StoryBook(
                     break
                 }
             }
+            // The size shared by all stories must still be easy to read; otherwise this story's own
+            if (fits && attempt == 0 && chosen < SHARED_SMALLEST) fits = false
             if (fits) {
                 if (panel != null && share != panel.maxShare) {
                     panel.maxShare = share
                     panel.requestLayout()
                 }
+                found = true
                 break
             }
+          }
         }
         // Never bigger than earlier pages of this story, so the letters keep one size
         if (storySize > 0f && chosen > storySize) {
@@ -599,7 +612,7 @@ class StoryBook(
         androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_600) ?: android.graphics.Typeface.DEFAULT_BOLD
 
     /** How tall the words of the story's longest page are at [sizeSp], padding included. */
-    private fun storyWordsHeight(sizeSp: Float, width: Int): Int {
+    private fun storyWordsHeight(sizeSp: Float, width: Int, everyStory: Boolean = measureAll): Int {
         // Measured by the page's own text view, so the wrapping is exactly what the child sees
         val shown = text.text
         val oldSize = text.textSize
@@ -608,7 +621,7 @@ class StoryBook(
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         val full = width + text.paddingLeft + text.paddingRight
         var most = 0
-        val pages = ranges.map { words.substring(it.first, it.last + 1) } + longestPages(context)
+        val pages = ranges.map { words.substring(it.first, it.last + 1) } + (if (everyStory) longestPages(context) else emptyList())
         for (page in pages) {
             text.text = page
             text.measure(
@@ -920,6 +933,7 @@ class StoryBook(
         // since all are measured against the longest pages of all the stories
         val WORD_SIZES = listOf(21f, 20f, 19f, 18f, 17f, 16f, 15f, 14f, 13f, 12f)
         const val LINE_GAP_DP = 5f
+        private const val SHARED_SMALLEST = 15f
 
         /** The longest few pages of all the stories in the reading language, by length. */
         private val longest = HashMap<String, List<String>>()
