@@ -1017,7 +1017,9 @@ class StoryBook(
         text.typeface = storyFont()
         text.minHeight = 0
         // A question with three answers, or the award, takes the same room under the painting
-        val least = (UNDER_DP * d * scale).toInt()
+        // (a little less on a very short screen, where its rows sit closer)
+        val shortScreen = body.height < w * 1.35f
+        val least = ((if (shortScreen) UNDER_TIGHT_DP else UNDER_DP) * d * scale).toInt()
 
         // The page bar and the reading buttons are always shown under the card, so they are
         // measured even before they first show
@@ -1484,13 +1486,14 @@ class StoryBook(
         /** The reference pages: the picture three wide by two high, 17 sp words on 27 dp lines (a comic's caption 15 on 23). */
         const val PAGE_SHAPE = 1.5f
         const val SHORTEST_SHAPE = 2.0f
-        const val TRIMMED_SHAPE = 2.6f
+        const val TRIMMED_SHAPE = 2.8f
         const val BOOK_SP = 17f
         const val BOOK_LINE = 27f / 17f
         const val COMIC_SP = 15f
         const val COMIC_LINE = 23f / 15f
         /** Room under the painting for a question with three answers, or the award. */
         const val UNDER_DP = 168f
+        const val UNDER_TIGHT_DP = 152f
         const val INK = 0xFF141414.toInt()
         val SOUNDS = listOf(
             "plop" to "PLOP!", "splash" to "SPLASH!", "drink" to "SLURP!", "roar" to "ROAR!", "knock" to "KNOCK!",
