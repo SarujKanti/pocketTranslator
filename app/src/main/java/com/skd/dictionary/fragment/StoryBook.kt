@@ -113,6 +113,12 @@ class StoryBook(
     /** True while the words are fitted to the longest pages of all the stories, not only this one. */
     private var measureAll = true
     private var page = 0
+
+    /** The page shown now, kept across a theme switch or a turn of the phone. */
+    val currentPage: Int get() = if (plan != null) page else -1
+
+    /** A page to open on next time instead of the first (or bookmarked) one, used once. */
+    var resumePage = -1
     /** The end question being asked, or -1 while on the pages. */
     private var question = -1
     /**
@@ -196,7 +202,9 @@ class StoryBook(
         starsView.isVisible = true
         growStage(true)
         // A page the child kept with the bookmark opens first
-        val kept = marks.getInt(name, -1).takeIf { it in plan.pages.indices } ?: 0
+        val kept = resumePage.takeIf { it in plan.pages.indices }
+            ?: marks.getInt(name, -1).takeIf { it in plan.pages.indices } ?: 0
+        resumePage = -1
         showPage(kept, forward = true, turn = false)
         startAmbient(plan.sound)
     }
@@ -1031,10 +1039,22 @@ class StoryBook(
         val tiny = Bitmap.createScaledBitmap(picture, 24, 16, true)
         val soft = Bitmap.createScaledBitmap(tiny, 240, 160, true)
         val blur = android.graphics.drawable.BitmapDrawable(context.resources, soft).apply { isFilterBitmap = true }
-        // Deep navy over the colours, as in the reference, so the page bar and title read clearly
-        // in light and dark mode alike
+        // The picture's own colour, made deep, over its blur: each story and page gets its own
+        // colours (a desert page warm, a forest page green), dark enough that the white title and
+        // page bar read clearly in light and dark mode alike
+        var r = 0L; var g = 0L; var b = 0L
+        for (x in 0 until tiny.width) for (y in 0 until tiny.height) {
+            val c = tiny.getPixel(x, y); r += (c shr 16) and 255; g += (c shr 8) and 255; b += c and 255
+        }
+        val n = tiny.width * tiny.height
+        val hsv = FloatArray(3)
+        android.graphics.Color.RGBToHSV((r / n).toInt(), (g / n).toInt(), (b / n).toInt(), hsv)
+        fun deep(value: Float, alpha: Int): Int {
+            val c = android.graphics.Color.HSVToColor(floatArrayOf(hsv[0], hsv[1].coerceIn(0.35f, 0.7f), value))
+            return (alpha shl 24) or (c and 0xFFFFFF)
+        }
         val shade = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xD9121C40.toInt(), 0xC7121C40.toInt(), 0xE60E1530.toInt()))
+            intArrayOf(deep(0.30f, 0xB8), deep(0.36f, 0x99), deep(0.22f, 0xD0)))
         reader.background = android.graphics.drawable.LayerDrawable(arrayOf(blur, shade))
         onDark(true)
     }

@@ -64,6 +64,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var section = SECTION_POEM
     /** The story or poem being read, or null while the list shows. */
     private var openTitle: String? = null
+    private var openPage = -1
     /** The whole text of the open story or poem. */
     private var openWords = ""
     private var onScreen = false
@@ -110,6 +111,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             ageIndex = it.getInt(KEY_AGE).coerceAtLeast(0)
             section = it.getInt(KEY_SECTION)
             openTitle = it.getString(KEY_TITLE)
+            openPage = it.getInt(KEY_PAGE, -1)
         }
     }
 
@@ -118,6 +120,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         outState.putInt(KEY_AGE, ageIndex)
         outState.putInt(KEY_SECTION, section)
         outState.putString(KEY_TITLE, openTitle)
+        // The page being read, so a theme switch or a turn of the phone comes back to the same page and picture
+        outState.putInt(KEY_PAGE, book?.currentPage ?: openPage)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -565,6 +569,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         loadReading()
         // A story with a book plan opens as a picture book, page by page
         val plan = bookPlan(ReadingCatalogue.slug(title))
+        if (openPage >= 0) { book?.resumePage = openPage; openPage = -1 }
         if (plan != null && plan.pages.isNotEmpty()) book?.open(ReadingCatalogue.slug(title), words, plan) else book?.close()
         view.findViewById<View>(R.id.btnReadNext).visibility =
             if (neighbour(1) != null) View.VISIBLE else View.INVISIBLE
@@ -861,6 +866,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         const val KEY_AGE = "read_age"
         const val KEY_SECTION = "read_section"
         const val KEY_TITLE = "read_title"
+        const val KEY_PAGE = "read_page"
         const val WORD_GLOW_MS = 900L
         val WORD = Regex("[A-Za-z][A-Za-z'’-]*")
     }

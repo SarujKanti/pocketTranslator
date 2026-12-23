@@ -130,9 +130,24 @@ time.sleep(12)
 if not tap(text="Skip"):
     back()
 time.sleep(2)
-read_book("Nursery", "nursery", look="btnStyleComic")
-read_book("LKG", "lkg", look="btnStyleBook")
-read_book("UKG", "ukg", look="btnStyleComic")
+def theme_switch():
+    """Opens a story on page 3, switches dark mode on and off, and shoots each, so the page,
+    the picture and its size can be compared across the switch."""
+    ensure_app(); tap(id="tabRead", wait=2); tap(text="LKG", wait=2); tap(id="btnSectionStory")
+    tap(child_of="rvReadTitles", wait=6)
+    for _ in range(2):
+        tap(id="btnPageNext", wait=2.5)
+    shot("theme-0-light")
+    adb("shell", "cmd", "uimode", "night", "yes"); time.sleep(6)
+    shot("theme-1-dark")
+    adb("shell", "cmd", "uimode", "night", "no"); time.sleep(6)
+    shot("theme-2-light-again")
+    back(); back()
+
+read_book("Nursery", "nursery")
+read_book("LKG", "lkg")
+read_book("UKG", "ukg")
+theme_switch()
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out
 open(os.path.join(OUT, "logcat.txt"), "w").write(out)
