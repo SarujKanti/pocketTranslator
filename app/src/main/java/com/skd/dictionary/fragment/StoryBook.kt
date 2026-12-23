@@ -1566,8 +1566,8 @@ class StoryBook(
         const val COMIC_SP = 15f
         const val COMIC_LINE = 23f / 15f
         /** Room under the painting for a question with three answers, or the award. */
-        const val UNDER_DP = 168f
-        const val UNDER_TIGHT_DP = 152f
+        const val UNDER_DP = 184f
+        const val UNDER_TIGHT_DP = 170f
         const val INK = 0xFF141414.toInt()
         val SOUNDS = listOf(
             "plop" to "PLOP!", "splash" to "SPLASH!", "drink" to "SLURP!", "roar" to "ROAR!", "knock" to "KNOCK!",
