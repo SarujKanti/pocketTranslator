@@ -191,8 +191,8 @@ class StoryBook(
             if (room <= 0) return@post
             // Room under the page for the page bar and the reading buttons (the things to do come
             // after the story, and scroll there if they need more); the page keeps most of the screen
-            val under = (170 * density()).toInt()
-            val height = (room - under).coerceIn((room * 0.55f).toInt(), (room * 0.74f).toInt())
+            val under = (150 * density()).toInt()
+            val height = (room - under).coerceIn((room * 0.55f).toInt(), (room * 0.8f).toInt())
             pageParams.height = height
             pageParams.weight = 0f
             bottomParams.height = 0
@@ -340,7 +340,7 @@ class StoryBook(
         val params = textPanel.layoutParams as? android.widget.FrameLayout.LayoutParams ?: return
         val gravity = if (top) android.view.Gravity.TOP else android.view.Gravity.BOTTOM
         // The painting keeps more than half the page; long words get smaller letters, then scroll
-        (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare = if (top) 0.42f else 0.45f
+        (textPanel as? com.skd.dictionary.view.CappedScrollView)?.maxShare = if (top) 0.45f else 0.48f
         if (params.gravity != gravity) {
             params.gravity = gravity
             textPanel.layoutParams = params
@@ -918,7 +918,7 @@ class StoryBook(
         /** Letter sizes tried, largest first, until a page's words fit their panel; past the last they scroll. */
         // Starts a little bigger than before; every story on a phone ends up with the same size,
         // since all are measured against the longest pages of all the stories
-        val WORD_SIZES = listOf(21f, 20f, 19f, 18f, 17f, 16f, 15f, 14f, 13f)
+        val WORD_SIZES = listOf(21f, 20f, 19f, 18f, 17f, 16f, 15f, 14f, 13f, 12f)
         const val LINE_GAP_DP = 5f
 
         /** The longest few pages of all the stories in the reading language, by length. */
