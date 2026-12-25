@@ -52,6 +52,9 @@ class StoryStageView @JvmOverloads constructor(
     private var paged = false
     private val targets = mutableListOf<TextView>()
 
+    /** Puts each target back inside the painting, once the painting has its final place. */
+    private val placers = mutableListOf<() -> Unit>()
+
     /** Words laid over the top of the picture: the targets are kept clear of them. */
     var cover: View? = null
     /** What falls gently over a poem's picture (rain, snow, stars, leaves), or null. */
@@ -83,7 +86,7 @@ class StoryStageView @JvmOverloads constructor(
         // Round corners, as the picture sits inside the card with room around it
         outlineProvider = object : android.view.ViewOutlineProvider() {
             override fun getOutline(view: View, outline: android.graphics.Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, 18 * context.resources.displayMetrics.density)
+                outline.setRoundRect(0, 0, view.width, view.height, artRadius)
             }
         }
         setOnClickListener { cheer() }
@@ -174,25 +177,57 @@ class StoryStageView @JvmOverloads constructor(
     }
 
     /**
-     * Keeps [clearTop] pixels at the top for the page's words and sets the whole painting in the
-     * room under them, never under the words. With room enough the painting shows at its own shape
-     * across the full width; in a shorter room it shrinks to fit, so no part of it is ever cut off.
+     * Sets the painting across the full width of the room between [clearTop] and [clearBottom]
+     * (kept for the page's words), never under the words and never with bars at its sides. It
+     * keeps close to its own shape, up to [tallest] times as tall, cropping a little top and bottom
+     * when the room is short; with [fill] it takes the whole room.
      */
-    fun fitPicture(clearTop: Int) {
-        if (width <= 0 || height <= 0) return
-        val room = (height - clearTop).coerceAtLeast(1)
+    fun fitPicture(clearTop: Int, clearBottom: Int = 0, fill: Boolean = false, tallest: Float = 1.35f, cap: Int = 0): Int {
+        if (width <= 0 || height <= 0) return 0
+        val room = (height - clearTop - clearBottom).coerceAtLeast(1)
         val shape = (width * PICTURE_SHAPE).toInt()
-        val h = minOf(room, shape)
-        val top = clearTop + (room - h) / 2
+        var h = if (fill) room else minOf(room, (shape * tallest).toInt())
+        // The same size on every page of a story: no bigger than the story's [cap]
+        if (!fill && cap > 0) h = minOf(h, cap)
+        // Centred in the room the words leave, so the page looks the same from page to page
+        val top = if (fill) clearTop else clearTop + (room - h) / 2
         val params = artView.layoutParams as LayoutParams
-        val scale = if (room >= shape) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
-        if (params.topMargin == top && params.height == h && artView.scaleType == scale) return
+        if (params.topMargin == top && params.height == h && artView.scaleType == ImageView.ScaleType.CENTER_CROP) return h
         params.topMargin = top
         params.height = h
         params.gravity = Gravity.TOP
         artView.layoutParams = params
-        artView.scaleType = scale
+        artView.scaleType = ImageView.ScaleType.CENTER_CROP
         artView.clipToOutline = true
+        // Targets already out are moved inside the painting's new place
+        if (placers.isNotEmpty()) post { placers.toList().forEach { it() } }
+        return h
+    }
+
+    /** The picture shown now, for a close look in a comic's small panel. */
+    /** No floating stars or sparkles over the painting (the picture book card keeps it clean). */
+    var quiet = false
+
+    val shownPicture: Bitmap? get() = art.getOrNull(artShown.coerceAtLeast(0))
+
+    /** Rounds the painting's corners to [radius] with no border, or a border of [ink] [width] wide. */
+    fun pictureFrame(radius: Float, ink: Int = 0, width: Float = 0f) {
+        artRadius = radius
+        artView.invalidateOutline()
+        artView.foreground = if (width <= 0f) null else android.graphics.drawable.GradientDrawable().apply {
+            setStroke(width.toInt(), ink)
+            cornerRadius = radius
+        }
+    }
+
+    private var artRadius = 18 * context.resources.displayMetrics.density
+
+    /** Gives the painting a thick ink border, like a comic panel. */
+    fun comicBorder(ink: Int, width: Float) {
+        artView.foreground = android.graphics.drawable.GradientDrawable().apply {
+            setStroke(width.toInt(), ink)
+            cornerRadius = 18 * context.resources.displayMetrics.density
+        }
     }
 
     /** The colour the picture now shown is mostly made of, or null when it has none. */
@@ -260,7 +295,7 @@ class StoryStageView @JvmOverloads constructor(
 
     /** Little stars and sparkles that float up over the picture and fade. */
     fun sparkle(howMany: Int = 10) {
-        if (width == 0) return
+        if (width == 0 || quiet) return
         repeat(howMany) { i ->
             val star = AppCompatTextView(context).apply {
                 text = SPARKLES[Random.nextInt(SPARKLES.size)]
@@ -314,14 +349,32 @@ class StoryStageView @JvmOverloads constructor(
             target.doOnLayout {
                 val words = cover?.takeIf { it.isVisible }
                 val place = {
-                    val clear = if (words == null) 0 else maxOf((words.bottom - top).coerceIn(0, height * 2 / 3), artView.top)
+                    // Inside the painting itself, wherever the words are
+                    // Where the painting is set to be (its layout may not have caught up yet)
+                    val placed = artView.layoutParams as LayoutParams
+                    val art = artView.isVisible && placed.height > 0
+                    // The words sit above the painting (a comic) or under it (a picture book)
+                    val shown = words?.takeIf { it.isVisible && it.height > 0 }
+                    val wordsTop = shown != null && (shown.top + shown.bottom) / 2 - top < height / 2
+                    var areaTop = if (art) placed.topMargin else 0
+                    var areaBottom = if (art) (placed.topMargin + placed.height).coerceAtMost(height) else height
+                    // Keep the targets off the painting's own edge, so none sits half on the page
+                    val edge = (4 * density).toInt()
+                    areaTop += edge
+                    areaBottom -= edge
+                    if (shown != null && wordsTop) areaTop = maxOf(areaTop, (shown.bottom - top).coerceIn(0, height * 2 / 3))
+                    if (shown != null && !wordsTop) areaBottom = minOf(areaBottom, (shown.top - top).coerceIn(height / 3, height))
+                    if (areaBottom - areaTop < target.height) areaBottom = (areaTop + target.height).coerceAtMost(height)
                     val cell = cells[i]
                     val cellW = width / columns.toFloat()
-                    val cellH = (height - clear) / rows.toFloat()
+                    val cellH = (areaBottom - areaTop) / rows.toFloat()
                     val spare = 0.25f
-                    target.x = (cell % columns) * cellW + (cellW - target.width) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
-                    target.y = clear + (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare)
+                    target.x = ((cell % columns) * cellW + (cellW - target.width) * (0.5f + (Random.nextFloat() - 0.5f) * spare))
+                        .coerceIn(0f, (width - target.width).toFloat().coerceAtLeast(0f))
+                    target.y = (areaTop + (cell / columns) * cellH + (cellH - target.height) * (0.5f + (Random.nextFloat() - 0.5f) * spare))
+                        .coerceIn(areaTop.toFloat(), (areaBottom - target.height).toFloat().coerceAtLeast(areaTop.toFloat()))
                 }
+                placers += place
                 if (words == null) place() else words.doOnLayout { place() }
             }
             target.animate().scaleX(1f).scaleY(1f).setStartDelay(100L + i * 80L).setDuration(360)
@@ -382,6 +435,7 @@ class StoryStageView @JvmOverloads constructor(
     fun clearTargets() {
         targets.forEach { removeView(it) }
         targets.clear()
+        placers.clear()
     }
 
     /** Shows the characters of the part being read, part [index] of [count]. */

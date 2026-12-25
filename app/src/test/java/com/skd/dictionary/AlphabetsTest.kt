@@ -85,17 +85,8 @@ class AlphabetsTest {
     }
 
     @Test
-    fun `English has 1 to 10 after ABC and abc, each with that many things to count`() {
-        val english = Alphabets.all.first()
-        assertEquals(3, english.groups.size)
-        val numbers = english.groups[2].letters
-        assertEquals((1..10).map { "$it" }, numbers.map { it.glyph })
-        numbers.forEachIndexed { i, number ->
-            val things = number.examples.single().emoji.replace("\n", "")
-            val emoji = things.codePoints().toArray().filter { it != 0xFE0F }.size
-            assertEquals(number.glyph, i + 1, emoji)
-        }
-        // The other languages keep their two groups
-        assertTrue(Alphabets.all.drop(1).all { it.groups.size <= 2 })
+    fun `Learn keeps to letters, the numbers live in the Numbers tab`() {
+        assertEquals(2, Alphabets.all.first().groups.size)
+        assertTrue(Alphabets.all.all { it.groups.size <= 2 })
     }
 }

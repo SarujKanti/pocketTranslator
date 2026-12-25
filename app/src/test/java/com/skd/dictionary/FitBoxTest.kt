@@ -24,4 +24,10 @@ class FitBoxTest {
     fun `empty content is left alone`() {
         assertEquals(1f, FitBox.scaleFor(0, 0, 360, 600), 0.0001f)
     }
+
+    @Test
+    fun growsOnATabletButNeverPastTheRoom() {
+        assertEquals(1.5f, FitBox.scaleFor(300, 400, 600, 800, 1.5f), 0.0001f)
+        assertEquals(1.25f, FitBox.scaleFor(300, 400, 600, 500, 1.5f), 0.0001f)
+    }
 }

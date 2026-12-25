@@ -250,14 +250,22 @@ class PlayView @JvmOverloads constructor(
         postDelayed(beginDemo, DEMO_DELAY)
     }
 
-    /** The number's lines from [com.skd.dictionary.utils.DigitStrokes], side by side for 10. */
+    /**
+     * The number's lines from [com.skd.dictionary.utils.DigitStrokes], side by side for 10, scaled
+     * to the size of a capital letter on the letters' board, so the track, its dots and the start
+     * mark are the same size as for ABC and the number reads like a printed one.
+     */
     private fun buildDigits() {
-        val margin = 14f
         val digit = com.skd.dictionary.utils.DigitStrokes
+        val scale = (LetterStrokes.HEIGHT * 0.72f) / digit.HEIGHT
+        val w = digit.WIDTH * scale
+        val boardWidth = maxOf(LetterStrokes.WIDTH, w * letter.length + 80f)
+        val left = (boardWidth - w * letter.length) / 2f
+        val top = (LetterStrokes.HEIGHT - digit.HEIGHT * scale) / 2f
         val strokes = letter.flatMapIndexed { i, c ->
-            digit.of(c).map { line -> line.map { Pt(margin + it.x + i * digit.WIDTH, margin + it.y) } }
+            digit.of(c).map { line -> line.map { Pt(left + (it.x + i * digit.WIDTH) * scale, top + it.y * scale) } }
         }
-        buildStrokes(strokes, null, digit.WIDTH * letter.length + 2 * margin, digit.HEIGHT + 2 * margin)
+        buildStrokes(strokes, null, boardWidth, LetterStrokes.HEIGHT)
     }
 
     /**

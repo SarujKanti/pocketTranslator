@@ -3,7 +3,7 @@ each. Usage: python3 numbers_colours.py OUT_DIR. Taps by view id, text or descri
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-PKG = "com.saruj.dictionary"
+PKG = "com.saruj.dictionary.preview"
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 log = open(os.path.join(OUT, "walk.txt"), "w")

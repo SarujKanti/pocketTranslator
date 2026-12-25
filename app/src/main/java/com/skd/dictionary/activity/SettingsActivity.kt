@@ -39,6 +39,11 @@ import kotlin.math.roundToInt
 /** The settings: theme, pencil thickness, profile, voice and the saved translations, over the menu bar. */
 class SettingsActivity : AppCompatActivity() {
 
+    // Very big letters in the phone's settings are held to a size the screens fit
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.skd.dictionary.utils.KidScale.wrap(newBase))
+    }
+
     private lateinit var settings: AppSettings
 
     /** The open message box, closed with the screen so it can't leak when the phone is turned. */
@@ -99,6 +104,10 @@ class SettingsActivity : AppCompatActivity() {
             .forEach { findViewById<View>(it).clipToOutline = true }
         findViewById<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
         findViewById<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
+        // The user asked for no sum lock: the report opens straight away
+        findViewById<View>(R.id.rowParents).setOnClickListener {
+            startActivity(android.content.Intent(this, ParentsReportActivity::class.java))
+        }
 
         // Sections stay as they were when the screen is rebuilt, as after a change of theme
         val open = savedInstanceState?.getIntArray(KEY_OPEN)
@@ -314,4 +323,5 @@ class SettingsActivity : AppCompatActivity() {
         /** Height of the preview line at the middle thickness. */
         private const val PREVIEW_DP = 12f
     }
+
 }

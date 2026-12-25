@@ -1,0 +1,41 @@
+# Checks that a new preview installs as an update over older previews on a phone, the way a
+# person's phone would: older release APKs first, then the newest from the apk-output branch.
+# Runs on pushes to installcheck/** branches.
+name: Preview installs over the last one
+on:
+  push:
+    branches: ["installcheck/**"]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the old previews and the new one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p apks
+          for tag in wordbloom-16 wordbloom-59 wordbloom-65; do
+            gh release download "$tag" -p 'Wordbloom-preview.apk' -O "apks/$tag.apk" --repo "$GITHUB_REPOSITORY" || echo "no $tag"
+          done
+          git fetch --depth 1 origin apk-output && git archive FETCH_HEAD | tar -x -C apks && cat apks/Wordbloom-preview.apk.part* > apks/new.apk
+          ls -la apks
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-boot-timeout: 900
+          disable-animations: true
+          disk-size: 8G
+          script: |
+            adb shell df -h /data | tail -1
+            for a in wordbloom-16 wordbloom-59 wordbloom-65 new; do [ -f apks/$a.apk ] || continue; echo "== install $a over what is there"; adb install -r apks/$a.apk 2>&1 | tail -2; adb shell dumpsys package com.saruj.dictionary.preview | grep -m2 -E "versionCode|versionName"; done

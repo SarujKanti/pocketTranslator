@@ -28,6 +28,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Fetch the storyteller voice for Create my story
         run: bash tools/voice/fetch_voice.sh
+      - name: Add the Firebase file, when the repository has it as a secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          # The daily question bank comes from Firebase; without this secret the preview uses the
+          # questions inside the app. The file must list the app com.saruj.dictionary.preview.
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && printf '%s' "$GOOGLE_SERVICES_JSON" | grep -q '"com.saruj.dictionary.preview"'; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json && echo "Firebase file added"
+          else
+            echo "No Firebase file for the preview app: questions come from inside the app"
+          fi
       - name: Build
         run: |
           chmod +x gradlew

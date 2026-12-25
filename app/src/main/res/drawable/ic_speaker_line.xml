@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A speaker with sound, drawn in lines -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent" android:pathData="M4,9.5 H7.5 L12,5.5 V18.5 L7.5,14.5 H4 Z" android:strokeColor="#FF000000" android:strokeLineJoin="round" android:strokeWidth="1.8" />
+    <path android:fillColor="@android:color/transparent" android:pathData="M15.5,9.5 C16.5,10.6 16.5,13.4 15.5,14.5 M18,7.5 C20.2,9.8 20.2,14.2 18,16.5" android:strokeColor="#FF000000" android:strokeLineCap="round" android:strokeWidth="1.8" />
+</vector>

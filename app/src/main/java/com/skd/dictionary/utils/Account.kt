@@ -50,9 +50,15 @@ object Account {
     /** Accounts whose coins are on their way to the cloud, so they can't be added there twice. */
     private val uploading = mutableSetOf<String>()
 
+    /**
+     * Gmail sign-in and coins on the account stay off for now, even once the Firebase file is in
+     * the app (Firebase is used only to fetch the daily questions). Turn on here when wanted.
+     */
+    const val SIGN_IN_ON = false
+
     /** True when the Firebase file is in the app, so Gmail sign-in can work. */
     fun isSetUp(context: Context): Boolean =
-        FirebaseApp.getApps(context).isNotEmpty() && webClientId(context) != null
+        SIGN_IN_ON && FirebaseApp.getApps(context).isNotEmpty() && webClientId(context) != null
 
     fun isSignedIn(context: Context): Boolean =
         isSetUp(context) && FirebaseAuth.getInstance().currentUser != null

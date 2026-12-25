@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A quiz answer, or the strip that says what to do, on the book page -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#330048D0">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/book_chip" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</ripple>

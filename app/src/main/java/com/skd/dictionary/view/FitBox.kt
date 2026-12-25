@@ -20,12 +20,22 @@ class FitBox @JvmOverloads constructor(
     var fit = 1f
         private set
 
+    /**
+     * On a tablet the game is laid out at a phone's width and then drawn larger, evenly, so its
+     * pictures and buttons fill the bigger screen instead of sitting small in its middle.
+     */
+    private fun grow(roomW: Int): Float {
+        if (resources.configuration.smallestScreenWidthDp < 600) return 1f
+        return (roomW / resources.displayMetrics.density / 440f).coerceIn(1f, 1.6f)
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
         setMeasuredDimension(w, h)
-        val roomW = (w - paddingLeft - paddingRight).coerceAtLeast(0)
-        val roomH = (h - paddingTop - paddingBottom).coerceAtLeast(0)
+        val g = grow((w - paddingLeft - paddingRight).coerceAtLeast(0))
+        val roomW = ((w - paddingLeft - paddingRight).coerceAtLeast(0) / g).toInt()
+        val roomH = ((h - paddingTop - paddingBottom).coerceAtLeast(0) / g).toInt()
         for (i in 0 until childCount) {
             val c = getChildAt(i)
             if (c.visibility == View.GONE) continue
@@ -51,11 +61,11 @@ class FitBox @JvmOverloads constructor(
             if (c.visibility == View.GONE) continue
             val cw = c.measuredWidth
             val ch = c.measuredHeight
-            val s = scaleFor(cw, ch, roomW, roomH)
+            val s = scaleFor(cw, ch, roomW, roomH, grow(roomW))
             fit = s
             val x = paddingLeft + (roomW - cw) / 2
             // Fits: centre it in the room. Too tall: start at the top, shrunk from its top middle.
-            val y = if (s >= 1f) paddingTop + (roomH - ch) / 2 else paddingTop
+            val y = if (s >= 1f) paddingTop + ((roomH - ch * s) / 2).toInt() else paddingTop
             c.layout(x, y, x + cw, y + ch)
             c.pivotX = cw / 2f
             c.pivotY = 0f
@@ -66,9 +76,9 @@ class FitBox @JvmOverloads constructor(
 
     companion object {
         /** The scale that makes a [cw] by [ch] block fit in [roomW] by [roomH]; never more than 1. */
-        fun scaleFor(cw: Int, ch: Int, roomW: Int, roomH: Int): Float {
+        fun scaleFor(cw: Int, ch: Int, roomW: Int, roomH: Int, most: Float = 1f): Float {
             if (cw <= 0 || ch <= 0) return 1f
-            return minOf(1f, roomW.toFloat() / cw, roomH.toFloat() / ch)
+            return minOf(most, roomW.toFloat() / cw, roomH.toFloat() / ch)
         }
     }
 }

@@ -1,6 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The daily questions: anyone with the app may read them, only the console may change them.
+    match /questionBank/{bank} {
+      allow read: if true;
+      allow write: if false;
+    }
     // Each signed-in grown-up can read and change only their own record (coins, unlocked titles).
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
