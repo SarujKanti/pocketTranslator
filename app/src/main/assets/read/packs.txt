@@ -1,0 +1,11 @@
+# Made by tools/packs/split_packs.py. name | language | class | bytes
+read_en_nursery | en | nursery | 11656658
+read_en_lkg | en | lkg | 15178698
+read_en_ukg | en | ukg | 18224507
+read_en_class1 | en | class1 | 357812
+read_hi_nursery | hi | nursery | 10151744
+read_hi_lkg | hi | lkg | 13025491
+read_hi_ukg | hi | ukg | 17143013
+read_te_nursery | te | nursery | 11200689
+read_te_lkg | te | lkg | 13648288
+read_te_ukg | te | ukg | 17495604

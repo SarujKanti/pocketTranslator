@@ -48,6 +48,8 @@ class SettingsActivity : AppCompatActivity() {
 
     /** The open message box, closed with the screen so it can't leak when the phone is turned. */
     private var openDialog: Dialog? = null
+    /** The Downloads list, while it shows. */
+    private var downloads: DownloadsDialog? = null
 
     private val themes = listOf(
         Theme(R.id.btnThemeDefault, R.string.theme_default, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
@@ -108,6 +110,11 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.rowParents).setOnClickListener {
             startActivity(android.content.Intent(this, ParentsReportActivity::class.java))
         }
+        // Each class's stories and rhymes on the phone: download ahead or delete to free space
+        findViewById<View>(R.id.rowDownloads).setOnClickListener {
+            downloads?.dismiss()
+            downloads = DownloadsDialog(this).also { it.show() }
+        }
 
         // Sections stay as they were when the screen is rebuilt, as after a change of theme
         val open = savedInstanceState?.getIntArray(KEY_OPEN)
@@ -131,6 +138,8 @@ class SettingsActivity : AppCompatActivity() {
     override fun onDestroy() {
         openDialog?.dismiss()
         openDialog = null
+        downloads?.dismiss()
+        downloads = null
         super.onDestroy()
     }
 

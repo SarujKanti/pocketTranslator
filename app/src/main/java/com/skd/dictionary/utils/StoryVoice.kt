@@ -30,6 +30,8 @@ class StoryVoice(private val context: Context) {
     @Volatile private var run = 0
     @Volatile private var tts: OfflineTts? = null
     @Volatile private var broken = false
+    /** True once the download of the voice pack has been asked for. */
+    @Volatile private var asked = false
     @Volatile private var track: AudioTrack? = null
 
     /** False once the voice could not be loaded on this phone; the caller then uses the phone's own voice. */
@@ -110,13 +112,24 @@ class StoryVoice(private val context: Context) {
     private fun load(): OfflineTts? {
         tts?.let { return it }
         if (broken) return null
+        // The voice is a Play download pack (story_voice) in the Play Store app, and inside a preview
+        val inApp = ContentPacks.inApp(context, ContentPacks.VOICE_FILE)
+        val downloaded = if (inApp) null else ContentPacks.file(context, ContentPacks.VOICE_FILE)
+        if (!inApp && downloaded == null) {
+            // Not on the phone yet: fetch it for next time and use the phone's own voice now
+            if (!asked) {
+                asked = true
+                ContentPacks.download(context, listOf(ContentPacks.VOICE))
+            }
+            return null
+        }
         return try {
             val data = unpackPronunciation()
             val config = OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
                     vits = OfflineTtsVitsModelConfig(
-                        model = "tts/voice.onnx",
-                        tokens = "tts/tokens.txt",
+                        model = downloaded?.absolutePath ?: ContentPacks.VOICE_FILE,
+                        tokens = if (downloaded != null) File(data.parentFile, "tokens.txt").absolutePath else "tts/tokens.txt",
                         dataDir = data.absolutePath,
                         lengthScale = LENGTH_SCALE,
                     ),
@@ -126,7 +139,8 @@ class StoryVoice(private val context: Context) {
                 ),
                 maxNumSentences = 1,
             )
-            OfflineTts(context.assets, config).also { tts = it }
+            // Files from a download pack are read from disk, not from the app
+            OfflineTts(if (downloaded != null) null else context.assets, config).also { tts = it }
         } catch (e: Throwable) {
             // No library for this phone, or the voice is missing: fall back quietly
             broken = true
@@ -145,6 +159,8 @@ class StoryVoice(private val context: Context) {
             target.parentFile?.mkdirs()
             context.assets.open("tts/$name").use { input -> target.outputStream().use { input.copyTo(it) } }
         }
+        // A downloaded voice is read from disk, and then its letters list must be on disk too
+        context.assets.open("tts/tokens.txt").use { input -> File(root, "tokens.txt").outputStream().use { input.copyTo(it) } }
         done.writeText("ok")
         return File(root, "espeak-ng-data")
     }
@@ -193,7 +209,7 @@ class StoryVoice(private val context: Context) {
     }
 
     companion object {
-        private const val VOICE_VERSION = "hfc-female-1"
+        private const val VOICE_VERSION = "hfc-female-2"
         private const val FAILED = -1
         private const val END = -2
         private const val CHUNK = 2048

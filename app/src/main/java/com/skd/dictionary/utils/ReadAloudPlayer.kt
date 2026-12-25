@@ -104,32 +104,33 @@ class ReadAloudPlayer(context: Context, private val listener: Listener) {
     /** True when [folder]/[name] has a version with music to switch to. */
     fun hasMusic(folder: String, name: String) = exists(ReadLanguage.path("audio/$folder/${name}_music.ogg"))
 
-    private fun exists(path: String) = try {
-        context.assets.openFd(path).close()
-        true
-    } catch (e: Exception) {
-        false
-    }
+    // A class's recordings are in the app or, once downloaded, in its Play download pack
+    private fun exists(path: String) = ContentPacks.exists(context, path)
 
     private fun readText(path: String): String? = try {
-        context.assets.open(path).bufferedReader().use { it.readText() }
+        ContentPacks.open(context, path)?.bufferedReader()?.use { it.readText() }
     } catch (e: FileNotFoundException) {
         null
     }
 
     private fun openRecording(path: String): MediaPlayer? = try {
-        context.assets.openFd(path).use { file ->
-            MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build()
-                )
-                setDataSource(file.fileDescriptor, file.startOffset, file.length)
-                setOnCompletionListener { finish() }
-                prepare()
+        MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            val downloaded = if (ContentPacks.inApp(context, path)) null else ContentPacks.file(context, path)
+            if (downloaded != null) {
+                java.io.FileInputStream(downloaded).use { setDataSource(it.fd) }
+            } else {
+                context.assets.openFd(path).use { file ->
+                    setDataSource(file.fileDescriptor, file.startOffset, file.length)
+                }
             }
+            setOnCompletionListener { finish() }
+            prepare()
         }
     } catch (e: Exception) {
         null

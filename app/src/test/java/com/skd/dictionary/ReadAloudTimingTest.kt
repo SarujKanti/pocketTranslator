@@ -40,14 +40,23 @@ class ReadAloudTimingTest {
         assertEquals(listOf("Row, row, row your boat,", "Gently down the stream.", "Merrily, merrily"), parts)
     }
 
+    /** An asset from the app, or from the Play download pack its class's recordings moved to. */
+    private fun asset(path: String): File {
+        val inApp = File("src/main/assets/$path")
+        if (inApp.isFile) return inApp
+        return File("../packs").listFiles().orEmpty()
+            .map { File(it, "src/main/assets/$path") }
+            .firstOrNull { it.isFile } ?: inApp
+    }
+
     /** Every text that can be opened has a recording, and the recording marks the right words. */
     @Test
     fun everyTextHasAMatchingRecording() {
         listOf("story", "poem").forEach { folder ->
             File("src/main/assets/read/en/$folder").listFiles().orEmpty().forEach { file ->
                 val name = file.name.removeSuffix(".txt")
-                val audio = File("src/main/assets/read/en/audio/$folder/$name.ogg")
-                val timing = File("src/main/assets/read/en/audio/$folder/$name.timing")
+                val audio = asset("read/en/audio/$folder/$name.ogg")
+                val timing = asset("read/en/audio/$folder/$name.timing")
                 assertTrue("$folder/$name has no recording", audio.isFile && timing.isFile)
                 val text = file.readText().trim()
                 val parts = ReadAloudTiming.parse(timing.readText())
@@ -68,11 +77,11 @@ class ReadAloudTimingTest {
             File("src/main/assets/read/en/$folder").listFiles().orEmpty().forEach { file ->
                 val name = file.name.removeSuffix(".txt")
                 assertTrue("$folder/$name has no music version",
-                    File("src/main/assets/read/en/audio/$folder/${name}_music.ogg").isFile)
+                    asset("read/en/audio/$folder/${name}_music.ogg").isFile)
                 if (folder == "poem") {
                     // A sung poem keeps its own time, line by line
                     val text = file.readText().trim()
-                    val parts = ReadAloudTiming.parse(File("src/main/assets/read/en/audio/poem/${name}_music.timing").readText())
+                    val parts = ReadAloudTiming.parse(asset("read/en/audio/poem/${name}_music.timing").readText())
                     assertEquals("poem/$name sung", ReadAloudTiming.split(text, poem = true)
                         .map { text.substring(it.first, it.last + 1) },
                         parts.drop(1).map { text.substring(it.from, it.to) })

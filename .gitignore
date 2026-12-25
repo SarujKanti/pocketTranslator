@@ -18,6 +18,7 @@ __pycache__/
 # Fetched before each build by tools/voice/fetch_voice.sh
 app/src/main/jniLibs/
 app/src/main/assets/tts/
+packs/story_voice/src/main/assets/
 
 # Firebase file: stays on this computer
 app/google-services.json

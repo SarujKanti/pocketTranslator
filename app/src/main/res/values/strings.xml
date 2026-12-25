@@ -357,6 +357,28 @@
     <string name="parents_title">Parents report</string>
     <string name="parents_row">Parents report</string>
     <string name="parents_row_value">Time, stories, scores and letters</string>
+
+    <!-- Download packs: each class's stories and rhymes come from Google Play when opened -->
+    <string name="pack_ask_title">Download the stories?</string>
+    <string name="pack_ask">The %1$s stories and rhymes need a download (%2$s) to be read aloud. After that they work without the internet.</string>
+    <string name="pack_ask_data">The %1$s stories and rhymes need a download (%2$s) to be read aloud. You\'re on mobile data, so this uses your data. After that they work without the internet.</string>
+    <string name="pack_download">Download</string>
+    <string name="pack_read_without">Read without the voice</string>
+    <string name="pack_downloading">Downloading the %1$s stories…</string>
+    <string name="pack_ready">The %1$s stories are ready</string>
+    <string name="pack_failed">The stories couldn\'t download. Check the internet and try again.</string>
+    <string name="downloads_row">Downloads</string>
+    <string name="downloads_row_value">Stories and rhymes kept on this phone</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_about">Each class\'s stories and rhymes download once and then work without the internet. Delete a class to free space; it downloads again when it is opened.</string>
+    <string name="downloads_voice">Create my story voice</string>
+    <string name="downloads_on_phone">On this phone · %1$s</string>
+    <string name="downloads_not_yet">Not downloaded · %1$s</string>
+    <string name="downloads_progress">Downloading · %1$d%%</string>
+    <string name="downloads_in_app">Inside this app</string>
+    <string name="downloads_get">Download</string>
+    <string name="downloads_delete">Delete</string>
+    <string name="downloads_close">Done</string>
     <string name="parents_private">Everything here is kept on this phone only. Nothing is sent anywhere.</string>
     <string name="parents_time">Time spent</string>
     <string name="parents_time_total">%1$s in all</string>

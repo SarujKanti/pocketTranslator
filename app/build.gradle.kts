@@ -10,6 +10,13 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// The Play download packs (see settings.gradle.kts). In the Play Store build (the app bundle) they
+// are downloaded when needed; a preview APK has no packs, so it carries their files inside.
+val downloadPacks = rootProject.file("packs").listFiles()
+    ?.filter { File(it, "build.gradle.kts").isFile }
+    ?.sortedBy { it.name }
+    .orEmpty()
+
 android {
     namespace = "com.skd.dictionary"
     compileSdk = 36
@@ -77,6 +84,9 @@ android {
             )
         }
     }
+    assetPacks += downloadPacks.map { ":${it.name}" }
+    sourceSets.getByName("debug").assets.srcDirs(*downloadPacks.map { File(it, "src/main/assets") }.toTypedArray())
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
@@ -104,6 +114,8 @@ dependencies {
     // Newer emoji (coin, superhero, kite...) as pictures on old Android, which lacks them
     implementation(libs.androidx.emoji2.bundled)
     implementation(libs.material)
+    // Downloads the stories and rhymes of a class from Google Play when it is opened
+    implementation(libs.play.asset.delivery)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     testImplementation(libs.junit)

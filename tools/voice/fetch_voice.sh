@@ -25,10 +25,12 @@ for abi in x86 x86_64; do
 done
 v="$work/voice/$VOICE"
 rm -rf "$APP/assets/tts" && mkdir -p "$APP/assets/tts/espeak-ng-data"
-cp "$v/en_US-hfc_female-medium.onnx" "$APP/assets/tts/voice.onnx"
+# The voice itself is a Play download pack, fetched the first time Create my story is used
+rm -rf packs/story_voice/src/main/assets && mkdir -p packs/story_voice/src/main/assets/tts
+cp "$v/en_US-hfc_female-medium.onnx" packs/story_voice/src/main/assets/tts/voice.onnx
 cp "$v/tokens.txt" "$APP/assets/tts/tokens.txt"
 (cd "$v/espeak-ng-data" && cp -r en_dict phondata phondata-manifest phonindex phontab intonations lang voices "$OLDPWD/$APP/assets/tts/espeak-ng-data/")
 # A list of the pronunciation files, so the app can copy them out of the APK
 (cd "$APP/assets/tts" && find espeak-ng-data -type f | sort > espeak-files.txt)
-du -sh "$APP/jniLibs" "$APP/assets/tts"
+du -sh "$APP/jniLibs" "$APP/assets/tts" packs/story_voice/src/main/assets
 rm -rf "$work"

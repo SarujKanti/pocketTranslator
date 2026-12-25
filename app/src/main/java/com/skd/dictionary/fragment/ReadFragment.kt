@@ -27,6 +27,8 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.play.core.assetpacks.AssetPackState
+import com.google.android.play.core.assetpacks.model.AssetPackStatus
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.ReadTitleAdapter
 import com.skd.dictionary.utils.Coins
@@ -38,6 +40,7 @@ import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ClipPlayer
+import com.skd.dictionary.utils.ContentPacks
 import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.QuestionDiary
 import com.skd.dictionary.utils.QuestionFile
@@ -100,6 +103,34 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** A story open as a picture book, page by page. */
     private var book: StoryBook? = null
     private lateinit var settings: AppSettings
+
+    /** The question before a class's stories download, while it shows. */
+    private var packDialog: AlertDialog? = null
+    /** The pack being downloaded for the title tapped, the title, its section and its class's name. */
+    private var waitingPack: String? = null
+    private var waitingTitle: String? = null
+    private var waitingSection = -1
+    private var waitingClass = ""
+
+    private val packListener: (AssetPackState) -> Unit = listener@{ state ->
+        if (state.name() != waitingPack) return@listener
+        val context = context ?: return@listener
+        when (state.status()) {
+            AssetPackStatus.COMPLETED -> {
+                waitingPack = null
+                Toast.makeText(context, getString(R.string.pack_ready, waitingClass), Toast.LENGTH_SHORT).show()
+                // Open what was tapped, if the child is still on that list
+                val title = waitingTitle
+                if (view != null && title != null && openTitle == null && section == waitingSection) open(title)
+            }
+            AssetPackStatus.FAILED, AssetPackStatus.CANCELED -> {
+                waitingPack = null
+                Toast.makeText(context, R.string.pack_failed, Toast.LENGTH_LONG).show()
+            }
+            AssetPackStatus.WAITING_FOR_WIFI, AssetPackStatus.REQUIRES_USER_CONFIRMATION ->
+                activity?.let { ContentPacks.askIfNeeded(it, state) }
+        }
+    }
 
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = close()
@@ -308,6 +339,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
      * starts the game, for the age groups that have one.
      */
     private fun showSection() {
+        prefetchClass()
         val titles = when (section) {
             SECTION_POEM -> group.poems
             SECTION_STORY -> group.stories
@@ -539,9 +571,61 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun readyFiles(): Set<String> =
         requireContext().assets.list(folder()).orEmpty().toSet()
 
+    /** On Wi-Fi, gets the chosen class's stories and rhymes ready before one is opened. */
+    private fun prefetchClass() {
+        val context = context ?: return
+        ContentPacks.prefetch(context, ReadLanguage.code, ReadGames.level(group))
+    }
+
+    /**
+     * When [title]'s recording is in its class's download pack and that pack isn't on the phone,
+     * asks a grown-up to download it, like Lingokids, and returns true. The texts and pictures are
+     * always in the app, so "Read without the voice" still opens it.
+     */
+    private fun askToDownload(title: String): Boolean {
+        if (section != SECTION_POEM && section != SECTION_STORY) return false
+        val context = context ?: return false
+        val pack = ContentPacks.forLevel(context, ReadLanguage.code, ReadGames.level(group)) ?: return false
+        if (pack.name in readWithoutVoice || ContentPacks.isReady(context, pack.name)) return false
+        // The starter titles of each class are read aloud from the app itself
+        val slug = ReadingCatalogue.slug(title)
+        if (ContentPacks.exists(context, ReadLanguage.path("audio/${folderName()}/$slug.ogg"))) return false
+        val size = ContentPacks.megabytes(pack.bytes)
+        val ask = if (ContentPacks.onWifi(context)) R.string.pack_ask else R.string.pack_ask_data
+        packDialog?.dismiss()
+        com.skd.dictionary.utils.Glass.alert(context)
+            .setTitle(R.string.pack_ask_title)
+            .setMessage(getString(ask, group.name, size))
+            .setPositiveButton(R.string.pack_download) { _, _ -> downloadFor(pack, title) }
+            .setNegativeButton(R.string.pack_read_without) { _, _ ->
+                readWithoutVoice += pack.name
+                open(title)
+            }
+            .create().also { com.skd.dictionary.utils.Glass.style(it); packDialog = it }.show()
+        return true
+    }
+
+    /** Downloads [pack] and opens [title] once it is on the phone. */
+    private fun downloadFor(pack: ContentPacks.Pack, title: String) {
+        val context = context ?: return
+        waitingPack = pack.name
+        waitingTitle = title
+        waitingSection = section
+        waitingClass = group.name
+        ContentPacks.addListener(context, packListener)
+        Toast.makeText(context, getString(R.string.pack_downloading, group.name), Toast.LENGTH_SHORT).show()
+        ContentPacks.download(context, listOf(pack.name)) {
+            if (waitingPack == pack.name) {
+                waitingPack = null
+                this.context?.let { c -> Toast.makeText(c, R.string.pack_failed, Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
+
     private fun open(title: String) {
         val view = view ?: return
         if (fileName(title) !in readyFiles()) return
+        if (askToDownload(title)) return
         openTitle = title
         val words = requireContext().assets
             .open("${folder()}/${fileName(title)}")
@@ -828,6 +912,9 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         super.onDestroyView()
         unlockDialog?.dismiss()
         unlockDialog = null
+        packDialog?.dismiss()
+        packDialog = null
+        ContentPacks.removeListener(packListener)
         Coins.get(requireContext()).removeListener(refreshLocks)
         player?.release()
         player = null
@@ -855,6 +942,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private companion object {
+        /** Packs a grown-up chose to read without the voice, so the question isn't asked again this time. */
+        val readWithoutVoice = mutableSetOf<String>()
         /** Nursery, LKG and UKG: the levels with extra titles to open with coins. */
         const val COIN_LEVELS = 3
         const val SECTION_POEM = 0
