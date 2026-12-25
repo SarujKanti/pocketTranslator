@@ -20,8 +20,11 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 
@@ -42,8 +45,10 @@ object Account {
     private var coinsListener: ((Int) -> Unit)? = null
     private var listenedCoins: Coins? = null
     private var applyingRemote = false
-    /** True from the start of a sync until it is listening, so two at once can't add the coins twice. */
-    private var starting = false
+    /** The account whose coins are being kept in step, or null. */
+    private var syncedUid: String? = null
+    /** Accounts whose coins are on their way to the cloud, so they can't be added there twice. */
+    private val uploading = mutableSetOf<String>()
 
     /** True when the Firebase file is in the app, so Gmail sign-in can work. */
     fun isSetUp(context: Context): Boolean =
@@ -145,87 +150,124 @@ object Account {
     }
 
     /**
-     * Signs out. The coins stay safe with the account, so this phone starts again from none;
-     * coins earned after this are added to the account at the next sign-in.
+     * Signs out. What the account bought stays saved on this phone under that account, and comes
+     * back at its next sign-in, with or without a network. Until then the phone has its own coins.
      */
     fun signOut(context: Context) {
         if (!isSetUp(context)) return
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
         stopSync()
         FirebaseAuth.getInstance().signOut()
-        context.getSharedPreferences("account", Context.MODE_PRIVATE).edit().remove("merged_uid").apply()
-        Coins.get(context).reset()
+        val phone = PrefsCoinStore(context)
+        if (uid != null) {
+            val account = accountStore(context, uid)
+            // The day's limit stays, so signing out can't earn a second day's coins
+            phone.saveEarned(phone.balance, account.earnedDay, account.earnedThatDay)
+        }
+        Coins.get(context).use(phone)
         Profile.clear(context)
     }
 
     /** Called when the app opens: keeps the coins of a signed-in grown-up in step with the account. */
     fun resume(context: Context) {
-        if (isSignedIn(context) && remote == null && !starting) startSync(context.applicationContext)
+        if (isSignedIn(context)) startSync(context.applicationContext)
     }
 
+    private fun accountStore(context: Context, uid: String) =
+        PrefsCoinStore(context, "${PrefsCoinStore.GUEST}_$uid")
+
     /**
-     * Copies the coins to the account and back. The first time on this phone, the coins earned
-     * here before signing in are added to the account's, so none are lost.
+     * Opens the account's coins kept on this phone at once, then keeps them and the cloud in step
+     * whenever there is a network. Coins earned here before signing in move to the account.
      */
     private fun startSync(context: Context) {
         val user = FirebaseAuth.getInstance().currentUser ?: return
-        if (starting) return
-        starting = true
-        val coins = Coins.get(context)
-        val prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
-        val doc = FirebaseFirestore.getInstance().collection("users").document(user.uid)
-        val merged = prefs.getString("merged_uid", null) == user.uid
+        if (syncedUid == user.uid && remote != null) return
         stopSync()
-        doc.get().addOnSuccessListener { snap ->
-            starting = false
-            // Signed out, or signed in as someone else, while this was loading.
-            if (FirebaseAuth.getInstance().currentUser?.uid != user.uid) return@addOnSuccessListener
-            val remoteCoins = (snap.getLong("coins") ?: 0L).toInt()
-            @Suppress("UNCHECKED_CAST")
-            val remoteUnlocked = (snap.get("unlocked") as? List<String>).orEmpty().toSet()
-            @Suppress("UNCHECKED_CAST")
-            val remoteTraces = (snap.get("traces") as? Map<String, Number>).orEmpty()
-                .mapValues { it.value.toInt() }
-            val balance = if (merged) remoteCoins else remoteCoins + coins.balance
-            val unlocked = remoteUnlocked + coins.unlocked
-            val traces = (coins.allTraces().keys + remoteTraces.keys)
-                .associateWith { maxOf(coins.allTraces()[it] ?: 0, remoteTraces[it] ?: 0) }
-            applyingRemote = true
-            coins.replaceWith(balance, unlocked, traces)
-            applyingRemote = false
-            prefs.edit().putString("merged_uid", user.uid).apply()
-            push(doc, coins)
-            listen(doc, coins)
-        }.addOnFailureListener {
-            starting = false
-            Log.w(TAG, "Could not read the account's coins", it)
-        }
-    }
+        syncedUid = user.uid
 
-    private fun listen(doc: com.google.firebase.firestore.DocumentReference, coins: Coins) {
-        val onChange: (Int) -> Unit = { if (!applyingRemote) push(doc, coins) }
+        val coins = Coins.get(context)
+        val account = accountStore(context, user.uid)
+        val prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
+        // Earlier versions kept a signed-in account's coins in the phone's own store, and marked it
+        val wasTheAccounts = prefs.getString("merged_uid", null) == user.uid
+        coins.use(account)
+        coins.adopt(PrefsCoinStore(context), isNew = !wasTheAccounts)
+        prefs.edit().remove("merged_uid").apply()
+
+        val doc = FirebaseFirestore.getInstance().collection("users").document(user.uid)
+        val onChange: (Int) -> Unit = { if (!applyingRemote) upload(doc, coins, account) }
         coinsListener = onChange
         listenedCoins = coins
         coins.addListener(onChange)
-        remote = doc.addSnapshotListener { snap, error ->
-            if (error != null || snap == null || !snap.exists() || snap.metadata.hasPendingWrites()) return@addSnapshotListener
-            val remoteCoins = (snap.getLong("coins") ?: return@addSnapshotListener).toInt()
-            @Suppress("UNCHECKED_CAST")
-            val remoteUnlocked = (snap.get("unlocked") as? List<String>).orEmpty().toSet()
-            if (remoteCoins == coins.balance && remoteUnlocked == coins.unlocked) return@addSnapshotListener
-            applyingRemote = true
-            coins.replaceWith(remoteCoins, coins.unlocked + remoteUnlocked, emptyMap())
-            applyingRemote = false
+        // Told of metadata changes too, so coming back online is heard even when nothing changed
+        remote = doc.addSnapshotListener(MetadataChanges.INCLUDE) { snap, error ->
+            if (error != null) {
+                Log.w(TAG, "Could not read the account's coins", error)
+                // Tried again when the app is next opened
+                stopSync()
+                return@addSnapshotListener
+            }
+            // Only the server's own answer counts: an empty copy from the cache would hide purchases
+            if (snap == null || snap.metadata.isFromCache || snap.metadata.hasPendingWrites()) return@addSnapshotListener
+            // The answer to this phone's own upload: that upload takes it from here
+            if (doc.id in uploading) return@addSnapshotListener
+            val cloud = cloudCoins(snap)
+            if (cloud != null) {
+                applyingRemote = true
+                coins.takeCloud(account, cloud)
+                applyingRemote = false
+            }
+            val local = localCoins(account)
+            if (cloud == null || mergeForCloud(local, account.unsynced, cloud) != cloud) upload(doc, coins, account)
         }
     }
 
-    private fun push(doc: com.google.firebase.firestore.DocumentReference, coins: Coins) {
-        doc.set(
-            mapOf("coins" to coins.balance, "unlocked" to coins.unlocked.toList(), "traces" to coins.allTraces()),
-            SetOptions.merge()
-        ).addOnFailureListener { Log.w(TAG, "Could not save the coins to the account", it) }
+    private fun localCoins(store: CoinStore) = CloudCoins(store.balance, store.unlocked, store.allTraces())
+
+    /** The account's coins in [snap], or null when none were ever saved there. */
+    private fun cloudCoins(snap: DocumentSnapshot): CloudCoins? {
+        val balance = snap.getLong("coins") ?: return null
+        @Suppress("UNCHECKED_CAST")
+        val unlocked = (snap.get("unlocked") as? List<String>).orEmpty().toSet()
+        @Suppress("UNCHECKED_CAST")
+        val traces = (snap.get("traces") as? Map<String, Number>).orEmpty().mapValues { it.value.toInt() }
+        return CloudCoins(balance.toInt(), unlocked, traces)
+    }
+
+    /**
+     * Adds this phone's changes to the cloud copy. It needs a network: without one nothing is lost,
+     * the changes stay counted on the phone and go up later.
+     */
+    private fun upload(doc: DocumentReference, coins: Coins, account: CoinStore) {
+        if (!uploading.add(doc.id)) return
+        val local = localCoins(account)
+        val sent = account.unsynced
+        doc.firestore.runTransaction { transaction ->
+            val written = mergeForCloud(local, sent, cloudCoins(transaction.get(doc)))
+            transaction.set(
+                doc,
+                mapOf("coins" to written.balance, "unlocked" to written.unlocked.toList(), "traces" to written.traces),
+                SetOptions.merge()
+            )
+            written
+        }.addOnSuccessListener { written ->
+            uploading.remove(doc.id)
+            applyingRemote = true
+            coins.uploaded(account, written, sent)
+            applyingRemote = false
+            // Coins spent or earned while this was on its way go up next
+            val behind = account.unsynced != 0 || !written.unlocked.containsAll(account.unlocked) ||
+                account.allTraces() != written.traces
+            if (behind && syncedUid == doc.id) upload(doc, coins, account)
+        }.addOnFailureListener {
+            uploading.remove(doc.id)
+            Log.w(TAG, "Could not save the coins to the account yet", it)
+        }
     }
 
     private fun stopSync() {
+        syncedUid = null
         remote?.remove()
         remote = null
         coinsListener?.let { listenedCoins?.removeListener(it) }

@@ -6,8 +6,9 @@ import android.content.Context
  * The child's coins. Every [TRACES_PER_COIN] times one letter is finished in Play earns a coin, and
  * coins unlock the stories and rhymes after the first [FREE_PER_LEVEL] of each level.
  *
- * Kept on the phone in [CoinStore]. Once a grown-up signs in with Gmail, [Account] copies them to
- * the account and keeps the two the same, so they follow the child to another phone.
+ * Always kept on the phone first. The phone has one [CoinStore] for when nobody is signed in and one
+ * for each Gmail account that has signed in here, so what an account bought stays bought after
+ * signing out and in again. [Account] also copies an account's coins to Firebase when it can.
  */
 class Coins(
     private var store: CoinStore,
