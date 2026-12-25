@@ -126,8 +126,8 @@ interface CoinStore {
     fun saveSpend(balance: Int, unlocked: Set<String>)
 }
 
-class PrefsCoinStore(context: Context) : CoinStore {
-    private val prefs = context.applicationContext.getSharedPreferences("coins", Context.MODE_PRIVATE)
+class PrefsCoinStore(context: Context, name: String = GUEST) : CoinStore {
+    private val prefs = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     override var balance: Int
         get() = prefs.getInt("balance", 0)
@@ -158,8 +158,10 @@ class PrefsCoinStore(context: Context) : CoinStore {
         prefs.edit().putInt("balance", balance).putStringSet("unlocked", HashSet(unlocked)).commit()
     }
 
-    private companion object {
-        const val TRACE = "trace:"
+    companion object {
+        /** The coins of a phone nobody is signed in on. */
+        const val GUEST = "coins"
+        private const val TRACE = "trace:"
     }
 }
 
