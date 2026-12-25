@@ -102,6 +102,26 @@ class Coins(
         changed()
     }
 
+    /**
+     * Takes what the account holds in the cloud into [account]. Coins earned or spent on this phone
+     * that the cloud has not heard of yet stay counted, and nothing opened is ever closed again.
+     */
+    fun takeCloud(account: CoinStore, cloud: CloudCoins) {
+        val balance = (cloud.balance + account.unsynced).coerceAtLeast(0)
+        val unlocked = account.unlocked + cloud.unlocked
+        val news = balance != account.balance || unlocked != account.unlocked
+        account.balance = balance
+        account.unlocked = unlocked
+        keepHighest(account, cloud.traces)
+        if (news && account === store) changed()
+    }
+
+    /** The cloud now holds [written], which included [sent] of [account]'s own changes. */
+    fun uploaded(account: CoinStore, written: CloudCoins, sent: Int) {
+        account.unsynced -= sent
+        takeCloud(account, written)
+    }
+
     private fun keepHighest(into: CoinStore, traces: Map<String, Int>) =
         traces.forEach { (key, count) -> if (count > into.traces(key)) into.setTraces(key, count) }
 
