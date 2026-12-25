@@ -54,8 +54,13 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             // A preview installs next to the WordBloom from the Play Store instead of clashing with it
-            // (Android refuses an app over one signed with another key: "App not installed")
-            applicationIdSuffix = ".preview"
+            // (Android refuses an app over one signed with another key: "App not installed").
+            // A Firebase file that does not list the preview's id would fail the build, so with such
+            // a file the app keeps the Play Store id, and Gmail sign-in works in it.
+            val firebaseFile = file("google-services.json")
+            if (!firebaseFile.exists() || firebaseFile.readText().contains("\"com.saruj.dictionary.preview\"")) {
+                applicationIdSuffix = ".preview"
+            }
             versionNameSuffix = "-preview"
         }
         release {
