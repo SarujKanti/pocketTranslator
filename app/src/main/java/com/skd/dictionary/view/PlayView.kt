@@ -102,7 +102,7 @@ class PlayView @JvmOverloads constructor(
     /** The letter's own shape, drawn behind the lines of a script that is not English. */
     private var ghost: Path? = null
     /**
-     * Hindi and Telugu use the school board: a white letter on a green board, every line dashed
+     * The Indian languages use the school board: a white letter on a green board, every line dashed
      * with arrows and a numbered start, and orange filling in one line at a time.
      */
     private var school = false
@@ -329,13 +329,15 @@ class PlayView @JvmOverloads constructor(
         if (result == null) return false
         trailWidth = max(TRAIL_WIDTH, result.thickness * 1.25f)
         buildStrokes(result.strokes, shape, boardWidth, boardHeight)
+        school = true
+        badges = placeBadges(lines ?: return true)
         return true
     }
 
 
 
     /**
-     * Hindi and Telugu: the lines are drawn by hand in the order schools teach, on the letter as
+     * Hindi, Marathi and Telugu: the lines are drawn by hand in the order schools teach, on the letter as
      * the bundled font draws it. Returns false when the letter has none, so it is found from its shape.
      */
     private fun buildSchoolLines(alphabetName: String): Boolean {
