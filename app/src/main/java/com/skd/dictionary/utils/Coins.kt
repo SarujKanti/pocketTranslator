@@ -10,7 +10,7 @@ import android.content.Context
  * the account and keeps the two the same, so they follow the child to another phone.
  */
 class Coins(
-    private val store: CoinStore,
+    private var store: CoinStore,
     /** Today as a number, so the coins earned in one day can be counted. */
     private val today: () -> Long = { System.currentTimeMillis() / DAY_MS },
 ) {
@@ -73,6 +73,12 @@ class Coins(
         store.balance = balance.coerceAtLeast(0)
         store.unlocked = unlocked
         traces.forEach { (key, count) -> store.setTraces(key, count) }
+        changed()
+    }
+
+    /** Changes to another store's coins: the signed-in account's, or the phone's own. */
+    fun use(next: CoinStore) {
+        store = next
         changed()
     }
 
