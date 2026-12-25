@@ -69,14 +69,6 @@ class Coins(
         return true
     }
 
-    /** Takes the account's copy after a sign-in or a change on another phone. */
-    fun replaceWith(balance: Int, unlocked: Set<String>, traces: Map<String, Int>) {
-        store.balance = balance.coerceAtLeast(0)
-        store.unlocked = unlocked
-        traces.forEach { (key, count) -> store.setTraces(key, count) }
-        changed()
-    }
-
     /** Changes to another store's coins: the signed-in account's, or the phone's own. */
     fun use(next: CoinStore) {
         store = next
@@ -125,11 +117,6 @@ class Coins(
 
     private fun keepHighest(into: CoinStore, traces: Map<String, Int>) =
         traces.forEach { (key, count) -> if (count > into.traces(key)) into.setTraces(key, count) }
-
-    fun allTraces(): Map<String, Int> = store.allTraces()
-
-    /** Starts this phone again from no coins, after the grown-up signs out. */
-    fun reset() = replaceWith(0, emptySet(), store.allTraces().mapValues { 0 })
 
     companion object {
         const val TRACES_PER_COIN = 10
