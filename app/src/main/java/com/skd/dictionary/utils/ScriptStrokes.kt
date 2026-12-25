@@ -3,28 +3,40 @@ package com.skd.dictionary.utils
 import android.content.Context
 import android.graphics.Typeface
 import com.skd.dictionary.constant.StringConstant
+import java.util.Locale
 import kotlin.math.hypot
 
 /**
- * Hand-made tracing lines for Hindi and Telugu, in the order and direction children are taught
- * to write each letter at school (Hindi: body, stems top to bottom, then the line along the top;
- * Telugu: body first, the small head tick last).
+ * Hand-made tracing lines for Hindi, Marathi, Telugu and Bengali, in the order and direction
+ * children are taught to write each letter at school (Hindi, Marathi and Bengali: body, stems top
+ * to bottom, then the line along the top; Telugu: body first, the small head tick last).
  *
  * Each letter's lines are kept in assets/tracing/<code>.txt as points in percent of the letter's
  * ink box in the bundled Noto font, so they sit on the letter the child sees. Marathi is written in
- * the same script as Hindi and uses its lines; a letter only Marathi has is traced from its shape.
+ * the same script as Hindi: the letters it writes its own way (ल and श) or only it has (ळ, ऑ, ॲ)
+ * are in mr.txt and drawn in their Marathi form, and every other letter uses the Hindi lines.
  */
 object ScriptStrokes {
 
     /** How wide the font's own lines are, as a share of the text size. */
     const val THICKNESS_SHARE = 0.113f
 
-    private class Script(val code: String, val font: String)
+    private class Script(
+        val code: String,
+        val font: String,
+        /** The language the letters are shaped for, which picks Marathi's own ल and श. */
+        val locale: Locale? = null,
+        /** Where a letter's lines are found when this script's own file has none. */
+        val shared: String? = null
+    )
 
     private val scripts = mapOf(
         StringConstant.HINDI to Script("hi", "fonts/NotoSansDevanagari-Bold.ttf"),
-        StringConstant.MARATHI to Script("hi", "fonts/NotoSansDevanagari-Bold.ttf"),
-        StringConstant.TELUGU to Script("te", "fonts/NotoSansTelugu-Bold.ttf")
+        StringConstant.MARATHI to Script(
+            "mr", "fonts/NotoSansDevanagari-Bold.ttf", Locale(StringConstant.SHORT_MARATHI, StringConstant.INDIA), shared = "hi"
+        ),
+        StringConstant.TELUGU to Script("te", "fonts/NotoSansTelugu-Bold.ttf"),
+        StringConstant.BENGALI to Script("bn", "fonts/NotoSansBengali-Bold.ttf")
     )
 
     private val typefaces = HashMap<String, Typeface?>()
@@ -32,9 +44,12 @@ object ScriptStrokes {
 
     fun covers(alphabetName: String): Boolean = scripts.containsKey(alphabetName)
 
+    /** The language to shape the letter in, or null for the font's own forms. */
+    fun locale(alphabetName: String): Locale? = scripts[alphabetName]?.locale
+
     fun typeface(context: Context, alphabetName: String): Typeface? {
         val script = scripts[alphabetName] ?: return null
-        return typefaces.getOrPut(script.code) {
+        return typefaces.getOrPut(script.font) {
             try {
                 Typeface.createFromAsset(context.assets, script.font)
             } catch (e: RuntimeException) {
@@ -46,9 +61,15 @@ object ScriptStrokes {
     /** The letter's lines in percent of its ink box, or null when none are known. */
     fun of(context: Context, alphabetName: String, letter: String): List<Stroke>? {
         val script = scripts[alphabetName] ?: return null
-        val table = letters.getOrPut(script.code) { load(context, script.code) }
-        return table[letter]
+        // A mark that never stands alone is shown on a non-breaking space; its lines are kept without it.
+        val key = key(letter)
+        return table(context, script.code)[key] ?: script.shared?.let { table(context, it)[key] }
     }
+
+    /** The letter as its lines are filed: without the space a lone mark is shown on. */
+    fun key(letter: String): String = letter.trim { it == '\u00A0' || it.isWhitespace() }
+
+    private fun table(context: Context, code: String) = letters.getOrPut(code) { load(context, code) }
 
     private fun load(context: Context, code: String): Map<String, List<Stroke>> = try {
         context.assets.open("tracing/$code.txt").bufferedReader(Charsets.UTF_8).useLines { parse(it) }

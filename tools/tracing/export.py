@@ -1,10 +1,12 @@
-import sys; sys.path.insert(0, "tools/tracing")
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pipe import *
-lang, dst = sys.argv[1], sys.argv[2]
+lang, src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+names = {"hi": "Devanagari", "mr": "Devanagari (Marathi forms)", "te": "Telugu", "bn": "Bengali"}
 out = ["# Wordbloom tracing strokes (" + lang + "): each stroke is points in percent of the letter's ink box,",
-       "# in school writing order. Made from Noto Sans " + ("Devanagari" if lang == "hi" else "Telugu") + " Bold by tools/tracing."]
+       "# in school writing order. Made from Noto Sans " + names[lang] + " Bold by tools/tracing."]
 n = 0
-for line in open(f"tools/tracing/data/{lang}.txt", encoding="utf-8"):
+for line in open(src, encoding="utf-8"):
     if "=" not in line or line.startswith("#"): continue
     L, t = line.split("=", 1); L = L.strip()
     st = build(L, lang, parse(t.strip()))[0]

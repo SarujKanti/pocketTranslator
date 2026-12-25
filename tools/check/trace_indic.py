@@ -140,14 +140,17 @@ def mark(t):
     log.write(f"== {t}\n"); adb("shell", "log", "-t", "DEEPWALK", t)
 
 
-# ---------------- Hindi and Telugu tracing check ----------------
+# ---------------- Indian letters tracing check ----------------
 # For every letter, screenshots while the toy shows how to write it, so the order and direction
 # of the lines can be checked against how schools teach them.
 start()
 tap(id="tabLearn", wait=3)
 # QUICK walks a few letters of each group, to check a build fast
 QUICK = bool(os.environ.get("QUICK"))
-for lang, count in ((("Hindi", (3, 3)), ("Telugu", (3, 3))) if QUICK else (("Hindi", (14, 37)), ("Telugu", (16, 36)))):
+# LANGS picks the languages to walk (all four when not set); letters per group: vowels, consonants
+GROUPS = {"Hindi": (14, 37), "Telugu": (16, 36), "Bengali": (11, 39), "Marathi": (15, 36)}
+LANGS = [l for l in (os.environ.get("LANGS") or "Hindi,Telugu,Bengali,Marathi").split(",") if l in GROUPS]
+for lang, count in ([(l, (3, 3)) for l in LANGS] if QUICK else [(l, GROUPS[l]) for l in LANGS]):
     ensure()
     mark(lang)
     if not nodes_with(id="languageTabs"):
@@ -166,6 +169,9 @@ for lang, count in ((("Hindi", (3, 3)), ("Telugu", (3, 3))) if QUICK else (("Hin
             tap(id="btnNextLetter", wait=1.0)
     turn_twice(lang + "-sideways")
 log.write("done\n")
+if os.environ.get("NO_READ"):
+    open(os.path.join(OUT, "errors.txt"), "wb").write(adb("logcat", "-d", "-v", "brief", "AndroidRuntime:E", "*:S", out=True))
+    sys.exit(0)
 # ---------------- Hindi and Telugu stories and rhymes ----------------
 # Opens the first and last story and rhyme of every level in each language, plays it,
 # switches the rhyme between music and voice only, and saves screenshots and any crash.

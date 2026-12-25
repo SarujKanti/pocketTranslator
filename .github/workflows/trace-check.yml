@@ -1,6 +1,6 @@
-# Builds the app and screenshots the toy showing every Hindi and Telugu letter on the Learn tab,
+# Builds the app and screenshots the toy showing every Hindi, Telugu, Bengali and Marathi letter on the Learn tab,
 # to check the tracing lines follow school writing order. Runs on pushes to tracecheck/** branches.
-name: Hindi and Telugu tracing check
+name: Indian letters tracing check
 
 permissions:
   contents: write
@@ -38,6 +38,7 @@ jobs:
       matrix:
         include:
           - { name: android-14-phone, api: 34, arch: x86_64, size: 1080x2400, density: 420, turn: 0, night: "no" }
+          - { name: android-11-small-phone, api: 30, arch: x86_64, size: 720x1440, density: 320, turn: 0, night: "yes" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -59,7 +60,7 @@ jobs:
           script: |
             adb shell cmd uimode night ${{ matrix.night }} ; adb shell wm size ${{ matrix.size }} && adb shell wm density ${{ matrix.density }} && sleep 3
             adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation ${{ matrix.turn }} && sleep 3
-            adb install -r apk/*.apk ; adb logcat -c ; QUICK=${{ contains(github.ref, 'quick') && '1' || '' }} python3 tools/check/trace_indic.py /tmp/screens/${{ matrix.name }} ; echo "walk exit $?" ; ls /tmp/screens/${{ matrix.name }} | wc -l ; tail -30 /tmp/screens/${{ matrix.name }}/walk.txt
+            adb install -r apk/*.apk ; adb logcat -c ; QUICK=${{ contains(github.ref, 'quick') && '1' || '' }} LANGS=${{ contains(github.ref, 'bnmr') && 'Bengali,Marathi' || '' }} NO_READ=${{ contains(github.ref, 'bnmr') && '1' || '' }} python3 tools/check/trace_indic.py /tmp/screens/${{ matrix.name }} ; echo "walk exit $?" ; ls /tmp/screens/${{ matrix.name }} | wc -l ; tail -30 /tmp/screens/${{ matrix.name }}/walk.txt
       - name: Save the screenshots to a branch
         if: always()
         run: |
