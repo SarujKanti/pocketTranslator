@@ -6,11 +6,12 @@ import android.content.Context
  * The child's coins. Every [TRACES_PER_COIN] times one letter is finished in Play earns a coin, and
  * coins unlock the stories and rhymes after the first [FREE_PER_LEVEL] of each level.
  *
- * Kept on the phone in [CoinStore]. Once a grown-up signs in with Gmail, [Account] copies them to
- * the account and keeps the two the same, so they follow the child to another phone.
+ * Always kept on the phone first. The phone has one [CoinStore] for when nobody is signed in and one
+ * for each Gmail account that has signed in here, so what an account bought stays bought after
+ * signing out and in again. [Account] also copies an account's coins to Firebase when it can.
  */
 class Coins(
-    private val store: CoinStore,
+    private var store: CoinStore,
     /** Today as a number, so the coins earned in one day can be counted. */
     private val today: () -> Long = { System.currentTimeMillis() / DAY_MS },
 ) {
@@ -68,18 +69,54 @@ class Coins(
         return true
     }
 
-    /** Takes the account's copy after a sign-in or a change on another phone. */
-    fun replaceWith(balance: Int, unlocked: Set<String>, traces: Map<String, Int>) {
-        store.balance = balance.coerceAtLeast(0)
-        store.unlocked = unlocked
-        traces.forEach { (key, count) -> store.setTraces(key, count) }
+    /** Changes to another store's coins: the signed-in account's, or the phone's own. */
+    fun use(next: CoinStore) {
+        store = next
         changed()
     }
 
-    fun allTraces(): Map<String, Int> = store.allTraces()
+    /**
+     * Moves the coins and opened titles of [from] into the store in use, leaving [from] with none,
+     * so they are counted once. With [isNew] the account has not heard of these coins yet.
+     */
+    fun adopt(from: CoinStore, isNew: Boolean = true) {
+        if (from === store) return
+        store.balance += from.balance
+        if (isNew) store.unsynced += from.balance
+        store.unlocked = store.unlocked + from.unlocked
+        keepHighest(store, from.allTraces())
+        // The day's limit goes with them, so signing out and in can't earn a second day's coins
+        if (from.earnedDay > store.earnedDay ||
+            (from.earnedDay == store.earnedDay && from.earnedThatDay > store.earnedThatDay)
+        ) {
+            store.saveEarned(store.balance, from.earnedDay, from.earnedThatDay)
+        }
+        from.clearCoins()
+        changed()
+    }
 
-    /** Starts this phone again from no coins, after the grown-up signs out. */
-    fun reset() = replaceWith(0, emptySet(), store.allTraces().mapValues { 0 })
+    /**
+     * Takes what the account holds in the cloud into [account]. Coins earned or spent on this phone
+     * that the cloud has not heard of yet stay counted, and nothing opened is ever closed again.
+     */
+    fun takeCloud(account: CoinStore, cloud: CloudCoins) {
+        val balance = (cloud.balance + account.unsynced).coerceAtLeast(0)
+        val unlocked = account.unlocked + cloud.unlocked
+        val news = balance != account.balance || unlocked != account.unlocked
+        account.balance = balance
+        account.unlocked = unlocked
+        keepHighest(account, cloud.traces)
+        if (news && account === store) changed()
+    }
+
+    /** The cloud now holds [written], which included [sent] of [account]'s own changes. */
+    fun uploaded(account: CoinStore, written: CloudCoins, sent: Int) {
+        account.unsynced -= sent
+        takeCloud(account, written)
+    }
+
+    private fun keepHighest(into: CoinStore, traces: Map<String, Int>) =
+        traces.forEach { (key, count) -> if (count > into.traces(key)) into.setTraces(key, count) }
 
     companion object {
         const val TRACES_PER_COIN = 10
@@ -104,6 +141,23 @@ class Coins(
     }
 }
 
+/** An account's coins as the cloud holds them. */
+data class CloudCoins(val balance: Int, val unlocked: Set<String>, val traces: Map<String, Int>)
+
+/**
+ * What the cloud should hold after this phone's copy, [local], is added to it. [unsynced] is what
+ * the balance changed by here since the cloud last heard; with no [cloud] copy yet, [local] is it.
+ */
+fun mergeForCloud(local: CloudCoins, unsynced: Int, cloud: CloudCoins?): CloudCoins {
+    if (cloud == null) return local
+    return CloudCoins(
+        balance = (cloud.balance + unsynced).coerceAtLeast(0),
+        unlocked = cloud.unlocked + local.unlocked,
+        traces = (cloud.traces.keys + local.traces.keys)
+            .associateWith { maxOf(cloud.traces[it] ?: 0, local.traces[it] ?: 0) },
+    )
+}
+
 /** Where coins are kept. */
 interface CoinStore {
     var balance: Int
@@ -118,10 +172,17 @@ interface CoinStore {
     fun saveEarned(balance: Int, day: Long, count: Int)
     /** Saves the balance and the opened titles at once. */
     fun saveSpend(balance: Int, unlocked: Set<String>)
+    /**
+     * How much the balance changed on this phone since the cloud last heard. [saveEarned] and
+     * [saveSpend] add to it themselves, so a coin can't be saved without being remembered here.
+     */
+    var unsynced: Int
+    /** Forgets the coins, titles and counts, keeping only how many were earned today. */
+    fun clearCoins()
 }
 
-class PrefsCoinStore(context: Context) : CoinStore {
-    private val prefs = context.applicationContext.getSharedPreferences("coins", Context.MODE_PRIVATE)
+class PrefsCoinStore(context: Context, name: String = GUEST) : CoinStore {
+    private val prefs = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     override var balance: Int
         get() = prefs.getInt("balance", 0)
@@ -145,15 +206,29 @@ class PrefsCoinStore(context: Context) : CoinStore {
     override val earnedThatDay: Int get() = prefs.getInt("earned_count", 0)
 
     override fun saveEarned(balance: Int, day: Long, count: Int) {
-        prefs.edit().putInt("balance", balance).putLong("earned_day", day).putInt("earned_count", count).commit()
+        prefs.edit().putInt("balance", balance).putLong("earned_day", day).putInt("earned_count", count)
+            .putInt("unsynced", unsynced + balance - this.balance).commit()
     }
 
     override fun saveSpend(balance: Int, unlocked: Set<String>) {
-        prefs.edit().putInt("balance", balance).putStringSet("unlocked", HashSet(unlocked)).commit()
+        prefs.edit().putInt("balance", balance).putStringSet("unlocked", HashSet(unlocked))
+            .putInt("unsynced", unsynced + balance - this.balance).commit()
     }
 
-    private companion object {
-        const val TRACE = "trace:"
+    override var unsynced: Int
+        get() = prefs.getInt("unsynced", 0)
+        set(value) = prefs.edit().putInt("unsynced", value).apply()
+
+    override fun clearCoins() {
+        val edit = prefs.edit().remove("balance").remove("unlocked").remove("unsynced")
+        prefs.all.keys.filter { it.startsWith(TRACE) }.forEach { edit.remove(it) }
+        edit.commit()
+    }
+
+    companion object {
+        /** The coins of a phone nobody is signed in on. */
+        const val GUEST = "coins"
+        private const val TRACE = "trace:"
     }
 }
 
@@ -168,9 +243,13 @@ class MemoryCoinStore : CoinStore {
     override var earnedDay = -1L
     override var earnedThatDay = 0
     override fun saveEarned(balance: Int, day: Long, count: Int) {
-        this.balance = balance; earnedDay = day; earnedThatDay = count
+        unsynced += balance - this.balance; this.balance = balance; earnedDay = day; earnedThatDay = count
     }
     override fun saveSpend(balance: Int, unlocked: Set<String>) {
-        this.balance = balance; this.unlocked = unlocked
+        unsynced += balance - this.balance; this.balance = balance; this.unlocked = unlocked
+    }
+    override var unsynced = 0
+    override fun clearCoins() {
+        balance = 0; unlocked = emptySet(); unsynced = 0; traces.clear()
     }
 }
