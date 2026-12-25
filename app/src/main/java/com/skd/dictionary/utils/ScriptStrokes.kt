@@ -8,8 +8,9 @@ import kotlin.math.hypot
 
 /**
  * Hand-made tracing lines for Hindi, Marathi, Telugu and Bengali, in the order and direction
- * children are taught to write each letter at school (Hindi, Marathi and Bengali: body, stems top
- * to bottom, then the line along the top; Telugu: body first, the small head tick last).
+ * children are taught to write each letter at school (Hindi and Marathi: body, stems top to bottom,
+ * then the line along the top; Bengali: the matra first where the letter has a full one, then stems
+ * and body, as in the writing videos it was drawn from; Telugu: body first, the small head tick last).
  *
  * Each letter's lines are kept in assets/tracing/<code>.txt as points in percent of the letter's
  * ink box in the bundled Noto font, so they sit on the letter the child sees. Marathi is written in
