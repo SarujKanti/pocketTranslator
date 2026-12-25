@@ -133,6 +133,23 @@ class Coins(
     }
 }
 
+/** An account's coins as the cloud holds them. */
+data class CloudCoins(val balance: Int, val unlocked: Set<String>, val traces: Map<String, Int>)
+
+/**
+ * What the cloud should hold after this phone's copy, [local], is added to it. [unsynced] is what
+ * the balance changed by here since the cloud last heard; with no [cloud] copy yet, [local] is it.
+ */
+fun mergeForCloud(local: CloudCoins, unsynced: Int, cloud: CloudCoins?): CloudCoins {
+    if (cloud == null) return local
+    return CloudCoins(
+        balance = (cloud.balance + unsynced).coerceAtLeast(0),
+        unlocked = cloud.unlocked + local.unlocked,
+        traces = (cloud.traces.keys + local.traces.keys)
+            .associateWith { maxOf(cloud.traces[it] ?: 0, local.traces[it] ?: 0) },
+    )
+}
+
 /** Where coins are kept. */
 interface CoinStore {
     var balance: Int
