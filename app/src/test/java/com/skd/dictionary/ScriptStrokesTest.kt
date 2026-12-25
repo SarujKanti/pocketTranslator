@@ -3,6 +3,7 @@ package com.skd.dictionary
 import com.skd.dictionary.constant.StringConstant
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.ScriptStrokes
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -20,6 +21,16 @@ class ScriptStrokesTest {
             val missing = alphabet.groups.flatMap { it.letters }.map { it.glyph }.filter { it !in lines }
             assertTrue("$name letters without tracing lines: $missing", missing.isEmpty())
         }
+    }
+
+    @Test
+    fun `Marathi shares the Hindi lines for the letters they have in common`() {
+        assertTrue(ScriptStrokes.covers(StringConstant.MARATHI))
+        val lines = table("hi")
+        val marathi = Alphabets.all.first { it.name == StringConstant.MARATHI }
+        val missing = marathi.groups.flatMap { it.letters }.map { it.glyph }.filter { it !in lines }
+        // Only Marathi writes these, so they are traced from their shape
+        assertEquals(listOf("ॲ", "ऑ", "ळ"), missing)
     }
 
     @Test

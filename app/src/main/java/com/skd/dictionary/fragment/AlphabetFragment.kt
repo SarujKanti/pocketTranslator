@@ -210,12 +210,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     /**
-     * True while the Play board is shown: always in the kids section, and for Trace in Hindi and Telugu,
-     * which are traced on the school board (green board, numbered dots, one stroke at a time).
+     * True while the Play board is shown: always in the kids section, and for Trace in the other
+     * languages, which are traced on the school board (green board, numbered dots, one stroke at a time).
      */
     private val boardShown: Boolean
         get() = mode == AppSettings.MODE_PLAY ||
-            (mode == AppSettings.MODE_TRACE && !kids && ScriptStrokes.covers(alphabet.name))
+            (mode == AppSettings.MODE_TRACE && !kids)
 
     /** The kids section is all Play; outside it the child traces or writes. */
     private fun modeFor(kids: Boolean) = when {

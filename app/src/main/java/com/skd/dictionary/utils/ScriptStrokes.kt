@@ -11,7 +11,8 @@ import kotlin.math.hypot
  * Telugu: body first, the small head tick last).
  *
  * Each letter's lines are kept in assets/tracing/<code>.txt as points in percent of the letter's
- * ink box in the bundled Noto font, so they sit on the letter the child sees.
+ * ink box in the bundled Noto font, so they sit on the letter the child sees. Marathi is written in
+ * the same script as Hindi and uses its lines; a letter only Marathi has is traced from its shape.
  */
 object ScriptStrokes {
 
@@ -22,6 +23,7 @@ object ScriptStrokes {
 
     private val scripts = mapOf(
         StringConstant.HINDI to Script("hi", "fonts/NotoSansDevanagari-Bold.ttf"),
+        StringConstant.MARATHI to Script("hi", "fonts/NotoSansDevanagari-Bold.ttf"),
         StringConstant.TELUGU to Script("te", "fonts/NotoSansTelugu-Bold.ttf")
     )
 
