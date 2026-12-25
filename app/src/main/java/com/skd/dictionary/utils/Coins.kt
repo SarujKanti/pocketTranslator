@@ -124,6 +124,11 @@ interface CoinStore {
     fun saveEarned(balance: Int, day: Long, count: Int)
     /** Saves the balance and the opened titles at once. */
     fun saveSpend(balance: Int, unlocked: Set<String>)
+    /**
+     * How much the balance changed on this phone since the cloud last heard. [saveEarned] and
+     * [saveSpend] add to it themselves, so a coin can't be saved without being remembered here.
+     */
+    var unsynced: Int
 }
 
 class PrefsCoinStore(context: Context, name: String = GUEST) : CoinStore {
@@ -151,12 +156,18 @@ class PrefsCoinStore(context: Context, name: String = GUEST) : CoinStore {
     override val earnedThatDay: Int get() = prefs.getInt("earned_count", 0)
 
     override fun saveEarned(balance: Int, day: Long, count: Int) {
-        prefs.edit().putInt("balance", balance).putLong("earned_day", day).putInt("earned_count", count).commit()
+        prefs.edit().putInt("balance", balance).putLong("earned_day", day).putInt("earned_count", count)
+            .putInt("unsynced", unsynced + balance - this.balance).commit()
     }
 
     override fun saveSpend(balance: Int, unlocked: Set<String>) {
-        prefs.edit().putInt("balance", balance).putStringSet("unlocked", HashSet(unlocked)).commit()
+        prefs.edit().putInt("balance", balance).putStringSet("unlocked", HashSet(unlocked))
+            .putInt("unsynced", unsynced + balance - this.balance).commit()
     }
+
+    override var unsynced: Int
+        get() = prefs.getInt("unsynced", 0)
+        set(value) = prefs.edit().putInt("unsynced", value).apply()
 
     companion object {
         /** The coins of a phone nobody is signed in on. */
@@ -176,9 +187,10 @@ class MemoryCoinStore : CoinStore {
     override var earnedDay = -1L
     override var earnedThatDay = 0
     override fun saveEarned(balance: Int, day: Long, count: Int) {
-        this.balance = balance; earnedDay = day; earnedThatDay = count
+        unsynced += balance - this.balance; this.balance = balance; earnedDay = day; earnedThatDay = count
     }
     override fun saveSpend(balance: Int, unlocked: Set<String>) {
-        this.balance = balance; this.unlocked = unlocked
+        unsynced += balance - this.balance; this.balance = balance; this.unlocked = unlocked
     }
+    override var unsynced = 0
 }
