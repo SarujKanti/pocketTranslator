@@ -82,6 +82,29 @@ class Coins(
         changed()
     }
 
+    /**
+     * Moves the coins and opened titles of [from] into the store in use, leaving [from] with none,
+     * so they are counted once. With [isNew] the account has not heard of these coins yet.
+     */
+    fun adopt(from: CoinStore, isNew: Boolean = true) {
+        if (from === store) return
+        store.balance += from.balance
+        if (isNew) store.unsynced += from.balance
+        store.unlocked = store.unlocked + from.unlocked
+        keepHighest(store, from.allTraces())
+        // The day's limit goes with them, so signing out and in can't earn a second day's coins
+        if (from.earnedDay > store.earnedDay ||
+            (from.earnedDay == store.earnedDay && from.earnedThatDay > store.earnedThatDay)
+        ) {
+            store.saveEarned(store.balance, from.earnedDay, from.earnedThatDay)
+        }
+        from.clearCoins()
+        changed()
+    }
+
+    private fun keepHighest(into: CoinStore, traces: Map<String, Int>) =
+        traces.forEach { (key, count) -> if (count > into.traces(key)) into.setTraces(key, count) }
+
     fun allTraces(): Map<String, Int> = store.allTraces()
 
     /** Starts this phone again from no coins, after the grown-up signs out. */
@@ -129,6 +152,8 @@ interface CoinStore {
      * [saveSpend] add to it themselves, so a coin can't be saved without being remembered here.
      */
     var unsynced: Int
+    /** Forgets the coins, titles and counts, keeping only how many were earned today. */
+    fun clearCoins()
 }
 
 class PrefsCoinStore(context: Context, name: String = GUEST) : CoinStore {
@@ -169,6 +194,12 @@ class PrefsCoinStore(context: Context, name: String = GUEST) : CoinStore {
         get() = prefs.getInt("unsynced", 0)
         set(value) = prefs.edit().putInt("unsynced", value).apply()
 
+    override fun clearCoins() {
+        val edit = prefs.edit().remove("balance").remove("unlocked").remove("unsynced")
+        prefs.all.keys.filter { it.startsWith(TRACE) }.forEach { edit.remove(it) }
+        edit.commit()
+    }
+
     companion object {
         /** The coins of a phone nobody is signed in on. */
         const val GUEST = "coins"
@@ -193,4 +224,7 @@ class MemoryCoinStore : CoinStore {
         unsynced += balance - this.balance; this.balance = balance; this.unlocked = unlocked
     }
     override var unsynced = 0
+    override fun clearCoins() {
+        balance = 0; unlocked = emptySet(); unsynced = 0; traces.clear()
+    }
 }
