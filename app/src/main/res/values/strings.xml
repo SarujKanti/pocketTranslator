@@ -321,6 +321,10 @@
     <string name="profile_save">Save name</string>
     <string name="profile_saved">Name saved</string>
     <string name="profile_photo_failed">That picture could not be used. Try another one.</string>
+    <string name="update_title">Update available</string>
+    <string name="update_message">A new version of WordBloom is available on Play Store. Please update.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
     <string name="profile_signed_in">Signed in as %1$s</string>
     <string name="profile_signed_out">Not signed in</string>
     <string name="login_done">Signed in as %1$s</string>
