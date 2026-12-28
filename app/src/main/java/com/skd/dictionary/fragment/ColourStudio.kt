@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatTextView
@@ -34,7 +33,7 @@ import kotlin.math.min
  *   same picture in black and white, and crayons; colour each part to match the picture;
  * - [pop] (Nursery): pop the balloon of the colour that is said.
  * Each calls its `done` with the number of wrong tries. With [standalone] the games have their own
- * sky and a back button; inside the word games they sit under that screen's top bar ([topRoom]).
+ * sky; inside the word games they sit under that screen's top bar ([topRoom]).
  */
 class ColourStudio(
     private val parent: FrameLayout,
@@ -43,7 +42,6 @@ class ColourStudio(
     private val topRoom: Int = 0,
     /** Room left at the bottom, where the word games' reading buddy hops. */
     private val bottomRoom: Int = 0,
-    private val onBack: () -> Unit = {},
     /** Inside the word games: the ask shown over the game, which the colouring starts below. */
     private val below: View? = null,
 ) {
@@ -86,22 +84,10 @@ class ColourStudio(
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
         }
-        val top = if (standalone) dp(60f) else 0
+        val top = if (standalone) dp(8f) else 0
         frame.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
             topMargin = top
         })
-        if (standalone) {
-            frame.addView(ImageButton(context).apply {
-                setBackgroundResource(R.drawable.bg_round_button_light)
-                setImageResource(R.drawable.ic_arrow_back)
-                setColorFilter(ContextCompat.getColor(context, R.color.play_blue))
-                contentDescription = context.getString(R.string.back)
-                setOnClickListener { onBack() }
-            }, FrameLayout.LayoutParams(dp(48f), dp(48f)).apply {
-                topMargin = dp(8f)
-                marginStart = dp(12f)
-            })
-        }
         frame.addView(ConfettiView(context).apply { tag = CONFETTI }, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
         ))

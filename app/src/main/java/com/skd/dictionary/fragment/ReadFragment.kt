@@ -162,7 +162,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             colourAsk = { slug -> colourTask(slug)?.let { (task, spec) -> task.ask(spec.thing) } },
             playColour = { slug, then -> openColour(slug, then) },
         )
-        colour = ColourStudio(view as FrameLayout, clips!!, standalone = true, onBack = { closeColour() })
+        colour = ColourStudio(view as FrameLayout, clips!!, standalone = true)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
 
         showSection()

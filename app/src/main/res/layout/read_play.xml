@@ -30,6 +30,7 @@
 
             <ImageButton
                 android:id="@+id/btnPlayBack"
+                android:visibility="invisible"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_round_button_light"
@@ -324,6 +325,7 @@
 
             <ImageButton
                 android:id="@+id/btnMenuBack"
+                android:visibility="invisible"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_round_button_light"
