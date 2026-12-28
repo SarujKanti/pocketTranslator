@@ -11,10 +11,10 @@ import java.util.Calendar
 import java.util.concurrent.Executors
 
 /**
- * The questions of the Numbers games, the word games (Play) and the Quiz come only from the
- * question file on the app's GitHub page, as the user chose: new questions are added there every
- * day, and the phone fetches them at most once a day and keeps them, so they also work offline
- * once fetched. Only the question files come down; nothing about the child goes up.
+ * The questions of the Numbers games, the word games (Play) and the Quiz. A copy travels inside the
+ * app (assets/questions), so there is always a game to play. New questions are added on the app's
+ * GitHub page; the phone fetches them at most once a day, keeps them, and uses them from then on.
+ * Fetching never holds a game up. Only the question files come down; nothing about the child goes up.
  *
  * The page has questions/index.txt, a line for each file with the day it last changed, then the
  * files: en/quiz_nursery.txt and the like (the app's quiz and play lines) and numbers/ukg_add.txt
@@ -42,17 +42,27 @@ object QuestionFile {
         private set
     private const val PREFS = "question_file"
     private val worker = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
 
     private fun folder(context: Context) = File(context.filesDir, "questions").apply { mkdirs() }
 
-    /** The lines of file [path] ("en/quiz_lkg.txt") as last fetched, or none. */
-    fun rows(context: Context, path: String): List<String> = try {
-        File(folder(context), path).takeIf { it.exists() }?.readLines()
-            ?.map { it.trimEnd() }?.filter { it.isNotBlank() && !it.startsWith("#") }.orEmpty()
+    /** The lines of file [path] ("en/quiz_lkg.txt"): as last fetched, else the app's own copy. */
+    fun rows(context: Context, path: String): List<String> {
+        val fetched = try {
+            File(folder(context), path).takeIf { it.exists() }?.readLines().orEmpty()
+        } catch (e: Exception) {
+            emptyList()
+        }
+        return lines(fetched).ifEmpty { lines(bundled(context, path)) }
+    }
+
+    private fun bundled(context: Context, path: String): List<String> = try {
+        context.assets.open("questions/$path").bufferedReader().use { it.readLines() }
     } catch (e: Exception) {
         emptyList()
     }
+
+    private fun lines(all: List<String>) = all.map { it.trimEnd() }.filter { it.isNotBlank() && !it.startsWith("#") }
 
     /**
      * Fetches the files that changed since last time, once a day (or now, when [force]).
@@ -148,18 +158,17 @@ object QuestionFile {
     }
 
     /**
-     * Makes sure the file [path] is on the phone, fetching now if it isn't (or if today's files
-     * haven't been checked yet), then calls [done] on the main thread with its lines.
+     * Calls [done] on the main thread with the lines of file [path]: at once with what the phone
+     * has, while today's files are fetched behind. Only a file the phone has no copy of is waited for.
      */
     fun ensure(context: Context, path: String, done: (List<String>) -> Unit) {
         val have = rows(context, path)
-        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val today = Calendar.getInstance().let { it.get(Calendar.YEAR) * 1000 + it.get(Calendar.DAY_OF_YEAR) }
-        if (have.isNotEmpty() && prefs.getInt("fetched_day", -1) == today) {
+        if (have.isNotEmpty()) {
             done(have)
+            refresh(context)
             return
         }
-        refresh(context, force = have.isEmpty()) { done(rows(context, path)) }
+        refresh(context, force = true) { done(rows(context, path)) }
     }
 
     /**
