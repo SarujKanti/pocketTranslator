@@ -1,0 +1,76 @@
+# Wordbloom quiz questions, en, ukg. Updated 2026-12-23. Same lines as the app's own files.
+Who lived under the bridge? | 🌉 | 👹 ~ troll | 🐻 ~ bear | 🦊 ~ fox
+What did the fox want from the crow? | 🦊 | 🧀 ~ cheese | 🍞 ~ bread | 🍎 ~ apple
+What did King Midas's touch turn things into? | 👑 | 💰 ~ gold | 🍬 ~ sweets | 🍫 ~ chocolate
+Which word rhymes with cat? | 🐱 | 🎩 ~ hat | 🐶 ~ dog | ☀️ ~ sun
+Who saved food for the winter? | ❄️ | 🐜 ~ ant | 🦗 ~ grasshopper | 🐞 ~ ladybird
+Which word rhymes with star? | ⭐ | 🚗 ~ car | 🌙 ~ moon | 🐟 ~ fish
+Which one is not a fruit? | | 🚗 ~ car | 🍎 ~ apple | 🍌 ~ banana
+How many legs does a spider have? | 🕷️ | 8 ~ eight | 6 ~ six | 4 ~ four
+What did the shepherd boy shout? | 🐑 | 🐺 ~ Wolf! ~ wolf | 🦁 ~ Lion! ~ lion | 🐯 ~ Tiger! ~ tiger
+In which season does it snow? | ⛄ | ❄️ ~ winter | ☀️ ~ summer | 🌧️ ~ monsoon
+Red and yellow make which colour? | 🔴🟡 | 🟠 ~ orange | 🟢 ~ green | 🟣 ~ purple
+Blue and yellow make which colour? | 🔵🟡 | 🟢 ~ green | 🟠 ~ orange | 🟤 ~ brown
+Red and blue make which colour? | 🔴🔵 | 🟣 ~ purple | 🟢 ~ green | 🟠 ~ orange
+Which light means stop? | 🚦 | 🔴 ~ red | 🟢 ~ green | 🟡 ~ yellow
+What colour is in the middle of India's flag? | 🇮🇳 | ⚪ ~ white | 🟢 ~ green | 🟠 ~ orange
+Which day comes after Friday? | 📅 | 📅 ~ Saturday | 📅 ~ Sunday | 📅 ~ Tuesday
+Which day comes after Sunday? | 📅 | 📅 ~ Monday | 📅 ~ Saturday | 📅 ~ Thursday
+Where does a rabbit live? | 🐰 | 🕳️ ~ burrow | 🍯 ~ hive | 🏚️ ~ shed
+Where does a mouse live? | 🐭 | 🕳️ ~ hole | 🍯 ~ hive | 🪨 ~ den
+How many legs does a fox have? | 🦊 | 4 ~ four | 2 ~ two | 0 ~ zero
+Four and five make? | 4 + 5 | 9 ~ nine | 3 ~ three | 7 ~ seven
+Which word rhymes with jar? | 🫙 | 🚗 ~ car | 🐚 ~ shell | 🌳 ~ tree
+How many legs does a goat have? | 🐐 | 4 ~ four | 0 ~ zero | 6 ~ six
+One dog, two …? | 🐶 | ✌️ ~ dogs | ✌️ ~ doges | ✌️ ~ dog
+Which word rhymes with socks? | 🧦 | 📦 ~ box | 🍇 ~ grapes | ⚽ ~ ball
+Five and three make? | 5 + 3 | 8 ~ eight | 7 ~ seven | 4 ~ four
+Which word starts with S? | S | 🥄 ~ spoon | 🌸 ~ flower | 🐷 ~ pig
+Where does a fish live? | 🐟 | 🌊 ~ water | ⛰️ ~ anthill | 🪨 ~ den
+One book, two …? | 📖 | ✌️ ~ books | ✌️ ~ bookes | ✌️ ~ book
+What is the opposite of wet? | | 🔁 ~ dry | 🔁 ~ quiet | 🔁 ~ hard
+Which word rhymes with bell? | 🔔 | 🐚 ~ shell | 🐸 ~ frog | 🐔 ~ hen
+Five and one make? | 5 + 1 | 6 ~ six | 3 ~ three | 9 ~ nine
+Which word rhymes with mat? | 🧶 | 🦇 ~ bat | 🍽️ ~ dish | 🥄 ~ spoon
+Where does a cow live? | 🐮 | 🏚️ ~ shed | 🌊 ~ water | ⛰️ ~ anthill
+Which one is not a fruit? | | 🌸 ~ flower | 🍌 ~ banana | 🍉 ~ watermelon
+Which word rhymes with white? | ⚪ | 🪁 ~ kite | 🎒 ~ bag | 🦀 ~ crab
+Two and two make? | 2 + 2 | 4 ~ four | 2 ~ two | 5 ~ five
+How many legs does a pig have? | 🐷 | 4 ~ four | 0 ~ zero | 8 ~ eight
+Which one is not a vehicle? | | 🐰 ~ rabbit | 🛵 ~ scooter | 🚗 ~ car
+How many legs does a bear have? | 🐻 | 4 ~ four | 0 ~ zero | 10 ~ ten
+How many legs does a peacock have? | 🦚 | 2 ~ two | 4 ~ four | 10 ~ ten
+Which one is not a vegetable? | | 🚀 ~ rocket | 🌽 ~ corn | 🥕 ~ carrot
+Which day comes after Wednesday? | 📅 | 📅 ~ Thursday | 📅 ~ Friday | 📅 ~ Saturday
+Which word rhymes with hen? | 🐔 | 🔟 ~ ten | 🫑 ~ pepper | ☁️ ~ cloud
+Which word rhymes with lake? | 🏞️ | 🐍 ~ snake | 🎩 ~ hat | 🥔 ~ potato
+How many legs does a bee have? | 🐝 | 6 ~ six | 2 ~ two | 0 ~ zero
+Which word rhymes with rain? | 🌧️ | ✈️ ~ plane | 🌙 ~ moon | 🧥 ~ coat
+How many legs does a ant have? | 🐜 | 6 ~ six | 0 ~ zero | 2 ~ two
+Which day comes after Monday? | 📅 | 📅 ~ Tuesday | 📅 ~ Friday | 📅 ~ Saturday
+Which day comes after Thursday? | 📅 | 📅 ~ Friday | 📅 ~ Sunday | 📅 ~ Tuesday
+Which one is not a vehicle? | | 🐝 ~ bee | 🚚 ~ truck | 🚢 ~ ship
+Which word rhymes with spoon? | 🥄 | 🌙 ~ moon | 🍎 ~ apple | 🥚 ~ egg
+Which word rhymes with bed? | 🛏️ | 🔴 ~ red | 🍃 ~ leaf | 🫙 ~ jar
+Which one is not an animal? | | 🥄 ~ spoon | 🐭 ~ mouse | 🐫 ~ camel
+Where does a bird live? | 🐦 | 🪺 ~ nest | 🍯 ~ hive | 🕸️ ~ web
+What is the opposite of empty? | | 🔁 ~ full | 🔁 ~ big | 🔁 ~ down
+One and five make? | 1 + 5 | 6 ~ six | 7 ~ seven | 2 ~ two
+One egg, two …? | 🥚 | ✌️ ~ eggs | ✌️ ~ egges | ✌️ ~ egg
+How many legs does a sheep have? | 🐑 | 4 ~ four | 8 ~ eight | 0 ~ zero
+What is the opposite of up? | | 🔁 ~ down | 🔁 ~ soft | 🔁 ~ happy
+Which word starts with G? | G | 🎁 ~ gift | 🚜 ~ tractor | 🍃 ~ leaf
+Where does a owl live? | 🦉 | 🪺 ~ nest | ⛰️ ~ anthill | 🕳️ ~ burrow
+Where does a parrot live? | 🦜 | 🪺 ~ nest | 🏡 ~ coop | 🌊 ~ water
+One car, two …? | 🚗 | ✌️ ~ cars | ✌️ ~ cares | ✌️ ~ car
+Which month comes after March? | 🗓️ | 🗓️ ~ April | 🗓️ ~ January | 🗓️ ~ October
+Which word starts with E? | E | 🥚 ~ egg | 🦜 ~ parrot | 🍆 ~ brinjal
+What is the opposite of tall? | | 🔁 ~ short | 🔁 ~ happy | 🔁 ~ loud
+How many legs does a duck have? | 🦆 | 2 ~ two | 6 ~ six | 10 ~ ten
+One ball, two …? | ⚽ | ✌️ ~ balls | ✌️ ~ balles | ✌️ ~ ball
+Which word rhymes with truck? | 🚚 | 🦆 ~ duck | 🐝 ~ bee | 🐴 ~ horse
+Where does a crab live? | 🦀 | 🌊 ~ water | 🕳️ ~ hole | 🏠 ~ kennel
+Which month comes after February? | 🗓️ | 🗓️ ~ March | 🗓️ ~ August | 🗓️ ~ November
+Which day comes after Saturday? | 📅 | 📅 ~ Sunday | 📅 ~ Monday | 📅 ~ Friday
+Where does a fox live? | 🦊 | 🪨 ~ den | 🪺 ~ nest | 🕳️ ~ burrow
+Which word starts with P? | P | 🐧 ~ penguin | 🐜 ~ ant | 🌳 ~ tree

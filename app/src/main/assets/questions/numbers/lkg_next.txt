@@ -1,0 +1,55 @@
+# Wordbloom Numbers rounds, lkg, next. Updated 2026-12-23. One round a line, cells split by tabs: game, prompt, answers, right, said, after, thing, groups, sum, tap, groups are answers, take away, train
+next	Which number comes before nine?	7¦6¦8	2	seven¦six¦eight	Eight!				0	0	0	?¦9¦10¦11
+next	Which number comes after fourteen?	18¦15¦16	1	eighteen¦fifteen¦sixteen	Fifteen!				0	0	0	13¦14¦?¦16
+next	Which number sits between ten and twelve?	13¦11¦9	1	thirteen¦eleven¦nine	Eleven!				0	0	0	10¦?¦12
+next	Which number comes after nine?	12¦10¦13	1	twelve¦ten¦thirteen	Ten!				0	0	0	8¦9¦?¦11
+next	Which number comes before six?	2¦3¦5	2	two¦three¦five	Five!				0	0	0	?¦6¦7¦8
+next	Which number comes before five?	4¦3¦2	0	four¦three¦two	Four!				0	0	0	?¦5¦6¦7
+next	Which number comes after twelve?	16¦13¦14	1	sixteen¦thirteen¦fourteen	Thirteen!				0	0	0	11¦12¦?¦14
+next	Which number sits between sixteen and eighteen?	17¦18¦19	0	seventeen¦eighteen¦nineteen	Seventeen!				0	0	0	16¦?¦18
+next	Which number sits between thirteen and fifteen?	12¦14¦17	1	twelve¦fourteen¦seventeen	Fourteen!				0	0	0	13¦?¦15
+next	Which number comes before sixteen?	16¦17¦15	2	sixteen¦seventeen¦fifteen	Fifteen!				0	0	0	?¦16¦17¦18
+next	Which number comes before four?	3¦6¦1	0	three¦six¦one	Three!				0	0	0	?¦4¦5¦6
+next	Which number comes after eight?	6¦9¦8	1	six¦nine¦eight	Nine!				0	0	0	7¦8¦?¦10
+next	Which number sits between seven and nine?	6¦9¦8	2	six¦nine¦eight	Eight!				0	0	0	7¦?¦9
+next	Which number sits between eight and ten?	12¦6¦9	2	twelve¦six¦nine	Nine!				0	0	0	8¦?¦10
+next	Which number comes after nineteen?	18¦17¦20	2	eighteen¦seventeen¦twenty	Twenty!				0	0	0	18¦19¦?
+next	Which number comes after ten?	11¦8¦13	0	eleven¦eight¦thirteen	Eleven!				0	0	0	9¦10¦?¦12
+next	Which number comes after five?	3¦6¦9	1	three¦six¦nine	Six!				0	0	0	4¦5¦?¦7
+next	Which number comes before eight?	8¦5¦7	2	eight¦five¦seven	Seven!				0	0	0	?¦8¦9¦10
+next	Which number comes after seven?	5¦8¦10	1	five¦eight¦ten	Eight!				0	0	0	6¦7¦?¦9
+next	Which number sits between three and five?	7¦1¦4	2	seven¦one¦four	Four!				0	0	0	3¦?¦5
+next	Which number comes after thirteen?	11¦14¦12	1	eleven¦fourteen¦twelve	Fourteen!				0	0	0	12¦13¦?¦15
+next	Which number comes before twelve?	13¦11¦14	1	thirteen¦eleven¦fourteen	Eleven!				0	0	0	?¦12¦13¦14
+next	Which number comes after sixteen?	15¦16¦17	2	fifteen¦sixteen¦seventeen	Seventeen!				0	0	0	15¦16¦?¦18
+next	Which number sits between two and four?	5¦1¦3	2	five¦one¦three	Three!				0	0	0	2¦?¦4
+next	Which number comes before eleven?	13¦7¦10	2	thirteen¦seven¦ten	Ten!				0	0	0	?¦11¦12¦13
+next	Which number comes after six?	8¦7¦10	1	eight¦seven¦ten	Seven!				0	0	0	5¦6¦?¦8
+next	Which number sits between twelve and fourteen?	13¦16¦15	0	thirteen¦sixteen¦fifteen	Thirteen!				0	0	0	12¦?¦14
+next	Which number comes before fifteen?	14¦17¦12	0	fourteen¦seventeen¦twelve	Fourteen!				0	0	0	?¦15¦16¦17
+next	Which number sits between six and eight?	4¦9¦7	2	four¦nine¦seven	Seven!				0	0	0	6¦?¦8
+next	Which number sits between nine and eleven?	13¦10¦7	1	thirteen¦ten¦seven	Ten!				0	0	0	9¦?¦11
+next	Which number comes before seventeen?	18¦15¦16	2	eighteen¦fifteen¦sixteen	Sixteen!				0	0	0	?¦17¦18¦19
+next	Which number sits between fourteen and sixteen?	13¦15¦17	1	thirteen¦fifteen¦seventeen	Fifteen!				0	0	0	14¦?¦16
+next	Which number comes after four?	4¦5¦2	1	four¦five¦two	Five!				0	0	0	3¦4¦?¦6
+next	Which number sits between eighteen and twenty?	19¦20¦17	0	nineteen¦twenty¦seventeen	Nineteen!				0	0	0	18¦?¦20
+next	Which number comes before eighteen?	16¦17¦19	1	sixteen¦seventeen¦nineteen	Seventeen!				0	0	0	?¦18¦19¦20
+next	Which number comes after eleven?	15¦13¦12	2	fifteen¦thirteen¦twelve	Twelve!				0	0	0	10¦11¦?¦13
+next	Which number sits between one and three?	5¦2¦4	1	five¦two¦four	Two!				0	0	0	1¦?¦3
+next	Which number sits between eleven and thirteen?	14¦12¦11	1	fourteen¦twelve¦eleven	Twelve!				0	0	0	11¦?¦13
+next	Which number sits between fifteen and seventeen?	13¦16¦19	1	thirteen¦sixteen¦nineteen	Sixteen!				0	0	0	15¦?¦17
+next	Which number comes before nineteen?	15¦16¦18	2	fifteen¦sixteen¦eighteen	Eighteen!				0	0	0	?¦19¦20
+next	Which number sits between seventeen and nineteen?	19¦18¦17	1	nineteen¦eighteen¦seventeen	Eighteen!				0	0	0	17¦?¦19
+next	Which number comes before ten?	9¦12¦6	0	nine¦twelve¦six	Nine!				0	0	0	?¦10¦11¦12
+next	Which number sits between five and seven?	6¦3¦7	0	six¦three¦seven	Six!				0	0	0	5¦?¦7
+next	Which number sits between four and six?	5¦7¦4	0	five¦seven¦four	Five!				0	0	0	4¦?¦6
+next	Which number comes after two?	3¦5¦6	0	three¦five¦six	Three!				0	0	0	1¦2¦?¦4
+next	Which number comes before three?	5¦4¦2	2	five¦four¦two	Two!				0	0	0	?¦3¦4¦5
+next	Which number comes after fifteen?	19¦15¦16	2	nineteen¦fifteen¦sixteen	Sixteen!				0	0	0	14¦15¦?¦17
+next	Which number comes after eighteen?	18¦17¦19	2	eighteen¦seventeen¦nineteen	Nineteen!				0	0	0	17¦18¦?¦20
+next	Which number comes before seven?	6¦5¦4	0	six¦five¦four	Six!				0	0	0	?¦7¦8¦9
+next	Which number comes before fourteen?	15¦14¦13	2	fifteen¦fourteen¦thirteen	Thirteen!				0	0	0	?¦14¦15¦16
+next	Which number comes before twenty?	19¦18¦17	0	nineteen¦eighteen¦seventeen	Nineteen!				0	0	0	?¦20
+next	Which number comes after three?	6¦7¦4	2	six¦seven¦four	Four!				0	0	0	2¦3¦?¦5
+next	Which number comes after seventeen?	18¦19¦15	0	eighteen¦nineteen¦fifteen	Eighteen!				0	0	0	16¦17¦?¦19
+next	Which number comes before thirteen?	12¦9¦14	0	twelve¦nine¦fourteen	Twelve!				0	0	0	?¦13¦14¦15

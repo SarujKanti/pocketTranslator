@@ -1,0 +1,138 @@
+# Wordbloom play questions, en, nursery. Updated 2026-12-23. Same lines as the app's own files.
+find | cat | 🐱 | 🐶 ~ dog, 🐮 ~ cow
+picpop | ball | ⚽ | 🍎 ~ apple, 🚗 ~ car
+find | apple | 🍎 | 🍌 ~ banana, 🥕 ~ carrot
+picpop | fish | 🐟 | 🐦 ~ bird, 🐱 ~ cat
+find | sun | ☀️ | 🌙 ~ moon, ⭐ ~ star
+picpop | duck | 🦆 | 🐷 ~ pig, 🐶 ~ dog
+find | car | 🚗 | 🚌 ~ bus, 🚂 ~ train
+picpop | egg | 🥚 | 🍌 ~ banana, ⚽ ~ ball
+find | hat | 🎩 | 👟 ~ shoe, 👕 ~ shirt
+picpop | cow | 🐮 | 🐱 ~ cat, 🐟 ~ fish
+find | dog | 🐶 | 🐱 ~ cat, 🐰 ~ rabbit
+picpop | banana | 🍌 | 🍎 ~ apple, 🍇 ~ grapes
+find | bus | 🚌 | 🚗 ~ car, 🚲 ~ bike
+picpop | star | ⭐ | ☀️ ~ sun, 🌙 ~ moon
+find | tree | 🌳 | 🌸 ~ flower, 🍄 ~ mushroom
+picpop | bird | 🐦 | 🐟 ~ fish, 🦋 ~ butterfly
+find | cup | 🥤 | 🍽️ ~ plate, 🥄 ~ spoon
+picpop | frog | 🐸 | 🐢 ~ turtle, 🐰 ~ rabbit
+find | moon | 🌙 | ⭐ ~ star, ☁️ ~ cloud
+picpop | shoe | 👟 | 🧦 ~ sock, 🎩 ~ hat
+find | pig | 🐷 | 🐮 ~ cow, 🐑 ~ sheep
+picpop | cake | 🎂 | 🍪 ~ cookie, 🍦 ~ ice cream
+find | bed | 🛏️ | 🪑 ~ chair, 🚪 ~ door
+picpop | boat | ⛵ | 🚗 ~ car, ✈️ ~ plane
+find | hen | 🐔 | 🦆 ~ duck, 🐦 ~ bird
+picpop | milk | 🥛 | 🍞 ~ bread, 🥚 ~ egg
+find | lion | 🦁 | 🐯 ~ tiger, 🐘 ~ elephant
+picpop | key | 🔑 | 🔒 ~ lock, 🔔 ~ bell
+find | rain | 🌧️ | ☀️ ~ sun, ⛄ ~ snowman
+picpop | book | 📖 | ✏️ ~ pencil, 🎒 ~ bag
+fish | cat | 🐱 | 🐶 ~ dog, 🐮 ~ cow
+fish | ball | ⚽ | 🍎 ~ apple, 🚗 ~ car
+fish | duck | 🦆 | 🐷 ~ pig, 🐔 ~ hen
+fish | sun | ☀️ | 🌙 ~ moon, ⭐ ~ star
+fish | bus | 🚌 | 🚗 ~ car, 🚂 ~ train
+fish | apple | 🍎 | 🍌 ~ banana, 🥕 ~ carrot
+fish | cup | 🥤 | 🥚 ~ egg, 🎈 ~ balloon
+fish | bird | 🐦 | 🐟 ~ fish, 🐱 ~ cat
+memory | cat | 🐱 | 🐶 ~ dog, ☀️ ~ sun
+memory | apple | 🍎 | 🍌 ~ banana, ⚽ ~ ball
+memory | car | 🚗 | 🚌 ~ bus, 🦆 ~ duck
+memory | moon | 🌙 | ⭐ ~ star, 🐟 ~ fish
+memory | cow | 🐮 | 🐷 ~ pig, 🥚 ~ egg
+feedpic | carrot | 🥕 | 🍎 ~ apple, 🍌 ~ banana
+feedpic | apple | 🍎 | 🥕 ~ carrot, 🥚 ~ egg
+feedpic | banana | 🍌 | 🍎 ~ apple, 🥤 ~ cup
+feedpic | egg | 🥚 | 🥕 ~ carrot, 🍌 ~ banana
+feedpic | cake | 🍰 | 🍎 ~ apple, 🥚 ~ egg
+feedpic | milk | 🥛 | 🍰 ~ cake, 🥕 ~ carrot
+feedpic | grapes | 🍇 | 🍌 ~ banana, 🍰 ~ cake
+feedpic | corn | 🌽 | 🍇 ~ grapes, 🥛 ~ milk
+peek | dog | 🐶 | 🐱 ~ cat, 🐮 ~ cow
+peek | pig | 🐷 | 🦆 ~ duck, 🐔 ~ hen
+peek | ball | ⚽ | 🚗 ~ car, 🎈 ~ balloon
+peek | star | ⭐ | 🌙 ~ moon, ☀️ ~ sun
+peek | hen | 🐔 | 🐷 ~ pig, 🐶 ~ dog
+peek | bus | 🚌 | 🚂 ~ train, 🚗 ~ car
+peek | fish | 🐟 | 🐦 ~ bird, 🦆 ~ duck
+peek | cow | 🐮 | 🐱 ~ cat, 🐔 ~ hen
+colourpop | red | | blue, yellow
+colourpop | blue | | red, green
+colourpop | yellow | | green, red
+colourpop | green | | yellow, blue
+colourpop | black | | white, red
+colourpop | white | | black, blue
+colourpop | brown | | green, pink
+colourpop | orange | | blue, green
+colourpop | pink | | yellow, blue
+colourpop | purple | | orange, green
+colouring | apple | | apple
+colouring | sun | | sun
+colouring | star | | star
+colouring | fish | | fish
+colouring | balloon | | balloons
+colouring | butterfly | | butterfly
+colouring | flower | | flower
+colouring | egg | | egg
+picpop | ant | 🐜 | 🍎 ~ apple, 🐱 ~ cat
+find | tomato | 🍅 | 🏠 ~ house, 🦁 ~ lion
+picpop | coconut | 🥥 | 🐻 ~ bear, 👟 ~ shoe
+picpop | cherry | 🍒 | 🐳 ~ whale, 🥤 ~ cup
+picpop | hen | 🐔 | 🦚 ~ peacock, 🚪 ~ door
+picpop | turtle | 🐢 | 🚌 ~ bus, 🧄 ~ garlic
+find | bird | 🐦 | 🦚 ~ peacock, 🍓 ~ strawberry
+find | chair | 🪑 | 🍑 ~ peach, 🍊 ~ orange
+find | lemon | 🍋 | 🐢 ~ turtle, 🌧️ ~ rain
+picpop | elephant | 🐘 | 🥁 ~ drum, 🦒 ~ giraffe
+find | fish | 🐟 | 🎁 ~ gift, ☂️ ~ umbrella
+picpop | watermelon | 🍉 | ⛵ ~ boat, 🐮 ~ cow
+picpop | ship | 🚢 | 🍓 ~ strawberry, 🛏️ ~ bed
+picpop | pear | 🍐 | 🔔 ~ bell, 🥚 ~ egg
+picpop | door | 🚪 | 🐱 ~ cat, 🍅 ~ tomato
+find | grapes | 🍇 | 🐵 ~ monkey, 🖊️ ~ pen
+find | clock | ⏰ | 🍅 ~ tomato, 🍆 ~ brinjal
+find | bag | 🎒 | 🌽 ~ corn, 🔑 ~ key
+find | zebra | 🦓 | 🚪 ~ door, 🍑 ~ peach
+picpop | monkey | 🐵 | ⭐ ~ star, 🍇 ~ grapes
+find | duck | 🦆 | 🍃 ~ leaf, ✈️ ~ plane
+picpop | apple | 🍎 | 🚂 ~ train, 🚜 ~ tractor
+find | umbrella | ☂️ | 🐜 ~ ant, 🐧 ~ penguin
+picpop | cup | 🥤 | 🥝 ~ kiwi, 🐝 ~ bee
+picpop | corn | 🌽 | ✈️ ~ plane, 💡 ~ lamp
+picpop | owl | 🦉 | 🍇 ~ grapes, 🚚 ~ truck
+picpop | mango | 🥭 | 🚗 ~ car, 🌸 ~ flower
+picpop | orange | 🍊 | ⛵ ~ boat, 🥭 ~ mango
+find | bread | 🍞 | 🐐 ~ goat, 🚁 ~ helicopter
+find | giraffe | 🦒 | 🥔 ~ potato, 🚚 ~ truck
+find | plane | ✈️ | 🎒 ~ bag, ⭐ ~ star
+picpop | clock | ⏰ | 🐧 ~ penguin, 🦜 ~ parrot
+find | snake | 🐍 | 🐯 ~ tiger, 🐱 ~ cat
+picpop | rocket | 🚀 | 🍇 ~ grapes, 🚜 ~ tractor
+find | monkey | 🐵 | 🪁 ~ kite, 🥭 ~ mango
+find | brinjal | 🍆 | 🐻 ~ bear, 🚢 ~ ship
+picpop | butterfly | 🦋 | 🦆 ~ duck, 🔥 ~ fire
+find | owl | 🦉 | 🌽 ~ corn, 🍃 ~ leaf
+find | pear | 🍐 | 🍞 ~ bread, 🦊 ~ fox
+find | scooter | 🛵 | 🐟 ~ fish, 🚗 ~ car
+picpop | umbrella | ☂️ | 🍒 ~ cherry, 🐦 ~ bird
+find | mango | 🥭 | 🦋 ~ butterfly, 🔑 ~ key
+find | gift | 🎁 | 🥚 ~ egg, ✈️ ~ plane
+picpop | onion | 🧅 | 🍎 ~ apple, 🍊 ~ orange
+find | butterfly | 🦋 | 🥔 ~ potato, 🚚 ~ truck
+picpop | sock | 🧦 | 🥥 ~ coconut, 🪑 ~ chair
+find | fire | 🔥 | 🚌 ~ bus, 🍆 ~ brinjal
+picpop | sun | ☀️ | 🔔 ~ bell, 🥔 ~ potato
+find | sock | 🧦 | 🦒 ~ giraffe, 🔥 ~ fire
+find | orange | 🍊 | 🍆 ~ brinjal, 🚢 ~ ship
+find | penguin | 🐧 | 🐷 ~ pig, 🐜 ~ ant
+picpop | spoon | 🥄 | 🍋 ~ lemon, 🍎 ~ apple
+picpop | bee | 🐝 | 🍆 ~ brinjal, 👟 ~ shoe
+find | whale | 🐳 | 🚢 ~ ship, 🌳 ~ tree
+find | flower | 🌸 | 🍑 ~ peach, 🦉 ~ owl
+find | crab | 🦀 | 🥔 ~ potato, 🚚 ~ truck
+picpop | pepper | 🫑 | 🌽 ~ corn, ⭐ ~ star
+find | mouse | 🐭 | 🪑 ~ chair, 🐔 ~ hen
+find | bell | 🔔 | 🐜 ~ ant, 🐦 ~ bird
+find | garlic | 🧄 | 🎂 ~ cake, 🍍 ~ pineapple

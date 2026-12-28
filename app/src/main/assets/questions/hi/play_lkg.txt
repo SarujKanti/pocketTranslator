@@ -1,0 +1,59 @@
+# Wordbloom play questions, hi, lkg. Updated 2026-12-23. Same lines as the app's own files.
+letter | कबूतर | 🕊️ | ख, ग
+letter | खरगोश | 🐰 | क, घ
+letter | गाय | 🐮 | घ, क
+letter | घड़ी | ⏰ | ग, च
+letter | चम्मच | 🥄 | छ, ज
+letter | छाता | ☂️ | च, झ
+letter | जहाज़ | 🚢 | झ, ग
+letter | टमाटर | 🍅 | ठ, त
+letter | ढोल | 🥁 | ड, द
+letter | तितली | 🦋 | थ, ट
+letter | पतंग | 🪁 | फ, ब
+letterpop | भालू | 🐻 | ब, म
+letterpop | मछली | 🐟 | न, भ
+letterpop | शेर | 🦁 | स, ष
+letterpop | सेब | 🍎 | श, ह
+letterpop | हाथी | 🐘 | स, ग
+letterpop | नल | 🚰 | म, ल
+letterpop | लड़का | 👦 | र, न
+letterpop | धनुष | 🏹 | द, थ
+build | घर | 🏠 |
+build | जल | 💧 |
+build | नल | 🚰 |
+build | फल | 🍎 |
+build | बस | 🚌 |
+build | कप | ☕ |
+build | नमक | 🧂 |
+build | बतख | 🦆 |
+build | मगर | 🐊 |
+build | कलम | 🖊️ |
+read | घर | 🏠 | 🚌, 🐟
+read | बस | 🚌 | 🏠, 🦆
+read | जल | 💧 | 🍎, 🚌
+read | फल | 🍎 | 💧, 🐊
+read | बतख | 🦆 | 🐊, ☕
+read | मगर | 🐊 | 🦆, 🏠
+read | कप | ☕ | 🧂, 🍎
+read | नमक | 🧂 | ☕, 💧
+read | सड़क | 🛣️ | 🏠, 🚌
+missing | कलम | 🖊️ | न, र
+missing | बतख | 🦆 | ट, द
+missing | मगर | 🐊 | क, घ
+missing | नमक | 🧂 | ब, प
+missing | शहर | 🏙️ | स, प
+missing | सड़क | 🛣️ | ड, र
+missing | बटन | 🔘 | त, ठ
+missing | बरतन | 🍲 | ल, व
+fish | जल |  | नल, फल
+fish | घर |  | घट, डर
+fish | कलम |  | कमल, कमर
+fish | बस |  | बत, रस
+fish | मगर |  | नगर, मटर
+fish | नमक |  | नमन, चमक
+fish | फल |  | पल, फन
+fish | कप |  | कब, जप
+memory | घर | 🏠 | 🚌 ~ बस, 💧 ~ जल, 🍎 ~ फल
+memory | बतख | 🦆 | 🐊 ~ मगर, ☕ ~ कप, 🧂 ~ नमक
+memory | नल | 🚰 | 🖊️ ~ कलम, 🏠 ~ घर, 🍎 ~ फल
+memory | सड़क | 🛣️ | 🚌 ~ बस, 🦆 ~ बतख, 💧 ~ जल
