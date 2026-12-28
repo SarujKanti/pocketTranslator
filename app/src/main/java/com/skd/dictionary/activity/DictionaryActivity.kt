@@ -130,7 +130,7 @@ class DictionaryActivity : AppCompatActivity() {
         setContentView(R.layout.activity_dictionary)
         com.skd.dictionary.utils.AppUpdates(this)
         com.skd.dictionary.utils.VersionLook.applyBars(
-            this, findViewById(R.id.viewHeader), findViewById(R.id.bottomNav)
+            this, findViewById(R.id.viewHeader)
         )
         // The input box filters by language, so restore the languages before it gets its text.
         savedInstanceState?.let {

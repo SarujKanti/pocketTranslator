@@ -86,7 +86,7 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         settings = AppSettings(requireContext())
-        VersionLook.applyBars(requireActivity(), find(R.id.settingsHeader), null)
+        VersionLook.applyBars(requireActivity(), find(R.id.settingsHeader))
         find<View>(R.id.btnSettingsBack).setOnClickListener {
             requireActivity().findViewById<DrawerLayout>(R.id.drawer).closeDrawers()
         }
