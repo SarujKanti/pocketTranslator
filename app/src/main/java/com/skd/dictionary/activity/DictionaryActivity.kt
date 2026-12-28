@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.graphics.Outline
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -18,7 +17,6 @@ import android.text.InputType
 import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
@@ -43,7 +41,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.appcompat.widget.SwitchCompat
@@ -51,6 +48,9 @@ import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.fragment.AlphabetFragment
+import com.skd.dictionary.fragment.HomeFragment
+import com.skd.dictionary.fragment.HomeHost
+import com.skd.dictionary.fragment.HomePlace
 import com.skd.dictionary.fragment.NumbersFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.fragment.SettingsFragment
@@ -70,7 +70,7 @@ import com.skd.dictionary.utils.TranslatorHelper
 import com.skd.dictionary.viewModel.DictionaryViewModel
 import kotlin.math.max
 
-class DictionaryActivity : AppCompatActivity() {
+class DictionaryActivity : AppCompatActivity(), HomeHost {
 
     // Very big letters in the phone's settings are held to a size the screens fit
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -127,6 +127,8 @@ class DictionaryActivity : AppCompatActivity() {
         // New questions from the online question bank, at most once a day (does nothing offline)
         com.skd.dictionary.utils.QuestionFile.refresh(this)
         enableEdgeToEdge()
+        // Added at once, not when the screen starts, so the tabs' own Back steps and the drawer's come first
+        onBackPressedDispatcher.addCallback(backHome)
         setContentView(R.layout.activity_dictionary)
         com.skd.dictionary.utils.AppUpdates(this)
         com.skd.dictionary.utils.VersionLook.applyBars(
@@ -148,9 +150,8 @@ class DictionaryActivity : AppCompatActivity() {
         setupLanguages()
         setupInput()
         setupResultActions()
-        setupBottomTabs()
         setUpDrawer()
-        roundTabScreens()
+        showScreen()
         observeDictionaryData()
         initTextToSpeech()
         preloadLanguages()
@@ -164,6 +165,7 @@ class DictionaryActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_SOURCE, source.name)
         outState.putString(KEY_TARGET, target.name)
+        outState.putString(KEY_SCREEN, screen.name)
         current?.let {
             outState.putStringArray(KEY_CURRENT, arrayOf(it.source, it.target, it.text, it.translation))
         }
@@ -186,7 +188,6 @@ class DictionaryActivity : AppCompatActivity() {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
 
         val header = findViewById<View>(R.id.viewHeader)
-        val navContainer = findViewById<View>(R.id.navContainer)
         val main = findViewById<View>(R.id.main)
         val drawerContent = findViewById<View>(R.id.settingsDrawer)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.drawer)) { _, insets ->
@@ -208,8 +209,6 @@ class DictionaryActivity : AppCompatActivity() {
                 }
             }
             drawerContent.setPadding(bars.left, 0, 0, max(bars.bottom, keyboard.bottom))
-            // Give the typing area the tab bar's room while the keyboard is up.
-            navContainer.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -244,14 +243,8 @@ class DictionaryActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
         setUpCoins()
 
-        // Adds the Translate tab to the bottom bar, or takes it away
-        val settings = AppSettings(this)
-        findViewById<SwitchCompat>(R.id.switchTranslate).apply {
-            isChecked = settings.translateTab
-            setOnCheckedChangeListener { _, on ->
-                settings.translateTab = on
-                showTranslateTab(on)
-            }
+        findViewById<SwitchCompat>(R.id.switchTranslate).setOnCheckedChangeListener { _, on ->
+            if (on && screen != Screen.TRANSLATE) go(Screen.TRANSLATE)
         }
     }
 
@@ -636,7 +629,7 @@ class DictionaryActivity : AppCompatActivity() {
 
     /** Shows a saved translation on the Translate tab. */
     private fun open(saved: SavedTranslation) {
-        findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.tabTranslate
+        go(Screen.TRANSLATE)
         clearResult()
         source = TranslationLanguages.named(saved.source)
         target = TranslationLanguages.named(saved.target)
@@ -673,7 +666,9 @@ class DictionaryActivity : AppCompatActivity() {
                 returnFromSettings()
             }
         })
-        findViewById<View>(R.id.btnMenu).setOnClickListener { showSettings() }
+        findViewById<View>(R.id.btnMenu).setOnClickListener {
+            if (screen == Screen.HOME) showSettings() else go(Screen.HOME)
+        }
     }
 
     private fun showSettings(openProfile: Boolean = false) {
@@ -698,7 +693,7 @@ class DictionaryActivity : AppCompatActivity() {
         showProfile()
         (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
             ?.setPencilThickness(AppSettings(this).pencilThickness)
-        showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
+        showScreen()
     }
 
     /** Puts the profile's picture in the header. */
@@ -724,69 +719,98 @@ class DictionaryActivity : AppCompatActivity() {
 
     // ── Tabs ────────────────────────────────────────────────────────────────
 
-    private fun setupBottomTabs() {
-        val tabBar = findViewById<BottomNavigationView>(R.id.bottomNav)
-        tabBar.setOnItemSelectedListener { item ->
-            showTab(item.itemId)
-            true
-        }
-        showTranslateTab(AppSettings(this).translateTab)
-        showTab(tabBar.selectedItemId)
+    /** One screen shows at a time; Home leads to the others. */
+    private enum class Screen { HOME, LEARN, READ, NUMBERS, TRANSLATE }
+
+    private var screen = Screen.HOME
+
+    private fun go(to: Screen) {
+        screen = to
+        showScreen()
     }
 
-    /** Learn, Numbers and Read are always there; Translate only when it is switched on. */
-    private fun showTranslateTab(show: Boolean) {
-        findViewById<BottomNavigationView>(R.id.bottomNav)
-            .menu.findItem(R.id.tabTranslate).isVisible = show
-    }
-
-    // The tabs stay alive and are only hidden, so typed text and drawings survive a switch.
-    /**
-     * A tab's screen ends in rounded corners above the glass bar, so that one with its own picture,
-     * like a story, does not stop there in a straight hard edge.
-     */
-    private fun roundTabScreens() {
-        val radius = 24 * resources.displayMetrics.density
-        val corners = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                // Starts above the top, so only the bottom corners are round
-                outline.setRoundRect(0, -radius.toInt(), view.width, view.height, radius)
-            }
-        }
-        listOf(R.id.learnContainer, R.id.readContainer, R.id.numbersContainer).forEach {
-            findViewById<View>(it).apply {
-                outlineProvider = corners
-                clipToOutline = true
-            }
-        }
-    }
-
-    private fun showTab(tabId: Int) {
-        val translating = tabId == R.id.tabTranslate
-        val learning = tabId == R.id.tabLearn
-        val reading = tabId == R.id.tabRead
-        val counting = tabId == R.id.tabNumbers
+    // The screens stay alive and are only hidden, so typed text and drawings survive a switch.
+    private fun showScreen() {
+        val home = screen == Screen.HOME
+        val translating = screen == Screen.TRANSLATE
+        val learning = screen == Screen.LEARN
+        val reading = screen == Screen.READ
+        val counting = screen == Screen.NUMBERS
         if (!translating) hideKeyboard()
-        // The parents' report times the Learn tab as writing letters; the other tabs time their own screens
+        // The parents' report times the Learn screen as writing letters; the others time themselves
         if (learning) com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.LETTERS)
         else com.skd.dictionary.utils.KidRecord.end(this)
+        backHome.isEnabled = !home
+        // The title bar's first button opens the menu on Home, and leads back to Home elsewhere
+        findViewById<ImageButton>(R.id.btnMenu).apply {
+            setImageResource(if (home) R.drawable.ic_menu else R.drawable.ic_tab_home)
+            contentDescription = getString(if (home) R.string.settings else R.string.tab_home)
+        }
+        findViewById<View>(R.id.homeContainer).isVisible = home
+        if (home) (supportFragmentManager.findFragmentById(R.id.homeContainer) as? HomeFragment)?.refresh()
         findViewById<View>(R.id.scrollContent).isVisible = translating
         findViewById<View>(R.id.learnContainer).isVisible = learning
         findViewById<View>(R.id.numbersContainer).isVisible = counting
         findViewById<View>(R.id.readContainer).isVisible = reading
-        (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)
-            ?.setOnScreen(reading)
-        (supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment)
-            ?.setOnScreen(counting)
-        // The bookmark takes the switch's place on the Translate tab.
-        findViewById<View>(R.id.translateToggle).isVisible = !translating
+        readFragment?.setOnScreen(reading)
+        numbersFragment?.setOnScreen(counting)
+        // The switch opens Translate, where the bookmark takes its place
+        findViewById<SwitchCompat>(R.id.switchTranslate).isChecked = translating
         findViewById<View>(R.id.btnSaved).isVisible = translating
+        findViewById<View>(R.id.translateToggle).isVisible = !translating
+    }
+
+    // ── Home ──
+
+    /** Back from any other tab goes to Home before it leaves the app. */
+    private val backHome = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            go(Screen.HOME)
+        }
+    }
+
+    private val readFragment get() = supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment
+    private val numbersFragment get() = supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment
+
+    override fun openFromHome(place: HomePlace, item: String?) {
+        val classIndex = AppSettings(this).classIndex
+        when (place) {
+            HomePlace.ENGLISH, HomePlace.LANGUAGES -> {
+                go(Screen.LEARN)
+                (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
+                    ?.openLanguages(
+                        place == HomePlace.LANGUAGES,
+                        // Nursery starts on the big letters and LKG on the small ones
+                        if (place == HomePlace.ENGLISH && classIndex < 2) classIndex else null
+                    )
+            }
+            HomePlace.NUMBERS -> {
+                go(Screen.NUMBERS)
+                numbersFragment?.showClass(classIndex, item)
+            }
+            else -> {
+                go(Screen.READ)
+                val section = when (place) {
+                    HomePlace.STORIES -> ReadFragment.SECTION_STORY
+                    HomePlace.RHYMES -> ReadFragment.SECTION_POEM
+                    HomePlace.PLAY -> ReadFragment.SECTION_PLAY
+                    HomePlace.QUIZ -> ReadFragment.SECTION_QUIZ
+                    else -> ReadFragment.SECTION_COLOUR
+                }
+                readFragment?.openSection(section, classIndex, item)
+            }
+        }
+    }
+
+    override fun showClass(index: Int) {
+        readFragment?.showClass(index)
+        numbersFragment?.showClass(index)
     }
 
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
-        // The nav bar restores its selection without notifying the listener.
-        showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
+        screen = Screen.values().firstOrNull { it.name == savedInstanceState.getString(KEY_SCREEN) } ?: Screen.HOME
+        showScreen()
         if (drawer.isDrawerOpen(GravityCompat.START)) leaveForSettings()
     }
 
@@ -943,6 +967,7 @@ class DictionaryActivity : AppCompatActivity() {
     private companion object {
         const val KEY_SOURCE = "source_language"
         const val KEY_TARGET = "target_language"
+        const val KEY_SCREEN = "screen"
         const val KEY_CURRENT = "current_translation"
         const val SLOW_DOWNLOAD_MILLIS = 10_000L
     }

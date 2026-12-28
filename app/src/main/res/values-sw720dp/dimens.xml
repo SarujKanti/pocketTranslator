@@ -14,11 +14,6 @@
     <dimen name="toy_row_height">64dp</dimen>
     <dimen name="toy_button_height">88dp</dimen>
     <dimen name="splash_logo_max_width">640dp</dimen>
-    <dimen name="nav_height">76dp</dimen>
-    <dimen name="nav_padding_top">12dp</dimen>
-    <dimen name="nav_padding_bottom">14dp</dimen>
-    <dimen name="nav_indicator_height">36dp</dimen>
-    <dimen name="nav_icon_size">28dp</dimen>
     <dimen name="read_stage_height">300dp</dimen>
     <dimen name="login_side_padding">160dp</dimen>
     <dimen name="game_card_padding">28dp</dimen>

@@ -8,7 +8,6 @@
     <string name="nothing_to_pronounce">Nothing to pronounce</string>
     <string name="nothing_to_speak">Nothing to speak</string>
     <string name="details_not_found">Details not found</string>
-    <string name="tab_learn">Learn</string>
 
     <string name="mode_play">Play</string>
     <string name="mode_trace">Trace</string>
@@ -145,7 +144,6 @@
     <string name="turn_up">Turn up</string>
     <string name="splash_logo">WordBloom. Explore Words. Discover Worlds.</string>
     <string name="powered_by">Powered by SKD</string>
-    <string name="tab_read">Read</string>
     <string name="read_poem">Poem</string>
     <string name="read_story">Story</string>
     <string name="read_play">Play</string>
@@ -394,7 +392,6 @@
     <string name="no_browser">No browser was found to open the page</string>
     <string name="sign_in">Sign in</string>
     <string name="login_done">Signed in as %1$s</string>
-    <string name="tab_numbers">Numbers</string>
 
     <!-- Numbers tab -->
     <string name="numbers_title">Numbers 1 2 3</string>
