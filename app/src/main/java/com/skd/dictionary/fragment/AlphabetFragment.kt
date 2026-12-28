@@ -350,6 +350,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     /** Swaps between the English games and the advanced lessons in the Indian languages. */
     private fun setAdvance(on: Boolean) {
         settings.advanceLearn = on
+        (activity as? HomeHost)?.learnModeChanged(on)
         kids = !on
         mode = modeFor(kids)
         tts?.stop()

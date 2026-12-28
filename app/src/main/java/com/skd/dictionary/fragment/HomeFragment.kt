@@ -53,6 +53,9 @@ interface HomeHost {
 
     /** The class picked on the Home screen, for the other tabs to follow. */
     fun showClass(index: Int)
+
+    /** Inside the letters screen, the switch moved between English and the other languages. */
+    fun learnModeChanged(indian: Boolean)
 }
 
 /**
