@@ -29,6 +29,7 @@
 
             <ImageButton
                 android:id="@+id/btnReadBack"
+                android:visibility="invisible"
                 style="@style/Widget.Dictionary.IconButton"
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_arrow_back"
