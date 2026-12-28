@@ -85,4 +85,29 @@
     <color name="book_soft">#FF4A6FA8</color>
     <color name="book_chip">#FFE8EEFA</color>
     <color name="page_text">#FFFFFFFF</color>
+    <!-- Home: the hello panel, one colour pair for each subject card, and the small pieces -->
+    <color name="home_hero_start">#1F2766</color>
+    <color name="home_hero_middle">#37287A</color>
+    <color name="home_hero_end">#58296F</color>
+    <color name="home_rim">#33FFFFFF</color>
+    <color name="home_icon_fill">#2EFFFFFF</color>
+    <color name="home_tag_fill">#D91A2030</color>
+    <color name="home_tag_text">#F2F5FF</color>
+    <color name="home_picture_dim">#30000000</color>
+    <color name="home_english_from">#B45A2E</color>
+    <color name="home_english_to">#7A2A12</color>
+    <color name="home_maths_from">#2E8A4B</color>
+    <color name="home_maths_to">#0E4D26</color>
+    <color name="home_stories_from">#2F6FB8</color>
+    <color name="home_stories_to">#123C7E</color>
+    <color name="home_rhymes_from">#A84474</color>
+    <color name="home_rhymes_to">#6C1A45</color>
+    <color name="home_play_from">#B07818</color>
+    <color name="home_play_to">#7A4200</color>
+    <color name="home_quiz_from">#17857D</color>
+    <color name="home_quiz_to">#054A45</color>
+    <color name="home_colouring_from">#6650B5</color>
+    <color name="home_colouring_to">#37247C</color>
+    <color name="home_languages_from">#A84650</color>
+    <color name="home_languages_to">#6B1D32</color>
 </resources>
