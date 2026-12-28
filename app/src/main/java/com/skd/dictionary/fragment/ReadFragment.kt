@@ -12,7 +12,6 @@ import android.text.style.ClickableSpan
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -64,10 +63,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** The whole text of the open story or poem. */
     private var openWords = ""
     private var onScreen = false
-
-    private val sectionButtons = listOf(
-        R.id.btnSectionPoem, R.id.btnSectionStory, R.id.btnSectionPlay, R.id.btnSectionQuiz, R.id.btnSectionColour
-    )
 
     private val group: AgeGroup
         get() = levels()[ageIndex.coerceIn(levels().indices)]
@@ -138,13 +133,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             val columns = (resources.configuration.screenWidthDp / 170).coerceIn(2, 6)
             layoutManager = GridLayoutManager(context, columns)
             adapter = colourPictures
-        }
-        view.findViewById<RadioGroup>(R.id.sectionGroup).apply {
-            check(sectionButtons[section])
-            setOnCheckedChangeListener { _, checkedId ->
-                section = sectionButtons.indexOf(checkedId)
-                showSection()
-            }
         }
         view.findViewById<View>(R.id.btnReadBack).setOnClickListener { close() }
         setUpReadAloud(view)
@@ -522,7 +510,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         putAway()
         ageIndex = classIndex
         section = wanted
-        view.findViewById<RadioGroup>(R.id.sectionGroup).check(sectionButtons[section])
         showSection()
         val titles = if (section == SECTION_POEM) group.poems else group.stories
         if (title != null && title in titles) openOrUnlock(title)
