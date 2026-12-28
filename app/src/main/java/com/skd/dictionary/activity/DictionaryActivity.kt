@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.Outline
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +18,7 @@ import android.text.InputType
 import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
@@ -148,6 +150,7 @@ class DictionaryActivity : AppCompatActivity() {
         setupResultActions()
         setupBottomTabs()
         setUpDrawer()
+        roundTabScreens()
         observeDictionaryData()
         initTextToSpeech()
         preloadLanguages()
@@ -738,6 +741,26 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     // The tabs stay alive and are only hidden, so typed text and drawings survive a switch.
+    /**
+     * A tab's screen ends in rounded corners above the glass bar, so that one with its own picture,
+     * like a story, does not stop there in a straight hard edge.
+     */
+    private fun roundTabScreens() {
+        val radius = 24 * resources.displayMetrics.density
+        val corners = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                // Starts above the top, so only the bottom corners are round
+                outline.setRoundRect(0, -radius.toInt(), view.width, view.height, radius)
+            }
+        }
+        listOf(R.id.learnContainer, R.id.readContainer, R.id.numbersContainer).forEach {
+            findViewById<View>(it).apply {
+                outlineProvider = corners
+                clipToOutline = true
+            }
+        }
+    }
+
     private fun showTab(tabId: Int) {
         val translating = tabId == R.id.tabTranslate
         val learning = tabId == R.id.tabLearn
