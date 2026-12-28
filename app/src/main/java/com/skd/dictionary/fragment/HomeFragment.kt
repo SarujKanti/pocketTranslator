@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -40,7 +41,10 @@ import com.skd.dictionary.view.HomeCardArt
 import java.util.Calendar
 
 /** The places a card on the Home screen leads to. */
-enum class HomePlace { ENGLISH, LANGUAGES, NUMBERS, STORIES, RHYMES, PLAY, QUIZ, COLOURING }
+enum class HomePlace(@StringRes val title: Int) {
+    ENGLISH(R.string.home_english), LANGUAGES(R.string.home_languages), NUMBERS(R.string.home_maths), STORIES(R.string.home_stories),
+    RHYMES(R.string.home_rhymes), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring)
+}
 
 /** What a Home card asks the activity to do. */
 interface HomeHost {
@@ -57,20 +61,20 @@ interface HomeHost {
  */
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
-    private data class Subject(val place: HomePlace, val title: Int, val from: Int, val to: Int)
+    private data class Subject(val place: HomePlace, val from: Int, val to: Int)
 
     /** What a subject's card holds for one class: the words under its name and the picture in its circle. */
     private data class Inside(val about: String, val icon: String, val picture: Bitmap? = null)
 
     private val subjects = listOf(
-        Subject(HomePlace.ENGLISH, R.string.home_english, R.color.home_english_from, R.color.home_english_to),
-        Subject(HomePlace.NUMBERS, R.string.home_maths, R.color.home_maths_from, R.color.home_maths_to),
-        Subject(HomePlace.STORIES, R.string.home_stories, R.color.home_stories_from, R.color.home_stories_to),
-        Subject(HomePlace.RHYMES, R.string.home_rhymes, R.color.home_rhymes_from, R.color.home_rhymes_to),
-        Subject(HomePlace.PLAY, R.string.home_play, R.color.home_play_from, R.color.home_play_to),
-        Subject(HomePlace.QUIZ, R.string.home_quiz, R.color.home_quiz_from, R.color.home_quiz_to),
-        Subject(HomePlace.COLOURING, R.string.home_colouring, R.color.home_colouring_from, R.color.home_colouring_to),
-        Subject(HomePlace.LANGUAGES, R.string.home_languages, R.color.home_languages_from, R.color.home_languages_to),
+        Subject(HomePlace.ENGLISH, R.color.home_english_from, R.color.home_english_to),
+        Subject(HomePlace.NUMBERS, R.color.home_maths_from, R.color.home_maths_to),
+        Subject(HomePlace.STORIES, R.color.home_stories_from, R.color.home_stories_to),
+        Subject(HomePlace.RHYMES, R.color.home_rhymes_from, R.color.home_rhymes_to),
+        Subject(HomePlace.PLAY, R.color.home_play_from, R.color.home_play_to),
+        Subject(HomePlace.QUIZ, R.color.home_quiz_from, R.color.home_quiz_to),
+        Subject(HomePlace.COLOURING, R.color.home_colouring_from, R.color.home_colouring_to),
+        Subject(HomePlace.LANGUAGES, R.color.home_languages_from, R.color.home_languages_to),
     )
 
     private val levels = listOf("nursery", "lkg", "ukg")
@@ -223,9 +227,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 dim(this)
             }
         }
-        card.findViewById<TextView>(R.id.tvCardTitle).setText(subject.title)
+        card.findViewById<TextView>(R.id.tvCardTitle).setText(subject.place.title)
         card.findViewById<TextView>(R.id.tvCardAbout).text = inside.about
-        card.contentDescription = "${getString(subject.title)}: ${inside.about}"
+        card.contentDescription = "${getString(subject.place.title)}: ${inside.about}"
         tappable(card) { host?.openFromHome(subject.place) }
         return card
     }

@@ -454,3 +454,4 @@
     <string name="questions_unreachable">We couldn\'t fetch today\'s questions just now. Tap Try again in a moment.</string>
     <string name="questions_getting">Getting today\'s questions…</string>
     <string name="questions_later">Later</string>
+    <string name="card_title">%1$s (%2$s)</string>

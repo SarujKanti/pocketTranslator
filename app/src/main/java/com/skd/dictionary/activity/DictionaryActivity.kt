@@ -167,6 +167,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         outState.putString(KEY_SOURCE, source.name)
         outState.putString(KEY_TARGET, target.name)
         outState.putString(KEY_SCREEN, screen.name)
+        outState.putString(KEY_CARD, card.name)
         current?.let {
             outState.putStringArray(KEY_CURRENT, arrayOf(it.source, it.target, it.text, it.translation))
         }
@@ -727,6 +728,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     private enum class Screen { HOME, LEARN, READ, NUMBERS, TRANSLATE }
 
     private var screen = Screen.HOME
+    /** The Home card whose screen is open. */
+    private var card = HomePlace.ENGLISH
 
     private fun go(to: Screen) {
         screen = to
@@ -766,8 +769,14 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         findViewById<View>(R.id.btnBack).isVisible = inCard
         findViewById<View>(R.id.translateToggle).isVisible = home
         findViewById<View>(R.id.btnProfile).isVisible = !inCard
+        showTitle()
+    }
+
+    /** The app's name, or inside a Home card that card and the child's class, as in "Stories (LKG)". */
+    private fun showTitle() {
+        val inCard = screen == Screen.LEARN || screen == Screen.READ || screen == Screen.NUMBERS
         findViewById<TextView>(R.id.tvTitle).text =
-            if (inCard) ReadingCatalogue.groups[AppSettings(this).classIndex].name
+            if (inCard) getString(R.string.card_title, getString(card.title), ReadingCatalogue.groups[AppSettings(this).classIndex].name)
             else com.skd.dictionary.utils.Brand.name(this)
         findViewById<View>(R.id.tvTagline).isVisible = !inCard && resources.getBoolean(R.bool.show_header_subtitle)
     }
@@ -786,6 +795,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
 
     override fun openFromHome(place: HomePlace, item: String?) {
         val classIndex = AppSettings(this).classIndex
+        card = place
         when (place) {
             HomePlace.ENGLISH, HomePlace.LANGUAGES -> {
                 go(Screen.LEARN)
@@ -852,6 +862,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
         screen = Screen.values().firstOrNull { it.name == savedInstanceState.getString(KEY_SCREEN) } ?: Screen.HOME
+        card = HomePlace.values().firstOrNull { it.name == savedInstanceState.getString(KEY_CARD) } ?: card
         showScreen()
         if (drawer.isDrawerOpen(GravityCompat.START)) leaveForSettings()
     }
@@ -1012,6 +1023,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         const val KEY_SOURCE = "source_language"
         const val KEY_TARGET = "target_language"
         const val KEY_SCREEN = "screen"
+        const val KEY_CARD = "card"
         const val KEY_CURRENT = "current_translation"
         const val SLOW_DOWNLOAD_MILLIS = 10_000L
         const val PLAY_TICK_SECONDS = 10L
