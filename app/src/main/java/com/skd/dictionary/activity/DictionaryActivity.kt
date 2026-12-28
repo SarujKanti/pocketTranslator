@@ -129,6 +129,7 @@ class DictionaryActivity : AppCompatActivity() {
         com.skd.dictionary.utils.QuestionFile.refresh(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_dictionary)
+        com.skd.dictionary.utils.AppUpdates(this)
         com.skd.dictionary.utils.VersionLook.applyBars(
             this, findViewById(R.id.viewHeader), findViewById(R.id.bottomNav)
         )
