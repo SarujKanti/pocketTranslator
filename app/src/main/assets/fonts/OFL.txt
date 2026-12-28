@@ -1,4 +1,4 @@
-Noto Sans Devanagari and Noto Sans Telugu
+Noto Sans Devanagari, Noto Sans Telugu and Noto Sans Bengali
 Copyright 2010-2020 Google LLC.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 

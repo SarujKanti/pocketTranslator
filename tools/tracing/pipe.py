@@ -3,15 +3,20 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from skimage.morphology import skeletonize
 
-FONTS = {"hi": "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
-         "te": "/usr/share/fonts/truetype/noto/NotoSansTelugu-Bold.ttf"}
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS = {"hi": "NotoSansDevanagari-Bold.ttf", "mr": "NotoSansDevanagari-Bold.ttf",
+         "te": "NotoSansTelugu-Bold.ttf", "bn": "NotoSansBengali-Bold.ttf"}
+FONT_DIR = os.environ.get("TRACE_FONTS", os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "fonts"))
 SIZE = 360
 
+import unicodedata
 def render(letter, lang):
-    font = ImageFont.truetype(FONTS[lang], SIZE, layout_engine=ImageFont.Layout.RAQM)
+    if unicodedata.category(letter[0]) in ("Mn", "Mc"): letter = "\u00a0" + letter  # as the app shows a lone mark
+    font = ImageFont.truetype(os.path.join(FONT_DIR, FONTS[lang]), SIZE, layout_engine=ImageFont.Layout.RAQM)
     img = Image.new("L", (SIZE * 3, SIZE * 3), 0)
     d = ImageDraw.Draw(img)
-    d.text((SIZE, SIZE), letter, font=font, fill=255)
+    d.text((SIZE, SIZE), letter, font=font, fill=255, language=lang)
     a = np.array(img) > 127
     ys, xs = np.nonzero(a)
     y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
@@ -143,8 +148,9 @@ def build(letter, lang, order):
             y, x = nearest(pts, to_px(wp[0], box))
             out.append([to_pc((x - 0.6, y), box), to_pc((x + 0.6, y), box)])
             continue
-        if len(wp) == 2 and ((wp[0][1] <= 14 and wp[1][1] <= 14) or (abs(wp[0][0] - wp[1][0]) <= 3 and abs(wp[0][1] - wp[1][1]) >= 50)):
-            out.append([to_pc(p, box) for p in straight(to_px(wp[0], box), to_px(wp[1], box), ink, (0.12 if wp[0][1] <= 14 and wp[1][1] <= 14 else 0.05) * max(box[2], box[3]))])
+        flat = lang in ("bn", "mr") and len(wp) == 2 and abs(wp[0][1] - wp[1][1]) <= 2 and abs(wp[0][0] - wp[1][0]) >= 40
+        if len(wp) == 2 and (flat or (wp[0][1] <= 14 and wp[1][1] <= 14) or (abs(wp[0][0] - wp[1][0]) <= 3 and abs(wp[0][1] - wp[1][1]) >= 50)):
+            out.append([to_pc(p, box) for p in straight(to_px(wp[0], box), to_px(wp[1], box), ink, (0.12 if flat or (wp[0][1] <= 14 and wp[1][1] <= 14) else 0.05) * max(box[2], box[3]))])
             continue
         snapped = [nearest(pts, to_px(p, box)) for p in wp]
         seq = []

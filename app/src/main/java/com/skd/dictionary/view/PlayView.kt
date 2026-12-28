@@ -337,7 +337,7 @@ class PlayView @JvmOverloads constructor(
 
 
     /**
-     * Hindi, Marathi and Telugu: the lines are drawn by hand in the order schools teach, on the letter as
+     * Hindi, Marathi, Telugu and Bengali: the lines are drawn by hand in the order schools teach, on the letter as
      * the bundled font draws it. Returns false when the letter has none, so it is found from its shape.
      */
     private fun buildSchoolLines(alphabetName: String): Boolean {
@@ -350,6 +350,7 @@ class PlayView @JvmOverloads constructor(
         val font = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = face
             textSize = REFERENCE_SIZE
+            ScriptStrokes.locale(alphabetName)?.let { textLocale = it }
         }
         val shape = Path()
         font.getTextPath(letter, 0, letter.length, 0f, 0f, shape)
