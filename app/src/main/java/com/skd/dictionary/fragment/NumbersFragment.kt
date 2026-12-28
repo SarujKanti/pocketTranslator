@@ -50,7 +50,7 @@ class NumbersFragment : Fragment(R.layout.fragment_numbers) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        level = prefs.getInt(KEY_LEVEL, 0).coerceIn(LEVELS.indices)
+        level = com.skd.dictionary.utils.AppSettings(requireContext()).classIndex
         clips = ClipPlayer(requireContext()).apply { pace = 0.92f }
         cheers = try {
             ReadGames.parseCheers(requireContext().assets.open("read/en/cheers.txt").bufferedReader().use { it.readText() })
@@ -78,7 +78,7 @@ class NumbersFragment : Fragment(R.layout.fragment_numbers) {
             chip.isChecked = index == level
             chip.setOnClickListener {
                 level = index
-                prefs.edit().putInt(KEY_LEVEL, index).apply()
+                com.skd.dictionary.utils.AppSettings(requireContext()).classIndex = index
                 for (i in 0 until row.childCount) (row.getChildAt(i) as RadioButton).isChecked = i == index
                 showTiles()
             }
@@ -86,6 +86,17 @@ class NumbersFragment : Fragment(R.layout.fragment_numbers) {
                 if (index > 0) marginStart = gap
             })
         }
+    }
+
+    /** The class picked on the Home screen, with the game [game] opened when one is given. */
+    fun showClass(index: Int, game: String? = null) {
+        val view = view ?: return
+        if (screen != null) closeScreen()
+        level = index.coerceIn(LEVELS.indices)
+        val row = view.findViewById<LinearLayout>(R.id.numbersAges)
+        for (i in 0 until row.childCount) (row.getChildAt(i) as RadioButton).isChecked = i == level
+        showTiles()
+        if (game != null && game in NumberGames.TILES.getValue(levelName)) open(game)
     }
 
     /** A bright tile for each game and screen of the age group, with its stars so far. */
@@ -218,7 +229,6 @@ class NumbersFragment : Fragment(R.layout.fragment_numbers) {
 
     companion object {
         private const val PREFS = "wordbloom_numbers"
-        private const val KEY_LEVEL = "level"
         private val LEVELS = listOf("nursery", "lkg", "ukg")
         private val ABOUT = listOf(R.string.numbers_about_nursery, R.string.numbers_about_lkg, R.string.numbers_about_ukg)
         private val LEARN = setOf(NumberGames.CHART, NumberGames.TRACE, NumberGames.TABLE_CHART)

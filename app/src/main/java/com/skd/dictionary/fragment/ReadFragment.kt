@@ -107,6 +107,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ageIndex = AppSettings(requireContext()).classIndex
         savedInstanceState?.let {
             ageIndex = it.getInt(KEY_AGE).coerceAtLeast(0)
             section = it.getInt(KEY_SECTION)
@@ -245,6 +246,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             }
             chip.setOnClickListener {
                 ageIndex = index
+                if (index < COIN_LEVELS) settings.classIndex = index
                 showSection()
             }
         }
@@ -608,6 +610,40 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         updateBack()
     }
 
+    /** The class picked on the Home screen; a story or game of another class is put away. */
+    fun showClass(index: Int) {
+        val view = view ?: return
+        if (index == ageIndex) return
+        putAway()
+        chooseAge(view, index)
+        showSection()
+    }
+
+    /** From a Home card: this class's [wanted] section, with the story or rhyme [title] opened. */
+    fun openSection(wanted: Int, classIndex: Int, title: String? = null) {
+        val view = view ?: return
+        putAway()
+        chooseAge(view, classIndex)
+        section = wanted
+        view.findViewById<RadioGroup>(R.id.sectionGroup).check(sectionButtons[section])
+        showSection()
+        val titles = if (section == SECTION_POEM) group.poems else group.stories
+        if (title != null && title in titles) openOrUnlock(title)
+    }
+
+    /** Marks another class's chip; the row itself stays as it was sized. */
+    private fun chooseAge(view: View, index: Int) {
+        ageIndex = index.coerceIn(levels().indices)
+        val ages = view.findViewById<RadioGroup>(R.id.ageGroups)
+        ages.getChildAt(ageIndex)?.let { ages.check(it.id) }
+    }
+
+    private fun putAway() {
+        closeColour()
+        closeGame()
+        if (openTitle != null) close()
+    }
+
     /** Called by the screen as tabs change, so Back only closes a story that can be seen. */
     fun setOnScreen(visible: Boolean) {
         onScreen = visible
@@ -828,20 +864,20 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         reader = null
     }
 
-    private companion object {
+    companion object {
         /** Nursery, LKG and UKG: the levels with extra titles to open with coins. */
-        const val COIN_LEVELS = 3
+        private const val COIN_LEVELS = 3
         const val SECTION_POEM = 0
         const val SECTION_STORY = 1
         const val SECTION_PLAY = 2
         const val SECTION_QUIZ = 3
         const val SECTION_COLOUR = 4
-        const val GAME_ROUNDS = 10
-        const val KEY_AGE = "read_age"
-        const val KEY_SECTION = "read_section"
-        const val KEY_TITLE = "read_title"
-        const val KEY_PAGE = "read_page"
-        const val WORD_GLOW_MS = 900L
-        val WORD = Regex("[A-Za-z][A-Za-z'’-]*")
+        private const val GAME_ROUNDS = 10
+        private const val KEY_AGE = "read_age"
+        private const val KEY_SECTION = "read_section"
+        private const val KEY_TITLE = "read_title"
+        private const val KEY_PAGE = "read_page"
+        private const val WORD_GLOW_MS = 900L
+        private val WORD = Regex("[A-Za-z][A-Za-z'’-]*")
     }
 }

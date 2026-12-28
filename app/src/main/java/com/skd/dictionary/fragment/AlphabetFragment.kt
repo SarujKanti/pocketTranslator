@@ -242,6 +242,12 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     /** Applies a pencil thickness picked in Settings. */
+    /** From a Home card: the Indian languages, or the English letters, [group] 0 for ABC and 1 for abc. */
+    fun openLanguages(indian: Boolean, group: Int? = null) {
+        view?.findViewById<CompoundButton>(R.id.switchAdvance)?.isChecked = indian
+        if (group != null) toggleGroup?.check(GROUP_BUTTONS[group])
+    }
+
     fun setPencilThickness(level: Int) {
         tracingView?.thickness = level
     }
