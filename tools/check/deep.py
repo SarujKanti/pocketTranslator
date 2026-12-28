@@ -281,10 +281,10 @@ for ai in range(3):
     shot(f"quiz-a{ai}-end"); tap(id="btnQuizAgain", wait=2); back(); ensure()
 
 mark("settings")
-ensure(); tap(id="tabSettings", wait=3); shot("settings"); turn_twice("settings")
+ensure(); tap(id="btnMenu", wait=3); shot("settings"); turn_twice("settings")
 for t in ("btnThemeDark", "btnThemeLight", "btnThemeDefault"):
     tap(id="rowTheme", wait=1); tap(id=t, wait=3); shot("settings-" + t)
-tap(id="rowPencil", wait=1); tap(id="btnPencil3", wait=1); tap(id="rowVoice", wait=2); back(); ensure()
+tap(id="rowPencil", wait=1); tap(id="btnPencil3", wait=1); tap(id="rowVoice", wait=2); back(); tap(id="btnSettingsBack", wait=1); ensure()
 
 mark("dictionary")
 ensure(); tap(id="tabTranslate", wait=3); shot("translate")
@@ -296,7 +296,7 @@ if ns:
 
 mark("no-keep-activities")
 adb("shell", "settings", "put", "global", "always_finish_activities", "1")
-for tab in ("tabRead", "tabLearn", "tabSettings"):
+for tab in ("tabRead", "tabLearn", "btnMenu"):
     ensure(); tap(id=tab, wait=3)
     adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(2)
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(5)

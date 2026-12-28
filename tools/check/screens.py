@@ -126,7 +126,7 @@ tap(id="btnSectionQuiz"); shot("16-quiz-card")
 tap(id="btnGameStart", wait=3); shot("17-quiz"); back(); ensure_app()
 ensure_app(); tap(id="tabNumbers", wait=3); shot("19-numbers")
 tap(child_of="numbersTiles", wait=6); shot("20-numbers-game"); back(); ensure_app()
-tap(id="tabSettings", wait=3); shot("18-settings")
+tap(id="btnMenu", wait=3); shot("18-settings")
 W, H = screen_size()
 for _ in range(3):
     adb("shell", "input", "swipe", str(W // 2), str(H * 8 // 10), str(W // 2), str(H * 3 // 10), "300"); time.sleep(1)
