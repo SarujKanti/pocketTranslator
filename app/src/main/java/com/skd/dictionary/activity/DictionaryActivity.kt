@@ -55,6 +55,7 @@ import com.skd.dictionary.fragment.NumbersFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.fragment.SettingsFragment
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
 import com.skd.dictionary.adapter.SavedTranslationAdapter
@@ -237,9 +238,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     }
 
     private fun setupHeader() {
-        findViewById<TextView>(R.id.tvTitle).text = com.skd.dictionary.utils.Brand.name(this)
-        findViewById<View>(R.id.tvTagline).isVisible =
-            resources.getBoolean(R.bool.show_header_subtitle)
+        findViewById<View>(R.id.btnBack).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
         setUpCoins()
 
@@ -762,7 +761,15 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         // The switch opens Translate, where the bookmark takes its place
         findViewById<SwitchCompat>(R.id.switchTranslate).isChecked = translating
         findViewById<View>(R.id.btnSaved).isVisible = translating
-        findViewById<View>(R.id.translateToggle).isVisible = !translating
+        // Inside a Home card the bar is just back, Home, the child's class and the coins
+        val inCard = learning || reading || counting
+        findViewById<View>(R.id.btnBack).isVisible = inCard
+        findViewById<View>(R.id.translateToggle).isVisible = home
+        findViewById<View>(R.id.btnProfile).isVisible = !inCard
+        findViewById<TextView>(R.id.tvTitle).text =
+            if (inCard) ReadingCatalogue.groups[AppSettings(this).classIndex].name
+            else com.skd.dictionary.utils.Brand.name(this)
+        findViewById<View>(R.id.tvTagline).isVisible = !inCard && resources.getBoolean(R.bool.show_header_subtitle)
     }
 
     // ── Home ──
