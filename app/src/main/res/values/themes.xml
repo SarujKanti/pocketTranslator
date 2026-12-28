@@ -210,6 +210,18 @@
         <item name="android:importantForAccessibility">no</item>
     </style>
 
+    <!-- A heading on the Home screen -->
+    <style name="TextAppearance.Dictionary.HomeHeading" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="TextAppearance.Dictionary.SettingsTitle" parent="">
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">15sp</item>

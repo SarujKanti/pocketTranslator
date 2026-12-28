@@ -321,6 +321,57 @@
     <string name="profile_save">Save name</string>
     <string name="profile_saved">Name saved</string>
     <string name="profile_photo_failed">That picture could not be used. Try another one.</string>
+    <string name="tab_home">Home</string>
+    <string name="home_hello">Hi, friend! 👋</string>
+    <string name="home_hello_name">Hi, %1$s! 👋</string>
+    <string name="home_question">What shall we play today?</string>
+    <plurals name="home_stars">
+        <item quantity="one">⭐ %1$d star</item>
+        <item quantity="other">⭐ %1$d stars</item>
+    </plurals>
+    <plurals name="home_badge">
+        <item quantity="one">%1$d more star for a new badge · 🏅 %2$d</item>
+        <item quantity="other">%1$d more stars for a new badge · 🏅 %2$d</item>
+    </plurals>
+    <string name="home_today">For you today</string>
+    <string name="home_learn">Let\'s learn · %1$s</string>
+    <string name="home_english_nursery">Big letters A B C</string>
+    <string name="home_english_lkg">Small letters a b c</string>
+    <string name="home_english_ukg">Big and small letters</string>
+    <string name="home_maths_nursery">Count to 10</string>
+    <string name="home_maths_lkg">Count to 20, add</string>
+    <string name="home_maths_ukg">Add, take away, tables</string>
+    <string name="home_count_activities">%1$s · %2$d games</string>
+    <plurals name="home_stories_count">
+        <item quantity="one">%1$d story to read</item>
+        <item quantity="other">%1$d stories to read</item>
+    </plurals>
+    <plurals name="home_rhymes_count">
+        <item quantity="one">%1$d rhyme to sing</item>
+        <item quantity="other">%1$d rhymes to sing</item>
+    </plurals>
+    <string name="home_play_nursery">Find pictures, pop balloons</string>
+    <string name="home_play_lkg">First letters, little words</string>
+    <string name="home_play_ukg">Words, phrases, rhymes</string>
+    <string name="home_quiz_class">%1$s questions</string>
+    <plurals name="home_pictures_count">
+        <item quantity="one">%1$d picture to colour</item>
+        <item quantity="other">%1$d pictures to colour</item>
+    </plurals>
+    <string name="home_english">English ABC</string>
+    <string name="home_maths">Maths</string>
+    <string name="home_stories">Stories</string>
+    <string name="home_rhymes">Rhymes</string>
+    <string name="home_play">Word games</string>
+    <string name="home_quiz">Quiz</string>
+    <string name="home_colouring">Colouring</string>
+    <string name="home_languages">My languages</string>
+    <string name="home_languages_about">Hindi, Telugu and more</string>
+    <string name="home_pick_story">Story</string>
+    <string name="home_pick_rhyme">Rhyme</string>
+    <string name="home_pick_numbers">Maths</string>
+    <string name="home_pick_art">Art</string>
+    <string name="home_colour_picture">Colour a picture</string>
     <string name="play_time">Daily play time</string>
     <string name="play_time_off">No limit</string>
     <string name="play_time_off_short">Off</string>
