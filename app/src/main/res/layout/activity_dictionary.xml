@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<!-- The home screen, with Settings in a drawer that slides in from the left -->
+<androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<androidx.constraintlayout.widget.ConstraintLayout
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,11 +25,20 @@
         android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/home_side_padding"
+        android:paddingStart="4dp"
         android:paddingEnd="@dimen/home_side_padding"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnMenu"
+            android:layout_width="44dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings"
+            android:src="@drawable/ic_menu" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -73,6 +88,7 @@
             android:id="@+id/tvCoins"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
+            android:layout_marginStart="8dp"
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_coin_chip"
             android:contentDescription="@string/coins_title"
@@ -586,3 +602,12 @@
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/settingsDrawer"
+        android:name="com.skd.dictionary.fragment.SettingsFragment"
+        android:layout_width="360dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

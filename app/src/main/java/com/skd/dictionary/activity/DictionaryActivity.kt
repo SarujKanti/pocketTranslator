@@ -28,12 +28,15 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -48,6 +51,7 @@ import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.fragment.AlphabetFragment
 import com.skd.dictionary.fragment.NumbersFragment
 import com.skd.dictionary.fragment.ReadFragment
+import com.skd.dictionary.fragment.SettingsFragment
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
@@ -108,13 +112,6 @@ class DictionaryActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val slowDownloadNotice = Runnable { toast(R.string.still_translating) }
 
-    /** Settings, which may come back with the tab picked on its menu bar. */
-    private val openSettings =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val tab = result.data?.getIntExtra(SettingsActivity.EXTRA_TAB, 0) ?: 0
-            if (tab != 0) findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = tab
-        }
-
     private val voiceInput =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val spoken = result.data
@@ -150,6 +147,7 @@ class DictionaryActivity : AppCompatActivity() {
         setupInput()
         setupResultActions()
         setupBottomTabs()
+        setUpDrawer()
         observeDictionaryData()
         initTextToSpeech()
         preloadLanguages()
@@ -186,7 +184,9 @@ class DictionaryActivity : AppCompatActivity() {
 
         val header = findViewById<View>(R.id.viewHeader)
         val navContainer = findViewById<View>(R.id.navContainer)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { root, insets ->
+        val main = findViewById<View>(R.id.main)
+        val drawerContent = findViewById<View>(R.id.settingsDrawer)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.drawer)) { _, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
@@ -196,7 +196,15 @@ class DictionaryActivity : AppCompatActivity() {
             header.updateLayoutParams {
                 height = bars.top + resources.getDimensionPixelSize(R.dimen.header_height)
             }
-            root.setPadding(bars.left, 0, bars.right, max(bars.bottom, keyboard.bottom))
+            main.setPadding(bars.left, 0, bars.right, max(bars.bottom, keyboard.bottom))
+            // The drawer has its own title bar, which also runs up behind the status bar
+            findViewById<View>(R.id.settingsHeader)?.let { title ->
+                title.setPadding(title.paddingLeft, bars.top, title.paddingRight, 0)
+                title.updateLayoutParams {
+                    height = bars.top + resources.getDimensionPixelSize(R.dimen.header_height)
+                }
+            }
+            drawerContent.setPadding(bars.left, 0, 0, max(bars.bottom, keyboard.bottom))
             // Give the typing area the tab bar's room while the keyboard is up.
             navContainer.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
             WindowInsetsCompat.CONSUMED
@@ -634,14 +642,60 @@ class DictionaryActivity : AppCompatActivity() {
         showTranslation(saved)
     }
 
+    // ── Settings drawer ─────────────────────────────────────────────────────
+
+    private val drawer: DrawerLayout by lazy { findViewById(R.id.drawer) }
+
+    private val settingsFragment: SettingsFragment?
+        get() = supportFragmentManager.findFragmentById(R.id.settingsDrawer) as? SettingsFragment
+
+    /** Back closes the drawer; only on while it is open. */
+    private val closeDrawerOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = drawer.closeDrawer(GravityCompat.START)
+    }
+
+    private fun setUpDrawer() {
+        // Opened only by its buttons, so a child tracing near the edge can't pull it out
+        drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.START)
+        onBackPressedDispatcher.addCallback(this, closeDrawerOnBack)
+        drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerOpened(drawerView: View) {
+                // While open it can be swiped shut
+                drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED, GravityCompat.START)
+                leaveForSettings()
+            }
+
+            override fun onDrawerClosed(drawerView: View) {
+                drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.START)
+                returnFromSettings()
+            }
+        })
+        findViewById<View>(R.id.btnMenu).setOnClickListener { showSettings() }
+    }
+
     private fun showSettings(openProfile: Boolean = false) {
         hideKeyboard()
-        // It opens at once, as a tab does
-        openSettings.launch(
-            Intent(this, SettingsActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                .putExtra(SettingsActivity.EXTRA_OPEN_PROFILE, openProfile)
-        )
+        settingsFragment?.prepare(openProfile)
+        leaveForSettings()
+        drawer.openDrawer(GravityCompat.START)
+    }
+
+    /** The screen behind goes quiet, as it does when another tab is picked. */
+    private fun leaveForSettings() {
+        closeDrawerOnBack.isEnabled = true
+        com.skd.dictionary.utils.KidRecord.end(this)
+        (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)?.setOnScreen(false)
+        (supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment)?.setOnScreen(false)
+    }
+
+    /** The tab comes back, with what was changed in Settings. */
+    private fun returnFromSettings() {
+        closeDrawerOnBack.isEnabled = false
+        settingsFragment?.closed()
+        showProfile()
+        (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
+            ?.setPencilThickness(AppSettings(this).pencilThickness)
+        showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
     }
 
     /** Puts the profile's picture in the header. */
@@ -670,14 +724,8 @@ class DictionaryActivity : AppCompatActivity() {
     private fun setupBottomTabs() {
         val tabBar = findViewById<BottomNavigationView>(R.id.bottomNav)
         tabBar.setOnItemSelectedListener { item ->
-            // Settings is its own screen: returning false leaves the current tab selected.
-            if (item.itemId == R.id.tabSettings) {
-                showSettings()
-                false
-            } else {
-                showTab(item.itemId)
-                true
-            }
+            showTab(item.itemId)
+            true
         }
         showTranslateTab(AppSettings(this).translateTab)
         showTab(tabBar.selectedItemId)
@@ -716,6 +764,7 @@ class DictionaryActivity : AppCompatActivity() {
         super.onRestoreInstanceState(savedInstanceState)
         // The nav bar restores its selection without notifying the listener.
         showTab(findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
+        if (drawer.isDrawerOpen(GravityCompat.START)) leaveForSettings()
     }
 
     // ── Speech and helpers ──────────────────────────────────────────────────
