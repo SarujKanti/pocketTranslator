@@ -36,6 +36,7 @@ import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.ReadLanguage
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.Stars
+import com.skd.dictionary.view.HomeCardArt
 import java.util.Calendar
 
 /** The places a card on the Home screen leads to. */
@@ -209,6 +210,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_home_card, row, false)
         card.background = gradient(subject.from, subject.to, 26)
         card.clipToOutline = true
+        card.findViewById<HomeCardArt>(R.id.cardArt).place = subject.place
         card.findViewById<TextView>(R.id.tvCardIcon).apply {
             text = if (inside.picture == null) inside.icon else ""
             // Letters in the circle take the card's colour by day, and are white on its night glass
