@@ -44,6 +44,16 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_TRANSLATE, false)
         set(value) = prefs.edit().putBoolean(KEY_TRANSLATE, value).apply()
 
+    /** The child's class: 0 Nursery, 1 LKG, 2 UKG. */
+    var classIndex: Int
+        get() = prefs.getInt("class_index", 0).coerceIn(0, 2)
+        set(value) = prefs.edit().putInt("class_index", value).apply()
+
+    /** The daily play time a parent has set, in minutes; 0 is no limit. */
+    var playMinutes: Int
+        get() = prefs.getInt("play_minutes", 0)
+        set(value) = prefs.edit().putInt("play_minutes", value).apply()
+
     /** The toy the child drives in Play mode, by name. */
     var toyName: String
         get() = prefs.getString(KEY_TOY, null) ?: "Car"
