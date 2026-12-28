@@ -6,8 +6,8 @@ import kotlin.random.Random
 
 /**
  * Remembers on the phone which questions a child has had, bank by bank (a subject, a level and a
- * language), so a question does not come back until the whole bank has been used. Each day the
- * fresh questions come in a new order. Nothing leaves the phone.
+ * language), so a question does not come back until the whole bank has been used; then the bank
+ * starts over. Each day the questions come in a new order. Nothing leaves the phone.
  */
 object QuestionDiary {
     private const val PREFS = "question_diary"
@@ -35,17 +35,24 @@ object QuestionDiary {
     }
 
     /**
-     * Picks up to [count] questions of [all] that this child has not had yet, in today's order, and
-     * marks them as had. A question never comes back (the user's rule): when the bank is used up the
-     * list is short or empty, and new questions arrive with the next day's file.
+     * Picks [count] questions of [all] in today's order and marks them as had. Ones this child has
+     * not had come first; when too few are left, old ones make up the number and the bank starts
+     * over, so a game is never empty while new questions have not arrived.
      */
     fun <T> fresh(context: Context, bank: String, all: List<T>, count: Int, key: (T) -> String): List<T> {
         if (all.isEmpty()) return emptyList()
         val random = Random(today(bank).nextLong() + System.nanoTime() % 1000)
-        val had = seen(context, bank)
-        val unseen = all.filter { key(it) !in had }.shuffled(random)
-        val picked = unseen.take(count)
+        val (picked, startOver) = pick(all, seen(context, bank), count, random, key)
+        if (startOver) forget(context, bank)
         mark(context, bank, picked.map(key))
         return picked
+    }
+
+    /** The questions for a round, and whether the bank has been used up and starts over. */
+    fun <T> pick(all: List<T>, had: Set<String>, count: Int, random: Random, key: (T) -> String): Pair<List<T>, Boolean> {
+        val (old, new) = all.partition { key(it) in had }
+        val first = new.shuffled(random).take(count)
+        if (first.size == count) return first to false
+        return first + old.shuffled(random).take(count - first.size) to true
     }
 }

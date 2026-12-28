@@ -265,8 +265,7 @@ class NumberGameScreen(
     private fun start() {
         turn++
         com.skd.dictionary.utils.KidRecord.begin(context, com.skd.dictionary.utils.KidRecord.NUMBERS)
-        // The rounds come only from the question file online, kept on the phone: questions this
-        // child has not had before come first, and once a game's questions run out it starts over
+        // Questions this child has not had before come first, and once they run out it starts over
         val bank = "numbers_${level}_$game"
         val myTurn = turn
         showMessage("⏳", context.getString(R.string.questions_getting), null, null)
@@ -278,12 +277,6 @@ class NumberGameScreen(
                 return@ensure
             }
             val picked = com.skd.dictionary.utils.QuestionDiary.fresh(context, bank, all, NumberGames.ROUNDS, NumberGames::key)
-            if (picked.isEmpty()) {
-                showMessage("🏆", context.getString(R.string.questions_all_done_title),
-                    context.getString(R.string.questions_all_done), null)
-                clips.say(context.getString(R.string.questions_all_done_title))
-                return@ensure
-            }
             // A little harder as the game goes on: the smaller numbers first
             rounds = picked.sortedBy { (it.groups.sum() + (it.answers.getOrNull(it.right)?.toIntOrNull() ?: 0)) }
             begin()

@@ -18,8 +18,8 @@ android {
         applicationId = "com.saruj.dictionary"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.5.0"
+        versionCode = 9
+        versionName = "1.8.1"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -135,6 +135,9 @@ dependencies {
         implementation (platform("com.google.firebase:firebase-bom:33.7.0"))
         implementation ("com.google.firebase:firebase-auth")
         implementation ("com.google.firebase:firebase-firestore")
+
+        // Play's in-app updates: tells when Google Play has a newer version
+        implementation ("com.google.android.play:app-update:2.1.0")
     }
 
 }

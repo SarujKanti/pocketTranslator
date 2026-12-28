@@ -9,7 +9,6 @@ import android.os.Build
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.skd.dictionary.R
 
 /**
@@ -47,25 +46,17 @@ object VersionLook {
         return ColorUtils.blendARGB(own, system, 0.6f)
     }
 
-    /** The top bar and the tab bar of the main screen. */
-    fun applyBars(activity: Activity, header: View?, tabBar: BottomNavigationView?) {
+    /** The title bar of the main screen and of Settings. */
+    fun applyBars(activity: Activity, header: View?) {
         if (tier == Tier.PLAIN) return
         val dark = isDark(activity)
         var color = barColor(activity)
         if (tier == Tier.GLASS) color = ColorUtils.setAlphaComponent(color, if (dark) 0xD9 else 0xCC)
         val edge = if (dark) Color.argb(40, 255, 255, 255) else Color.argb(60, 255, 255, 255)
-        header?.background = glassShape(activity, color, edge, bottomEdge = true)
-        tabBar?.background = glassShape(activity, color, edge, bottomEdge = false)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val indicator = ContextCompat.getColor(
-                activity,
-                if (dark) android.R.color.system_accent1_700 else android.R.color.system_accent1_100
-            )
-            tabBar?.itemActiveIndicatorColor = android.content.res.ColorStateList.valueOf(indicator)
-        }
+        header?.background = glassShape(activity, color, edge)
     }
 
-    private fun glassShape(context: Context, fill: Int, edge: Int, bottomEdge: Boolean): GradientDrawable =
+    private fun glassShape(context: Context, fill: Int, edge: Int): GradientDrawable =
         GradientDrawable().apply {
             setColor(fill)
             if (tier == Tier.GLASS) {

@@ -51,8 +51,6 @@ class PlayScreen(
     private val onClose: () -> Unit,
 ) : BalloonPopView.Listener {
 
-    /** Called when every word of the chosen game has been played: questions never repeat. */
-    var onAllDone: (() -> Unit)? = null
 
     private val context = root.context
     private val density = context.resources.displayMetrics.density
@@ -240,10 +238,7 @@ class PlayScreen(
         val fresh = com.skd.dictionary.utils.QuestionDiary.fresh(
             context, "play_${com.skd.dictionary.utils.ReadLanguage.code}_${level}_$g", pool, ReadGames.roundsOf(g),
         ) { it.game + "|" + it.word }
-        if (fresh.isEmpty()) {
-            onAllDone?.invoke()
-            return
-        }
+        if (fresh.isEmpty()) return
         start(ReadGames.mix(fresh, ReadGames.roundsOf(g)))
     }
 

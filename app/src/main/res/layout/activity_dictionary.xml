@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<!-- The home screen, with Settings in a drawer that slides in from the left -->
+<androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<androidx.constraintlayout.widget.ConstraintLayout
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,11 +25,20 @@
         android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/home_side_padding"
+        android:paddingStart="4dp"
         android:paddingEnd="@dimen/home_side_padding"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnMenu"
+            android:layout_width="44dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings"
+            android:src="@drawable/ic_menu" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -73,6 +88,7 @@
             android:id="@+id/tvCoins"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
+            android:layout_marginStart="8dp"
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_coin_chip"
             android:contentDescription="@string/coins_title"
@@ -518,7 +534,6 @@
         android:name="com.skd.dictionary.fragment.AlphabetFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_app"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/navContainer"
         app:layout_constraintEnd_toEndOf="parent"
@@ -531,7 +546,6 @@
         android:name="com.skd.dictionary.fragment.NumbersFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/bg_learn"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/navContainer"
         app:layout_constraintEnd_toEndOf="parent"
@@ -544,45 +558,60 @@
         android:name="com.skd.dictionary.fragment.ReadFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_app"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/navContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/viewHeader" />
 
-    <!-- Tab bar: full width, with a hairline above it -->
-    <LinearLayout
+    <!-- Tab bar: a pane of frosted glass that floats on the app's background -->
+    <FrameLayout
         android:id="@+id/navContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="@dimen/nav_float_gap"
+        android:paddingEnd="14dp"
+        android:paddingBottom="@dimen/nav_float_gap"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="560dp">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/card_border" />
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNav"
+        <FrameLayout
+            android:id="@+id/navPanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/surface"
-            android:minHeight="@dimen/nav_height"
-            app:elevation="0dp"
-            app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
-            app:itemIconSize="@dimen/nav_icon_size"
-            app:itemIconTint="@color/nav_icon"
-            app:itemPaddingBottom="@dimen/nav_padding_bottom"
-            app:itemPaddingTop="@dimen/nav_padding_top"
-            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
-            app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
-            app:itemTextColor="@color/nav_icon"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/menu_bottom_nav" />
-    </LinearLayout>
+            android:background="@drawable/bg_glass_nav">
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/bottomNav"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:minHeight="@dimen/nav_height"
+                app:backgroundTint="@android:color/transparent"
+                app:elevation="0dp"
+                app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
+                app:itemIconSize="@dimen/nav_icon_size"
+                app:itemIconTint="@color/nav_icon"
+                app:itemPaddingBottom="@dimen/nav_padding_bottom"
+                app:itemPaddingTop="@dimen/nav_padding_top"
+                app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
+                app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
+                app:itemTextColor="@color/nav_icon"
+                app:labelVisibilityMode="labeled"
+                app:menu="@menu/menu_bottom_nav" />
+        </FrameLayout>
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/settingsDrawer"
+        android:name="com.skd.dictionary.fragment.SettingsFragment"
+        android:layout_width="360dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

@@ -91,20 +91,13 @@
             android:minHeight="44dp"
             android:text="@string/profile_save" />
 
-        <TextView
-            android:id="@+id/tvProfileAccount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
-
         <Button
             android:id="@+id/btnProfileAccount"
-            style="@style/Widget.Dictionary.LearnButton.Outlined"
+            style="@style/Widget.Dictionary.LearnButton"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginTop="6dp"
-            android:minHeight="44dp" />
+            android:minHeight="44dp"
+            android:text="@string/sign_in" />
     </LinearLayout>
 </merge>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Settings: a title bar with a back arrow, the rows in cards, and the menu bar -->
+<!-- Settings, in the drawer: a title bar with a back arrow that closes it, and the rows in cards -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/settingsRoot"
@@ -14,7 +14,7 @@
 
     <!-- The status bar inset is added to its height and top padding. -->
     <LinearLayout
-        android:id="@+id/viewHeader"
+        android:id="@+id/settingsHeader"
         android:layout_width="match_parent"
         android:layout_height="@dimen/header_height"
         android:background="@color/surface"
@@ -386,6 +386,109 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <!-- About the app, and its privacy policy, which is a page on the web -->
+                <LinearLayout
+                    android:id="@+id/cardAbout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_settings_card"
+                    android:orientation="vertical"
+                    android:padding="1dp">
+
+                    <LinearLayout
+                        android:id="@+id/rowAbout"
+                        style="@style/Widget.Dictionary.SettingsRow">
+
+                        <ImageView
+                            style="@style/Widget.Dictionary.SettingsIcon"
+                            android:backgroundTint="@color/language_badge_plain"
+                            android:src="@drawable/ic_info"
+                            app:tint="@color/primary_dark" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/about_app"
+                                android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
+
+                            <TextView
+                                android:id="@+id/tvAboutValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Dictionary.SettingsValue" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/ivAboutChevron"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_down" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/optionsAbout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginEnd="20dp"
+                        android:layout_marginBottom="14dp"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/about_text"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/card_border" />
+
+                    <LinearLayout
+                        android:id="@+id/rowPrivacy"
+                        style="@style/Widget.Dictionary.SettingsRow">
+
+                        <ImageView
+                            style="@style/Widget.Dictionary.SettingsIcon"
+                            android:backgroundTint="@color/language_badge_plain"
+                            android:src="@drawable/ic_shield"
+                            app:tint="@color/primary_dark" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/privacy_policy"
+                                android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/privacy_policy_value"
+                                android:textAppearance="@style/TextAppearance.Dictionary.SettingsValue" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:rotation="-90"
+                            android:src="@drawable/ic_chevron_down" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <LinearLayout
                     android:id="@+id/cardClear"
                     android:layout_width="match_parent"
@@ -418,34 +521,19 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- The main screen's menu bar, hidden while the keyboard is up -->
-    <LinearLayout
-        android:id="@+id/navContainer"
+    <!-- Stays at the bottom of the screen, and only while somebody is signed in -->
+    <Button
+        android:id="@+id/btnLogout"
+        style="@style/Widget.Dictionary.LearnButton.Outlined"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/card_border" />
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNav"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/surface"
-            android:minHeight="@dimen/nav_height"
-            app:elevation="0dp"
-            app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
-            app:itemIconSize="@dimen/nav_icon_size"
-            app:itemIconTint="@color/nav_icon"
-            app:itemPaddingBottom="@dimen/nav_padding_bottom"
-            app:itemPaddingTop="@dimen/nav_padding_top"
-            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
-            app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
-            app:itemTextColor="@color/nav_icon"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/menu_bottom_nav" />
-    </LinearLayout>
+        android:layout_height="48dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
+        android:minHeight="48dp"
+        android:text="@string/log_out"
+        android:textColor="@color/danger"
+        android:visibility="gone"
+        app:strokeColor="@color/danger" />
 </LinearLayout>

@@ -48,11 +48,6 @@
             android:name=".activity.LoginActivity"
             android:exported="false" />
         <activity
-            android:name=".activity.SettingsActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:windowSoftInputMode="adjustResize|stateHidden" />
-        <activity
             android:name=".activity.ParentsReportActivity"
             android:exported="false" />
         <activity

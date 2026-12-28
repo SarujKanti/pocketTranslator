@@ -37,9 +37,10 @@ object Profile {
 
     private fun prefs(context: Context) = context.getSharedPreferences("profile", Context.MODE_PRIVATE)
 
-    /** The chosen name, else the one the account starts with, else null. */
+    /** The chosen name, else the one the account starts with. Null while nobody is signed in. */
     fun name(context: Context): String? =
-        prefs(context).getString(KEY_NAME, null) ?: defaultName(context)
+        if (!Account.isSignedIn(context)) null
+        else prefs(context).getString(KEY_NAME, null) ?: defaultName(context)
 
     /** A blank name goes back to the one the account starts with. */
     fun setName(context: Context, name: String) {
@@ -63,8 +64,13 @@ object Profile {
             .take(30)
             .ifEmpty { null }
 
-    /** The picture to show in a circle of [size] pixels: the photo, else an initial, else a person. */
+    /**
+     * The picture to show in a circle of [size] pixels: the photo, else an initial, else a person.
+     * With nobody signed in it is always the person.
+     */
     fun avatar(context: Context, size: Int): Drawable {
+        val person = ContextCompat.getDrawable(context, R.drawable.ic_profile)!!
+        if (!Account.isSignedIn(context)) return person
         val file = listOf(OWN_PHOTO, GOOGLE_PHOTO).map { File(context.filesDir, it) }.firstOrNull { it.exists() }
         val photo = file?.let { BitmapFactory.decodeFile(it.path) }
         if (photo != null) {
@@ -78,7 +84,7 @@ object Profile {
                 ColorStateList.valueOf(ContextCompat.getColor(context, R.color.white))
             )
         }
-        return ContextCompat.getDrawable(context, R.drawable.ic_profile)!!
+        return person
     }
 
     /** Saves a picture picked from the gallery, cut square. Call off the main thread. */

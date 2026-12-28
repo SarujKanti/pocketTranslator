@@ -1,0 +1,135 @@
+# Wordbloom play questions, en, lkg. Updated 2026-12-23. Same lines as the app's own files.
+letter | cat | 🐱 | b, d
+build | hen | 🐔 |
+read | pen | 🖊️ | 🐔, 🐷
+letter | sun | ☀️ | m, t
+build | pig | 🐷 |
+read | bed | 🛏️ | 🐱, ☀️
+letter | dog | 🐶 | g, p
+build | box | 📦 |
+read | bus | 🚌 | 🛏️, 📦
+letter | red | 🔴 | b, n
+letter | fish | 🐟 | s, m
+build | cat | 🐱 |
+read | hat | 🎩 | 🐶, 🛏️
+letter | pig | 🐷 | d, h
+build | sun | ☀️ |
+read | cup | 🥤 | 🐷, 🚌
+letter | map | 🗺️ | t, b
+build | bus | 🚌 |
+read | fox | 🦊 | 🐱, 🐮
+letter | net | 🥅 | p, c
+build | hat | 🎩 |
+read | bag | 🎒 | 🥚, 🍌
+letter | van | 🚐 | r, g
+build | dog | 🐶 |
+read | web | 🕸️ | ☀️, 🌙
+letter | kite | 🪁 | f, s
+build | pen | 🖊️ |
+read | sun | ☀️ | 🌙, ⭐
+letter | log | 🪵 | n, h
+build | cup | 🥤 |
+letterpop | ball | ⚽ | d, p
+letterpop | sun | ☀️ | m, t
+letterpop | fish | 🐟 | h, v
+letterpop | moon | 🌙 | n, w
+letterpop | goat | 🐐 | j, k
+letterpop | pig | 🐷 | b, q
+letterpop | tree | 🌳 | f, l
+letterpop | hen | 🐔 | n, r
+memory | cat | 🐱 | 🐶 ~ dog, ☀️ ~ sun, 🚌 ~ bus
+memory | pig | 🐷 | 🥚 ~ egg, 🦊 ~ fox, 🎩 ~ hat
+memory | bed | 🛏️ | 🥤 ~ cup, 🗺️ ~ map, 🐔 ~ hen
+memory | net | 🥅 | 🖊️ ~ pen, 🎒 ~ bag, 🚐 ~ van
+fish | cat | | cot, cut
+fish | dog | | dig, dot
+fish | sun | | sit, run
+fish | hat | | hot, ham
+fish | pen | | pin, pan
+fish | bed | | bad, bud
+fish | box | | fox, bag
+fish | map | | mop, cap
+missing | cat | 🐱 | o, i
+missing | dog | 🐶 | a, u
+missing | sun | ☀️ | a, e
+missing | pig | 🐷 | a, o
+missing | hen | 🐔 | a, u
+missing | bus | 🚌 | i, a
+missing | cup | 🥤 | a, o
+missing | web | 🕸️ | i, u
+paint | apple | | apple
+paint | bus | | bus
+paint | flower | | flower
+paint | fish | | fish
+paint | duck | | duckling
+paint | balloon | | balloons
+paint | cake | | cupcake
+paint | butterfly | | butterfly
+colouring | bus | | bus
+colouring | cake | | cupcake
+colouring | umbrella | | umbrella
+colouring | turnip | | turnip
+colouring | frog | | frog
+colouring | teddy | | teddy bear
+colouring | crab | | crab
+colouring | owl | | owl
+build | fan | 🪭 |
+read | hen | 🐔 | 🦊, 🚐
+build | car | 🚗 |
+letter | jam | 🍯 | z, h
+read | map | 🗺️ | 🐮, ☕
+build | egg | 🥚 |
+read | bat | 🦇 | 🛏️, 🐷
+letter | fox | 🦊 | w, d
+letter | fan | 🪭 | d, n
+letter | toy | 🧸 | d, v
+letter | bee | 🐝 | p, r
+read | fan | 🪭 | 🚐, 🦊
+letter | web | 🕸️ | s, m
+read | toy | 🧸 | 🕸️, 🪭
+read | cow | 🐮 | 🪭, 🗺️
+letter | cup | 🥤 | n, m
+build | lip | 👄 |
+read | ant | 🐜 | 🐮, 🥤
+letter | leg | 🦵 | k, n
+letter | mug | ☕ | v, g
+letter | bag | 🎒 | h, r
+read | car | 🚗 | 🦵, 🐷
+build | zip | 🤐 |
+build | ant | 🐜 |
+read | pot | 🍲 | 🐶, 🤐
+letter | ant | 🐜 | r, w
+build | van | 🚐 |
+letter | zip | 🤐 | p, v
+build | owl | 🦉 |
+letter | owl | 🦉 | p, v
+letter | egg | 🥚 | l, d
+build | pot | 🍲 |
+letter | bed | 🛏️ | f, r
+build | cow | 🐮 |
+read | net | 🥅 | 🍯, 🦵
+read | lip | 👄 | ☕, 🦵
+read | key | 🔑 | 🚌, 🪭
+build | leg | 🦵 |
+read | log | 🪵 | 🍯, 🎩
+letter | car | 🚗 | b, g
+read | box | 📦 | 🎩, 🦉
+build | rat | 🐀 |
+letter | bus | 🚌 | w, s
+build | log | 🪵 |
+letter | rat | 🐀 | g, v
+build | web | 🕸️ |
+build | bed | 🛏️ |
+letter | cow | 🐮 | z, j
+build | key | 🔑 |
+build | map | 🗺️ |
+build | toy | 🧸 |
+read | zip | 🤐 | 🎩, 🥚
+build | bat | 🦇 |
+read | pig | 🐷 | 🐝, 🐔
+read | mug | ☕ | 🔑, 🦇
+read | egg | 🥚 | ☀️, 👄
+letter | lip | 👄 | w, m
+build | mug | ☕ |
+letter | pen | 🖊️ | k, j
+build | jam | 🍯 |
