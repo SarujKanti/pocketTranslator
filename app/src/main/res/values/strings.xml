@@ -321,6 +321,10 @@
     <string name="profile_save">Save name</string>
     <string name="profile_saved">Name saved</string>
     <string name="profile_photo_failed">That picture could not be used. Try another one.</string>
+    <string name="play_time">Daily play time</string>
+    <string name="play_time_off">No limit</string>
+    <string name="play_time_off_short">Off</string>
+    <string name="play_time_minutes">%1$d minutes a day</string>
     <string name="rest_title">Time for a rest!</string>
     <string name="rest_message">Bloom is sleepy. You did well today. See you tomorrow!</string>
     <string name="rest_more">Grown-ups: press and hold for %1$d more minutes</string>

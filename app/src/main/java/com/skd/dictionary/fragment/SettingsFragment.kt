@@ -32,6 +32,7 @@ import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Glass
 import com.skd.dictionary.utils.Profile
+import com.skd.dictionary.utils.ScreenTime
 import com.skd.dictionary.utils.SavedTranslations
 import com.skd.dictionary.utils.VersionLook
 import kotlin.concurrent.thread
@@ -54,10 +55,15 @@ class SettingsFragment : Fragment() {
         R.id.btnPencil1, R.id.btnPencil2, R.id.btnPencil3, R.id.btnPencil4, R.id.btnPencil5
     )
 
+    private val playButtons = intArrayOf(
+        R.id.btnPlayOff, R.id.btnPlay15, R.id.btnPlay30, R.id.btnPlay45, R.id.btnPlay60
+    )
+
     /** The rows that open: the row, what opens under it, and its arrow. */
     private val sections = listOf(
         Section(R.id.rowTheme, R.id.optionsTheme, R.id.ivThemeChevron),
         Section(R.id.rowPencil, R.id.optionsPencil, R.id.ivPencilChevron),
+        Section(R.id.rowPlayTime, R.id.optionsPlayTime, R.id.ivPlayTimeChevron),
         Section(R.id.rowAbout, R.id.optionsAbout, R.id.ivAboutChevron),
         Section(R.id.rowProfile, R.id.optionsProfile, R.id.ivProfileChevron)
     )
@@ -98,6 +104,7 @@ class SettingsFragment : Fragment() {
         }
         setUpTheme()
         setUpPencil()
+        setUpPlayTime()
         setUpProfile()
         // A card's ripple stays inside its rounded corners
         listOf(R.id.cardAccount, R.id.cardPreferences, R.id.cardAbout, R.id.cardClear)
@@ -172,6 +179,22 @@ class SettingsFragment : Fragment() {
             settings.themeMode = picked.mode
             find<TextView>(R.id.tvThemeValue).setText(picked.label)
             AppCompatDelegate.setDefaultNightMode(picked.mode)
+        }
+    }
+
+    private fun setUpPlayTime() {
+        val group = find<RadioGroup>(R.id.optionsPlayTime)
+        group.check(playButtons[ScreenTime.CHOICES.indexOf(settings.playMinutes).coerceAtLeast(0)])
+        group.setOnCheckedChangeListener { _, checkedId ->
+            settings.playMinutes = ScreenTime.CHOICES[playButtons.indexOf(checkedId)]
+            showPlayTime()
+        }
+        showPlayTime()
+    }
+
+    private fun showPlayTime() {
+        find<TextView>(R.id.tvPlayTimeValue).text = settings.playMinutes.let {
+            if (it == 0) getString(R.string.play_time_off) else getString(R.string.play_time_minutes, it)
         }
     }
 
