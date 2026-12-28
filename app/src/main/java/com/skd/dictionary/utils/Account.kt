@@ -51,10 +51,10 @@ object Account {
     private val uploading = mutableSetOf<String>()
 
     /**
-     * Gmail sign-in and coins on the account stay off for now, even once the Firebase file is in
-     * the app (Firebase is used only to fetch the daily questions). Turn on here when wanted.
+     * Gmail sign-in and coins on the account, once the Firebase file is in the app. Set this to
+     * false to hide sign-in and keep Firebase for the daily questions only.
      */
-    const val SIGN_IN_ON = false
+    const val SIGN_IN_ON = true
 
     /** True when the Firebase file is in the app, so Gmail sign-in can work. */
     fun isSetUp(context: Context): Boolean =
