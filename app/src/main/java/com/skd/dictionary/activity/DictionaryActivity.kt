@@ -691,6 +691,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         closeDrawerOnBack.isEnabled = false
         settingsFragment?.closed()
         showProfile()
+        // A new limit counts at once
+        checkPlayTime()
         (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
             ?.setPencilThickness(AppSettings(this).pencilThickness)
         showScreen()
@@ -704,6 +706,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     }
 
     override fun onPause() {
+        handler.removeCallbacks(countPlay)
         super.onPause()
         com.skd.dictionary.utils.KidRecord.pause(this)
     }
@@ -715,6 +718,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         showProfile()
         val learn = supportFragmentManager.findFragmentById(R.id.learnContainer)
         (learn as? AlphabetFragment)?.setPencilThickness(AppSettings(this).pencilThickness)
+        handler.postDelayed(countPlay, PLAY_TICK_SECONDS * 1000)
+        checkPlayTime()
     }
 
     // ── Tabs ────────────────────────────────────────────────────────────────
@@ -805,6 +810,36 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     override fun showClass(index: Int) {
         readFragment?.showClass(index)
         numbersFragment?.showClass(index)
+    }
+
+    // ── Daily play time ──
+
+    private var restScreen: android.app.Dialog? = null
+
+    private val countPlay = object : Runnable {
+        override fun run() {
+            com.skd.dictionary.utils.ScreenTime.add(this@DictionaryActivity, PLAY_TICK_SECONDS)
+            checkPlayTime()
+            handler.postDelayed(this, PLAY_TICK_SECONDS * 1000)
+        }
+    }
+
+    /** Puts the sleepy flower over the app once today's play time is used. */
+    private fun checkPlayTime() {
+        if (!com.skd.dictionary.utils.ScreenTime.isOver(this)) {
+            restScreen?.dismiss()
+            restScreen = null
+            return
+        }
+        if (restScreen?.isShowing == true) return
+        readFragment?.setOnScreen(false)
+        numbersFragment?.setOnScreen(false)
+        com.skd.dictionary.utils.KidRecord.end(this)
+        restScreen = com.skd.dictionary.utils.RestScreen.show(this) {
+            com.skd.dictionary.utils.ScreenTime.extend(this)
+            checkPlayTime()
+            showScreen()
+        }
     }
 
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
@@ -954,6 +989,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         coinSheet?.dismiss()
         openDialog?.dismiss()
         openDialog = null
+        restScreen?.dismiss()
+        restScreen = null
         super.onDestroy()
         requestId++
         handler.removeCallbacks(slowDownloadNotice)
@@ -970,5 +1007,6 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         const val KEY_SCREEN = "screen"
         const val KEY_CURRENT = "current_translation"
         const val SLOW_DOWNLOAD_MILLIS = 10_000L
+        const val PLAY_TICK_SECONDS = 10L
     }
 }
