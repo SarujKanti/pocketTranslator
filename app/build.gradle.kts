@@ -135,6 +135,9 @@ dependencies {
         implementation (platform("com.google.firebase:firebase-bom:33.7.0"))
         implementation ("com.google.firebase:firebase-auth")
         implementation ("com.google.firebase:firebase-firestore")
+
+        // Play's in-app updates: tells when Google Play has a newer version
+        implementation ("com.google.android.play:app-update:2.1.0")
     }
 
 }
