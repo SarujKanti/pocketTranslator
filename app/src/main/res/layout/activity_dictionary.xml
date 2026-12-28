@@ -567,39 +567,46 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/viewHeader" />
 
-    <!-- Tab bar: full width, with a hairline above it -->
-    <LinearLayout
+    <!-- Tab bar: a pane of frosted glass that floats on the app's background -->
+    <FrameLayout
         android:id="@+id/navContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="@dimen/nav_float_gap"
+        android:paddingEnd="14dp"
+        android:paddingBottom="@dimen/nav_float_gap"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="560dp">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/card_border" />
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNav"
+        <FrameLayout
+            android:id="@+id/navPanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/surface"
-            android:minHeight="@dimen/nav_height"
-            app:elevation="0dp"
-            app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
-            app:itemIconSize="@dimen/nav_icon_size"
-            app:itemIconTint="@color/nav_icon"
-            app:itemPaddingBottom="@dimen/nav_padding_bottom"
-            app:itemPaddingTop="@dimen/nav_padding_top"
-            app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
-            app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
-            app:itemTextColor="@color/nav_icon"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/menu_bottom_nav" />
-    </LinearLayout>
+            android:background="@drawable/bg_glass_nav">
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/bottomNav"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:minHeight="@dimen/nav_height"
+                app:backgroundTint="@android:color/transparent"
+                app:elevation="0dp"
+                app:itemActiveIndicatorStyle="@style/Widget.Dictionary.NavIndicator"
+                app:itemIconSize="@dimen/nav_icon_size"
+                app:itemIconTint="@color/nav_icon"
+                app:itemPaddingBottom="@dimen/nav_padding_bottom"
+                app:itemPaddingTop="@dimen/nav_padding_top"
+                app:itemTextAppearanceActive="@style/TextAppearance.Dictionary.NavActive"
+                app:itemTextAppearanceInactive="@style/TextAppearance.Dictionary.Nav"
+                app:itemTextColor="@color/nav_icon"
+                app:labelVisibilityMode="labeled"
+                app:menu="@menu/menu_bottom_nav" />
+        </FrameLayout>
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 

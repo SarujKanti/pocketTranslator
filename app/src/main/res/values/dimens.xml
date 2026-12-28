@@ -27,6 +27,7 @@
     <dimen name="splash_footer_margin">56dp</dimen>
     <!-- Bottom tab bar -->
     <dimen name="nav_height">64dp</dimen>
+    <dimen name="nav_float_gap">6dp</dimen>
     <dimen name="nav_padding_top">8dp</dimen>
     <dimen name="nav_padding_bottom">10dp</dimen>
     <dimen name="nav_indicator_height">30dp</dimen>
