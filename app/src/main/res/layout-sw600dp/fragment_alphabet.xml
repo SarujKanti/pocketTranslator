@@ -17,16 +17,9 @@
         android:orientation="horizontal">
 
         <include
-            layout="@layout/learn_advance_switch"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/advance_row_height"
-            android:layout_weight="1" />
-
-        <include
             layout="@layout/learn_mode_switch"
             android:layout_width="0dp"
             android:layout_height="@dimen/segment_height"
-            android:layout_marginStart="12dp"
             android:layout_weight="1" />
     </LinearLayout>
 

@@ -27,20 +27,6 @@
             android:gravity="center_vertical"
             android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <include
-                    layout="@layout/learn_advance_switch"
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/advance_row_height"
-                    android:layout_weight="1" />
-
-            </LinearLayout>
-
             <include
                 layout="@layout/learn_group_switch"
                 android:layout_width="match_parent"

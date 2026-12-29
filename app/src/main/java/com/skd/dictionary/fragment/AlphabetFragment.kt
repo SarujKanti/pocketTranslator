@@ -15,7 +15,6 @@ import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
-import android.widget.CompoundButton
 import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -173,13 +172,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             if (right - left != oldRight - oldLeft) row.post { fitTabs(right - left) }
         }
         setUpLanguageTabs(view.findViewById(R.id.languageTabs))
-        view.findViewById<CompoundButton>(R.id.switchAdvance).apply {
-            isChecked = !kids
-            setOnCheckedChangeListener { _, checked -> setAdvance(checked) }
-        }
-        view.findViewById<View>(R.id.rowAdvance).setOnClickListener {
-            view.findViewById<CompoundButton>(R.id.switchAdvance).toggle()
-        }
         applyKids()
 
         view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }
@@ -229,9 +221,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         modeSwitch?.visibility = if (kids) View.GONE else View.VISIBLE
         mapButton?.visibility = if (kids) View.VISIBLE else View.GONE
         languageCard?.visibility = if (kids) View.GONE else View.VISIBLE
-        // The row names what the switch leads to: the other languages, or back to English
-        view?.findViewById<TextView>(R.id.tvAdvance)
-            ?.setText(if (kids) R.string.learn_advance else R.string.learn_english)
         // Alone in its row, the ABC / abc switch has no neighbour to leave a gap for.
         (toggleGroup?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
             if (groupGap < 0) groupGap = params.marginStart
@@ -244,7 +233,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     /** Applies a pencil thickness picked in Settings. */
     /** From a Home card: the Indian languages, or the English letters, [group] 0 for ABC and 1 for abc. */
     fun openLanguages(indian: Boolean, group: Int? = null) {
-        view?.findViewById<CompoundButton>(R.id.switchAdvance)?.isChecked = indian
+        if (view == null) return
+        if (indian == kids) setAdvance(indian)
         if (group != null) toggleGroup?.check(GROUP_BUTTONS[group])
     }
 
