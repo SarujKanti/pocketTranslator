@@ -237,25 +237,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun showPicks(row: LinearLayout, level: String, group: AgeGroup, code: String) {
         val context = requireContext()
+        val settings = AppSettings(context)
         val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
         row.removeAllViews()
-        unlocked(context, code, "story", group.stories).let { titles ->
-            titles.getOrNull(day % maxOf(1, titles.size))?.let { title ->
-                val slug = ReadingCatalogue.slug(title)
-                pick(row, R.string.home_pick_story, title, "📚", pictures(code, "story/${slug}_p1.webp"), HomePlace.STORIES, title)
-            }
+        // Rhymes and stories show where the child stopped; before the first one, a pick for the day
+        fun stopped(kind: String, titles: List<String>) =
+            settings.lastRead(kind, level)?.takeIf { it in titles } ?: titles.getOrNull(day % maxOf(1, titles.size))
+        stopped("poem", unlocked(context, code, "poem", group.poems))?.let { title ->
+            val slug = ReadingCatalogue.slug(title)
+            pick(row, R.string.home_pick_rhyme, title, "🎵", pictures(code, "poem/${slug}_0.webp", "poem/${slug}_0.jpg"), HomePlace.RHYMES, title)
         }
-        unlocked(context, code, "poem", group.poems).let { titles ->
-            titles.getOrNull(day % maxOf(1, titles.size))?.let { title ->
-                val slug = ReadingCatalogue.slug(title)
-                pick(row, R.string.home_pick_rhyme, title, "🎵", pictures(code, "poem/${slug}_0.webp", "poem/${slug}_0.jpg"), HomePlace.RHYMES, title)
-            }
+        stopped("story", unlocked(context, code, "story", group.stories))?.let { title ->
+            val slug = ReadingCatalogue.slug(title)
+            pick(row, R.string.home_pick_story, title, "📚", pictures(code, "story/${slug}_p1.webp"), HomePlace.STORIES, title)
         }
         val games = NumberGames.TILES.getValue(level).filter { it !in LEARNING }
         val game = games[day % games.size]
-        val (gameName, gameIcon) = NumberGames.NAMES_OF.getValue(game)
-        pick(row, R.string.home_pick_numbers, gameName, gameIcon, emptyList(), HomePlace.NUMBERS, game)
-        pick(row, R.string.home_pick_art, getString(R.string.home_colour_picture), "🖍️", emptyList(), HomePlace.COLOURING, null)
+        val (gameName, _) = NumberGames.NAMES_OF.getValue(game)
+        pick(row, R.string.home_pick_numbers, gameName, R.drawable.pick_maths, HomePlace.NUMBERS, game)
+        pick(row, R.string.home_pick_art, getString(R.string.home_colour_picture), R.drawable.pick_colour, HomePlace.COLOURING, null)
     }
 
     /** The titles of [titles] that have their words to read. */
@@ -272,11 +272,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
     private fun pick(row: LinearLayout, kind: Int, title: String, icon: String, pictures: List<String>, place: HomePlace, item: String?) {
-        val card = layoutInflater.inflate(R.layout.item_home_pick, row, false)
-        card.clipToOutline = true
-        card.findViewById<TextView>(R.id.tvPickKind).setText(kind)
-        card.findViewById<TextView>(R.id.tvPickTitle).text = title
         val picture = pictures.firstNotNullOfOrNull { load(it) }
+        val card = pickCard(kind, title, place, item)
         val image = card.findViewById<ImageView>(R.id.ivPickPicture)
         image.setImageBitmap(picture)
         dim(image)
@@ -287,9 +284,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         // A pick with no picture of its own takes its subject's colours
         if (picture == null) subjects.first { it.place == place }.let { card.background = gradient(it.from, it.to, 22) }
+        row.addView(card)
+    }
+
+    /** A pick with a drawing of its own, for the subjects that have no story pictures. */
+    private fun pick(row: LinearLayout, kind: Int, title: String, drawing: Int, place: HomePlace, item: String?) {
+        val card = pickCard(kind, title, place, item)
+        card.findViewById<ImageView>(R.id.ivPickPicture).apply {
+            setImageResource(drawing)
+            dim(this)
+        }
+        card.findViewById<View>(R.id.tvPickIcon).isVisible = false
+        row.addView(card)
+    }
+
+    private fun pickCard(kind: Int, title: String, place: HomePlace, item: String?): View {
+        val card = layoutInflater.inflate(R.layout.item_home_pick, view?.findViewById(R.id.homePicks), false)
+        card.clipToOutline = true
+        card.findViewById<TextView>(R.id.tvPickKind).setText(kind)
+        card.findViewById<TextView>(R.id.tvPickTitle).text = title
         card.contentDescription = "${getString(kind)}: $title"
         tappable(card) { host?.openFromHome(place, item) }
-        row.addView(card)
+        return card
     }
 
     /** Where a story's or rhyme's picture may be: the language's own first, then the English one. */
