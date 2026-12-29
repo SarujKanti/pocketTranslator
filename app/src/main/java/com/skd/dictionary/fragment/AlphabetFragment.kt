@@ -90,7 +90,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private val modeButtons = listOf(R.id.btnModePlay, R.id.btnModeTrace, R.id.btnModeWrite)
 
     private val alphabet: Alphabet
-        get() = Alphabets.all[languageIndex]
+        get() = if (languageIndex == 0 && settings.classIndex == 0) CAPITALS else Alphabets.all[languageIndex]
 
     private val letters: List<Letter>
         get() = alphabet.groups[groupIndex.coerceIn(0, alphabet.groups.lastIndex)].letters
@@ -840,5 +840,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val CELEBRATE_PADDING = 44
         /** The sides of the group switch, in the order of the groups (ABC, abc, 123). */
         val GROUP_BUTTONS = listOf(R.id.btnGroupFirst, R.id.btnGroupSecond, R.id.btnGroupThird)
+
+        /** English as Nursery learns it: the big letters only. */
+        val CAPITALS = Alphabets.all[0].let { it.copy(groups = it.groups.take(1)) }
     }
 }
