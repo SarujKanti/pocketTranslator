@@ -28,7 +28,6 @@ import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.Drawings
-import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.NumberGames
@@ -112,10 +111,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             R.plurals.home_badge, left, left, stars / Stars.PER_BADGE
         )
         val level = levels[settings.classIndex]
-        // The language the Read tab will read in: the one picked on the Learn tab
-        val code = if (settings.advanceLearn) {
-            ReadLanguage.codeOf(Alphabets.all[settings.advanceLanguage.coerceIn(1, Alphabets.all.lastIndex)].name)
-        } else ReadLanguage.ENGLISH
+        // Stories and rhymes stay in English, whatever language was last traced
+        val code = ReadLanguage.ENGLISH
         val group = ReadingCatalogue.groupsFor(context, code)
             .let { all -> all.firstOrNull { ReadGames.level(it) == level } ?: all.first() }
         val className = ReadingCatalogue.groups.first { ReadGames.level(it) == level }.name

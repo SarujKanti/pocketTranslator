@@ -30,7 +30,6 @@ import com.skd.dictionary.utils.ColourPlan
 import com.skd.dictionary.utils.ColourTask
 import com.skd.dictionary.utils.DrawingSpec
 import com.skd.dictionary.utils.Drawings
-import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.ReadGames
@@ -159,33 +158,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             val titles = if (section == SECTION_POEM) group.poems else group.stories
             if (isLocked(titles.indexOf(title), title)) openTitle = null else open(title)
         }
-    }
-
-    /**
-     * The Read tab reads in the language picked on the Learn tab: Hindi or Telugu when the Learn tab's
-     * Indian languages are on and that language has stories and rhymes, otherwise English.
-     */
-    private fun followLearnLanguage() {
-        if (view == null) return
-        val name = if (settings.advanceLearn) {
-            Alphabets.all[settings.advanceLanguage.coerceIn(1, Alphabets.all.lastIndex)].name
-        } else ReadLanguage.nameOf(ReadLanguage.ENGLISH)
-        val wanted = if (ReadLanguage.isReady(name)) name else ReadLanguage.nameOf(ReadLanguage.ENGLISH)
-        if (ReadLanguage.nameOf(ReadLanguage.code) != wanted) switchLanguage(wanted)
-    }
-
-    /** Shows the stories, rhymes and games of another language, from its first level. */
-    private fun switchLanguage(name: String) {
-        val view = view ?: return
-        closeGame()
-        if (openTitle != null) close()
-        ReadLanguage.select(name)
-        clips?.setLanguage()
-        player?.setLanguage()
-        ageIndex = settings.classIndex
-        play?.setCheers(readCheers())
-        quiz?.setCheers(readCheers())
-        showSection()
     }
 
     /** The levels of the language being read. */
@@ -524,7 +496,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** Called by the screen as it changes, so Back only closes a story that can be seen. */
     fun setOnScreen(visible: Boolean) {
         onScreen = visible
-        if (visible) followLearnLanguage()
         if (!visible) {
             player?.pause()
             poem?.pause()
@@ -646,13 +617,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     override fun onResume() {
         super.onResume()
-        followLearnLanguage()
         if (onScreen) book?.resumeSound()
-    }
-
-    override fun onHiddenChanged(hidden: Boolean) {
-        super.onHiddenChanged(hidden)
-        if (!hidden) followLearnLanguage()
     }
 
     private fun updateBack() {
