@@ -349,7 +349,7 @@
         <item quantity="one">%1$d picture to colour</item>
         <item quantity="other">%1$d pictures to colour</item>
     </plurals>
-    <string name="home_english">English ABC</string>
+    <string name="home_english">English</string>
     <string name="home_maths">Maths</string>
     <string name="home_stories">Stories</string>
     <string name="home_rhymes">Rhymes</string>
