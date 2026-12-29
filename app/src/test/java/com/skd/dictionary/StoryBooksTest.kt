@@ -10,6 +10,7 @@ import java.io.File
 class StoryBooksTest {
 
     private val assets = "src/main/assets/read/en"
+    private val audio = "../read_audio/src/main/assets/read/en/audio"
 
     @Test
     fun readsABookPlan() {
@@ -40,7 +41,7 @@ class StoryBooksTest {
     /** Every story has a book, and its pages cover every paragraph in order, each once. */
     @Test
     fun everyStoryHasAWholeBook() {
-        val sounds = File("$assets/audio/ambient").list()!!.map { it.removeSuffix(".ogg") }.toSet()
+        val sounds = File("$audio/ambient").list()!!.map { it.removeSuffix(".ogg") }.toSet()
         val stories = File("$assets/story").listFiles()!!.filter { it.name.endsWith(".txt") }
         assertTrue(stories.isNotEmpty())
         for (story in stories) {

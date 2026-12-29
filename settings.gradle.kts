@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Dictionary"
 include(":app")
+include(":read_audio")
  

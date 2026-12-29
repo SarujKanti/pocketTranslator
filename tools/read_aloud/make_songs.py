@@ -26,7 +26,7 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_audio import ASSETS, RATE, VOICE, catalogue_titles, poem_voice, spoken, title_of  # noqa: E402
+from make_audio import ASSETS, AUDIO, RATE, VOICE, catalogue_titles, poem_voice, spoken, title_of  # noqa: E402
 from make_poems import add, lines_of, noise, tone, trim  # noqa: E402
 
 BPM = 100
@@ -346,7 +346,7 @@ def make(kokoro, name, title, tunes):
     mixed = voice + band
     mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
 
-    out_dir = f"{ASSETS}/audio/poem"
+    out_dir = f"{AUDIO}/poem"
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "song.wav")
         sf.write(wav, mixed, RATE)
@@ -365,7 +365,7 @@ def main():
     titles, tunes = catalogue_titles(), load_tunes()
     for file in sorted(os.listdir(f"{ASSETS}/poem")):
         name = file[:-4]
-        out = f"{ASSETS}/audio/poem/{name}_music.ogg"
+        out = f"{AUDIO}/poem/{name}_music.ogg"
         # Without names, only the songs older than this tool or their poem are sung again
         up_to_date = os.path.exists(out) and os.path.getmtime(out) > max(
             os.path.getmtime(__file__), os.path.getmtime(f"{ASSETS}/poem/{file}"))

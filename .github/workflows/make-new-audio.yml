@@ -43,7 +43,7 @@ jobs:
           python tools/read_aloud/make_audio.py model $names
           python tools/read_aloud/make_story_music.py $names
           mkdir -p /tmp/out/story
-          for x in $names; do cp app/src/main/assets/read/en/audio/story/$x.* app/src/main/assets/read/en/audio/story/${x}_music.* /tmp/out/story/ 2>/dev/null || true; done
+          for x in $names; do cp read_audio/src/main/assets/read/en/audio/story/$x.* read_audio/src/main/assets/read/en/audio/story/${x}_music.* /tmp/out/story/ 2>/dev/null || true; done
           ls /tmp/out/story
       - name: Say and sing a quarter of the new rhymes
         if: startsWith(matrix.part, 'p')
@@ -54,7 +54,7 @@ jobs:
           python tools/read_aloud/make_poems.py model $names
           python tools/read_aloud/make_songs.py model $names
           mkdir -p /tmp/out/poem
-          for x in $names; do cp app/src/main/assets/read/en/audio/poem/$x.* app/src/main/assets/read/en/audio/poem/${x}_music.* /tmp/out/poem/; done
+          for x in $names; do cp read_audio/src/main/assets/read/en/audio/poem/$x.* read_audio/src/main/assets/read/en/audio/poem/${x}_music.* /tmp/out/poem/; done
       - uses: actions/upload-artifact@v4
         with:
           name: audio-${{ matrix.part }}

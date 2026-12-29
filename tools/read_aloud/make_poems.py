@@ -26,7 +26,7 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_audio import ASSETS, RATE, catalogue_titles, poem_voice, spoken, title_of  # noqa: E402
+from make_audio import ASSETS, AUDIO, RATE, catalogue_titles, poem_voice, spoken, title_of  # noqa: E402
 
 BEATS = 4                 # beats in a bar; every line starts on the first beat of a bar
 FILL = 0.84               # how much of its bars a line fills; the rest is a breath
@@ -189,7 +189,7 @@ def make(kokoro, name, title):
     mixed = voiced + tune
     mixed *= 0.89 / (np.max(np.abs(mixed)) or 1)
 
-    out_dir = f"{ASSETS}/audio/poem"
+    out_dir = f"{AUDIO}/poem"
     os.makedirs(out_dir, exist_ok=True)
     for suffix, samples in (("", voiced),):  # the "_music" version is sung by make_songs.py
         with tempfile.TemporaryDirectory() as tmp:

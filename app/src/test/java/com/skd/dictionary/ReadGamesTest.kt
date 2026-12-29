@@ -14,6 +14,7 @@ import java.io.File
 class ReadGamesTest {
 
     private val assets = "src/main/assets/read/en"
+    private val audio = "../read_audio/src/main/assets/read/en/audio"
 
     @Test
     fun readsAQuizQuestion() {
@@ -85,8 +86,8 @@ class ReadGamesTest {
             said += ReadGames.playLines(rounds)
         }
         said += ReadGames.parseCheers(File("$assets/cheers.txt").readText()).values.flatten()
-        said.forEach { assertTrue("no clip for \"$it\"", File("$assets/audio/clips/${ClipPlayer.slug(it)}.ogg").isFile) }
-        listOf("pop", "chime", "boop").forEach { assertTrue(File("$assets/audio/clips/$it.ogg").isFile) }
+        said.forEach { assertTrue("no clip for \"$it\"", File("$audio/clips/${ClipPlayer.slug(it)}.ogg").isFile) }
+        listOf("pop", "chime", "boop").forEach { assertTrue(File("$audio/clips/$it.ogg").isFile) }
     }
 
     @Test
