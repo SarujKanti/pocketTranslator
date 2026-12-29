@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The pale card a word's drawing sits on, light in both themes so its dark lines show. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/word_picture_bg" />
-    <corners android:radius="14dp" />
-</shape>

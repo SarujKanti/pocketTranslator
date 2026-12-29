@@ -7,12 +7,6 @@
     android:clickable="true"
     android:focusable="true">
 
-    <com.skd.dictionary.view.WaveView
-        android:id="@+id/cardWave"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no" />
-
     <com.skd.dictionary.view.HomeCardArt
         android:id="@+id/cardArt"
         android:layout_width="match_parent"

@@ -6,7 +6,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.view.Gravity
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -17,16 +16,14 @@ import com.google.android.material.snackbar.Snackbar
 import com.skd.dictionary.R
 import com.skd.dictionary.adapter.LetterAdapter
 import com.skd.dictionary.utils.Alphabets
-import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.Spelling
 import com.skd.dictionary.utils.VolumeLevel
-import com.skd.dictionary.utils.WordPictures
 import com.skd.dictionary.utils.turnUp
 
 /**
- * Words from A to Z. Each class has its own words for a letter, each with a drawing;
- * a word is said with its letter, spelled out and said again: "B for Ball. B, A, double L. Ball."
+ * Words from A to Z. Each letter has five words with a picture; a word is said with its letter,
+ * spelled out and said again: "B for Ball. B, A, double L. Ball."
  */
 class WordsFragment : Fragment(R.layout.fragment_words) {
 
@@ -35,7 +32,6 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
 
     private var letterIndex = 0
     private var wordIndex = 0
-    private var classIndex = 0
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -48,7 +44,7 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
 
     private lateinit var letterRow: RecyclerView
     private lateinit var letterAdapter: LetterAdapter
-    private val words: List<Example> get() = wordsFor(classIndex, letters[letterIndex].glyph.first())
+    private val words: List<Example> get() = letters[letterIndex].examples.take(WORDS_PER_LETTER)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -56,7 +52,6 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
             letterIndex = it.getInt(KEY_LETTER)
             wordIndex = it.getInt(KEY_WORD)
         }
-        classIndex = AppSettings(requireContext()).classIndex
         letterAdapter = LetterAdapter { showLetter(it); say(listOf(wordIndex)) }
         letterRow = view.findViewById(R.id.rvWordLetters)
         letterRow.adapter = letterAdapter
@@ -64,15 +59,7 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
         view.findViewById<View>(R.id.btnWordHearAll).setOnClickListener { say(words.indices.toList()) }
         view.findViewById<View>(R.id.btnWordPrev).setOnClickListener { step(-1) }
         view.findViewById<View>(R.id.btnWordNext).setOnClickListener { step(1) }
-        showLetter(letterIndex, wordIndex.coerceAtMost(words.lastIndex))
-    }
-
-    /** Shows the class's own words for the letter. */
-    fun showClass(index: Int) {
-        if (index == classIndex || view == null) return
-        stop()
-        classIndex = index
-        showLetter(letterIndex)
+        showLetter(letterIndex, wordIndex)
     }
 
     /** Says the word on show; called as the screen is opened from Home. */
@@ -98,17 +85,13 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
         row.removeAllViews()
         words.forEachIndexed { place, example ->
             val tile = layoutInflater.inflate(R.layout.item_word_choice, row, false)
-            draw(tile.findViewById(R.id.ivChoicePicture), example)
-            val name = tile.findViewById<TextView>(R.id.tvChoiceWord)
-            name.text = example.word
-            // At the usual size "Underground" is wider than a tile
-            if (example.word.split(' ').any { it.length > LONG_NAME }) name.textSize = 9f
+            tile.findViewById<TextView>(R.id.tvChoicePicture).text = example.emoji
+            tile.findViewById<TextView>(R.id.tvChoiceWord).text = example.word
             tile.contentDescription = example.word
             tile.setOnClickListener { showWord(place); say(listOf(place)) }
             (tile.layoutParams as LinearLayout.LayoutParams).marginStart = if (place == 0) 0 else dp(6)
             row.addView(tile)
         }
-        requireView().findViewById<TextView>(R.id.btnWordHearAll).text = getString(R.string.words_hear_all, words.size)
         showWord(word)
     }
 
@@ -117,16 +100,10 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
         val view = view ?: return
         val example = words[index]
         view.findViewById<TextView>(R.id.tvWordLine).text = english.said(letters[letterIndex].glyph, example.word)
-        val picture = view.findViewById<ImageView>(R.id.ivWordPicture)
-        draw(picture, example)
-        picture.contentDescription = example.word
+        view.findViewById<TextView>(R.id.tvWordPicture).text = example.emoji
         val choices = view.findViewById<LinearLayout>(R.id.llWordChoices)
         for (i in 0 until choices.childCount) choices.getChildAt(i).isSelected = i == index
         showSpelling(example.word)
-    }
-
-    private fun draw(into: ImageView, example: Example) {
-        into.setImageResource(WordPictures.of(example.word) ?: 0)
     }
 
     /** One chip for each letter of the word, and a gap where it has a space or a hyphen. */
@@ -138,8 +115,7 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
         word.forEach { letter ->
             val chip = TextView(requireContext()).apply {
                 gravity = Gravity.CENTER
-                // "Underground train" has far less room for each letter than "Ball"
-                textSize = if (word.length > LONG_WORD) 13f else 18f
+                textSize = 18f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 if (letter.isLetter()) {
                     text = letter.uppercaseChar().toString()
@@ -271,35 +247,17 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    companion object {
-        /**
-         * A letter's words for one class, with none shared between classes: Nursery has the first
-         * two, LKG the next three and UKG the five after those.
-         */
-        fun wordsFor(classIndex: Int, letter: Char): List<Example> {
-            val words = WordPictures.wordsOf(letter)
-            return when (classIndex) {
-                0 -> words.take(NURSERY_WORDS)
-                1 -> words.drop(NURSERY_WORDS).take(LKG_WORDS)
-                else -> words.drop(NURSERY_WORDS + LKG_WORDS).take(UKG_WORDS)
-            }
-        }
-
-        private const val NURSERY_WORDS = 2
-        private const val LKG_WORDS = 3
-        private const val UKG_WORDS = 5
-
-        private const val CHIPS_ACROSS = 8
-        private const val LONG_WORD = 12
-        private const val LONG_NAME = 9
+    private companion object {
+        const val WORDS_PER_LETTER = 5
+        const val CHIPS_ACROSS = 8
         /** The step number of a whole word or line, when no single letter is lit. */
-        private const val WHOLE = -1
-        private const val SPEECH_RATE = 0.85f
-        private const val LETTER_PAUSE_MS = 150L
-        private const val PAUSE_MS = 350L
-        private const val WORD_PAUSE_MS = 700L
-        private const val VOLUME_BAR_MS = 10_000
-        private const val KEY_LETTER = "word_letter"
-        private const val KEY_WORD = "word_word"
+        const val WHOLE = -1
+        const val SPEECH_RATE = 0.85f
+        const val LETTER_PAUSE_MS = 150L
+        const val PAUSE_MS = 350L
+        const val WORD_PAUSE_MS = 700L
+        const val VOLUME_BAR_MS = 10_000
+        const val KEY_LETTER = "word_letter"
+        const val KEY_WORD = "word_word"
     }
 }
