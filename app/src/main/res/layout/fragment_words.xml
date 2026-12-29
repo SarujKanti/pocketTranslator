@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A to Z: five words for each letter, each said and spelled with its picture. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvWordLetters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_card"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/tvWordLine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvWordPicture"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            app:autoSizeMaxTextSize="160sp"
+            app:autoSizeMinTextSize="32sp"
+            app:autoSizeTextType="uniform" />
+
+        <!-- The word's letters, lit one by one as they are said -->
+        <LinearLayout
+            android:id="@+id/llSpelling"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <Button
+            android:id="@+id/btnWordSay"
+            style="@style/Widget.Dictionary.LearnButton.Soft"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/learn_button_height"
+            android:layout_marginTop="12dp"
+            android:minHeight="@dimen/learn_button_height"
+            android:text="@string/words_say"
+            app:icon="@drawable/ic_speaker" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/llWordChoices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnWordPrev"
+            style="@style/Widget.Dictionary.LearnButton.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/learn_button_height"
+            android:layout_weight="1"
+            android:minHeight="@dimen/learn_button_height"
+            android:text="@string/previous" />
+
+        <Button
+            android:id="@+id/btnWordHearAll"
+            style="@style/Widget.Dictionary.LearnButton.Soft"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/learn_button_height"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:minHeight="@dimen/learn_button_height"
+            android:text="@string/words_hear_all" />
+
+        <Button
+            android:id="@+id/btnWordNext"
+            style="@style/Widget.Dictionary.LearnButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/learn_button_height"
+            android:layout_weight="1"
+            android:minHeight="@dimen/learn_button_height"
+            android:text="@string/next" />
+    </LinearLayout>
+</LinearLayout>
