@@ -26,6 +26,13 @@
         android:textSize="56sp"
         tools:text="🔢" />
 
+    <!-- Only waves when tapped: the picture under it is left alone -->
+    <com.skd.dictionary.view.WaveView
+        android:id="@+id/cardWave"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
     <TextView
         android:id="@+id/tvPickKind"
         android:layout_width="wrap_content"

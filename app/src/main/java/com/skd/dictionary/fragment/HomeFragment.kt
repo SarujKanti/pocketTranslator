@@ -8,11 +8,11 @@ import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.StringRes
@@ -37,6 +37,7 @@ import com.skd.dictionary.utils.ReadLanguage
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.Stars
 import com.skd.dictionary.view.HomeCardArt
+import com.skd.dictionary.view.WaveView
 import java.util.Calendar
 
 /** The places a card on the Home screen leads to. */
@@ -65,6 +66,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     /** What a subject's card holds for one class: the words under its name and the picture in its circle. */
     private data class Inside(val about: String, val icon: String, val picture: Bitmap? = null, val drawing: Int = 0)
+
+    /** When a card was last tapped, while its wave is still running. */
+    private var tappedAt = 0L
 
     private val subjects = listOf(
         Subject(HomePlace.ENGLISH, R.color.home_english_from, R.color.home_english_to),
@@ -306,6 +310,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun pickCard(kind: Int, title: String, place: HomePlace, item: String?): View {
         val card = layoutInflater.inflate(R.layout.item_home_pick, view?.findViewById(R.id.homePicks), false)
         card.clipToOutline = true
+        card.findViewById<WaveView>(R.id.cardWave).idle = false
         card.findViewById<TextView>(R.id.tvPickKind).setText(kind)
         card.findViewById<TextView>(R.id.tvPickTitle).text = title
         card.contentDescription = "${getString(kind)}: $title"
@@ -342,23 +347,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun dim(picture: ImageView) =
         picture.setColorFilter(ContextCompat.getColor(requireContext(), R.color.home_picture_dim), PorterDuff.Mode.SRC_ATOP)
 
-    /** The card sinks under the finger and springs back. */
+    /**
+     * A wave runs across the tapped card, which keeps its size, and its screen opens a moment
+     * later so the wave is seen. Taps in that moment are dropped, so only one card opens.
+     */
     private fun tappable(card: View, onTap: () -> Unit) {
         card.foreground = ContextCompat.getDrawable(requireContext(), R.drawable.fg_home_card)
-        card.setOnTouchListener { view, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> view.animate().scaleX(0.95f).scaleY(0.95f).setDuration(90).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                    view.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
-            }
-            false
+        card.setOnClickListener {
+            val now = SystemClock.uptimeMillis()
+            if (now - tappedAt < OPEN_AFTER_MS) return@setOnClickListener
+            tappedAt = now
+            card.findViewById<WaveView>(R.id.cardWave).splash()
+            card.postDelayed({ if (isResumed) onTap() }, OPEN_AFTER_MS)
         }
-        card.setOnClickListener { onTap() }
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
+        const val OPEN_AFTER_MS = 350L
         val LEARNING = setOf(NumberGames.CHART, NumberGames.TRACE, NumberGames.TABLE_CHART)
     }
 }
