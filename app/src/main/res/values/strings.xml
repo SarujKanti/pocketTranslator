@@ -456,5 +456,26 @@
     <string name="questions_unreachable">We couldn\'t fetch today\'s questions just now. Tap Try again in a moment.</string>
     <string name="questions_getting">Getting today\'s questions…</string>
     <string name="questions_later">Later</string>
+    <!-- School English -->
+    <string name="home_school">School English</string>
+    <string name="home_school_icon" translatable="false">🎒</string>
+    <string name="home_school_title">%1$s School English</string>
+    <string name="lessons_done">%1$d of %2$d lessons done</string>
+    <string name="lessons_for_parents">For parents</string>
+    <string name="lessons_try_home">Try at home</string>
+    <string name="lessons_note">A practical guide based on the ideas of the NCF Foundational Stage 2022, not an official syllabus. Schools set their own, and every child learns at their own pace.</string>
+    <string name="lesson_count">%1$d of %2$d</string>
+    <string name="lesson_listen">Hear it</string>
+    <string name="lesson_very_good">Very good!</string>
+    <string name="lesson_try_again">Try again</string>
+    <string name="lesson_score">%1$d of %2$d right first time</string>
+    <string name="lesson_all_done">You put them all in order</string>
+    <string name="lesson_star" translatable="false">⭐</string>
+    <string name="lesson_well_done">Well done!</string>
+    <string name="lesson_all">All lessons</string>
+    <string name="lesson_again">Play again</string>
+    <string name="parents_part_lessons">School English</string>
+    <string name="parents_school_note">Lessons finished</string>
+    <string name="parents_school_count">%1$d of %2$d</string>
     <string name="card_title">%1$s (%2$s)</string>
 </resources>

@@ -66,6 +66,8 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 blob(canvas, 24f, 62f, 9f, 0xFFFF9EC4.toInt())
                 blob(canvas, 52f, 74f, 6f, 0xFF8FD3FF.toInt())
             }
+            // The banner is wide and full of words, so it keeps to the hills and sparkles
+            HomePlace.SCHOOL -> Unit
             HomePlace.LANGUAGES -> glyphs(canvas, "అ" to spot(22, 38, 30, -12), "क" to spot(52, 62, 25, 12), "அ" to spot(24, 84, 21, -8))
         }
 

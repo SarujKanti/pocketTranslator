@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A finished lesson: a star, a cheer, and the way back or round again -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:text="@string/lesson_star"
+        android:textColor="@color/text_primary"
+        android:textSize="64sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/lesson_well_done"
+        android:textColor="@color/text_primary"
+        android:textSize="30sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvDoneResult"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="@color/text_secondary"
+        android:textSize="16sp" />
+
+    <Button
+        android:id="@+id/btnDoneList"
+        style="@style/Widget.Dictionary.LearnButton"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:text="@string/lesson_all" />
+
+    <Button
+        android:id="@+id/btnDoneAgain"
+        style="@style/Widget.Dictionary.LearnButton.Soft"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="10dp"
+        android:text="@string/lesson_again" />
+</LinearLayout>

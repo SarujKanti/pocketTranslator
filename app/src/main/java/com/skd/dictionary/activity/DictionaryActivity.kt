@@ -52,6 +52,7 @@ import com.skd.dictionary.fragment.HomeFragment
 import com.skd.dictionary.fragment.HomeHost
 import com.skd.dictionary.fragment.HomePlace
 import com.skd.dictionary.fragment.NumbersFragment
+import com.skd.dictionary.fragment.LessonsFragment
 import com.skd.dictionary.fragment.WordsFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.fragment.SettingsFragment
@@ -169,6 +170,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         outState.putString(KEY_TARGET, target.name)
         outState.putString(KEY_SCREEN, screen.name)
         outState.putString(KEY_CARD, card.name)
+        outState.putBoolean(KEY_FROM_SCHOOL, fromSchool)
         current?.let {
             outState.putStringArray(KEY_CURRENT, arrayOf(it.source, it.target, it.text, it.translation))
         }
@@ -686,6 +688,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)?.setOnScreen(false)
         (supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment)?.setOnScreen(false)
         wordsFragment?.setOnScreen(false)
+        lessonsFragment?.setOnScreen(false)
     }
 
     /** The tab comes back, with what was changed in Settings. */
@@ -727,14 +730,17 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     // ── Tabs ────────────────────────────────────────────────────────────────
 
     /** One screen shows at a time; Home leads to the others. */
-    private enum class Screen { HOME, LEARN, WORDS, READ, NUMBERS, TRANSLATE }
+    private enum class Screen { HOME, LEARN, WORDS, LESSONS, READ, NUMBERS, TRANSLATE }
 
     private var screen = Screen.HOME
     /** The Home card whose screen is open. */
     private var card = HomePlace.ENGLISH
+    /** A School English lesson led to this screen, so Back returns to the lessons. */
+    private var fromSchool = false
 
     private fun go(to: Screen) {
         screen = to
+        if (to == Screen.HOME) fromSchool = false
         showScreen()
     }
 
@@ -750,6 +756,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         when (screen) {
             Screen.LEARN -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.LETTERS)
             Screen.WORDS -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.WORDS)
+            Screen.LESSONS -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.LESSONS)
             else -> com.skd.dictionary.utils.KidRecord.end(this)
         }
         backHome.isEnabled = !home
@@ -764,6 +771,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         findViewById<View>(R.id.learnContainer).isVisible = learning
         findViewById<View>(R.id.wordsContainer).isVisible = screen == Screen.WORDS
         wordsFragment?.setOnScreen(screen == Screen.WORDS)
+        findViewById<View>(R.id.lessonsContainer).isVisible = screen == Screen.LESSONS
+        lessonsFragment?.setOnScreen(screen == Screen.LESSONS)
         findViewById<View>(R.id.numbersContainer).isVisible = counting
         findViewById<View>(R.id.readContainer).isVisible = reading
         readFragment?.setOnScreen(reading)
@@ -772,7 +781,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         findViewById<SwitchCompat>(R.id.switchTranslate).isChecked = translating
         findViewById<View>(R.id.btnSaved).isVisible = translating
         // Inside a Home card the bar is just back, Home, the child's class and the coins
-        val inCard = learning || reading || counting || screen == Screen.WORDS
+        val inCard = learning || reading || counting || screen == Screen.WORDS || screen == Screen.LESSONS
         findViewById<View>(R.id.btnBack).isVisible = inCard
         findViewById<View>(R.id.translateToggle).isVisible = home
         findViewById<View>(R.id.btnProfile).isVisible = !inCard
@@ -793,7 +802,13 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     /** Back from any other tab goes to Home before it leaves the app. */
     private val backHome = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            go(Screen.HOME)
+            if (fromSchool) {
+                fromSchool = false
+                card = HomePlace.SCHOOL
+                go(Screen.LESSONS)
+            } else {
+                go(Screen.HOME)
+            }
         }
     }
 
@@ -801,8 +816,11 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     private val numbersFragment get() = supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment
     private val wordsFragment get() = supportFragmentManager.findFragmentById(R.id.wordsContainer) as? WordsFragment
 
+    private val lessonsFragment get() = supportFragmentManager.findFragmentById(R.id.lessonsContainer) as? LessonsFragment
+
     override fun openFromHome(place: HomePlace, item: String?) {
         val classIndex = AppSettings(this).classIndex
+        fromSchool = screen == Screen.LESSONS && place != HomePlace.SCHOOL
         card = place
         when (place) {
             HomePlace.ENGLISH, HomePlace.LANGUAGES -> {
@@ -813,6 +831,10 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
             HomePlace.WORDS -> {
                 go(Screen.WORDS)
                 wordsFragment?.sayCurrent()
+            }
+            HomePlace.SCHOOL -> {
+                go(Screen.LESSONS)
+                lessonsFragment?.showClass(classIndex)
             }
             HomePlace.NUMBERS -> {
                 go(Screen.NUMBERS)
@@ -860,6 +882,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         readFragment?.setOnScreen(false)
         numbersFragment?.setOnScreen(false)
         wordsFragment?.setOnScreen(false)
+        lessonsFragment?.setOnScreen(false)
         com.skd.dictionary.utils.KidRecord.end(this)
         restScreen = com.skd.dictionary.utils.RestScreen.show(this) {
             com.skd.dictionary.utils.ScreenTime.extend(this)
@@ -872,6 +895,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         super.onRestoreInstanceState(savedInstanceState)
         screen = Screen.values().firstOrNull { it.name == savedInstanceState.getString(KEY_SCREEN) } ?: Screen.HOME
         card = HomePlace.values().firstOrNull { it.name == savedInstanceState.getString(KEY_CARD) } ?: card
+        fromSchool = savedInstanceState.getBoolean(KEY_FROM_SCHOOL)
         showScreen()
         if (drawer.isDrawerOpen(GravityCompat.START)) leaveForSettings()
     }
@@ -1033,6 +1057,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         const val KEY_TARGET = "target_language"
         const val KEY_SCREEN = "screen"
         const val KEY_CARD = "card"
+        const val KEY_FROM_SCHOOL = "from_school"
         const val KEY_CURRENT = "current_translation"
         const val SLOW_DOWNLOAD_MILLIS = 10_000L
         const val PLAY_TICK_SECONDS = 10L
