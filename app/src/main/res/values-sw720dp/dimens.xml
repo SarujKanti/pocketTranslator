@@ -10,6 +10,7 @@
     <dimen name="hint_text">22sp</dimen>
     <dimen name="segment_height">60dp</dimen>
     <dimen name="say_button_size">64dp</dimen>
+    <dimen name="map_under_speaker">76dp</dimen>
     <dimen name="board_card_padding">24dp</dimen>
     <dimen name="toy_row_height">64dp</dimen>
     <dimen name="toy_button_height">88dp</dimen>

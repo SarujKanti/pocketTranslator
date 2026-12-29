@@ -14,6 +14,7 @@
     <dimen name="hint_text">16sp</dimen>
     <dimen name="segment_height">44dp</dimen>
     <dimen name="say_button_size">44dp</dimen>
+    <dimen name="map_under_speaker">56dp</dimen>
     <dimen name="board_card_padding">8dp</dimen>
     <!-- Height of the row of toys under the Play board -->
     <dimen name="toy_row_height">44dp</dimen>
