@@ -31,6 +31,7 @@ import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.ExampleWords
 import com.skd.dictionary.utils.VolumeLevel
+import com.skd.dictionary.utils.turnUp
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.utils.LetterVoice
 import com.skd.dictionary.utils.ScriptStrokes
@@ -766,19 +767,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val message = if (level.isMuted) R.string.volume_muted else R.string.volume_low
         volumeBar = Snackbar.make(root, message, VOLUME_BAR_MS)
             .setAction(R.string.turn_up) {
-                turnUp(audio, level)
+                audio.turnUp(level)
                 sayAgain()
             }
             .also { it.show() }
-    }
-
-    /** Turns the media volume up to about half. Some phones refuse; then the volume panel is shown to do it by hand. */
-    private fun turnUp(audio: AudioManager, level: VolumeLevel) {
-        try {
-            audio.setStreamVolume(AudioManager.STREAM_MUSIC, level.target, AudioManager.FLAG_SHOW_UI)
-        } catch (e: SecurityException) {
-            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
-        }
     }
 
     override fun onDestroyView() {
