@@ -113,6 +113,13 @@
                 android:id="@+id/btnToyPencil"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/toy_button_height" />
+
+            <!-- The letter map, under the toys -->
+            <include
+                layout="@layout/learn_map_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
         </LinearLayout>
     </LinearLayout>
 
