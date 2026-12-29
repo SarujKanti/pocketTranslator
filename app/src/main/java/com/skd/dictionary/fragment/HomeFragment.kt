@@ -43,7 +43,7 @@ import java.util.Calendar
 /** The places a card on the Home screen leads to. */
 enum class HomePlace(@StringRes val title: Int) {
     ENGLISH(R.string.home_english), WORDS(R.string.home_words), RHYMES(R.string.home_rhymes), STORIES(R.string.home_stories),
-    NUMBERS(R.string.home_maths), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring),
+    CHARTS(R.string.home_charts), NUMBERS(R.string.home_maths), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring),
     LANGUAGES(R.string.home_languages)
 }
 
@@ -75,6 +75,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         Subject(HomePlace.WORDS, R.color.home_words_from, R.color.home_words_to),
         Subject(HomePlace.RHYMES, R.color.home_rhymes_from, R.color.home_rhymes_to),
         Subject(HomePlace.STORIES, R.color.home_stories_from, R.color.home_stories_to),
+        Subject(HomePlace.CHARTS, R.color.home_charts_from, R.color.home_charts_to),
         Subject(HomePlace.NUMBERS, R.color.home_maths_from, R.color.home_maths_to),
         Subject(HomePlace.PLAY, R.color.home_play_from, R.color.home_play_to),
         Subject(HomePlace.QUIZ, R.color.home_quiz_from, R.color.home_quiz_to),
@@ -178,6 +179,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 byClass("A", "a", "Aa")
             )
             HomePlace.WORDS -> Inside(getString(R.string.home_words_about), "", drawing = R.drawable.ic_card_words)
+            HomePlace.CHARTS -> Inside(getString(R.string.home_charts_about), "", drawing = R.drawable.ic_card_charts)
             HomePlace.NUMBERS -> Inside(
                 getString(
                     R.string.home_count_activities,

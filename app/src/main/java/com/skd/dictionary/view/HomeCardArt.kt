@@ -12,7 +12,8 @@ import com.skd.dictionary.fragment.HomePlace
 
 /**
  * The drawing inside a Home card: hills along the foot, sparkles, and a few things that belong to
- * the subject (letters, numbers, clouds, notes, balloons, question marks, paint). All of it is
+ * the subject (letters, numbers, clouds, notes, little pictures, balloons,
+ * question marks, paint). All of it is
  * drawn over the card's own colours, away from the words and the picture circle.
  */
 class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
@@ -50,6 +51,11 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 cloud(canvas, 50f, 66f, 0.7f)
             }
             HomePlace.RHYMES -> glyphs(canvas, "♪" to spot(20, 40, 36, -14), "♫" to spot(50, 62, 30, 10), "♪" to spot(20, 84, 23, 12))
+            HomePlace.CHARTS -> {
+                snapshot(canvas, 12f, 16f, -10f, 0xFFFF6B8B.toInt())
+                snapshot(canvas, 40f, 42f, 8f, 0xFF5BC8F5.toInt())
+                snapshot(canvas, 10f, 58f, -4f, 0xFF8CE07A.toInt())
+            }
             HomePlace.PLAY -> {
                 balloon(canvas, 24f, 28f, 12f, 0xFFFF6B8B.toInt())
                 balloon(canvas, 52f, 44f, 10f, 0xFF5BC8F5.toInt())
@@ -150,6 +156,21 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
         paint.textSize = 14 * dp
         canvas.drawText(word, (x + width / 2) * dp, (y + height / 2) * dp - (paint.ascent() + paint.descent()) / 2, paint)
         paint.typeface = null
+        canvas.restore()
+    }
+
+    /** A little picture card, as pinned on a chart. */
+    private fun snapshot(canvas: Canvas, x: Float, y: Float, turn: Float, color: Int) {
+        canvas.save()
+        canvas.rotate(turn, (x + 13) * dp, (y + 15) * dp)
+        fill(white(0xC0))
+        box.set(x * dp, y * dp, (x + 26) * dp, (y + 30) * dp)
+        canvas.drawRoundRect(box, 6 * dp, 6 * dp, paint)
+        fill(color)
+        canvas.drawCircle((x + 13) * dp, (y + 12) * dp, 7 * dp, paint)
+        fill(0x40000000)
+        box.set((x + 6) * dp, (y + 22) * dp, (x + 20) * dp, (y + 25) * dp)
+        canvas.drawRoundRect(box, 2 * dp, 2 * dp, paint)
         canvas.restore()
     }
 

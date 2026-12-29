@@ -18,6 +18,7 @@ object KidRecord {
     const val COLOURING = "colouring"
     const val LETTERS = "letters"
     const val WORDS = "words"
+    const val CHARTS = "charts"
     const val NUMBERS = "numbers"
     const val PLAY = "play"
     const val QUIZ = "quiz"
