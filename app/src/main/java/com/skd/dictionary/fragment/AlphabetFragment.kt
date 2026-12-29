@@ -31,6 +31,7 @@ import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.Example
 import com.skd.dictionary.utils.ExampleWords
 import com.skd.dictionary.utils.VolumeLevel
+import com.skd.dictionary.utils.turnUp
 import com.skd.dictionary.utils.Letter
 import com.skd.dictionary.utils.LetterVoice
 import com.skd.dictionary.utils.ScriptStrokes
@@ -60,7 +61,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var toysRow: View? = null
     private var toyButtons: List<ToyButton> = emptyList()
     private var celebrate: View? = null
-    private var mapButton: TextView? = null
+    private var mapButton: View? = null
     /** Phones held sideways: the controls that lie over the corner of the board. */
     private var boardCorner: View? = null
     private var modeSwitch: View? = null
@@ -545,7 +546,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         mapButton = view.findViewById(R.id.btnMap)
         mapButton?.setOnClickListener { openMap() }
-        showStars()
     }
 
     private fun pickToy(toy: Toy) {
@@ -558,10 +558,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun showToy() {
         val chosen = playView?.toy
         toyButtons.forEach { it.isSelected = it.toy == chosen }
-    }
-
-    private fun showStars() {
-        mapButton?.text = getString(R.string.map_button, settings.stars())
     }
 
     private fun openMap() {
@@ -577,7 +573,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun onLetterPlayed() {
         val letter = letters[letterIndex]
         settings.finish(alphabet.name, letter.glyph)
-        showStars()
         countForCoins(letter)
         showCount()
         // Two of the letter's words each time, so there is something new to hear
@@ -772,19 +767,10 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         val message = if (level.isMuted) R.string.volume_muted else R.string.volume_low
         volumeBar = Snackbar.make(root, message, VOLUME_BAR_MS)
             .setAction(R.string.turn_up) {
-                turnUp(audio, level)
+                audio.turnUp(level)
                 sayAgain()
             }
             .also { it.show() }
-    }
-
-    /** Turns the media volume up to about half. Some phones refuse; then the volume panel is shown to do it by hand. */
-    private fun turnUp(audio: AudioManager, level: VolumeLevel) {
-        try {
-            audio.setStreamVolume(AudioManager.STREAM_MUSIC, level.target, AudioManager.FLAG_SHOW_UI)
-        } catch (e: SecurityException) {
-            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
-        }
     }
 
     override fun onDestroyView() {

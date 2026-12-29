@@ -39,9 +39,6 @@ object ReadLanguage {
 
     fun isReady(languageName: String) = languageName in folders
 
-    /** The folder code of [languageName]; English when it has nothing to read yet. */
-    fun codeOf(languageName: String) = folders[languageName] ?: ENGLISH
-
     fun select(languageName: String) {
         code = folders[languageName] ?: ENGLISH
     }

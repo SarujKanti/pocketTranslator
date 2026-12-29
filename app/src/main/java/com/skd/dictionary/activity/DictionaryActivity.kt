@@ -52,6 +52,7 @@ import com.skd.dictionary.fragment.HomeFragment
 import com.skd.dictionary.fragment.HomeHost
 import com.skd.dictionary.fragment.HomePlace
 import com.skd.dictionary.fragment.NumbersFragment
+import com.skd.dictionary.fragment.WordsFragment
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.fragment.SettingsFragment
 import com.skd.dictionary.utils.AppSettings
@@ -684,6 +685,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         com.skd.dictionary.utils.KidRecord.end(this)
         (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)?.setOnScreen(false)
         (supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment)?.setOnScreen(false)
+        wordsFragment?.setOnScreen(false)
     }
 
     /** The tab comes back, with what was changed in Settings. */
@@ -725,7 +727,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     // ── Tabs ────────────────────────────────────────────────────────────────
 
     /** One screen shows at a time; Home leads to the others. */
-    private enum class Screen { HOME, LEARN, READ, NUMBERS, TRANSLATE }
+    private enum class Screen { HOME, LEARN, WORDS, READ, NUMBERS, TRANSLATE }
 
     private var screen = Screen.HOME
     /** The Home card whose screen is open. */
@@ -744,9 +746,12 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         val reading = screen == Screen.READ
         val counting = screen == Screen.NUMBERS
         if (!translating) hideKeyboard()
-        // The parents' report times the Learn screen as writing letters; the others time themselves
-        if (learning) com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.LETTERS)
-        else com.skd.dictionary.utils.KidRecord.end(this)
+        // The parents' report times the letter and word screens from here; the others time themselves
+        when (screen) {
+            Screen.LEARN -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.LETTERS)
+            Screen.WORDS -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.WORDS)
+            else -> com.skd.dictionary.utils.KidRecord.end(this)
+        }
         backHome.isEnabled = !home
         // The title bar's first button opens the menu on Home, and leads back to Home elsewhere
         findViewById<ImageButton>(R.id.btnMenu).apply {
@@ -757,6 +762,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         if (home) (supportFragmentManager.findFragmentById(R.id.homeContainer) as? HomeFragment)?.refresh()
         findViewById<View>(R.id.scrollContent).isVisible = translating
         findViewById<View>(R.id.learnContainer).isVisible = learning
+        findViewById<View>(R.id.wordsContainer).isVisible = screen == Screen.WORDS
+        wordsFragment?.setOnScreen(screen == Screen.WORDS)
         findViewById<View>(R.id.numbersContainer).isVisible = counting
         findViewById<View>(R.id.readContainer).isVisible = reading
         readFragment?.setOnScreen(reading)
@@ -765,7 +772,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         findViewById<SwitchCompat>(R.id.switchTranslate).isChecked = translating
         findViewById<View>(R.id.btnSaved).isVisible = translating
         // Inside a Home card the bar is just back, Home, the child's class and the coins
-        val inCard = learning || reading || counting
+        val inCard = learning || reading || counting || screen == Screen.WORDS
         findViewById<View>(R.id.btnBack).isVisible = inCard
         findViewById<View>(R.id.translateToggle).isVisible = home
         findViewById<View>(R.id.btnProfile).isVisible = !inCard
@@ -774,7 +781,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
 
     /** The app's name, or inside a Home card that card and the child's class, as in "Stories (LKG)". */
     private fun showTitle() {
-        val inCard = screen == Screen.LEARN || screen == Screen.READ || screen == Screen.NUMBERS
+        val inCard = screen != Screen.HOME && screen != Screen.TRANSLATE
         findViewById<TextView>(R.id.tvTitle).text =
             if (inCard) getString(R.string.card_title, getString(card.title), ReadingCatalogue.groups[AppSettings(this).classIndex].name)
             else com.skd.dictionary.utils.Brand.name(this)
@@ -792,6 +799,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
 
     private val readFragment get() = supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment
     private val numbersFragment get() = supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment
+    private val wordsFragment get() = supportFragmentManager.findFragmentById(R.id.wordsContainer) as? WordsFragment
 
     override fun openFromHome(place: HomePlace, item: String?) {
         val classIndex = AppSettings(this).classIndex
@@ -801,6 +809,10 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
                 go(Screen.LEARN)
                 (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
                     ?.openLanguages(place == HomePlace.LANGUAGES)
+            }
+            HomePlace.WORDS -> {
+                go(Screen.WORDS)
+                wordsFragment?.sayCurrent()
             }
             HomePlace.NUMBERS -> {
                 go(Screen.NUMBERS)
@@ -847,6 +859,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         if (restScreen?.isShowing == true) return
         readFragment?.setOnScreen(false)
         numbersFragment?.setOnScreen(false)
+        wordsFragment?.setOnScreen(false)
         com.skd.dictionary.utils.KidRecord.end(this)
         restScreen = com.skd.dictionary.utils.RestScreen.show(this) {
             com.skd.dictionary.utils.ScreenTime.extend(this)

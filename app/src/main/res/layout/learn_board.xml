@@ -75,6 +75,18 @@
                 android:background="@drawable/bg_board"
                 android:contentDescription="@string/play_board"
                 android:visibility="gone" />
+
+            <!-- The letter map, in the board's top right corner under the speaker -->
+            <ImageButton
+                android:id="@+id/btnMap"
+                android:layout_width="@dimen/say_button_size"
+                android:layout_height="@dimen/say_button_size"
+                android:layout_gravity="top|end"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_map_round"
+                android:contentDescription="@string/open_map"
+                android:paddingBottom="3dp"
+                android:src="@drawable/ic_map" />
         </FrameLayout>
 
         <LinearLayout
@@ -105,13 +117,6 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1" />
-
-            <!-- The letter map, beside the toys: every class has this row -->
-            <include
-                layout="@layout/learn_map_button"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="8dp" />
         </LinearLayout>
     </LinearLayout>
 

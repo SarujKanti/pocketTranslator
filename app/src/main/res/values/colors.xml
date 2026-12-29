@@ -126,6 +126,8 @@
     <color name="home_picture_dim">#00000000</color>
     <color name="home_english_from">#FF9A5A</color>
     <color name="home_english_to">#F4511E</color>
+    <color name="home_words_from">#3FCBE8</color>
+    <color name="home_words_to">#1579B8</color>
     <color name="home_maths_from">#55CF74</color>
     <color name="home_maths_to">#178A41</color>
     <color name="home_stories_from">#58B2FF</color>

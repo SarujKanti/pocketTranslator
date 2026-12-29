@@ -44,7 +44,11 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
         when (place) {
             HomePlace.ENGLISH -> glyphs(canvas, "A" to spot(22, 40, 34, -14), "B" to spot(52, 62, 24, 12), "C" to spot(22, 82, 21, -8))
-            HomePlace.NUMBERS -> glyphs(canvas, "1" to spot(20, 38, 34, -12), "+" to spot(50, 58, 30, 0), "2" to spot(24, 84, 23, 10))
+            HomePlace.NUMBERS -> glyphs(canvas, "π" to spot(22, 38, 36, -12), "√" to spot(52, 62, 28, 10), "7" to spot(22, 84, 22, -8))
+            HomePlace.WORDS -> {
+                bubble(canvas, 10f, 16f, "sun", -8f)
+                bubble(canvas, 26f, 52f, "dog", 8f)
+            }
             HomePlace.STORIES -> {
                 cloud(canvas, 30f, 28f, 1f)
                 cloud(canvas, 50f, 66f, 0.7f)
@@ -125,6 +129,32 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
             canvas.restore()
         }
         paint.typeface = null
+    }
+
+    /** A word being said: a speech bubble with its tail at the lower left. */
+    private fun bubble(canvas: Canvas, x: Float, y: Float, word: String, turn: Float) {
+        val width = 46f
+        val height = 26f
+        canvas.save()
+        canvas.rotate(turn, (x + width / 2) * dp, (y + height / 2) * dp)
+        path.reset()
+        box.set(x * dp, y * dp, (x + width) * dp, (y + height) * dp)
+        path.addRoundRect(box, 11 * dp, 11 * dp, Path.Direction.CW)
+        cut.reset()
+        cut.moveTo((x + 8) * dp, (y + height - 4) * dp)
+        cut.lineTo((x + 6) * dp, (y + height + 8) * dp)
+        cut.lineTo((x + 19) * dp, (y + height - 4) * dp)
+        cut.close()
+        path.op(cut, Path.Op.UNION)
+        fill(white(0x8C))
+        canvas.drawPath(path, paint)
+        fill(0x66000000)
+        paint.typeface = Typeface.DEFAULT_BOLD
+        paint.textAlign = Paint.Align.CENTER
+        paint.textSize = 14 * dp
+        canvas.drawText(word, (x + width / 2) * dp, (y + height / 2) * dp - (paint.ascent() + paint.descent()) / 2, paint)
+        paint.typeface = null
+        canvas.restore()
     }
 
     private fun cloud(canvas: Canvas, x: Float, y: Float, size: Float) {

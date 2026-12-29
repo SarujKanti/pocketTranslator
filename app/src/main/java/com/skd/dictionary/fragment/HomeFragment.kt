@@ -28,7 +28,6 @@ import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.Drawings
-import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.NumberGames
@@ -42,8 +41,9 @@ import java.util.Calendar
 
 /** The places a card on the Home screen leads to. */
 enum class HomePlace(@StringRes val title: Int) {
-    ENGLISH(R.string.home_english), LANGUAGES(R.string.home_languages), NUMBERS(R.string.home_maths), STORIES(R.string.home_stories),
-    RHYMES(R.string.home_rhymes), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring)
+    ENGLISH(R.string.home_english), WORDS(R.string.home_words), RHYMES(R.string.home_rhymes), STORIES(R.string.home_stories),
+    NUMBERS(R.string.home_maths), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring),
+    LANGUAGES(R.string.home_languages)
 }
 
 /** What a Home card asks the activity to do. */
@@ -64,13 +64,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private data class Subject(val place: HomePlace, val from: Int, val to: Int)
 
     /** What a subject's card holds for one class: the words under its name and the picture in its circle. */
-    private data class Inside(val about: String, val icon: String, val picture: Bitmap? = null)
+    private data class Inside(val about: String, val icon: String, val picture: Bitmap? = null, val drawing: Int = 0)
 
     private val subjects = listOf(
         Subject(HomePlace.ENGLISH, R.color.home_english_from, R.color.home_english_to),
-        Subject(HomePlace.NUMBERS, R.color.home_maths_from, R.color.home_maths_to),
-        Subject(HomePlace.STORIES, R.color.home_stories_from, R.color.home_stories_to),
+        Subject(HomePlace.WORDS, R.color.home_words_from, R.color.home_words_to),
         Subject(HomePlace.RHYMES, R.color.home_rhymes_from, R.color.home_rhymes_to),
+        Subject(HomePlace.STORIES, R.color.home_stories_from, R.color.home_stories_to),
+        Subject(HomePlace.NUMBERS, R.color.home_maths_from, R.color.home_maths_to),
         Subject(HomePlace.PLAY, R.color.home_play_from, R.color.home_play_to),
         Subject(HomePlace.QUIZ, R.color.home_quiz_from, R.color.home_quiz_to),
         Subject(HomePlace.COLOURING, R.color.home_colouring_from, R.color.home_colouring_to),
@@ -112,10 +113,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             R.plurals.home_badge, left, left, stars / Stars.PER_BADGE
         )
         val level = levels[settings.classIndex]
-        // The language the Read tab will read in: the one picked on the Learn tab
-        val code = if (settings.advanceLearn) {
-            ReadLanguage.codeOf(Alphabets.all[settings.advanceLanguage.coerceIn(1, Alphabets.all.lastIndex)].name)
-        } else ReadLanguage.ENGLISH
+        // Stories and rhymes stay in English, whatever language was last traced
+        val code = ReadLanguage.ENGLISH
         val group = ReadingCatalogue.groupsFor(context, code)
             .let { all -> all.firstOrNull { ReadGames.level(it) == level } ?: all.first() }
         val className = ReadingCatalogue.groups.first { ReadGames.level(it) == level }.name
@@ -174,13 +173,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 text(R.string.home_english_nursery, R.string.home_english_lkg, R.string.home_english_ukg),
                 byClass("A", "a", "Aa")
             )
+            HomePlace.WORDS -> Inside(getString(R.string.home_words_about), "", drawing = R.drawable.ic_card_words)
             HomePlace.NUMBERS -> Inside(
                 getString(
                     R.string.home_count_activities,
                     text(R.string.home_maths_nursery, R.string.home_maths_lkg, R.string.home_maths_ukg),
                     NumberGames.TILES.getValue(level).size
                 ),
-                byClass("🍎", "➕", "✖️")
+                "",
+                drawing = R.drawable.ic_card_maths
             )
             HomePlace.STORIES -> written(context, code, "story", group.stories).let { titles ->
                 Inside(
@@ -216,12 +217,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         card.clipToOutline = true
         card.findViewById<HomeCardArt>(R.id.cardArt).place = subject.place
         card.findViewById<TextView>(R.id.tvCardIcon).apply {
-            text = if (inside.picture == null) inside.icon else ""
+            text = if (inside.picture == null && inside.drawing == 0) inside.icon else ""
             // Letters in the circle take the card's colour by day, and are white on its night glass
             setTextColor(if (isNight()) Color.WHITE else ContextCompat.getColor(context, subject.to))
         }
         card.findViewById<ImageView>(R.id.ivCardPicture).apply {
-            isVisible = inside.picture != null
+            isVisible = inside.picture != null || inside.drawing != 0
+            if (inside.drawing != 0) setImageResource(inside.drawing)
             inside.picture?.let { picture ->
                 setImageDrawable(RoundedBitmapDrawableFactory.create(resources, picture).apply { isCircular = true })
                 dim(this)
@@ -240,25 +242,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun showPicks(row: LinearLayout, level: String, group: AgeGroup, code: String) {
         val context = requireContext()
+        val settings = AppSettings(context)
         val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
         row.removeAllViews()
-        unlocked(context, code, "story", group.stories).let { titles ->
-            titles.getOrNull(day % maxOf(1, titles.size))?.let { title ->
-                val slug = ReadingCatalogue.slug(title)
-                pick(row, R.string.home_pick_story, title, "📚", pictures(code, "story/${slug}_p1.webp"), HomePlace.STORIES, title)
-            }
+        // Rhymes and stories show where the child stopped; before the first one, a pick for the day
+        fun stopped(kind: String, titles: List<String>) =
+            settings.lastRead(kind, level)?.takeIf { it in titles } ?: titles.getOrNull(day % maxOf(1, titles.size))
+        stopped("poem", unlocked(context, code, "poem", group.poems))?.let { title ->
+            val slug = ReadingCatalogue.slug(title)
+            pick(row, R.string.home_pick_rhyme, title, "🎵", pictures(code, "poem/${slug}_0.webp", "poem/${slug}_0.jpg"), HomePlace.RHYMES, title)
         }
-        unlocked(context, code, "poem", group.poems).let { titles ->
-            titles.getOrNull(day % maxOf(1, titles.size))?.let { title ->
-                val slug = ReadingCatalogue.slug(title)
-                pick(row, R.string.home_pick_rhyme, title, "🎵", pictures(code, "poem/${slug}_0.webp", "poem/${slug}_0.jpg"), HomePlace.RHYMES, title)
-            }
+        stopped("story", unlocked(context, code, "story", group.stories))?.let { title ->
+            val slug = ReadingCatalogue.slug(title)
+            pick(row, R.string.home_pick_story, title, "📚", pictures(code, "story/${slug}_p1.webp"), HomePlace.STORIES, title)
         }
         val games = NumberGames.TILES.getValue(level).filter { it !in LEARNING }
         val game = games[day % games.size]
-        val (gameName, gameIcon) = NumberGames.NAMES_OF.getValue(game)
-        pick(row, R.string.home_pick_numbers, gameName, gameIcon, emptyList(), HomePlace.NUMBERS, game)
-        pick(row, R.string.home_pick_art, getString(R.string.home_colour_picture), "🖍️", emptyList(), HomePlace.COLOURING, null)
+        val (gameName, _) = NumberGames.NAMES_OF.getValue(game)
+        pick(row, R.string.home_pick_numbers, gameName, R.drawable.pick_maths, HomePlace.NUMBERS, game)
+        pick(row, R.string.home_pick_art, getString(R.string.home_colour_picture), R.drawable.pick_colour, HomePlace.COLOURING, null)
     }
 
     /** The titles of [titles] that have their words to read. */
@@ -275,11 +277,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
     private fun pick(row: LinearLayout, kind: Int, title: String, icon: String, pictures: List<String>, place: HomePlace, item: String?) {
-        val card = layoutInflater.inflate(R.layout.item_home_pick, row, false)
-        card.clipToOutline = true
-        card.findViewById<TextView>(R.id.tvPickKind).setText(kind)
-        card.findViewById<TextView>(R.id.tvPickTitle).text = title
         val picture = pictures.firstNotNullOfOrNull { load(it) }
+        val card = pickCard(kind, title, place, item)
         val image = card.findViewById<ImageView>(R.id.ivPickPicture)
         image.setImageBitmap(picture)
         dim(image)
@@ -290,9 +289,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         // A pick with no picture of its own takes its subject's colours
         if (picture == null) subjects.first { it.place == place }.let { card.background = gradient(it.from, it.to, 22) }
+        row.addView(card)
+    }
+
+    /** A pick with a drawing of its own, for the subjects that have no story pictures. */
+    private fun pick(row: LinearLayout, kind: Int, title: String, drawing: Int, place: HomePlace, item: String?) {
+        val card = pickCard(kind, title, place, item)
+        card.findViewById<ImageView>(R.id.ivPickPicture).apply {
+            setImageResource(drawing)
+            dim(this)
+        }
+        card.findViewById<View>(R.id.tvPickIcon).isVisible = false
+        row.addView(card)
+    }
+
+    private fun pickCard(kind: Int, title: String, place: HomePlace, item: String?): View {
+        val card = layoutInflater.inflate(R.layout.item_home_pick, view?.findViewById(R.id.homePicks), false)
+        card.clipToOutline = true
+        card.findViewById<TextView>(R.id.tvPickKind).setText(kind)
+        card.findViewById<TextView>(R.id.tvPickTitle).text = title
         card.contentDescription = "${getString(kind)}: $title"
         tappable(card) { host?.openFromHome(place, item) }
-        row.addView(card)
+        return card
     }
 
     /** Where a story's or rhyme's picture may be: the language's own first, then the English one. */

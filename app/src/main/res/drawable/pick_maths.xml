@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today's maths pick: number blocks on a hill, under the sun -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="220dp"
+    android:height="150dp"
+    android:viewportWidth="220"
+    android:viewportHeight="150">
+    <path android:pathData="M0,0h220v150h-220z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="150"
+                android:startColor="#6EC6FF" android:endColor="#D7F2FF" />
+        </aapt:attr>
+    </path>
+    <!-- sun and clouds -->
+    <path android:fillColor="#FFD54F" android:pathData="M188,28a15,15 0 1,0 0.1,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M112,30a9,9 0 0,1 16,-6a11,11 0 0,1 20,6z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M12,58a7,7 0 0,1 12,-5a9,9 0 0,1 16,5z" />
+    <!-- hills -->
+    <path android:fillColor="#8BD46E" android:pathData="M0,112 C40,90 90,96 128,112 C160,96 196,94 220,106 L220,150 L0,150z" />
+    <path android:fillColor="#5DBB46" android:pathData="M0,128 C60,108 140,116 220,132 L220,150 L0,150z" />
+    <!-- block 1 -->
+    <group android:rotation="-8" android:pivotX="56" android:pivotY="90">
+        <path android:fillColor="#C62F4B" android:pathData="M34,74h44v42a7,7 0 0,1 -7,7h-30a7,7 0 0,1 -7,-7z" />
+        <path android:fillColor="#FF5C77" android:pathData="M41,66h30a7,7 0 0,1 7,7v36a7,7 0 0,1 -7,7h-30a7,7 0 0,1 -7,-7v-36a7,7 0 0,1 7,-7z" />
+        <path android:pathData="M50,82 L58,76 L58,106 M49,106 L67,106" android:strokeColor="#FFFFFF" android:strokeWidth="6"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+    <!-- block 2, standing higher -->
+    <path android:fillColor="#5A35B8" android:pathData="M88,56h46v56a7,7 0 0,1 -7,7h-32a7,7 0 0,1 -7,-7z" />
+    <path android:fillColor="#8A63F2" android:pathData="M95,48h32a7,7 0 0,1 7,7v50a7,7 0 0,1 -7,7h-32a7,7 0 0,1 -7,-7v-50a7,7 0 0,1 7,-7z" />
+    <path android:pathData="M101,68 C102,58 122,58 122,69 C122,78 108,86 100,96 L123,96" android:strokeColor="#FFFFFF" android:strokeWidth="6"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <!-- block 3 -->
+    <group android:rotation="8" android:pivotX="168" android:pivotY="90">
+        <path android:fillColor="#D97706" android:pathData="M146,72h44v42a7,7 0 0,1 -7,7h-30a7,7 0 0,1 -7,-7z" />
+        <path android:fillColor="#FFA726" android:pathData="M153,64h30a7,7 0 0,1 7,7v36a7,7 0 0,1 -7,7h-30a7,7 0 0,1 -7,-7v-36a7,7 0 0,1 7,-7z" />
+        <path android:pathData="M158,76 C166,70 181,75 175,84 C173,88 167,89 164,89 C170,89 181,90 179,99 C177,108 163,108 157,103"
+            android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+    <!-- a triangle and the sign for pi -->
+    <path android:pathData="M201,101 L214,124 L188,124 Z" android:fillColor="#FFD54F" android:strokeColor="#F9A825" android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M66,46 C68,43 70,43 73,43 L86,43 M72,43 C72,50 71,55 67,59 M80,43 C80,50 79,59 85,57"
+        android:strokeColor="#FF7043" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Maths card's picture: an abacus with coloured beads -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="68dp"
+    android:height="68dp"
+    android:viewportWidth="68"
+    android:viewportHeight="68">
+    <!-- wires -->
+    <path android:pathData="M15,24 L53,24 M15,34 L53,34 M15,44 L53,44" android:strokeColor="#B0BEC5" android:strokeWidth="1.6" />
+    <!-- beads -->
+    <path android:fillColor="#FF5C77" android:pathData="M20,19.5a3.6,4.5 0 1,0 0.1,0z M28,19.5a3.6,4.5 0 1,0 0.1,0z M49,19.5a3.6,4.5 0 1,0 0.1,0z" />
+    <path android:fillColor="#FFB300" android:pathData="M20,29.5a3.6,4.5 0 1,0 0.1,0z M41,29.5a3.6,4.5 0 1,0 0.1,0z M49,29.5a3.6,4.5 0 1,0 0.1,0z" />
+    <path android:fillColor="#7E57C2" android:pathData="M20,39.5a3.6,4.5 0 1,0 0.1,0z M28,39.5a3.6,4.5 0 1,0 0.1,0z M36,39.5a3.6,4.5 0 1,0 0.1,0z" />
+    <!-- wooden frame and feet -->
+    <path android:pathData="M15,16 L53,16 A3,3 0 0,1 56,19 L56,50 L12,50 L12,19 A3,3 0 0,1 15,16 Z" android:strokeColor="#C77B30"
+        android:strokeWidth="4" android:strokeLineJoin="round" />
+    <path android:pathData="M15,50 L15,55 M53,50 L53,55" android:strokeColor="#8D541E" android:strokeWidth="5" android:strokeLineCap="round" />
+</vector>

@@ -1,5 +1,7 @@
 package com.skd.dictionary.utils
 
+import android.media.AudioManager
+
 /**
  * How loud the phone's media volume is, which is what the letters and words are spoken at.
  * Kept apart from the audio service so the rules can be tested.
@@ -20,5 +22,14 @@ class VolumeLevel(val current: Int, val max: Int) {
 
     private companion object {
         const val LOW_SHARE = 5
+    }
+}
+
+/** Turns the media volume up to about half. Some phones refuse; then the volume panel is shown to do it by hand. */
+fun AudioManager.turnUp(level: VolumeLevel) {
+    try {
+        setStreamVolume(AudioManager.STREAM_MUSIC, level.target, AudioManager.FLAG_SHOW_UI)
+    } catch (e: SecurityException) {
+        adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
     }
 }

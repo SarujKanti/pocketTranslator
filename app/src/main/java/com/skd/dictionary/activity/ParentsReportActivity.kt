@@ -122,6 +122,7 @@ class ParentsReportActivity : AppCompatActivity() {
         KidRecord.RHYMES -> getString(R.string.parents_part_rhymes)
         KidRecord.COLOURING -> getString(R.string.parents_part_colouring)
         KidRecord.LETTERS -> getString(R.string.parents_part_letters)
+        KidRecord.WORDS -> getString(R.string.parents_part_words)
         KidRecord.NUMBERS -> getString(R.string.parents_part_numbers)
         KidRecord.PLAY -> getString(R.string.parents_part_play)
         KidRecord.QUIZ -> getString(R.string.parents_part_quiz)
