@@ -16,11 +16,6 @@
     <!-- Splash screen; these also win over the sideways phone values on a sideways tablet -->
     <dimen name="splash_logo_max_width">560dp</dimen>
     <dimen name="splash_footer_margin">56dp</dimen>
-    <dimen name="nav_height">68dp</dimen>
-    <dimen name="nav_padding_top">10dp</dimen>
-    <dimen name="nav_padding_bottom">12dp</dimen>
-    <dimen name="nav_indicator_height">32dp</dimen>
-    <dimen name="nav_icon_size">24dp</dimen>
     <dimen name="read_stage_height">230dp</dimen>
     <dimen name="poem_picture_max">420dp</dimen>
     <dimen name="poem_text_size">26sp</dimen>

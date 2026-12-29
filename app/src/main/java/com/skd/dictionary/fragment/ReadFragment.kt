@@ -1,6 +1,5 @@
 package com.skd.dictionary.fragment
 
-import android.graphics.Rect
 import android.media.AudioManager
 import android.os.Bundle
 import android.text.Spannable
@@ -10,13 +9,9 @@ import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.BackgroundColorSpan
 import android.text.style.ClickableSpan
-import android.text.style.RelativeSizeSpan
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -69,10 +64,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var openWords = ""
     private var onScreen = false
 
-    private val sectionButtons = listOf(
-        R.id.btnSectionPoem, R.id.btnSectionStory, R.id.btnSectionPlay, R.id.btnSectionQuiz, R.id.btnSectionColour
-    )
-
     private val group: AgeGroup
         get() = levels()[ageIndex.coerceIn(levels().indices)]
 
@@ -107,8 +98,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ageIndex = AppSettings(requireContext()).classIndex
         savedInstanceState?.let {
-            ageIndex = it.getInt(KEY_AGE).coerceAtLeast(0)
             section = it.getInt(KEY_SECTION)
             openTitle = it.getString(KEY_TITLE)
             openPage = it.getInt(KEY_PAGE, -1)
@@ -117,7 +108,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putInt(KEY_AGE, ageIndex)
         outState.putInt(KEY_SECTION, section)
         outState.putString(KEY_TITLE, openTitle)
         // The page being read, so a theme switch or a turn of the phone comes back to the same page and picture
@@ -144,14 +134,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             layoutManager = GridLayoutManager(context, columns)
             adapter = colourPictures
         }
-        setUpAges(view)
-        view.findViewById<RadioGroup>(R.id.sectionGroup).apply {
-            check(sectionButtons[section])
-            setOnCheckedChangeListener { _, checkedId ->
-                section = sectionButtons.indexOf(checkedId)
-                showSection()
-            }
-        }
         view.findViewById<View>(R.id.btnReadBack).setOnClickListener { close() }
         setUpReadAloud(view)
         poem = PoemReader(
@@ -168,7 +150,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             colourAsk = { slug -> colourTask(slug)?.let { (task, spec) -> task.ask(spec.thing) } },
             playColour = { slug, then -> openColour(slug, then) },
         )
-        colour = ColourStudio(view as FrameLayout, clips!!, standalone = true, onBack = { closeColour() })
+        colour = ColourStudio(view as FrameLayout, clips!!, standalone = true)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
 
         showSection()
@@ -200,108 +182,14 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         ReadLanguage.select(name)
         clips?.setLanguage()
         player?.setLanguage()
-        ageIndex = 0
+        ageIndex = settings.classIndex
         play?.setCheers(readCheers())
         quiz?.setCheers(readCheers())
-        setUpAges(view)
         showSection()
     }
 
     /** The levels of the language being read. */
     private fun levels(): List<AgeGroup> = ReadingCatalogue.groupsFor(requireContext(), ReadLanguage.code)
-
-    private fun setUpAges(view: View) {
-        val ages = view.findViewById<RadioGroup>(R.id.ageGroups)
-        val inRow = ages.orientation == RadioGroup.HORIZONTAL
-        val gap = (6 * resources.displayMetrics.density).toInt()
-        // Every chip gets the width of the widest name, so no name wraps and they line up.
-        val chipWidth = chipWidth()
-        ages.removeAllViews()
-        ageIndex = ageIndex.coerceIn(levels().indices)
-        levels().forEachIndexed { index, age ->
-            val chip = layoutInflater.inflate(R.layout.item_age_group, ages, false) as RadioButton
-            chip.tag = index
-            chip.id = View.generateViewId()
-            chip.isSaveEnabled = false
-            // The name, with the ages in smaller type under it
-            val label = "${age.name}\n${getString(R.string.read_ages, age.ages)}"
-            chip.text = SpannableString(label).apply {
-                setSpan(RelativeSizeSpan(0.75f), age.name.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                if (inRow) {
-                    width = chipWidth
-                    marginEnd = gap
-                } else {
-                    width = ViewGroup.LayoutParams.MATCH_PARENT
-                    bottomMargin = gap
-                }
-            }
-            ages.addView(chip)
-            if (index == ageIndex) {
-                ages.check(chip.id)
-                // Bring the chosen group into view, after a rotation too.
-                chip.post { chip.requestRectangleOnScreen(Rect(0, 0, chip.width, chip.height), true) }
-            }
-            chip.setOnClickListener {
-                ageIndex = index
-                showSection()
-            }
-        }
-        if (inRow) fitChips(view, ages, chipWidth, gap)
-    }
-
-    /**
-     * Sizes the chips so a whole number of them fills the row exactly, and makes the row settle on
-     * a chip's edge after a scroll, so no chip is ever left half cut at the side.
-     */
-    private fun fitChips(view: View, ages: RadioGroup, least: Int, gap: Int) {
-        val scroll = view.findViewById<android.widget.HorizontalScrollView>(R.id.ageScroll) ?: return
-        // Sized each time the row gets a new width: it may have none yet when the screen is built
-        scroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
-            if (right - left != oldRight - oldLeft) scroll.post { sizeChips(scroll, ages, least, gap) }
-        }
-    }
-
-    private fun sizeChips(scroll: android.widget.HorizontalScrollView, ages: RadioGroup, least: Int, gap: Int) {
-        val room = scroll.width - scroll.paddingLeft - scroll.paddingRight
-        if (room <= 0) return
-        val fit = ((room + gap) / (least + gap)).coerceIn(1, ages.childCount)
-        val width = (room - gap * (fit - 1)) / fit
-        for (i in 0 until ages.childCount) {
-            val chip = ages.getChildAt(i)
-            chip.layoutParams = (chip.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                this.width = width
-                marginEnd = if (i == ages.childCount - 1) 0 else gap
-            }
-        }
-        val step = width + gap
-        val settle = Runnable {
-            val to = ((scroll.scrollX + step / 2) / step) * step
-            if (to != scroll.scrollX) scroll.smoothScrollTo(to, 0)
-        }
-        scroll.setOnScrollChangeListener { _, _, _, _, _ ->
-            scroll.removeCallbacks(settle)
-            scroll.postDelayed(settle, 160)
-        }
-        // Start on the chosen group's page of chips
-        val page = (ageIndex / fit) * fit
-        scroll.scrollTo(minOf(page * step, (ages.childCount - fit) * step), 0)
-    }
-
-    /** The width that fits the longest group name and its ages line on one line each. */
-    private fun chipWidth(): Int {
-        val probe = layoutInflater.inflate(R.layout.item_age_group, null, false) as RadioButton
-        val paint = probe.paint
-        val widest = levels().maxOf { age ->
-            maxOf(
-                paint.measureText(age.name),
-                paint.measureText(getString(R.string.read_ages, age.ages)) * 0.75f,
-            )
-        }
-        return (widest + probe.paddingLeft + probe.paddingRight + 4 * resources.displayMetrics.density).toInt()
-            .coerceAtLeast(probe.minWidth)
-    }
 
     /**
      * Lists the titles of the chosen age group and section. Quiz and Play show the card that
@@ -608,7 +496,32 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         updateBack()
     }
 
-    /** Called by the screen as tabs change, so Back only closes a story that can be seen. */
+    /** The class picked on the Home screen; a story or game of another class is put away. */
+    fun showClass(index: Int) {
+        if (view == null || index == ageIndex) return
+        putAway()
+        ageIndex = index
+        showSection()
+    }
+
+    /** From a Home card: this class's [wanted] section, with the story or rhyme [title] opened. */
+    fun openSection(wanted: Int, classIndex: Int, title: String? = null) {
+        val view = view ?: return
+        putAway()
+        ageIndex = classIndex
+        section = wanted
+        showSection()
+        val titles = if (section == SECTION_POEM) group.poems else group.stories
+        if (title != null && title in titles) openOrUnlock(title)
+    }
+
+    private fun putAway() {
+        closeColour()
+        closeGame()
+        if (openTitle != null) close()
+    }
+
+    /** Called by the screen as it changes, so Back only closes a story that can be seen. */
     fun setOnScreen(visible: Boolean) {
         onScreen = visible
         if (visible) followLearnLanguage()
@@ -828,20 +741,19 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         reader = null
     }
 
-    private companion object {
+    companion object {
         /** Nursery, LKG and UKG: the levels with extra titles to open with coins. */
-        const val COIN_LEVELS = 3
+        private const val COIN_LEVELS = 3
         const val SECTION_POEM = 0
         const val SECTION_STORY = 1
         const val SECTION_PLAY = 2
         const val SECTION_QUIZ = 3
         const val SECTION_COLOUR = 4
-        const val GAME_ROUNDS = 10
-        const val KEY_AGE = "read_age"
-        const val KEY_SECTION = "read_section"
-        const val KEY_TITLE = "read_title"
-        const val KEY_PAGE = "read_page"
-        const val WORD_GLOW_MS = 900L
-        val WORD = Regex("[A-Za-z][A-Za-z'’-]*")
+        private const val GAME_ROUNDS = 10
+        private const val KEY_SECTION = "read_section"
+        private const val KEY_TITLE = "read_title"
+        private const val KEY_PAGE = "read_page"
+        private const val WORD_GLOW_MS = 900L
+        private val WORD = Regex("[A-Za-z][A-Za-z'’-]*")
     }
 }

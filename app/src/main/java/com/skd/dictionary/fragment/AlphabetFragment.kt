@@ -15,7 +15,6 @@ import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
-import android.widget.CompoundButton
 import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -91,7 +90,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private val modeButtons = listOf(R.id.btnModePlay, R.id.btnModeTrace, R.id.btnModeWrite)
 
     private val alphabet: Alphabet
-        get() = Alphabets.all[languageIndex]
+        get() = if (languageIndex == 0 && settings.classIndex == 0) CAPITALS else Alphabets.all[languageIndex]
 
     private val letters: List<Letter>
         get() = alphabet.groups[groupIndex.coerceIn(0, alphabet.groups.lastIndex)].letters
@@ -173,13 +172,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             if (right - left != oldRight - oldLeft) row.post { fitTabs(right - left) }
         }
         setUpLanguageTabs(view.findViewById(R.id.languageTabs))
-        view.findViewById<CompoundButton>(R.id.switchAdvance).apply {
-            isChecked = !kids
-            setOnCheckedChangeListener { _, checked -> setAdvance(checked) }
-        }
-        view.findViewById<View>(R.id.rowAdvance).setOnClickListener {
-            view.findViewById<CompoundButton>(R.id.switchAdvance).toggle()
-        }
         applyKids()
 
         view.findViewById<View>(R.id.btnPrevLetter).setOnClickListener { step(-1) }
@@ -229,9 +221,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         modeSwitch?.visibility = if (kids) View.GONE else View.VISIBLE
         mapButton?.visibility = if (kids) View.VISIBLE else View.GONE
         languageCard?.visibility = if (kids) View.GONE else View.VISIBLE
-        // The row names what the switch leads to: the other languages, or back to English
-        view?.findViewById<TextView>(R.id.tvAdvance)
-            ?.setText(if (kids) R.string.learn_advance else R.string.learn_english)
         // Alone in its row, the ABC / abc switch has no neighbour to leave a gap for.
         (toggleGroup?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
             if (groupGap < 0) groupGap = params.marginStart
@@ -239,6 +228,19 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
             toggleGroup?.layoutParams = params
         }
         if (!kids) (modeSwitch as? RadioGroup)?.check(modeButtons[mode])
+    }
+
+    /** Opened from a Home card: the English letters or the Indian languages, as this class has them. */
+    fun openLanguages(indian: Boolean) {
+        if (view == null) return
+        if (indian == kids) {
+            setAdvance(indian)
+            return
+        }
+        // The same lessons as before, but the class may have changed which letters there are
+        if (groupIndex > alphabet.groups.lastIndex) groupIndex = 0
+        showAlphabet()
+        selectLetter(letterIndex)
     }
 
     /** Applies a pencil thickness picked in Settings. */
@@ -837,5 +839,8 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
         const val CELEBRATE_PADDING = 44
         /** The sides of the group switch, in the order of the groups (ABC, abc, 123). */
         val GROUP_BUTTONS = listOf(R.id.btnGroupFirst, R.id.btnGroupSecond, R.id.btnGroupThird)
+
+        /** English as Nursery learns it: the big letters only. */
+        val CAPITALS = Alphabets.all[0].let { it.copy(groups = it.groups.take(1)) }
     }
 }

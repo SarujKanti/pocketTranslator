@@ -100,22 +100,6 @@
         <item name="iconTint">@color/text_secondary</item>
     </style>
 
-    <!-- The bottom tab bar: labels, and the soft pill behind the selected icon.
-         The label size is in dp so large system fonts cannot clip the names. -->
-    <style name="TextAppearance.Dictionary.Nav" parent="TextAppearance.Material3.LabelMedium">
-        <item name="android:textSize">12dp</item>
-    </style>
-
-    <style name="TextAppearance.Dictionary.NavActive" parent="TextAppearance.Dictionary.Nav">
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="Widget.Dictionary.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:width">56dp</item>
-        <item name="android:height">@dimen/nav_indicator_height</item>
-        <item name="android:color">@color/nav_indicator</item>
-    </style>
-
     <!-- Square icon buttons on the home screen -->
     <style name="Widget.Dictionary.IconButton" parent="">
         <item name="android:layout_width">44dp</item>
@@ -208,6 +192,18 @@
         <item name="android:background">@drawable/bg_settings_icon</item>
         <item name="android:padding">8dp</item>
         <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- A heading on the Home screen -->
+    <style name="TextAppearance.Dictionary.HomeHeading" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Dictionary.SettingsTitle" parent="">

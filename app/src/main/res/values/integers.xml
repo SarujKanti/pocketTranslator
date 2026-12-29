@@ -4,4 +4,5 @@
     <integer name="read_columns">1</integer>
     <!-- Tiles in a row on the Numbers tab -->
     <integer name="numbers_columns">2</integer>
+    <integer name="home_columns">2</integer>
 </resources>

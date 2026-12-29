@@ -39,10 +39,15 @@ class AppSettings(context: Context) {
         get() = prefs.getInt("advance_language", 1)
         set(value) = prefs.edit().putInt("advance_language", value).apply()
 
-    /** True when the Translate tab has been switched on from the title bar. */
-    var translateTab: Boolean
-        get() = prefs.getBoolean(KEY_TRANSLATE, false)
-        set(value) = prefs.edit().putBoolean(KEY_TRANSLATE, value).apply()
+    /** The child's class: 0 Nursery, 1 LKG, 2 UKG. */
+    var classIndex: Int
+        get() = prefs.getInt("class_index", 0).coerceIn(0, 2)
+        set(value) = prefs.edit().putInt("class_index", value).apply()
+
+    /** The daily play time a parent has set, in minutes; 0 is no limit. */
+    var playMinutes: Int
+        get() = prefs.getInt("play_minutes", 0)
+        set(value) = prefs.edit().putInt("play_minutes", value).apply()
 
     /** The toy the child drives in Play mode, by name. */
     var toyName: String
@@ -104,7 +109,6 @@ class AppSettings(context: Context) {
 
         private const val KEY_THEME = "theme_mode"
         private const val KEY_PENCIL = "pencil_thickness"
-        private const val KEY_TRANSLATE = "translate_tab"
         private const val KEY_MODE = "learn_mode"
         private const val KEY_TOY = "toy"
         private const val KEY_REPEAT = "repeat_poem"

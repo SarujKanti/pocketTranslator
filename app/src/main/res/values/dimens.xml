@@ -26,12 +26,6 @@
     <dimen name="splash_logo_max_width">520dp</dimen>
     <dimen name="splash_footer_margin">56dp</dimen>
     <!-- Bottom tab bar -->
-    <dimen name="nav_height">64dp</dimen>
-    <dimen name="nav_float_gap">6dp</dimen>
-    <dimen name="nav_padding_top">8dp</dimen>
-    <dimen name="nav_padding_bottom">10dp</dimen>
-    <dimen name="nav_indicator_height">30dp</dimen>
-    <dimen name="nav_icon_size">22dp</dimen>
     <dimen name="read_stage_height">150dp</dimen>
     <!-- A poem's picture grows with the screen's width up to this; its words are this big -->
     <dimen name="poem_picture_max">240dp</dimen>
@@ -47,7 +41,6 @@
     <dimen name="play_buddy_room">72dp</dimen>
     <dimen name="play_buddy_size">48sp</dimen>
     <!-- The Learn tab's top row: the other-languages switch and the map button -->
-    <dimen name="advance_row_height">42dp</dimen>
     <!-- How tall Trace, Write, Vowels and Consonants are -->
     <dimen name="advance_switch_height">40dp</dimen>
     <dimen name="language_tab_height">42dp</dimen>

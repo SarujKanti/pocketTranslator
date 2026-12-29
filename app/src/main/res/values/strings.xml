@@ -9,7 +9,6 @@
     <string name="nothing_to_speak">Nothing to speak</string>
     <string name="details_not_found">Details not found</string>
 
-    <string name="tab_learn">Learn</string>
     <string name="mode_play">Play</string>
     <string name="mode_trace">Trace</string>
     <string name="mode_write">Write</string>
@@ -20,8 +19,6 @@
     <string name="group_consonants">Consonants</string>
     <string name="group_letters">Letters</string>
     <string name="choose_language">Choose a language to learn</string>
-    <string name="learn_advance">Other Regional languages</string>
-    <string name="learn_english">English</string>
     <string name="language_card_title">Choose Language</string>
     <string name="hint_trace">Trace the letter inside the box</string>
     <string name="hint_write">Write \"%1$s\" inside the box</string>
@@ -147,12 +144,6 @@
     <string name="powered_by">Powered by SKD</string>
 
     <!-- Read tab -->
-    <string name="tab_read">Read</string>
-    <string name="read_poem">Poem</string>
-    <string name="read_story">Story</string>
-    <string name="read_play">Play</string>
-    <string name="read_quiz">Quiz</string>
-    <string name="read_colour">Colouring</string>
     <string name="read_ages">Age %1$s</string>
     <string name="read_numbered">%1$d. %2$s</string>
     <string name="back">Back</string>
@@ -321,6 +312,65 @@
     <string name="profile_save">Save name</string>
     <string name="profile_saved">Name saved</string>
     <string name="profile_photo_failed">That picture could not be used. Try another one.</string>
+    <string name="tab_home">Home</string>
+    <string name="home_hello">Hi, friend! 👋</string>
+    <string name="home_hello_name">Hi, %1$s! 👋</string>
+    <string name="home_question">What shall we play today?</string>
+    <plurals name="home_stars">
+        <item quantity="one">⭐ %1$d star</item>
+        <item quantity="other">⭐ %1$d stars</item>
+    </plurals>
+    <plurals name="home_badge">
+        <item quantity="one">%1$d more star for a new badge · 🏅 %2$d</item>
+        <item quantity="other">%1$d more stars for a new badge · 🏅 %2$d</item>
+    </plurals>
+    <string name="home_today">For you today</string>
+    <string name="home_learn">Let\'s learn · %1$s</string>
+    <string name="home_english_nursery">Big letters A B C</string>
+    <string name="home_english_lkg">Small letters a b c</string>
+    <string name="home_english_ukg">Big and small letters</string>
+    <string name="home_maths_nursery">Count to 10</string>
+    <string name="home_maths_lkg">Count to 20, add</string>
+    <string name="home_maths_ukg">Add, take away, tables</string>
+    <string name="home_count_activities">%1$s · %2$d games</string>
+    <plurals name="home_stories_count">
+        <item quantity="one">%1$d story to read</item>
+        <item quantity="other">%1$d stories to read</item>
+    </plurals>
+    <plurals name="home_rhymes_count">
+        <item quantity="one">%1$d rhyme to sing</item>
+        <item quantity="other">%1$d rhymes to sing</item>
+    </plurals>
+    <string name="home_play_nursery">Find pictures, pop balloons</string>
+    <string name="home_play_lkg">First letters, little words</string>
+    <string name="home_play_ukg">Words, phrases, rhymes</string>
+    <string name="home_quiz_class">%1$s questions</string>
+    <plurals name="home_pictures_count">
+        <item quantity="one">%1$d picture to colour</item>
+        <item quantity="other">%1$d pictures to colour</item>
+    </plurals>
+    <string name="home_english">English ABC</string>
+    <string name="home_maths">Maths</string>
+    <string name="home_stories">Stories</string>
+    <string name="home_rhymes">Rhymes</string>
+    <string name="home_play">Word games</string>
+    <string name="home_quiz">Quiz</string>
+    <string name="home_colouring">Colouring</string>
+    <string name="home_languages">My languages</string>
+    <string name="home_languages_about">Hindi, Telugu and more</string>
+    <string name="home_pick_story">Story</string>
+    <string name="home_pick_rhyme">Rhyme</string>
+    <string name="home_pick_numbers">Maths</string>
+    <string name="home_pick_art">Art</string>
+    <string name="home_colour_picture">Colour a picture</string>
+    <string name="play_time">Daily play time</string>
+    <string name="play_time_off">No limit</string>
+    <string name="play_time_off_short">Off</string>
+    <string name="play_time_minutes">%1$d minutes a day</string>
+    <string name="rest_title">Time for a rest!</string>
+    <string name="rest_message">Bloom is sleepy. You did well today. See you tomorrow!</string>
+    <string name="rest_more">Grown-ups: press and hold for %1$d more minutes</string>
+    <string name="rest_holding">Keep holding…</string>
     <string name="log_out">Log out</string>
     <string name="update_title">Update available</string>
     <string name="update_message">A new version of WordBloom is available on Play Store. Please update.</string>
@@ -337,7 +387,6 @@
     <string name="login_done">Signed in as %1$s</string>
 
     <!-- Numbers tab -->
-    <string name="tab_numbers">Numbers</string>
     <string name="numbers_title">Numbers 1 2 3</string>
     <string name="numbers_about_nursery">Count to 10, find numbers and see which has more.</string>
     <string name="numbers_about_lkg">Count to 20, write numbers, what comes next, and adding with pictures.</string>
@@ -403,4 +452,5 @@
     <string name="questions_unreachable">We couldn\'t fetch today\'s questions just now. Tap Try again in a moment.</string>
     <string name="questions_getting">Getting today\'s questions…</string>
     <string name="questions_later">Later</string>
+    <string name="card_title">%1$s (%2$s)</string>
 </resources>

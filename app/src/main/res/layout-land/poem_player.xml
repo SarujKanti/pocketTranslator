@@ -20,6 +20,7 @@
 
         <ImageButton
             android:id="@+id/btnPoemBack"
+            android:visibility="invisible"
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:contentDescription="@string/back"

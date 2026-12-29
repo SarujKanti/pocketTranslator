@@ -4,15 +4,11 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.RadioButton
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.AppCompatTextView
@@ -22,7 +18,6 @@ import com.skd.dictionary.R
 import com.skd.dictionary.utils.ClipPlayer
 import com.skd.dictionary.utils.NumberGames
 import com.skd.dictionary.utils.ReadGames
-import com.skd.dictionary.utils.ReadingCatalogue
 
 /**
  * The Numbers tab, after Learn: maths for Nursery, LKG and UKG as the Indian pre-school syllabus
@@ -50,7 +45,7 @@ class NumbersFragment : Fragment(R.layout.fragment_numbers) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        level = prefs.getInt(KEY_LEVEL, 0).coerceIn(LEVELS.indices)
+        level = com.skd.dictionary.utils.AppSettings(requireContext()).classIndex
         clips = ClipPlayer(requireContext()).apply { pace = 0.92f }
         cheers = try {
             ReadGames.parseCheers(requireContext().assets.open("read/en/cheers.txt").bufferedReader().use { it.readText() })
@@ -59,33 +54,17 @@ class NumbersFragment : Fragment(R.layout.fragment_numbers) {
         }
         tiles = view.findViewById(R.id.numbersTiles)
         about = view.findViewById(R.id.tvNumbersAbout)
-        setUpAges(view.findViewById(R.id.numbersAges))
         showTiles()
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
     }
 
-    private fun setUpAges(row: LinearLayout) {
-        val gap = (6 * resources.displayMetrics.density).toInt()
-        LEVELS.forEachIndexed { index, name ->
-            val age = ReadingCatalogue.groups.first { ReadGames.level(it) == name }
-            val chip = layoutInflater.inflate(R.layout.item_age_group, row, false) as RadioButton
-            chip.id = View.generateViewId()
-            chip.isSaveEnabled = false
-            val label = "${age.name}\n${getString(R.string.read_ages, age.ages)}"
-            chip.text = SpannableString(label).apply {
-                setSpan(RelativeSizeSpan(0.75f), age.name.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            chip.isChecked = index == level
-            chip.setOnClickListener {
-                level = index
-                prefs.edit().putInt(KEY_LEVEL, index).apply()
-                for (i in 0 until row.childCount) (row.getChildAt(i) as RadioButton).isChecked = i == index
-                showTiles()
-            }
-            row.addView(chip, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                if (index > 0) marginStart = gap
-            })
-        }
+    /** The class picked on the Home screen, with the game [game] opened when one is given. */
+    fun showClass(index: Int, game: String? = null) {
+        if (view == null) return
+        if (screen != null) closeScreen()
+        level = index.coerceIn(LEVELS.indices)
+        showTiles()
+        if (game != null && game in NumberGames.TILES.getValue(levelName)) open(game)
     }
 
     /** A bright tile for each game and screen of the age group, with its stars so far. */
@@ -218,7 +197,6 @@ class NumbersFragment : Fragment(R.layout.fragment_numbers) {
 
     companion object {
         private const val PREFS = "wordbloom_numbers"
-        private const val KEY_LEVEL = "level"
         private val LEVELS = listOf("nursery", "lkg", "ukg")
         private val ABOUT = listOf(R.string.numbers_about_nursery, R.string.numbers_about_lkg, R.string.numbers_about_ukg)
         private val LEARN = setOf(NumberGames.CHART, NumberGames.TRACE, NumberGames.TABLE_CHART)

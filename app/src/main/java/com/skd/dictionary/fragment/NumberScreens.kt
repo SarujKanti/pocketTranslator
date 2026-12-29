@@ -58,7 +58,8 @@ abstract class NumberScreen(
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12f), dp(8f), dp(12f), 0)
         }
-        top.addView(roundButton(R.drawable.ic_arrow_back, R.string.back) { onClose() })
+        // The title bar's Back leaves the game; this holds its place so the title stays in the middle
+        top.addView(roundButton(R.drawable.ic_arrow_back, R.string.back) { onClose() }.apply { visibility = View.INVISIBLE })
         titleView = AppCompatTextView(context).apply {
             text = title
             gravity = Gravity.CENTER

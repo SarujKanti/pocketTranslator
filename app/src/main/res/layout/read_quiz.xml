@@ -26,6 +26,7 @@
 
             <ImageButton
                 android:id="@+id/btnQuizBack"
+                android:visibility="invisible"
                 style="@style/Widget.Dictionary.IconButton"
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_arrow_back"

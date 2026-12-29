@@ -3,4 +3,5 @@
     <!-- Titles side by side on the Read tab -->
     <integer name="read_columns">2</integer>
     <integer name="numbers_columns">3</integer>
+    <integer name="home_columns">3</integer>
 </resources>

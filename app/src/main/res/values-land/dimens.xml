@@ -12,12 +12,6 @@
     <!-- Splash screen -->
     <dimen name="splash_logo_max_width">420dp</dimen>
     <dimen name="splash_footer_margin">20dp</dimen>
-    <dimen name="nav_height">54dp</dimen>
-    <dimen name="nav_float_gap">3dp</dimen>
-    <dimen name="nav_padding_top">4dp</dimen>
-    <dimen name="nav_padding_bottom">6dp</dimen>
-    <dimen name="nav_indicator_height">26dp</dimen>
-    <dimen name="nav_icon_size">20dp</dimen>
     <dimen name="read_stage_height">96dp</dimen>
     <dimen name="login_side_padding">120dp</dimen>
     <dimen name="login_logo_height">68dp</dimen>

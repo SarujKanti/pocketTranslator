@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Read tab, portrait: language, age groups, sections, titles -->
+<!-- Read: the titles of the card picked on Home, for the child's class -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/readBrowse"
     android:layout_width="match_parent"
@@ -9,32 +9,10 @@
     android:paddingEnd="@dimen/home_side_padding"
     android:paddingTop="8dp">
 
-    <!-- Upright and sideways use different scrollers, so neither may restore the other's state -->
-        <HorizontalScrollView
-        android:id="@+id/ageScroll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:saveEnabled="false"
-        android:scrollbars="none">
-
-        <RadioGroup
-            android:id="@+id/ageGroups"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-    </HorizontalScrollView>
-
-    <include
-        layout="@layout/read_section_switch"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/segment_height"
-        android:layout_marginTop="10dp" />
-
     <include
         layout="@layout/read_titles"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="0dp"
         android:layout_weight="1" />
 </LinearLayout>
