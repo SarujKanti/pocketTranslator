@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today's art pick: a rainbow, a paint palette and crayons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="220dp"
+    android:height="150dp"
+    android:viewportWidth="220"
+    android:viewportHeight="150">
+    <path android:pathData="M0,0h220v150h-220z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="220" android:endY="150"
+                android:startColor="#FFC1DA" android:endColor="#FFE6A8" />
+        </aapt:attr>
+    </path>
+    <!-- rainbow -->
+    <path android:pathData="M96,118 A66,66 0 0,1 228,118" android:strokeColor="#FF5C6C" android:strokeWidth="9" />
+    <path android:pathData="M105,118 A57,57 0 0,1 219,118" android:strokeColor="#FFA43D" android:strokeWidth="9" />
+    <path android:pathData="M114,118 A48,48 0 0,1 210,118" android:strokeColor="#FFE14D" android:strokeWidth="9" />
+    <path android:pathData="M123,118 A39,39 0 0,1 201,118" android:strokeColor="#5FCB6B" android:strokeWidth="9" />
+    <path android:pathData="M132,118 A30,30 0 0,1 192,118" android:strokeColor="#4DA8FF" android:strokeWidth="9" />
+    <!-- palette -->
+    <path android:fillColor="#B97A45" android:pathData="M62,50 C94,46 122,62 118,86 C116,98 103,94 96,99 C89,105 99,117 84,122 C56,130 18,112 16,88 C14,66 36,53 62,50z" />
+    <path android:fillColor="#E0A56B" android:pathData="M62,45 C94,41 122,57 118,81 C116,93 103,89 96,94 C89,100 99,112 84,117 C56,125 18,107 16,83 C14,61 36,48 62,45z" />
+    <path android:fillColor="#E53935" android:pathData="M38,66a9,9 0 1,0 0.1,0z" />
+    <path android:fillColor="#FFCA28" android:pathData="M64,55a9,9 0 1,0 0.1,0z" />
+    <path android:fillColor="#43A047" android:pathData="M91,61a9,9 0 1,0 0.1,0z" />
+    <path android:fillColor="#1E88E5" android:pathData="M36,90a9,9 0 1,0 0.1,0z" />
+    <path android:fillColor="#8E24AA" android:pathData="M62,98a9,9 0 1,0 0.1,0z" />
+    <path android:fillColor="#FFF3E0" android:pathData="M93,76a7,7 0 1,0 0.1,0z" />
+    <!-- crayons -->
+    <group android:rotation="24" android:pivotX="150" android:pivotY="95">
+        <path android:fillColor="#7E57C2" android:pathData="M140,70h16v62h-16z" />
+        <path android:fillColor="#B39DDB" android:pathData="M140,82h16v7h-16z" />
+        <path android:fillColor="#7E57C2" android:pathData="M140,70L148,52L156,70z" />
+    </group>
+    <group android:rotation="-20" android:pivotX="180" android:pivotY="100">
+        <path android:fillColor="#FF7043" android:pathData="M172,76h16v60h-16z" />
+        <path android:fillColor="#FFCCBC" android:pathData="M172,88h16v7h-16z" />
+        <path android:fillColor="#FF7043" android:pathData="M172,76L180,58L188,76z" />
+    </group>
+    <!-- splashes and a sparkle -->
+    <path android:fillColor="#4DA8FF" android:pathData="M132,30a6,6 0 1,0 0.1,0z" />
+    <path android:fillColor="#FF5C6C" android:pathData="M146,42a3.5,3.5 0 1,0 0.1,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M196,24l4,10l10,4l-10,4l-4,10l-4,-10l-10,-4l10,-4z" />
+</vector>
