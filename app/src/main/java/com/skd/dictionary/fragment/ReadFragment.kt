@@ -382,7 +382,9 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .bufferedReader()
             .use { it.readText().trim() }
         openWords = words
-        KidRecord.opened(requireContext(), if (section == SECTION_POEM) "poem" else "story", title)
+        val kind = if (section == SECTION_POEM) "poem" else "story"
+        KidRecord.opened(requireContext(), kind, title)
+        settings.setLastRead(kind, ReadGames.level(group), title)
         KidRecord.begin(requireContext(), if (section == SECTION_POEM) KidRecord.RHYMES else KidRecord.STORIES)
         if (section == SECTION_POEM) {
             poem?.open(ReadingCatalogue.slug(title), title, words, neighbour(-1) != null, neighbour(1) != null)

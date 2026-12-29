@@ -49,6 +49,12 @@ class AppSettings(context: Context) {
         get() = prefs.getInt("play_minutes", 0)
         set(value) = prefs.edit().putInt("play_minutes", value).apply()
 
+    /** The story ("story") or rhyme ("poem") last opened in a class: where the child stopped. */
+    fun lastRead(kind: String, level: String): String? = prefs.getString("last_${kind}_$level", null)
+
+    fun setLastRead(kind: String, level: String, title: String) =
+        prefs.edit().putString("last_${kind}_$level", title).apply()
+
     /** The toy the child drives in Play mode, by name. */
     var toyName: String
         get() = prefs.getString(KEY_TOY, null) ?: "Car"
