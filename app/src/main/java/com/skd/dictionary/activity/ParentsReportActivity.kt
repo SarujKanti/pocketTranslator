@@ -15,7 +15,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Curriculum
 import com.skd.dictionary.utils.KidRecord
+import com.skd.dictionary.utils.ReadingCatalogue
 
 /**
  * The parents' report: what the child did in the app (time in each part, stories and rhymes,
@@ -73,6 +76,17 @@ class ParentsReportActivity : AppCompatActivity() {
             time.forEach { (part, seconds) -> box.addView(row(partName(part), minutes(seconds), seconds.toFloat() / total.coerceAtLeast(1))) }
         }
 
+        val settings = AppSettings(this)
+        card(getString(R.string.parents_part_lessons), getString(R.string.parents_school_note)) { box ->
+            Curriculum.courses.forEachIndexed { index, course ->
+                val done = settings.doneLessons(course.level)
+                val finished = course.lessons.filter { it.id in done }
+                val count = getString(R.string.parents_school_count, finished.size, course.lessons.size)
+                box.addView(row(ReadingCatalogue.groups[index].name, count, finished.size.toFloat() / course.lessons.size))
+                if (finished.isNotEmpty()) box.addView(text(finished.joinToString("   ") { it.title }, 13f, muted = true))
+            }
+        }
+
         val stories = KidRecord.openedList(this, "story")
         card(getString(R.string.parents_stories), getString(R.string.parents_count, stories.size)) { box ->
             if (stories.isEmpty()) box.addView(text(getString(R.string.parents_nothing_yet), 14f, muted = true))
@@ -123,6 +137,7 @@ class ParentsReportActivity : AppCompatActivity() {
         KidRecord.COLOURING -> getString(R.string.parents_part_colouring)
         KidRecord.LETTERS -> getString(R.string.parents_part_letters)
         KidRecord.WORDS -> getString(R.string.parents_part_words)
+        KidRecord.LESSONS -> getString(R.string.parents_part_lessons)
         KidRecord.NUMBERS -> getString(R.string.parents_part_numbers)
         KidRecord.PLAY -> getString(R.string.parents_part_play)
         KidRecord.QUIZ -> getString(R.string.parents_part_quiz)

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A question with a picture, and the answers to tap; also used to put tiles in order -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_card"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/tvQuizCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvQuizAsk"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvQuizPicture"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            app:autoSizeMaxTextSize="110sp"
+            app:autoSizeMinTextSize="24sp"
+            app:autoSizeTextType="uniform" />
+
+        <!-- The tiles placed so far -->
+        <LinearLayout
+            android:id="@+id/quizSlots"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvQuizSay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textColor="@color/primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnQuizListen"
+            style="@style/Widget.Dictionary.LearnButton.Soft"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/learn_button_height"
+            android:minHeight="@dimen/learn_button_height"
+            android:text="@string/lesson_listen"
+            app:icon="@drawable/ic_speaker" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quizChoices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical" />
+
+    <Button
+        android:id="@+id/btnQuizNext"
+        style="@style/Widget.Dictionary.LearnButton"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/learn_button_height"
+        android:layout_marginTop="10dp"
+        android:minHeight="@dimen/learn_button_height"
+        android:text="@string/next"
+        android:visibility="invisible" />
+</LinearLayout>

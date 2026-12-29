@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wide Home card for the class's School English -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/homeSchool"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="6dp"
+    android:layout_marginTop="14dp"
+    android:layout_marginEnd="6dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/fg_home_card">
+
+    <com.skd.dictionary.view.HomeCardArt
+        android:id="@+id/schoolArt"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@+id/schoolRow"
+        android:layout_alignBottom="@+id/schoolRow"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@id/schoolRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="112dp"
+        android:orientation="horizontal"
+        android:padding="18dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvSchoolTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:text="Nursery School English" />
+
+            <TextView
+                android:id="@+id/tvSchoolAbout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="#E6FFFFFF"
+                android:textSize="14sp"
+                tools:text="2 of 7 lessons done" />
+
+            <ProgressBar
+                android:id="@+id/schoolBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="8dp"
+                android:progressDrawable="@drawable/bg_star_progress" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginStart="12dp"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:text="@string/home_school_icon"
+            android:textColor="#FFFFFF"
+            android:textSize="44sp" />
+    </LinearLayout>
+</RelativeLayout>

@@ -109,6 +109,8 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
+        <include layout="@layout/item_home_school" />
+
         <TextView
             android:id="@+id/tvHomeLearn"
             style="@style/TextAppearance.Dictionary.HomeHeading" />

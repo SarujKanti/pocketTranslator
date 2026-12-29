@@ -50,6 +50,18 @@ class AppSettings(context: Context) {
         set(value) = prefs.edit().putInt("play_minutes", value).apply()
 
     /** The story ("story") or rhyme ("poem") last opened in a class: where the child stopped. */
+    /** The School English lessons finished in a class, by id. Each is worth a star. */
+    fun doneLessons(level: String): Set<String> = prefs.getStringSet("school_$level", emptySet()).orEmpty()
+
+    fun lessonDone(level: String, id: String) {
+        val done = doneLessons(level)
+        if (id !in done) prefs.edit().putStringSet("school_$level", done + id).apply()
+    }
+
+    fun lessonStars(): Int = prefs.all.entries
+        .filter { it.key.startsWith("school_") }
+        .sumOf { (it.value as? Set<*>)?.size ?: 0 }
+
     fun lastRead(kind: String, level: String): String? = prefs.getString("last_${kind}_$level", null)
 
     fun setLastRead(kind: String, level: String, title: String) =

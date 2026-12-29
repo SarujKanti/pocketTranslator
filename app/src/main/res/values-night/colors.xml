@@ -91,6 +91,8 @@
     <color name="home_picture_dim">#30000000</color>
     <color name="home_english_from">#B45A2E</color>
     <color name="home_english_to">#7A2A12</color>
+    <color name="home_school_from">#1F6B5A</color>
+    <color name="home_school_to">#0B3A32</color>
     <color name="home_words_from">#23788C</color>
     <color name="home_words_to">#0C466B</color>
     <color name="home_maths_from">#2E8A4B</color>

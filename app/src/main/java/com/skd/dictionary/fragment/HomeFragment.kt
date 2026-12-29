@@ -30,6 +30,7 @@ import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
+import com.skd.dictionary.utils.Curriculum
 import com.skd.dictionary.utils.NumberGames
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.utils.ReadGames
@@ -43,7 +44,7 @@ import java.util.Calendar
 enum class HomePlace(@StringRes val title: Int) {
     ENGLISH(R.string.home_english), WORDS(R.string.home_words), RHYMES(R.string.home_rhymes), STORIES(R.string.home_stories),
     NUMBERS(R.string.home_maths), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring),
-    LANGUAGES(R.string.home_languages)
+    LANGUAGES(R.string.home_languages), SCHOOL(R.string.home_school)
 }
 
 /** What a Home card asks the activity to do. */
@@ -120,6 +121,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val className = ReadingCatalogue.groups.first { ReadGames.level(it) == level }.name
         view.findViewById<TextView>(R.id.tvHomeLearn).text = getString(R.string.home_learn, className)
         showPicks(view.findViewById(R.id.homePicks), level, group, code)
+        showSchool(view.findViewById(R.id.homeSchool), settings, className)
         showSubjects(view.findViewById(R.id.homeSubjects), settings.classIndex, className, group, code)
     }
 
@@ -208,6 +210,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 Inside(resources.getQuantityString(R.plurals.home_pictures_count, count, count), "🎨")
             }
             HomePlace.LANGUAGES -> Inside(getString(R.string.home_languages_about), "अ")
+            // School English has a banner of its own rather than a card here
+            HomePlace.SCHOOL -> Inside("", "🎒")
         }
     }
 
@@ -237,6 +241,26 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun cover(code: String, vararg names: String) = pictures(code, *names).firstNotNullOfOrNull { load(it) }
+
+    /** The class's School English: a wide card with how many of its lessons are done. */
+    private fun showSchool(card: View, settings: AppSettings, className: String) {
+        val course = Curriculum.course(settings.classIndex)
+        val done = settings.doneLessons(course.level)
+        val finished = course.lessons.count { it.id in done }
+        card.background = gradient(R.color.home_school_from, R.color.home_school_to, 26)
+        card.clipToOutline = true
+        card.findViewById<HomeCardArt>(R.id.schoolArt).place = HomePlace.SCHOOL
+        val title = getString(R.string.home_school_title, className)
+        val about = getString(R.string.lessons_done, finished, course.lessons.size)
+        card.findViewById<TextView>(R.id.tvSchoolTitle).text = title
+        card.findViewById<TextView>(R.id.tvSchoolAbout).text = about
+        card.findViewById<ProgressBar>(R.id.schoolBar).apply {
+            max = course.lessons.size
+            progress = finished
+        }
+        card.contentDescription = "$title: $about"
+        tappable(card) { host?.openFromHome(HomePlace.SCHOOL) }
+    }
 
     // ── Today's picks ──
 
