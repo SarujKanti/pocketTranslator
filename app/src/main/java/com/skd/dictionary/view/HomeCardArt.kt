@@ -34,11 +34,7 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val h = height.toFloat()
         if (w <= 0 || h <= 0) return
 
-        // A soft sun behind the picture circle, and two hills along the foot
-        fill(white(0x26))
-        canvas.drawCircle(w - 36 * dp, 44 * dp, 62 * dp, paint)
-        fill(white(0x14))
-        canvas.drawCircle(w - 36 * dp, 44 * dp, 84 * dp, paint)
+        // Two hills along the foot; the half circle at the top is water, drawn by WaveView
         hill(canvas, w, h, h - 62 * dp, 26 * dp, white(0x1C))
         hill(canvas, w, h, h - 40 * dp, -20 * dp, white(0x17))
 

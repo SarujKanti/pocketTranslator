@@ -812,6 +812,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
             }
             HomePlace.WORDS -> {
                 go(Screen.WORDS)
+                wordsFragment?.showClass(classIndex)
                 wordsFragment?.sayCurrent()
             }
             HomePlace.NUMBERS -> {
