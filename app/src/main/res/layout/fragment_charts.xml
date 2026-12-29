@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Charts card: six kinds of things filling the screen, then the pictures of the one that is
+     tapped, which scroll -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Above the six kinds -->
+    <LinearLayout
+        android:id="@+id/llChartsHeading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="2dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chart_pick"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/chart_heading_size"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chart_pick_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/chart_hint_size" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvChartsDone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_chart_pill"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/chart_badge_size"
+            android:textStyle="bold"
+            tools:text="✦ 12/50 done" />
+    </LinearLayout>
+
+    <!-- Above one chart's pictures: the stars won so far, and Play All -->
+    <LinearLayout
+        android:id="@+id/llPlayHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_chart_header"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvPlayHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chart_stars_hint"
+                android:textColor="@color/chart_professions"
+                android:textSize="@dimen/chart_hint_size"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/pbStars"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="6dp"
+                android:progressDrawable="@drawable/bg_chart_progress"
+                android:saveEnabled="false" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnPlayAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_chart_play_all"
+            android:drawablePadding="6dp"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
+            android:text="@string/chart_play_all"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/chart_hint_size"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_play_circle"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/llCharts"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingBottom="8dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvChart"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="8dp"
+        android:saveEnabled="false"
+        android:visibility="gone" />
+</LinearLayout>

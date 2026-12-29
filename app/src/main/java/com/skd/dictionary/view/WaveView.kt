@@ -27,6 +27,9 @@ import kotlin.math.sin
  */
 class WaveView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
+    /** The colour of a tap's rings; white suits the deep colours of the Home cards. */
+    var ringColor = -1
+
     /** Whether it keeps waving without being touched. */
     var idle = true
         set(value) {
@@ -123,7 +126,7 @@ class WaveView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             val gone = run * (1f + (RINGS - 1) * GAP) - ring * GAP
             if (gone <= 0f || gone >= 1f) continue
             paint.strokeWidth = (3 + 9 * (1f - gone)) * dp
-            paint.color = white((0xC0 * (1f - gone)).toInt())
+            paint.color = (ringColor and 0xFFFFFF) or ((0xC0 * (1f - gone)).toInt() shl 24)
             canvas.drawCircle(x, y, 30 * dp + gone * reach, paint)
         }
     }
