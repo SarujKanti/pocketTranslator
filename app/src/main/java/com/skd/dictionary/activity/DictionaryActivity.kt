@@ -781,12 +781,6 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         findViewById<View>(R.id.tvTagline).isVisible = !inCard && resources.getBoolean(R.bool.show_header_subtitle)
     }
 
-    override fun learnModeChanged(indian: Boolean) {
-        if (screen != Screen.LEARN) return
-        card = if (indian) HomePlace.LANGUAGES else HomePlace.ENGLISH
-        showTitle()
-    }
-
     // ── Home ──
 
     /** Back from any other tab goes to Home before it leaves the app. */
