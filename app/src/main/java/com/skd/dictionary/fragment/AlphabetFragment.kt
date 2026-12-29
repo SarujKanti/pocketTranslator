@@ -231,11 +231,17 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     }
 
     /** Applies a pencil thickness picked in Settings. */
-    /** From a Home card: the Indian languages, or the English letters, [group] 0 for ABC and 1 for abc. */
-    fun openLanguages(indian: Boolean, group: Int? = null) {
+    /** Opened from a Home card: the English letters or the Indian languages, as this class has them. */
+    fun openLanguages(indian: Boolean) {
         if (view == null) return
-        if (indian == kids) setAdvance(indian)
-        if (group != null) toggleGroup?.check(GROUP_BUTTONS[group])
+        if (indian == kids) {
+            setAdvance(indian)
+            return
+        }
+        // The same lessons as before, but the class may have changed which letters there are
+        if (groupIndex > alphabet.groups.lastIndex) groupIndex = 0
+        showAlphabet()
+        selectLetter(letterIndex)
     }
 
     fun setPencilThickness(level: Int) {

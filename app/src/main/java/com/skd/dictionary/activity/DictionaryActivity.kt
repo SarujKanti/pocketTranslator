@@ -806,11 +806,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
             HomePlace.ENGLISH, HomePlace.LANGUAGES -> {
                 go(Screen.LEARN)
                 (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
-                    ?.openLanguages(
-                        place == HomePlace.LANGUAGES,
-                        // Nursery starts on the big letters and LKG on the small ones
-                        if (place == HomePlace.ENGLISH && classIndex < 2) classIndex else null
-                    )
+                    ?.openLanguages(place == HomePlace.LANGUAGES)
             }
             HomePlace.NUMBERS -> {
                 go(Screen.NUMBERS)
