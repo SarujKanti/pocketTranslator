@@ -41,8 +41,9 @@ import java.util.Calendar
 
 /** The places a card on the Home screen leads to. */
 enum class HomePlace(@StringRes val title: Int) {
-    ENGLISH(R.string.home_english), LANGUAGES(R.string.home_languages), NUMBERS(R.string.home_maths), STORIES(R.string.home_stories),
-    RHYMES(R.string.home_rhymes), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring)
+    ENGLISH(R.string.home_english), WORDS(R.string.home_words), RHYMES(R.string.home_rhymes), STORIES(R.string.home_stories),
+    NUMBERS(R.string.home_maths), PLAY(R.string.home_play), QUIZ(R.string.home_quiz), COLOURING(R.string.home_colouring),
+    LANGUAGES(R.string.home_languages)
 }
 
 /** What a Home card asks the activity to do. */
@@ -63,13 +64,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private data class Subject(val place: HomePlace, val from: Int, val to: Int)
 
     /** What a subject's card holds for one class: the words under its name and the picture in its circle. */
-    private data class Inside(val about: String, val icon: String, val picture: Bitmap? = null)
+    private data class Inside(val about: String, val icon: String, val picture: Bitmap? = null, val drawing: Int = 0)
 
     private val subjects = listOf(
         Subject(HomePlace.ENGLISH, R.color.home_english_from, R.color.home_english_to),
-        Subject(HomePlace.NUMBERS, R.color.home_maths_from, R.color.home_maths_to),
-        Subject(HomePlace.STORIES, R.color.home_stories_from, R.color.home_stories_to),
+        Subject(HomePlace.WORDS, R.color.home_words_from, R.color.home_words_to),
         Subject(HomePlace.RHYMES, R.color.home_rhymes_from, R.color.home_rhymes_to),
+        Subject(HomePlace.STORIES, R.color.home_stories_from, R.color.home_stories_to),
+        Subject(HomePlace.NUMBERS, R.color.home_maths_from, R.color.home_maths_to),
         Subject(HomePlace.PLAY, R.color.home_play_from, R.color.home_play_to),
         Subject(HomePlace.QUIZ, R.color.home_quiz_from, R.color.home_quiz_to),
         Subject(HomePlace.COLOURING, R.color.home_colouring_from, R.color.home_colouring_to),
@@ -171,13 +173,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 text(R.string.home_english_nursery, R.string.home_english_lkg, R.string.home_english_ukg),
                 byClass("A", "a", "Aa")
             )
+            HomePlace.WORDS -> Inside(getString(R.string.home_words_about), "", drawing = R.drawable.ic_card_words)
             HomePlace.NUMBERS -> Inside(
                 getString(
                     R.string.home_count_activities,
                     text(R.string.home_maths_nursery, R.string.home_maths_lkg, R.string.home_maths_ukg),
                     NumberGames.TILES.getValue(level).size
                 ),
-                byClass("🍎", "➕", "✖️")
+                "",
+                drawing = R.drawable.ic_card_maths
             )
             HomePlace.STORIES -> written(context, code, "story", group.stories).let { titles ->
                 Inside(
@@ -213,12 +217,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         card.clipToOutline = true
         card.findViewById<HomeCardArt>(R.id.cardArt).place = subject.place
         card.findViewById<TextView>(R.id.tvCardIcon).apply {
-            text = if (inside.picture == null) inside.icon else ""
+            text = if (inside.picture == null && inside.drawing == 0) inside.icon else ""
             // Letters in the circle take the card's colour by day, and are white on its night glass
             setTextColor(if (isNight()) Color.WHITE else ContextCompat.getColor(context, subject.to))
         }
         card.findViewById<ImageView>(R.id.ivCardPicture).apply {
-            isVisible = inside.picture != null
+            isVisible = inside.picture != null || inside.drawing != 0
+            if (inside.drawing != 0) setImageResource(inside.drawing)
             inside.picture?.let { picture ->
                 setImageDrawable(RoundedBitmapDrawableFactory.create(resources, picture).apply { isCircular = true })
                 dim(this)

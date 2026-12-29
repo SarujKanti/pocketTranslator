@@ -810,6 +810,10 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
                 (supportFragmentManager.findFragmentById(R.id.learnContainer) as? AlphabetFragment)
                     ?.openLanguages(place == HomePlace.LANGUAGES)
             }
+            HomePlace.WORDS -> {
+                go(Screen.WORDS)
+                wordsFragment?.sayCurrent()
+            }
             HomePlace.NUMBERS -> {
                 go(Screen.NUMBERS)
                 numbersFragment?.showClass(classIndex, item)
