@@ -60,7 +60,7 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private var toysRow: View? = null
     private var toyButtons: List<ToyButton> = emptyList()
     private var celebrate: View? = null
-    private var mapButton: TextView? = null
+    private var mapButton: View? = null
     /** Phones held sideways: the controls that lie over the corner of the board. */
     private var boardCorner: View? = null
     private var modeSwitch: View? = null
@@ -545,7 +545,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
 
         mapButton = view.findViewById(R.id.btnMap)
         mapButton?.setOnClickListener { openMap() }
-        showStars()
     }
 
     private fun pickToy(toy: Toy) {
@@ -558,10 +557,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun showToy() {
         val chosen = playView?.toy
         toyButtons.forEach { it.isSelected = it.toy == chosen }
-    }
-
-    private fun showStars() {
-        mapButton?.text = getString(R.string.map_button, settings.stars())
     }
 
     private fun openMap() {
@@ -577,7 +572,6 @@ class AlphabetFragment : Fragment(R.layout.fragment_alphabet) {
     private fun onLetterPlayed() {
         val letter = letters[letterIndex]
         settings.finish(alphabet.name, letter.glyph)
-        showStars()
         countForCoins(letter)
         showCount()
         // Two of the letter's words each time, so there is something new to hear

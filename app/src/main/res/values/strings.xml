@@ -103,7 +103,6 @@
         <item quantity="other">Drawn %1$d times</item>
     </plurals>
     <string name="replay">Replay</string>
-    <string name="map_button">Map \u2605 %1$d</string>
     <string name="play_car_it">drive the car over it</string>
     <string name="play_rocket_it">fly the rocket over it</string>
     <string name="play_pencil_it">write it with the pencil</string>
