@@ -84,15 +84,18 @@
                 android:src="@drawable/mascot_bloom" />
         </LinearLayout>
 
-        <LinearLayout
+        <com.skd.dictionary.view.ClassTabs
             android:id="@+id/homeClasses"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="16dp"
-            android:orientation="horizontal" />
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_class_bar"
+            android:elevation="3dp"
+            android:padding="4dp" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView

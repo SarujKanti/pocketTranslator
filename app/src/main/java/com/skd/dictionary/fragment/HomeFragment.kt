@@ -11,9 +11,6 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.os.SystemClock
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -38,6 +35,7 @@ import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.ReadLanguage
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.Stars
+import com.skd.dictionary.view.ClassTabs
 import com.skd.dictionary.view.HomeCardArt
 import com.skd.dictionary.view.ShoreView
 import java.util.Calendar
@@ -111,8 +109,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<TextView>(R.id.tvHomeHello).text =
             if (name.isNullOrBlank()) getString(R.string.home_hello) else getString(R.string.home_hello_name, name)
 
-        val classes = view.findViewById<LinearLayout>(R.id.homeClasses)
-        for (i in 0 until classes.childCount) (classes.getChildAt(i) as RadioButton).isChecked = i == settings.classIndex
+        view.findViewById<ClassTabs>(R.id.homeClasses).select(settings.classIndex)
 
         val stars = Stars.total(context)
         view.findViewById<TextView>(R.id.tvHomeStars).text = resources.getQuantityString(R.plurals.home_stars, stars, stars)
@@ -132,24 +129,24 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         showSubjects(view.findViewById(R.id.homeSubjects), settings.classIndex, className, group, code)
     }
 
-    private fun setUpClasses(row: LinearLayout) {
-        val gap = dp(6)
+    private fun setUpClasses(row: ClassTabs) {
         levels.forEachIndexed { index, level ->
             val age = ReadingCatalogue.groups.first { ReadGames.level(it) == level }
             val chip = layoutInflater.inflate(R.layout.item_age_group, row, false) as RadioButton
             chip.id = View.generateViewId()
             chip.isSaveEnabled = false
-            val label = "${age.name}\n${getString(R.string.read_ages, age.ages)}"
-            chip.text = SpannableString(label).apply {
-                setSpan(RelativeSizeSpan(0.75f), age.name.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
+            chip.text = age.name
+            chip.contentDescription = "${age.name}, ${getString(R.string.read_ages, age.ages)}"
             chip.setOnClickListener {
-                AppSettings(requireContext()).classIndex = index
+                // The class already picked changes nothing, so its cards are not built again
+                val settings = AppSettings(requireContext())
+                if (settings.classIndex == index) return@setOnClickListener
+                settings.classIndex = index
                 host?.showClass(index)
                 refresh()
             }
             row.addView(chip, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                if (index > 0) marginStart = gap
+                if (index > 0) marginStart = dp(4)
             })
         }
     }
