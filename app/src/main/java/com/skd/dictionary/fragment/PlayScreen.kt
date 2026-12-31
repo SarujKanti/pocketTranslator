@@ -791,7 +791,7 @@ class PlayScreen(
         val pictures = r.game == ReadGames.FEED_PICTURE
         val choices = (listOf(r.target) + if (pictures) r.others else r.others.map { r.said(it) }).distinct().take(4).shuffled()
         val letters = r.game == ReadGames.LETTER
-        val height = ((if (letters) 92 else 84) * density).toInt()
+        val height = ((if (letters) 108 else 112) * density).toInt()
         choices.chunked(2).forEachIndexed { row, pair ->
             val line = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -815,7 +815,7 @@ class PlayScreen(
                         }
                     } else choice
                     textSize = when {
-                        pictures -> 34f
+                        pictures -> 40f
                         letters -> 44f
                         choice.length > 7 -> 24f
                         else -> 32f
