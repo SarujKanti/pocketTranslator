@@ -93,6 +93,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onViewCreated(view, savedInstanceState)
         setUpClasses(view.findViewById(R.id.homeClasses))
         refresh()
+        // The other classes' drawings are painted ahead, so changing class shows them at once
+        view.postDelayed({ context?.let(HomeCardArt::prepare) }, PREPARE_AFTER_MS)
     }
 
     override fun onResume() {
@@ -361,6 +363,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private companion object {
         const val ONE_TAP_MS = 600L
+        const val PREPARE_AFTER_MS = 1500L
         val LEARNING = setOf(NumberGames.CHART, NumberGames.TRACE, NumberGames.TABLE_CHART)
     }
 }

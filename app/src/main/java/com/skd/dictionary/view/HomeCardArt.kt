@@ -100,9 +100,7 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 block(canvas, x - 1, 39f, 42f, -3f, YELLOW, letters[0])
             }
             HomePlace.WORDS -> {
-                val (drawing, word) = listOf(
-                    R.drawable.word_apple to "APPLE", R.drawable.word_cat to "CAT", R.drawable.word_drum to "DRUM"
-                )[classIndex]
+                val (drawing, word) = WORDS[classIndex]
                 drawing(canvas, drawing, x, 43f, 74f)
                 val start = x - (word.length * 23 - 3) / 2f
                 word.forEachIndexed { i, letter ->
@@ -110,11 +108,7 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 }
             }
             HomePlace.CHARTS -> {
-                val things = listOf(
-                    Triple(R.drawable.chart_fruits_apple, R.drawable.chart_animals_lion, R.drawable.chart_vehicles_car),
-                    Triple(R.drawable.chart_fruits_mango, R.drawable.chart_animals_tiger, R.drawable.chart_vehicles_bus),
-                    Triple(R.drawable.chart_fruits_banana, R.drawable.chart_animals_elephant, R.drawable.chart_vehicles_train)
-                )[classIndex]
+                val things = CHARTS[classIndex]
                 drawing(canvas, things.second, x, 52f, 88f)
                 drawing(canvas, things.first, x - 56, 76f, 50f)
                 drawing(canvas, things.third, x + 54, 78f, 60f)
@@ -133,8 +127,7 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 balloon(canvas, x, 40f, 25f, SKY, letters[1])
             }
             HomePlace.QUIZ -> {
-                val bird = listOf(R.drawable.chart_birds_owl, R.drawable.chart_birds_parrot, R.drawable.chart_birds_peacock)[classIndex]
-                drawing(canvas, bird, x, 55f, 90f)
+                drawing(canvas, BIRDS[classIndex], x, 55f, 90f)
                 coin(canvas, x - 58, 34f, 18f, WHITE, "?", to)
                 coin(canvas, x + 58, 29f, 14f, YELLOW, "?")
                 coin(canvas, x + 56, 80f, 11f, PINK, "?")
@@ -316,40 +309,59 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
      */
     private fun painted(@DrawableRes drawing: Int): Bitmap? {
         pictures.get(drawing)?.let { return it }
-        waiting[drawing]?.let {
-            it += this
-            return null
-        }
-        waiting[drawing] = mutableSetOf(this)
-        val context = context.applicationContext
-        val side = (SHARPEST * dp).toInt()
-        painter.execute {
-            val vector = ContextCompat.getDrawable(context, drawing) ?: return@execute
-            val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-            vector.setBounds(0, 0, side, side)
-            vector.draw(Canvas(bitmap))
-            screen.post {
-                pictures.put(drawing, bitmap)
-                waiting.remove(drawing)?.forEach { it.invalidate() }
-            }
-        }
+        paint(context.applicationContext, drawing) += this
         return null
     }
 
-    private companion object {
-        const val PINK = 0xFFFF5C93.toInt()
-        const val SKY = 0xFF34B4F0.toInt()
-        const val YELLOW = 0xFFFFC21F.toInt()
-        const val LEAF = 0xFF4CC95B.toInt()
-        const val WHITE = -1
+    companion object {
+        /** Paints the drawings of every class ahead of time. */
+        fun prepare(context: Context) {
+            val all = WORDS.map { it.first } + CHARTS.flatMap { it.toList() } + BIRDS + R.drawable.ic_card_maths
+            all.filter { pictures.get(it) == null }.forEach { paint(context.applicationContext, it) }
+        }
+
+        /** Starts painting [drawing], unless it already is; gives the cards to draw again when done. */
+        private fun paint(context: Context, @DrawableRes drawing: Int): MutableSet<HomeCardArt> {
+            waiting[drawing]?.let { return it }
+            val cards = mutableSetOf<HomeCardArt>()
+            waiting[drawing] = cards
+            val side = (SHARPEST * context.resources.displayMetrics.density).toInt()
+            painter.execute {
+                val vector = ContextCompat.getDrawable(context, drawing) ?: return@execute
+                val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+                vector.setBounds(0, 0, side, side)
+                vector.draw(Canvas(bitmap))
+                screen.post {
+                    pictures.put(drawing, bitmap)
+                    waiting.remove(drawing)?.forEach { it.invalidate() }
+                }
+            }
+            return cards
+        }
+
+        private val WORDS = listOf(
+            R.drawable.word_apple to "APPLE", R.drawable.word_cat to "CAT", R.drawable.word_drum to "DRUM"
+        )
+        private val CHARTS = listOf(
+            Triple(R.drawable.chart_fruits_apple, R.drawable.chart_animals_lion, R.drawable.chart_vehicles_car),
+            Triple(R.drawable.chart_fruits_mango, R.drawable.chart_animals_tiger, R.drawable.chart_vehicles_bus),
+            Triple(R.drawable.chart_fruits_banana, R.drawable.chart_animals_elephant, R.drawable.chart_vehicles_train)
+        )
+        private val BIRDS = listOf(R.drawable.chart_birds_owl, R.drawable.chart_birds_parrot, R.drawable.chart_birds_peacock)
+
+        private const val PINK = 0xFFFF5C93.toInt()
+        private const val SKY = 0xFF34B4F0.toInt()
+        private const val YELLOW = 0xFFFFC21F.toInt()
+        private const val LEAF = 0xFF4CC95B.toInt()
+        private const val WHITE = -1
 
         /** The largest a drawing is shown on a card, in dp. */
-        const val SHARPEST = 100
+        private const val SHARPEST = 100
 
-        val pictures = LruCache<Int, Bitmap>(24)
+        private val pictures = LruCache<Int, Bitmap>(24)
         /** The cards waiting for a drawing being painted; only used on the screen's thread. */
-        val waiting = HashMap<Int, MutableSet<HomeCardArt>>()
-        val painter = Executors.newSingleThreadExecutor()
-        val screen = Handler(Looper.getMainLooper())
+        private val waiting = HashMap<Int, MutableSet<HomeCardArt>>()
+        private val painter = Executors.newSingleThreadExecutor()
+        private val screen = Handler(Looper.getMainLooper())
     }
 }
