@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import android.animation.AnimatorInflater
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -67,8 +68,6 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
     private var open = LIST
     private var classIndex = 0
     private var onScreen = false
-    /** When a card was last tapped, while its wave is still running. */
-    private var tappedAt = 0L
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -236,23 +235,11 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
             progressTintList = ColorStateList.valueOf(color)
             progressBackgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 0x33))
         }
-        val wave = card.findViewById<WaveView>(R.id.cardWave).apply {
-            ringColor = color
-            idle = false
-        }
         card.contentDescription = "$title, $heard/${pictures.size}"
+        card.stateListAnimator = AnimatorInflater.loadStateListAnimator(card.context, R.animator.press_sink)
         card.setOnClickListener {
-            // A second tap before the card opens is part of the first
-            val now = System.currentTimeMillis()
-            if (now - tappedAt < OPEN_AFTER_MS * 2) return@setOnClickListener
-            tappedAt = now
-            wave.splash()
-            card.postDelayed({
-                if (onScreen && isAdded && view != null) {
-                    show(index)
-                    say(title)
-                }
-            }, OPEN_AFTER_MS)
+            show(index)
+            say(title)
         }
         return card
     }
@@ -303,6 +290,7 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val card = LayoutInflater.from(parent.context).inflate(R.layout.item_chart_word, parent, false)
             card.clipToOutline = true
+            card.stateListAnimator = AnimatorInflater.loadStateListAnimator(card.context, R.animator.press_sink)
             return Holder(card)
         }
 
@@ -328,13 +316,11 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
                 cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, round, round, round, round)
             }
             holder.wave.ringColor = color
-            holder.wave.idle = false
             star(holder, item.id in ChartProgress.heard(requireContext()))
             card.contentDescription = item.name
 
             card.setOnClickListener {
                 stop()
-                holder.wave.splash()
                 ChartProgress.add(requireContext(), item.id)
                 star(holder, true)
                 showDone()
@@ -548,8 +534,6 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
         const val KEPT_BYTES = 32 * 1024 * 1024
         const val LARGEST_PICTURE = 640
         val STAR_GOLD = 0xFFE59500.toInt()
-        /** Long enough for the rings to be seen before the chart opens. */
-        const val OPEN_AFTER_MS = 350L
         const val PAUSE_MS = 500L
         const val SPEECH_RATE = 0.85f
         const val VOLUME_BAR_MS = 10_000

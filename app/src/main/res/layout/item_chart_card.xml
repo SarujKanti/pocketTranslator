@@ -99,10 +99,4 @@
             android:progressDrawable="@drawable/bg_chart_progress" />
     </LinearLayout>
 
-    <!-- The rings of a tap, over everything -->
-    <com.skd.dictionary.view.WaveView
-        android:id="@+id/cardWave"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no" />
 </FrameLayout>
