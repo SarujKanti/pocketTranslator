@@ -84,6 +84,12 @@
     <color name="home_hero_start">#1F2766</color>
     <color name="home_hero_middle">#37287A</color>
     <color name="home_hero_end">#58296F</color>
+    <color name="class_nursery_from">#2E8A4B</color>
+    <color name="class_nursery_to">#0E5C2C</color>
+    <color name="class_lkg_from">#B44A7C</color>
+    <color name="class_lkg_to">#7E1F4E</color>
+    <color name="class_ukg_from">#6F58C4</color>
+    <color name="class_ukg_to">#3F2A93</color>
     <color name="home_rim">#33FFFFFF</color>
     <color name="home_tag_fill">#D91A2030</color>
     <color name="home_tag_text">#F2F5FF</color>
