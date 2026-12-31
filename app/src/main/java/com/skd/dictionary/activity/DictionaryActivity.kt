@@ -53,6 +53,8 @@ import com.skd.dictionary.fragment.HomeHost
 import com.skd.dictionary.fragment.HomePlace
 import com.skd.dictionary.fragment.NumbersFragment
 import com.skd.dictionary.fragment.WordsFragment
+import com.skd.dictionary.fragment.ChartsFragment
+import com.skd.dictionary.fragment.ChartsHost
 import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.fragment.SettingsFragment
 import com.skd.dictionary.utils.AppSettings
@@ -72,7 +74,7 @@ import com.skd.dictionary.utils.TranslatorHelper
 import com.skd.dictionary.viewModel.DictionaryViewModel
 import kotlin.math.max
 
-class DictionaryActivity : AppCompatActivity(), HomeHost {
+class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost {
 
     // Very big letters in the phone's settings are held to a size the screens fit
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -686,6 +688,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         (supportFragmentManager.findFragmentById(R.id.readContainer) as? ReadFragment)?.setOnScreen(false)
         (supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment)?.setOnScreen(false)
         wordsFragment?.setOnScreen(false)
+        chartsFragment?.setOnScreen(false)
     }
 
     /** The tab comes back, with what was changed in Settings. */
@@ -727,7 +730,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     // ── Tabs ────────────────────────────────────────────────────────────────
 
     /** One screen shows at a time; Home leads to the others. */
-    private enum class Screen { HOME, LEARN, WORDS, READ, NUMBERS, TRANSLATE }
+    private enum class Screen { HOME, LEARN, WORDS, CHARTS, READ, NUMBERS, TRANSLATE }
 
     private var screen = Screen.HOME
     /** The Home card whose screen is open. */
@@ -750,6 +753,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         when (screen) {
             Screen.LEARN -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.LETTERS)
             Screen.WORDS -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.WORDS)
+            Screen.CHARTS -> com.skd.dictionary.utils.KidRecord.begin(this, com.skd.dictionary.utils.KidRecord.CHARTS)
             else -> com.skd.dictionary.utils.KidRecord.end(this)
         }
         backHome.isEnabled = !home
@@ -764,6 +768,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         findViewById<View>(R.id.learnContainer).isVisible = learning
         findViewById<View>(R.id.wordsContainer).isVisible = screen == Screen.WORDS
         wordsFragment?.setOnScreen(screen == Screen.WORDS)
+        findViewById<View>(R.id.chartsContainer).isVisible = screen == Screen.CHARTS
+        chartsFragment?.setOnScreen(screen == Screen.CHARTS)
         findViewById<View>(R.id.numbersContainer).isVisible = counting
         findViewById<View>(R.id.readContainer).isVisible = reading
         readFragment?.setOnScreen(reading)
@@ -772,7 +778,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         findViewById<SwitchCompat>(R.id.switchTranslate).isChecked = translating
         findViewById<View>(R.id.btnSaved).isVisible = translating
         // Inside a Home card the bar is just back, Home, the child's class and the coins
-        val inCard = learning || reading || counting || screen == Screen.WORDS
+        val inCard = learning || reading || counting || screen == Screen.WORDS || screen == Screen.CHARTS
         findViewById<View>(R.id.btnBack).isVisible = inCard
         findViewById<View>(R.id.translateToggle).isVisible = home
         findViewById<View>(R.id.btnProfile).isVisible = !inCard
@@ -781,11 +787,17 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
 
     /** The app's name, or inside a Home card that card and the child's class, as in "Stories (LKG)". */
     private fun showTitle() {
+        // Inside one chart the bar names it, as in "Birds (LKG)"
+        val name = chartsFragment?.openTitle?.takeIf { screen == Screen.CHARTS } ?: card.title
         val inCard = screen != Screen.HOME && screen != Screen.TRANSLATE
         findViewById<TextView>(R.id.tvTitle).text =
-            if (inCard) getString(R.string.card_title, getString(card.title), ReadingCatalogue.groups[AppSettings(this).classIndex].name)
+            if (inCard) getString(R.string.card_title, getString(name), ReadingCatalogue.groups[AppSettings(this).classIndex].name)
             else com.skd.dictionary.utils.Brand.name(this)
         findViewById<View>(R.id.tvTagline).isVisible = !inCard && resources.getBoolean(R.bool.show_header_subtitle)
+    }
+
+    override fun chartChanged() {
+        showTitle()
     }
 
     // ── Home ──
@@ -801,6 +813,8 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
     private val numbersFragment get() = supportFragmentManager.findFragmentById(R.id.numbersContainer) as? NumbersFragment
     private val wordsFragment get() = supportFragmentManager.findFragmentById(R.id.wordsContainer) as? WordsFragment
 
+    private val chartsFragment get() = supportFragmentManager.findFragmentById(R.id.chartsContainer) as? ChartsFragment
+
     override fun openFromHome(place: HomePlace, item: String?) {
         val classIndex = AppSettings(this).classIndex
         card = place
@@ -814,6 +828,10 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
                 go(Screen.WORDS)
                 wordsFragment?.showClass(classIndex)
                 wordsFragment?.sayCurrent()
+            }
+            HomePlace.CHARTS -> {
+                go(Screen.CHARTS)
+                chartsFragment?.showList(classIndex)
             }
             HomePlace.NUMBERS -> {
                 go(Screen.NUMBERS)
@@ -861,6 +879,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost {
         readFragment?.setOnScreen(false)
         numbersFragment?.setOnScreen(false)
         wordsFragment?.setOnScreen(false)
+        chartsFragment?.setOnScreen(false)
         com.skd.dictionary.utils.KidRecord.end(this)
         restScreen = com.skd.dictionary.utils.RestScreen.show(this) {
             com.skd.dictionary.utils.ScreenTime.extend(this)

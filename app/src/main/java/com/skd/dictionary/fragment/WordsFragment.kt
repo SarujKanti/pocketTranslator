@@ -36,6 +36,9 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
     private var letterIndex = 0
     private var wordIndex = 0
     private var classIndex = 0
+    private var onScreen = false
+    /** Whether the words have been put on the view yet. */
+    private var drawn = false
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -64,6 +67,18 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
         view.findViewById<View>(R.id.btnWordHearAll).setOnClickListener { say(words.indices.toList()) }
         view.findViewById<View>(R.id.btnWordPrev).setOnClickListener { step(-1) }
         view.findViewById<View>(R.id.btnWordNext).setOnClickListener { step(1) }
+        drawn = false
+        if (onScreen) drawFirst()
+    }
+
+    /**
+     * Puts the words on the screen the first time it is looked at. The drawings are big, and
+     * loading them while the screen is still hidden held up the start of the app.
+     */
+    private fun drawFirst() {
+        if (drawn || view == null) return
+        drawn = true
+        classIndex = AppSettings(requireContext()).classIndex
         showLetter(letterIndex, wordIndex.coerceAtMost(words.lastIndex))
     }
 
@@ -72,7 +87,7 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
         if (index == classIndex || view == null) return
         stop()
         classIndex = index
-        showLetter(letterIndex)
+        if (drawn) showLetter(letterIndex)
     }
 
     /** Says the word on show; called as the screen is opened from Home. */
@@ -82,7 +97,8 @@ class WordsFragment : Fragment(R.layout.fragment_words) {
 
     /** Goes quiet when another screen covers this one. */
     fun setOnScreen(on: Boolean) {
-        if (!on) stop()
+        onScreen = on
+        if (on) drawFirst() else stop()
     }
 
     private fun step(by: Int) {

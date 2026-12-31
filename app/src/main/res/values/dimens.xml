@@ -53,4 +53,15 @@
     <dimen name="read_side_button">46dp</dimen>
     <dimen name="read_play_h">52dp</dimen>
     <dimen name="read_controls_top">8dp</dimen>
+    <!-- The Charts cards -->
+    <dimen name="chart_badge_size">12sp</dimen>
+    <dimen name="chart_heading_size">22sp</dimen>
+    <dimen name="chart_hint_size">13sp</dimen>
+    <dimen name="chart_name_height">24dp</dimen>
+    <dimen name="chart_name_size">17sp</dimen>
+    <dimen name="chart_play_size">36dp</dimen>
+    <dimen name="chart_words_size">12sp</dimen>
+    <dimen name="chart_dot_size">28dp</dimen>
+    <dimen name="chart_star_size">22sp</dimen>
+    <dimen name="chart_word_size">16sp</dimen>
 </resources>

@@ -20,10 +20,11 @@ import kotlin.random.Random
 class NumbersAndColoursTest {
 
     private val assets = "src/main/assets/read/en"
+    private val audio = "../read_audio/src/main/assets/read/en/audio"
     private val drawings = Drawings.parse(File("$assets/colour/drawings.txt").readText()).associateBy { it.name }
     private val plan = ColourPlan.parse(File("$assets/colour/plan.txt").readText())
 
-    private fun recorded(line: String) = File("$assets/audio/clips/${ClipPlayer.slug(line)}.ogg").isFile
+    private fun recorded(line: String) = File("$audio/clips/${ClipPlayer.slug(line)}.ogg").isFile
 
     @Test
     fun eachClassHasItsOwnColouringPictures() {

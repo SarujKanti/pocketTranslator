@@ -33,11 +33,11 @@ jobs:
           curl -sSL -o model/voices-v1.0.bin "$MODEL/voices-v1.0.bin"
       - name: Record the new lines
         run: |
-          before=$(ls app/src/main/assets/read/en/audio/clips | sort)
+          before=$(ls read_audio/src/main/assets/read/en/audio/clips | sort)
           python tools/read_aloud/make_clips.py model
           mkdir -p /tmp/out/audio/clips
-          comm -13 <(echo "$before") <(ls app/src/main/assets/read/en/audio/clips | sort) | while read f; do
-            cp "app/src/main/assets/read/en/audio/clips/$f" /tmp/out/audio/clips/
+          comm -13 <(echo "$before") <(ls read_audio/src/main/assets/read/en/audio/clips | sort) | while read f; do
+            cp "read_audio/src/main/assets/read/en/audio/clips/$f" /tmp/out/audio/clips/
           done
           ls /tmp/out/audio/clips | wc -l
       - name: Save to the clips-output branch

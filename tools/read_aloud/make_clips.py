@@ -3,7 +3,7 @@ Makes the short spoken clips and sounds of the quiz and the balloon game.
 
 Every question, answer, balloon round and cheer in app/src/main/assets/read/en/{quiz,play}/*.txt
 and cheers.txt, and what the story books (book/*.txt) ask the child, is said once in Kokoro's "af_bella" voice and saved as
-app/src/main/assets/read/en/audio/clips/<slug>.ogg, where <slug> is made from the words just as
+read_audio/src/main/assets/read/en/audio/clips/<slug>.ogg, where <slug> is made from the words just as
 ClipPlayer.slug() makes it in the app. It also makes three small sounds from plain waves:
 pop.ogg (a balloon pops), chime.ogg (a right answer) and boop.ogg (not that one).
 
@@ -23,11 +23,11 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_audio import ASSETS, RATE, VOICE  # noqa: E402
+from make_audio import ASSETS, AUDIO, RATE, VOICE  # noqa: E402
 from make_poems import noise, tone, trim  # noqa: E402
 import numbers_colours  # noqa: E402
 
-OUT = f"{ASSETS}/audio/clips"
+OUT = f"{AUDIO}/clips"
 GAME_VOICE = "af_bella"  # a bright, friendly game host, unlike the storytellers
 
 

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A kind of chart, or one picture on a chart: the picture on its own tinted panel with stars
+     in the corner, the name, a play button and, for a kind, how much of it has been heard -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="9dp"
+        android:paddingTop="9dp"
+        android:paddingBottom="11dp">
+
+        <FrameLayout
+            android:id="@+id/flChartPicture"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/ivChartPicture"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:padding="8dp" />
+
+            <TextView
+                android:id="@+id/tvChartBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|top"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_chart_pill"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/chart_badge_size"
+                android:textStyle="bold"
+                tools:text="★ 4/6" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="3dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tvChartName"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/chart_name_height"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textStyle="bold"
+                    tools:text="Vegetables" />
+
+                <TextView
+                    android:id="@+id/tvChartWords"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/chart_words_size"
+                    tools:text="6 words" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivChartPlay"
+                android:layout_width="@dimen/chart_play_size"
+                android:layout_height="@dimen/chart_play_size"
+                android:background="@drawable/bg_chart_play"
+                android:importantForAccessibility="no"
+                android:padding="9dp"
+                android:src="@drawable/ic_chart_play" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/pbChart"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="6dp"
+            android:saveEnabled="false"
+            android:progressDrawable="@drawable/bg_chart_progress" />
+    </LinearLayout>
+
+</FrameLayout>

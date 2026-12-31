@@ -14,6 +14,12 @@ android {
     namespace = "com.skd.dictionary"
     compileSdk = 36
 
+    // The read-aloud sound travels in its own part of the Play bundle (see read_audio)
+    assetPacks += ":read_audio"
+
+    // A debug APK, as Android Studio's Run builds it, holds no asset packs: put the sound in it
+    sourceSets.getByName("debug").assets.srcDir(rootProject.file("read_audio/src/main/assets"))
+
     defaultConfig {
         applicationId = "com.saruj.dictionary"
         minSdk = 24

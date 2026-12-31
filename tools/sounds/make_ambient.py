@@ -1,9 +1,9 @@
 """
 Makes the soft background sounds of the story pages and the little page and sparkle sounds,
 from plain waves and noise (nothing recorded, so nothing to license):
-  app/src/main/assets/read/en/audio/ambient/{calm,stream,wind,home}.ogg  20 s loops
+  read_audio/src/main/assets/read/en/audio/ambient/{calm,stream,wind,home}.ogg  20 s loops
 No birdsong anywhere: a story page never plays a bird that isn't in its picture.
-  app/src/main/assets/read/en/audio/clips/{page,sparkle,clap}.ogg
+  read_audio/src/main/assets/read/en/audio/clips/{page,sparkle,clap}.ogg
   python3 tools/sounds/make_ambient.py
 """
 import os
@@ -14,7 +14,7 @@ import numpy as np
 import soundfile as sf
 
 RATE = 24000
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app/src/main/assets/read/en/audio")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "read_audio/src/main/assets/read/en/audio")
 rng = np.random.default_rng(7)
 
 

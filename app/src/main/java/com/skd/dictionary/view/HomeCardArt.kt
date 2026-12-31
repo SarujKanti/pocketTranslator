@@ -1,93 +1,163 @@
 package com.skd.dictionary.view
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
+import android.util.LruCache
 import android.view.View
+import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
+import com.skd.dictionary.R
 import com.skd.dictionary.fragment.HomePlace
+import java.util.concurrent.Executors
 
 /**
- * The drawing inside a Home card: hills along the foot, sparkles, and a few things that belong to
- * the subject (letters, numbers, clouds, notes, balloons, question marks, paint). All of it is
- * drawn over the card's own colours, away from the words and the picture circle.
+ * The picture on a Home card: a little scene for the subject, made of the app's own drawings and a
+ * few toys, on the subject's colours. Stories and rhymes show the cover of one of the class's own.
+ * Letters, numbers and pictures follow the class.
  */
 class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
-    var place = HomePlace.ENGLISH
-        set(value) {
-            field = value
-            invalidate()
-        }
+    private var place = HomePlace.ENGLISH
+    private var classIndex = 0
+    private var from = 0
+    private var to = 0
+    private var cover: Bitmap? = null
+    private var dim = 0
 
     private val dp = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val path = Path()
-    private val cut = Path()
     private val box = RectF()
+    private val crop = Rect()
+
+    fun show(place: HomePlace, classIndex: Int, from: Int, to: Int, cover: Bitmap?, dim: Int) {
+        this.place = place
+        this.classIndex = classIndex
+        this.from = from
+        this.to = to
+        this.cover = cover
+        this.dim = dim
+        invalidate()
+    }
 
     override fun onDraw(canvas: Canvas) {
-        val w = width.toFloat()
-        val h = height.toFloat()
-        if (w <= 0 || h <= 0) return
-
-        // Two hills along the foot; the half circle at the top is water, drawn by WaveView
-        hill(canvas, w, h, h - 62 * dp, 26 * dp, white(0x1C))
-        hill(canvas, w, h, h - 40 * dp, -20 * dp, white(0x17))
-
-        when (place) {
-            HomePlace.ENGLISH -> glyphs(canvas, "A" to spot(22, 40, 34, -14), "B" to spot(52, 62, 24, 12), "C" to spot(22, 82, 21, -8))
-            HomePlace.NUMBERS -> glyphs(canvas, "π" to spot(22, 38, 36, -12), "√" to spot(52, 62, 28, 10), "7" to spot(22, 84, 22, -8))
-            HomePlace.WORDS -> {
-                bubble(canvas, 10f, 16f, "sun", -8f)
-                bubble(canvas, 26f, 52f, "dog", 8f)
-            }
-            HomePlace.STORIES -> {
-                cloud(canvas, 30f, 28f, 1f)
-                cloud(canvas, 50f, 66f, 0.7f)
-            }
-            HomePlace.RHYMES -> glyphs(canvas, "♪" to spot(20, 40, 36, -14), "♫" to spot(50, 62, 30, 10), "♪" to spot(20, 84, 23, 12))
-            HomePlace.PLAY -> {
-                balloon(canvas, 24f, 28f, 12f, 0xFFFF6B8B.toInt())
-                balloon(canvas, 52f, 44f, 10f, 0xFF5BC8F5.toInt())
-                balloon(canvas, 24f, 62f, 8f, 0xFF8CE07A.toInt())
-            }
-            HomePlace.QUIZ -> glyphs(canvas, "?" to spot(20, 40, 38, -16), "?" to spot(50, 62, 27, 14), "?" to spot(24, 84, 19, -6))
-            HomePlace.COLOURING -> {
-                blob(canvas, 22f, 26f, 11f, 0xFFFFE27A.toInt())
-                blob(canvas, 50f, 44f, 8f, 0xFF7CF0C8.toInt())
-                blob(canvas, 24f, 62f, 9f, 0xFFFF9EC4.toInt())
-                blob(canvas, 52f, 74f, 6f, 0xFF8FD3FF.toInt())
-            }
-            HomePlace.LANGUAGES -> glyphs(canvas, "అ" to spot(22, 38, 30, -12), "क" to spot(52, 62, 25, 12), "அ" to spot(24, 84, 21, -8))
+        if (width <= 0 || height <= 0) return
+        val w = width / dp
+        val h = height / dp
+        canvas.save()
+        // Everything below is measured in dp
+        canvas.scale(dp, dp)
+        val picture = cover
+        if (picture != null) cover(canvas, picture, w, h) else {
+            backdrop(canvas, w, h)
+            // The scenes are laid out for a card 180dp wide; narrower and wider cards scale them
+            val scale = (w / 180f).coerceIn(0.8f, 1.2f)
+            canvas.save()
+            canvas.scale(scale, scale, w / 2, h / 2)
+            scene(canvas, w / 2)
+            canvas.restore()
         }
-
-        sparkle(canvas, 60 * dp, 18 * dp, 6 * dp, white(0xD0))
-        sparkle(canvas, 10 * dp, 62 * dp, 3.5f * dp, white(0xA0))
-        sparkle(canvas, w - 16 * dp, h - 58 * dp, 5 * dp, white(0xB0))
-
-        // A darker lip along the bottom, so the card looks like a button that can be pressed
-        val radius = 26 * dp
-        path.reset()
-        box.set(0f, 0f, w, h)
-        path.addRoundRect(box, radius, radius, Path.Direction.CW)
-        cut.reset()
-        box.set(0f, -6 * dp, w, h - 6 * dp)
-        cut.addRoundRect(box, radius, radius, Path.Direction.CW)
-        path.op(cut, Path.Op.DIFFERENCE)
-        fill(0x33000000)
-        canvas.drawPath(path, paint)
-
-        // A thin bright rim
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1.5f * dp
-        paint.color = white(0x40)
-        box.set(dp, dp, w - dp, h - dp)
-        canvas.drawRoundRect(box, radius, radius, paint)
+        canvas.restore()
     }
+
+    /** The colours, sun rays behind the middle and a soft light under the scene. */
+    private fun backdrop(canvas: Canvas, w: Float, h: Float) {
+        paint.shader = LinearGradient(0f, 0f, 0f, h, from, to, Shader.TileMode.CLAMP)
+        paint.style = Paint.Style.FILL
+        canvas.drawRect(0f, 0f, w, h, paint)
+        paint.shader = null
+        val x = w / 2
+        val y = h * 0.55f
+        fill(white(0x17))
+        box.set(x - w, y - w, x + w, y + w)
+        for (ray in 0 until 12) canvas.drawArc(box, ray * 30f, 14f, true, paint)
+        fill(white(0x2E))
+        canvas.drawCircle(x, y, 46f, paint)
+        fill(white(0x1C))
+        canvas.drawCircle(x, y, 60f, paint)
+    }
+
+    private fun scene(canvas: Canvas, x: Float) {
+        fun byClass(nursery: List<String>, lkg: List<String>, ukg: List<String>) = listOf(nursery, lkg, ukg)[classIndex]
+        when (place) {
+            HomePlace.ENGLISH -> {
+                val letters = byClass(listOf("A", "B", "C"), listOf("a", "b", "c"), listOf("Aa", "Bb", "Cc"))
+                block(canvas, x - 25, 80f, 40f, -5f, PINK, letters[1])
+                block(canvas, x + 25, 80f, 40f, 6f, SKY, letters[2])
+                block(canvas, x - 1, 39f, 42f, -3f, YELLOW, letters[0])
+            }
+            HomePlace.WORDS -> {
+                val (drawing, word) = WORDS[classIndex]
+                drawing(canvas, drawing, x, 43f, 74f)
+                val start = x - (word.length * 23 - 3) / 2f
+                word.forEachIndexed { i, letter ->
+                    tile(canvas, start + i * 23 + 10, 91f, 20f, 23f, if (i % 2 == 0) -4f else 4f, letter.toString(), to)
+                }
+            }
+            HomePlace.CHARTS -> {
+                val things = CHARTS[classIndex]
+                drawing(canvas, things.second, x, 52f, 88f)
+                drawing(canvas, things.first, x - 56, 76f, 50f)
+                drawing(canvas, things.third, x + 54, 78f, 60f)
+            }
+            HomePlace.NUMBERS -> {
+                drawing(canvas, R.drawable.ic_card_maths, x, 58f, 82f)
+                val marks = byClass(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "+", "8"))
+                coin(canvas, x - 62, 34f, 17f, YELLOW, marks[0])
+                coin(canvas, x + 62, 42f, 15f, PINK, marks[1])
+                coin(canvas, x - 54, 85f, 13f, SKY, marks[2])
+            }
+            HomePlace.PLAY -> {
+                val letters = byClass(listOf("A", "B", "C"), listOf("c", "a", "t"), listOf("s", "u", "n"))
+                balloon(canvas, x - 45, 52f, 21f, PINK, letters[0])
+                balloon(canvas, x + 45, 56f, 21f, LEAF, letters[2])
+                balloon(canvas, x, 40f, 25f, SKY, letters[1])
+            }
+            HomePlace.QUIZ -> {
+                drawing(canvas, BIRDS[classIndex], x, 55f, 90f)
+                coin(canvas, x - 58, 34f, 18f, WHITE, "?", to)
+                coin(canvas, x + 58, 29f, 14f, YELLOW, "?")
+                coin(canvas, x + 56, 80f, 11f, PINK, "?")
+            }
+            HomePlace.COLOURING -> palette(canvas, x)
+            HomePlace.LANGUAGES -> {
+                tile(canvas, x - 50, 66f, 44f, 50f, -10f, "అ", to)
+                tile(canvas, x + 50, 70f, 44f, 50f, 10f, "அ", to)
+                tile(canvas, x, 49f, 52f, 60f, 3f, "क", to)
+            }
+            // These show a cover, or their colours alone while there is none
+            HomePlace.STORIES, HomePlace.RHYMES -> Unit
+        }
+    }
+
+    /** A story's or rhyme's own picture, filling the space, with a small badge saying which. */
+    private fun cover(canvas: Canvas, picture: Bitmap, w: Float, h: Float) {
+        val scale = maxOf(w / picture.width, h / picture.height)
+        val across = (w / scale).toInt()
+        val down = (h / scale).toInt()
+        crop.set((picture.width - across) / 2, (picture.height - down) / 2, (picture.width + across) / 2, (picture.height + down) / 2)
+        box.set(0f, 0f, w, h)
+        fill(-1)
+        paint.colorFilter = dimming()
+        canvas.drawBitmap(picture, crop, box, paint)
+        paint.colorFilter = null
+        coin(canvas, w - 22, 22f, 14f, WHITE, if (place == HomePlace.RHYMES) "♪" else "★", to)
+    }
+
+    private fun dimming() = if (dim == 0) null else PorterDuffColorFilter(dim, PorterDuff.Mode.SRC_ATOP)
 
     private fun white(alpha: Int) = (alpha shl 24) or 0xFFFFFF
 
@@ -96,110 +166,202 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
         paint.color = color
     }
 
-    /** A wave from side to side at [top], bulging by [rise], filled down to the foot. */
-    private fun hill(canvas: Canvas, w: Float, h: Float, top: Float, rise: Float, color: Int) {
+    /** One of the app's drawings, [size] across. It appears once it has been painted. */
+    private fun drawing(canvas: Canvas, @DrawableRes drawing: Int, x: Float, y: Float, size: Float) {
+        val picture = painted(drawing) ?: return
+        // A soft shadow for it to stand on
+        fill(0x2E000000)
+        box.set(x - size * 0.32f, y + size * 0.36f, x + size * 0.32f, y + size * 0.48f)
+        canvas.drawOval(box, paint)
+        box.set(x - size / 2, y - size / 2, x + size / 2, y + size / 2)
+        fill(-1)
+        paint.colorFilter = dimming()
+        canvas.drawBitmap(picture, null, box, paint)
+        paint.colorFilter = null
+    }
+
+    /** A toy block seen a little from above and from the right. */
+    private fun block(canvas: Canvas, x: Float, y: Float, size: Float, turn: Float, color: Int, letter: String) {
+        val half = size / 2
+        val depth = size * 0.2f
+        canvas.save()
+        canvas.rotate(turn, x, y)
+        face(canvas, shade(color, 1.25f), x - half, y - half, x - half + depth, y - half - depth, x + half + depth, y - half - depth, x + half, y - half)
+        face(canvas, shade(color, 0.7f), x + half, y - half, x + half + depth, y - half - depth, x + half + depth, y + half - depth, x + half, y + half)
+        fill(color)
+        box.set(x - half, y - half, x + half, y + half)
+        canvas.drawRoundRect(box, 5f, 5f, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f
+        paint.color = white(0xB0)
+        box.inset(4f, 4f)
+        canvas.drawRoundRect(box, 3f, 3f, paint)
+        word(canvas, letter, x, y, size * if (letter.length > 1) 0.46f else 0.62f, -1)
+        canvas.restore()
+    }
+
+    private fun face(canvas: Canvas, color: Int, vararg points: Float) {
         path.reset()
-        path.moveTo(0f, top)
-        path.cubicTo(w * 0.3f, top - rise, w * 0.65f, top + rise, w, top - rise * 0.4f)
-        path.lineTo(w, h)
-        path.lineTo(0f, h)
+        path.moveTo(points[0], points[1])
+        for (i in 2 until points.size step 2) path.lineTo(points[i], points[i + 1])
         path.close()
         fill(color)
         canvas.drawPath(path, paint)
     }
 
-    /** Where a character goes, in dp: its middle, its size and its lean. */
-    private data class Spot(val x: Int, val y: Int, val size: Int, val turn: Int)
-
-    private fun spot(x: Int, y: Int, size: Int, turn: Int) = Spot(x, y, size, turn)
-
-    private fun glyphs(canvas: Canvas, vararg marks: Pair<String, Spot>) {
-        paint.typeface = Typeface.DEFAULT_BOLD
-        paint.textAlign = Paint.Align.CENTER
-        marks.forEachIndexed { index, (text, at) ->
-            fill(white(0x8C - index * 0x14))
-            paint.textSize = at.size * dp
-            canvas.save()
-            canvas.rotate(at.turn.toFloat(), at.x * dp, at.y * dp)
-            canvas.drawText(text, at.x * dp, at.y * dp - (paint.ascent() + paint.descent()) / 2, paint)
-            canvas.restore()
-        }
-        paint.typeface = null
-    }
-
-    /** A word being said: a speech bubble with its tail at the lower left. */
-    private fun bubble(canvas: Canvas, x: Float, y: Float, word: String, turn: Float) {
-        val width = 46f
-        val height = 26f
+    /** A letter tile with a thick foot. */
+    private fun tile(canvas: Canvas, x: Float, y: Float, width: Float, height: Float, turn: Float, letter: String, ink: Int) {
         canvas.save()
-        canvas.rotate(turn, (x + width / 2) * dp, (y + height / 2) * dp)
-        path.reset()
-        box.set(x * dp, y * dp, (x + width) * dp, (y + height) * dp)
-        path.addRoundRect(box, 11 * dp, 11 * dp, Path.Direction.CW)
-        cut.reset()
-        cut.moveTo((x + 8) * dp, (y + height - 4) * dp)
-        cut.lineTo((x + 6) * dp, (y + height + 8) * dp)
-        cut.lineTo((x + 19) * dp, (y + height - 4) * dp)
-        cut.close()
-        path.op(cut, Path.Op.UNION)
-        fill(white(0x8C))
-        canvas.drawPath(path, paint)
-        fill(0x66000000)
-        paint.typeface = Typeface.DEFAULT_BOLD
-        paint.textAlign = Paint.Align.CENTER
-        paint.textSize = 14 * dp
-        canvas.drawText(word, (x + width / 2) * dp, (y + height / 2) * dp - (paint.ascent() + paint.descent()) / 2, paint)
-        paint.typeface = null
+        canvas.rotate(turn, x, y)
+        box.set(x - width / 2, y - height / 2 + 3, x + width / 2, y + height / 2 + 3)
+        fill(0x40000000)
+        canvas.drawRoundRect(box, width * 0.22f, width * 0.22f, paint)
+        box.offset(0f, -3f)
+        fill(-1)
+        canvas.drawRoundRect(box, width * 0.22f, width * 0.22f, paint)
+        word(canvas, letter, x, y, width * 0.64f, ink)
         canvas.restore()
     }
 
-    private fun cloud(canvas: Canvas, x: Float, y: Float, size: Float) {
-        val s = size * dp
-        // One shape, so the see-through circles don't show where they overlap
-        path.reset()
-        path.addCircle(x * dp - 11 * s, y * dp + 3 * s, 9 * s, Path.Direction.CW)
-        path.addCircle(x * dp, y * dp - 3 * s, 13 * s, Path.Direction.CW)
-        path.addCircle(x * dp + 13 * s, y * dp + 3 * s, 9 * s, Path.Direction.CW)
-        box.set(x * dp - 11 * s, y * dp + 2 * s, x * dp + 13 * s, y * dp + 12 * s)
-        path.addRect(box, Path.Direction.CW)
-        fill(white(0x73))
-        canvas.drawPath(path, paint)
+    /** A round token with a number or mark on it. */
+    private fun coin(canvas: Canvas, x: Float, y: Float, r: Float, color: Int, mark: String, ink: Int = -1) {
+        fill(0x33000000)
+        canvas.drawCircle(x, y + 2.5f, r, paint)
+        fill(color)
+        canvas.drawCircle(x, y, r, paint)
+        word(canvas, mark, x, y, r * 1.35f, ink)
     }
 
-    private fun balloon(canvas: Canvas, x: Float, y: Float, r: Float, color: Int) {
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1.2f * dp
-        paint.color = white(0xB0)
-        path.reset()
-        path.moveTo(x * dp, (y + r * 1.2f) * dp)
-        path.quadTo((x + 5) * dp, (y + r * 1.7f) * dp, (x - 1) * dp, (y + r * 2.3f) * dp)
-        canvas.drawPath(path, paint)
+    private fun word(canvas: Canvas, text: String, x: Float, y: Float, size: Float, color: Int) {
         fill(color)
-        box.set((x - r) * dp, (y - r * 1.2f) * dp, (x + r) * dp, (y + r * 1.2f) * dp)
+        paint.typeface = Typeface.DEFAULT_BOLD
+        paint.textAlign = Paint.Align.CENTER
+        paint.textSize = size
+        canvas.drawText(text, x, y - (paint.ascent() + paint.descent()) / 2, paint)
+        paint.typeface = null
+    }
+
+    private fun balloon(canvas: Canvas, x: Float, y: Float, r: Float, color: Int, letter: String) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1.5f
+        paint.color = white(0xD0)
+        path.reset()
+        path.moveTo(x, y + r * 1.2f)
+        path.quadTo(x + 8, y + r * 1.8f, x - 2, y + r * 2.6f)
+        canvas.drawPath(path, paint)
+        face(canvas, shade(color, 0.8f), x, y + r * 1.1f, x - 5, y + r * 1.2f + 6, x + 5, y + r * 1.2f + 6)
+        fill(color)
+        box.set(x - r, y - r * 1.2f, x + r, y + r * 1.2f)
         canvas.drawOval(box, paint)
         // The shine
         fill(white(0x99))
-        canvas.drawCircle((x - r * 0.35f) * dp, (y - r * 0.5f) * dp, r * 0.22f * dp, paint)
+        canvas.drawCircle(x - r * 0.45f, y - r * 0.6f, r * 0.2f, paint)
+        word(canvas, letter, x, y, r * 1.1f, -1)
+    }
+
+    /** A painter's palette with two crayons beside it. */
+    private fun palette(canvas: Canvas, x: Float) {
+        fill(0x33000000)
+        box.set(x - 72, 29f, x + 30, 104f)
+        canvas.drawOval(box, paint)
+        fill(0xFFFFE2B0.toInt())
+        box.offset(0f, -4f)
+        canvas.drawOval(box, paint)
+        fill(to)
+        canvas.drawCircle(x + 6, 78f, 9f, paint)
+        blob(canvas, x - 50, 52f, 10f, 0xFFF0445A.toInt())
+        blob(canvas, x - 24, 40f, 10f, YELLOW)
+        blob(canvas, x + 4, 48f, 9f, LEAF)
+        blob(canvas, x - 48, 80f, 10f, SKY)
+        blob(canvas, x - 20, 87f, 9f, 0xFF8E5BE8.toInt())
+        crayon(canvas, x + 45, 62f, 18f, PINK)
+        crayon(canvas, x + 63, 66f, 30f, LEAF)
     }
 
     private fun blob(canvas: Canvas, x: Float, y: Float, r: Float, color: Int) {
         fill(color)
-        canvas.drawCircle(x * dp, y * dp, r * dp, paint)
-        canvas.drawCircle((x + r * 0.85f) * dp, (y + r * 0.45f) * dp, r * 0.45f * dp, paint)
-        canvas.drawCircle((x - r * 0.9f) * dp, (y + r * 0.2f) * dp, r * 0.3f * dp, paint)
+        canvas.drawCircle(x, y, r, paint)
         fill(white(0x80))
-        canvas.drawCircle((x - r * 0.3f) * dp, (y - r * 0.35f) * dp, r * 0.25f * dp, paint)
+        canvas.drawCircle(x - r * 0.3f, y - r * 0.35f, r * 0.25f, paint)
     }
 
-    /** A four-pointed twinkle. */
-    private fun sparkle(canvas: Canvas, x: Float, y: Float, r: Float, color: Int) {
-        path.reset()
-        path.moveTo(x, y - r)
-        path.quadTo(x, y, x + r, y)
-        path.quadTo(x, y, x, y + r)
-        path.quadTo(x, y, x - r, y)
-        path.quadTo(x, y, x, y - r)
+    private fun crayon(canvas: Canvas, x: Float, y: Float, turn: Float, color: Int) {
+        canvas.save()
+        canvas.rotate(turn, x, y)
+        face(canvas, color, x - 7, y - 26, x, y - 42, x + 7, y - 26)
         fill(color)
-        canvas.drawPath(path, paint)
+        box.set(x - 8, y - 28, x + 8, y + 32)
+        canvas.drawRoundRect(box, 4f, 4f, paint)
+        fill(white(0xCC))
+        canvas.drawRect(x - 8, y - 14, x + 8, y - 8, paint)
+        canvas.drawRect(x - 8, y + 16, x + 8, y + 22, paint)
+        canvas.restore()
+    }
+
+    private fun shade(color: Int, by: Float): Int {
+        fun part(shift: Int) = (((color shr shift) and 0xFF) * by).toInt().coerceAtMost(0xFF) shl shift
+        return (0xFF shl 24) or part(16) or part(8) or part(0)
+    }
+
+    /**
+     * The app's drawings are detailed, so they are painted into pictures away from the screen's
+     * own thread and kept; the cards that asked are drawn again when theirs is ready.
+     */
+    private fun painted(@DrawableRes drawing: Int): Bitmap? {
+        pictures.get(drawing)?.let { return it }
+        paint(context.applicationContext, drawing) += this
+        return null
+    }
+
+    companion object {
+        /** Paints the drawings of every class ahead of time. */
+        fun prepare(context: Context) {
+            val all = WORDS.map { it.first } + CHARTS.flatMap { it.toList() } + BIRDS + R.drawable.ic_card_maths
+            all.filter { pictures.get(it) == null }.forEach { paint(context.applicationContext, it) }
+        }
+
+        /** Starts painting [drawing], unless it already is; gives the cards to draw again when done. */
+        private fun paint(context: Context, @DrawableRes drawing: Int): MutableSet<HomeCardArt> {
+            waiting[drawing]?.let { return it }
+            val cards = mutableSetOf<HomeCardArt>()
+            waiting[drawing] = cards
+            val side = (SHARPEST * context.resources.displayMetrics.density).toInt()
+            painter.execute {
+                val vector = ContextCompat.getDrawable(context, drawing) ?: return@execute
+                val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+                vector.setBounds(0, 0, side, side)
+                vector.draw(Canvas(bitmap))
+                screen.post {
+                    pictures.put(drawing, bitmap)
+                    waiting.remove(drawing)?.forEach { it.invalidate() }
+                }
+            }
+            return cards
+        }
+
+        private val WORDS = listOf(
+            R.drawable.word_apple to "APPLE", R.drawable.word_cat to "CAT", R.drawable.word_drum to "DRUM"
+        )
+        private val CHARTS = listOf(
+            Triple(R.drawable.chart_fruits_apple, R.drawable.chart_animals_lion, R.drawable.chart_vehicles_car),
+            Triple(R.drawable.chart_fruits_mango, R.drawable.chart_animals_tiger, R.drawable.chart_vehicles_bus),
+            Triple(R.drawable.chart_fruits_banana, R.drawable.chart_animals_elephant, R.drawable.chart_vehicles_train)
+        )
+        private val BIRDS = listOf(R.drawable.chart_birds_owl, R.drawable.chart_birds_parrot, R.drawable.chart_birds_peacock)
+
+        private const val PINK = 0xFFFF5C93.toInt()
+        private const val SKY = 0xFF34B4F0.toInt()
+        private const val YELLOW = 0xFFFFC21F.toInt()
+        private const val LEAF = 0xFF4CC95B.toInt()
+        private const val WHITE = -1
+
+        /** The largest a drawing is shown on a card, in dp. */
+        private const val SHARPEST = 100
+
+        private val pictures = LruCache<Int, Bitmap>(24)
+        /** The cards waiting for a drawing being painted; only used on the screen's thread. */
+        private val waiting = HashMap<Int, MutableSet<HomeCardArt>>()
+        private val painter = Executors.newSingleThreadExecutor()
+        private val screen = Handler(Looper.getMainLooper())
     }
 }

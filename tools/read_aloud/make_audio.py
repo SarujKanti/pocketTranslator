@@ -2,7 +2,7 @@
 Makes the read-aloud audio of the Read tab.
 
 For every text in app/src/main/assets/read/en/{story,poem}/ this writes, in
-app/src/main/assets/read/en/audio/{story,poem}/:
+read_audio/src/main/assets/read/en/audio/{story,poem}/:
   <name>.ogg     the reading. Kokoro's "af_heart" voice (a warm, calm storyteller) tells it, and in
                  a story each character speaks in a voice of its own, chosen in casts.txt
   <name>.timing  one line per spoken part: "startMs endMs from to", where from..to are the
@@ -46,6 +46,8 @@ BETWEEN_VERSES = 0.8
 TAIL = 0.6
 
 ASSETS = "app/src/main/assets/read/en"
+# The sound has a part of the app of its own (see read_audio/build.gradle.kts)
+AUDIO = "read_audio/src/main/assets/read/en/audio"
 CASTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "casts.txt")
 BETWEEN_VOICES = 0.15  # a breath between the narrator and a character
 QUOTE = re.compile(r'"[^"]*"')
@@ -317,7 +319,7 @@ def make(kokoro, kind, name, title):
     joined = np.concatenate(audio)
     peak = float(np.max(np.abs(joined))) or 1.0
     joined = joined * (0.89 / peak)  # the same loudness for every reading, without clipping
-    out_dir = f"{ASSETS}/audio/{kind}"
+    out_dir = f"{AUDIO}/{kind}"
     os.makedirs(out_dir, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "reading.wav")
@@ -357,7 +359,7 @@ def main():
     for kind in ("story", "poem"):
         for file in sorted(os.listdir(f"{ASSETS}/{kind}")):
             name = file[:-4]
-            done = os.path.exists(f"{ASSETS}/audio/{kind}/{name}.ogg")
+            done = os.path.exists(f"{AUDIO}/{kind}/{name}.ogg")
             if (wanted and name in wanted) or (not wanted and not done):
                 make(kokoro, kind, name, title_of(name, titles))
 

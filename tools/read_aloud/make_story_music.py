@@ -20,7 +20,7 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_audio import ASSETS, RATE  # noqa: E402
+from make_audio import ASSETS, AUDIO, RATE  # noqa: E402
 from make_poems import add, noise, tone  # noqa: E402
 
 MAJOR = [0, 2, 4, 5, 7, 9, 11]
@@ -132,7 +132,7 @@ def pad(seconds, key, seed):
 
 
 def make(name):
-    folder = f"{ASSETS}/audio/story"
+    folder = f"{AUDIO}/story"
     text = open(f"{ASSETS}/story/{name}.txt", encoding="utf-8").read().strip()
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "story.wav")

@@ -46,8 +46,8 @@ class ReadAloudTimingTest {
         listOf("story", "poem").forEach { folder ->
             File("src/main/assets/read/en/$folder").listFiles().orEmpty().forEach { file ->
                 val name = file.name.removeSuffix(".txt")
-                val audio = File("src/main/assets/read/en/audio/$folder/$name.ogg")
-                val timing = File("src/main/assets/read/en/audio/$folder/$name.timing")
+                val audio = File("../read_audio/src/main/assets/read/en/audio/$folder/$name.ogg")
+                val timing = File("../read_audio/src/main/assets/read/en/audio/$folder/$name.timing")
                 assertTrue("$folder/$name has no recording", audio.isFile && timing.isFile)
                 val text = file.readText().trim()
                 val parts = ReadAloudTiming.parse(timing.readText())
@@ -68,11 +68,11 @@ class ReadAloudTimingTest {
             File("src/main/assets/read/en/$folder").listFiles().orEmpty().forEach { file ->
                 val name = file.name.removeSuffix(".txt")
                 assertTrue("$folder/$name has no music version",
-                    File("src/main/assets/read/en/audio/$folder/${name}_music.ogg").isFile)
+                    File("../read_audio/src/main/assets/read/en/audio/$folder/${name}_music.ogg").isFile)
                 if (folder == "poem") {
                     // A sung poem keeps its own time, line by line
                     val text = file.readText().trim()
-                    val parts = ReadAloudTiming.parse(File("src/main/assets/read/en/audio/poem/${name}_music.timing").readText())
+                    val parts = ReadAloudTiming.parse(File("../read_audio/src/main/assets/read/en/audio/poem/${name}_music.timing").readText())
                     assertEquals("poem/$name sung", ReadAloudTiming.split(text, poem = true)
                         .map { text.substring(it.first, it.last + 1) },
                         parts.drop(1).map { text.substring(it.from, it.to) })
