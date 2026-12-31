@@ -18,6 +18,7 @@ import com.skd.dictionary.utils.ReadGames
 import com.skd.dictionary.utils.WordRound
 import com.skd.dictionary.view.BalloonPopView
 import com.skd.dictionary.view.ConfettiView
+import com.skd.dictionary.view.GameMenu
 
 /**
  * The word games of the Read tab. It opens on a game picker: a bright tile for each of the six or
@@ -83,7 +84,6 @@ class PlayScreen(
         bottomRoom = context.resources.getDimensionPixelSize(R.dimen.play_buddy_room),
         below = prompt,
     )
-    private val tileBacks = listOf(R.drawable.bg_quiz_tile_1, R.drawable.bg_quiz_tile_2, R.drawable.bg_quiz_tile_3, R.drawable.bg_quiz_tile_4)
 
     private var level = ""
     private var all: List<WordRound> = emptyList()
@@ -106,12 +106,10 @@ class PlayScreen(
     /** Goes up whenever a game starts or stops, so a step left over from before is dropped. */
     private var turn = 0
     private var gapPulse: ObjectAnimator? = null
-    private val swings = mutableListOf<ObjectAnimator>()
 
     init {
         sky.listener = this
         root.findViewById<View>(R.id.btnPlayBack).setOnClickListener { if (!backToMenu()) onClose() }
-        root.findViewById<View>(R.id.btnMenuBack).setOnClickListener { onClose() }
         root.findViewById<View>(R.id.btnPlayHear).setOnClickListener { if (index < rounds.size && !done.isVisible && !menu.isVisible && !locked) hear() }
         root.findViewById<View>(R.id.btnPlayAgain).setOnClickListener { startGame(game) }
         root.findViewById<View>(R.id.btnPlayDoneBack).setOnClickListener { showMenu() }
@@ -145,7 +143,6 @@ class PlayScreen(
     private fun showMenu() {
         turn++
         colours.close()
-        stopSwings()
         sky.clear()
         confetti.clear()
         clips.stopSpeaking()
@@ -154,72 +151,19 @@ class PlayScreen(
         buddy.isVisible = false
         menu.isVisible = true
         menuBusy = false
-        menuTiles.removeAllViews()
-        val games = all.map { it.game }.distinct()
-        games.chunked(2).forEachIndexed { row, pair ->
-            val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            menuTiles.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (150 * density).toInt()).apply {
-                topMargin = (12 * density).toInt()
-            })
-            pair.forEachIndexed { i, g ->
-                val n = row * 2 + i
-                val (name, icon) = ReadGames.NAMES[g] ?: (g to "🎮")
-                val stars = prefs.getInt(starsKey(g), 0)
-                val tile = LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    background = ContextCompat.getDrawable(context, tileBacks[n % tileBacks.size])
-                    setPadding(gap(), gap() * 2, gap(), gap() * 4)
-                    isClickable = true
-                    isFocusable = true
-                    contentDescription = name
-                }
-                val iconView = AppCompatTextView(context).apply { text = icon; textSize = 52f; gravity = Gravity.CENTER }
-                tile.addView(iconView)
-                tile.addView(AppCompatTextView(context).apply {
-                    text = name
-                    textSize = 18f
-                    gravity = Gravity.CENTER
-                    setTextColor(0xFF1A2433.toInt())
-                    paint.isFakeBoldText = true
-                })
-                tile.addView(AppCompatTextView(context).apply {
-                    text = "★".repeat(stars) + "☆".repeat(3 - stars)
-                    textSize = 18f
-                    gravity = Gravity.CENTER
-                    setTextColor(if (stars > 0) 0xFFFFA000.toInt() else 0xFF9AA5B4.toInt())
-                })
-                line.addView(tile, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    setMargins(gap() * 2, 0, gap() * 2, 0)
-                })
-                // The tiles bounce in one after another, and each icon keeps gently swinging
-                tile.scaleX = 0.3f; tile.scaleY = 0.3f; tile.alpha = 0f
-                tile.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(90L * n).setDuration(420)
-                    .setInterpolator(OvershootInterpolator(2.2f)).start()
-                swings += ObjectAnimator.ofFloat(iconView, View.ROTATION, -7f, 7f).apply {
-                    duration = 1100L + 130L * n
-                    repeatMode = android.animation.ValueAnimator.REVERSE
-                    repeatCount = android.animation.ValueAnimator.INFINITE
-                    start()
-                }
-                tile.setOnClickListener {
-                    if (menuBusy) return@setOnClickListener
-                    menuBusy = true
-                    clips.sound(ClipPlayer.POP)
-                    tile.animate().scaleX(1.12f).scaleY(1.12f).setDuration(160).withEndAction {
-                        tile.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
-                    }.start()
-                    val t = turn
-                    clips.say(name) { root.postDelayed({ if (t == turn && menu.isVisible) startGame(g) }, 250) }
-                }
+        val items = all.map { it.game }.distinct().map { g ->
+            val name = ReadGames.NAMES[g]?.first ?: g
+            val (picture, sign) = LOOKS[g] ?: (0 to (ReadGames.NAMES[g]?.second ?: "★"))
+            GameMenu.Item(name, picture, sign, stars = prefs.getInt(starsKey(g), 0)) {
+                if (menuBusy) return@Item
+                menuBusy = true
+                clips.sound(ClipPlayer.POP)
+                val t = turn
+                clips.say(name) { root.postDelayed({ if (t == turn && menu.isVisible) startGame(g) }, 250) }
             }
         }
-    }
-
-    /** The menu's swinging icons stop when the menu goes, so they don't keep running unseen. */
-    private fun stopSwings() {
-        swings.forEach { it.cancel() }
-        swings.clear()
+        val sides = context.resources.getDimension(R.dimen.game_side_padding) / density
+        GameMenu.fill(menuTiles, items, sides.toInt())
     }
 
     /** Runs [then] after [ms], unless a game has started or stopped since. */
@@ -245,7 +189,6 @@ class PlayScreen(
     private fun start(list: List<WordRound>) {
         turn++
         colours.close()
-        stopSwings()
         rounds = list
         index = 0
         allMisses = 0
@@ -263,7 +206,6 @@ class PlayScreen(
     fun close() {
         turn++
         colours.close()
-        stopSwings()
         gapPulse?.cancel()
         menu.isVisible = false
         sky.clear()
@@ -1053,5 +995,19 @@ class PlayScreen(
         party.scaleX = 0f; party.scaleY = 0f
         party.animate().scaleX(1f).scaleY(1f).setDuration(600).setInterpolator(OvershootInterpolator(2f)).start()
         clips.say(cheers["play_done"].orEmpty().firstOrNull() ?: "Hooray!")
+    }
+
+    private companion object {
+        /** Each game's drawing on the menu, or the short sign that stands for it. */
+        val LOOKS: Map<String, Pair<Int, String>> = mapOf(
+            ReadGames.FIND to (R.drawable.word_ear to ""), ReadGames.PICTURE_POP to (R.drawable.ic_game_balloons to ""),
+            ReadGames.FISH to (R.drawable.word_fish to ""), ReadGames.MEMORY to (R.drawable.ic_game_cards to ""),
+            ReadGames.FEED_PICTURE to (R.drawable.word_rabbit to ""), ReadGames.PEEK to (R.drawable.word_tree to ""),
+            ReadGames.LETTER_POP to (0 to "ABC"), ReadGames.LETTER to (R.drawable.word_monkey to ""),
+            ReadGames.BUILD to (0 to "Ab"), ReadGames.READ to (R.drawable.word_book to ""),
+            ReadGames.MISSING to (0 to "c_t"), ReadGames.RHYME to (R.drawable.word_bear to ""),
+            ReadGames.TRAIN to (R.drawable.word_train to ""), ReadGames.POP to (R.drawable.word_frog to ""),
+            ReadGames.COLOUR_POP to (R.drawable.word_rainbow to ""),
+        )
     }
 }
