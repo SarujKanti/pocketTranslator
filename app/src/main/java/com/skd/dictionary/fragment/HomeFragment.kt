@@ -40,7 +40,6 @@ import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.Stars
 import com.skd.dictionary.view.HomeCardArt
 import com.skd.dictionary.view.ShoreView
-import com.skd.dictionary.view.WaveView
 import java.util.Calendar
 
 /** The places a card on the Home screen leads to. */
@@ -308,7 +307,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun pickCard(kind: Int, title: String, place: HomePlace, item: String?): View {
         val card = layoutInflater.inflate(R.layout.item_home_pick, view?.findViewById(R.id.homePicks), false)
         card.clipToOutline = true
-        card.findViewById<WaveView>(R.id.cardWave).idle = false
         card.findViewById<TextView>(R.id.tvPickKind).setText(kind)
         card.findViewById<TextView>(R.id.tvPickTitle).text = title
         card.contentDescription = "${getString(kind)}: $title"
