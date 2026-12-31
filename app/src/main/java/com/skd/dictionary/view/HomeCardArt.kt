@@ -132,6 +132,13 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 balloon(canvas, x + 45, 56f, 21f, LEAF, letters[2])
                 balloon(canvas, x, 40f, 25f, SKY, letters[1])
             }
+            HomePlace.QUIZ -> {
+                val bird = listOf(R.drawable.chart_birds_owl, R.drawable.chart_birds_parrot, R.drawable.chart_birds_peacock)[classIndex]
+                drawing(canvas, bird, x, 55f, 90f)
+                coin(canvas, x - 58, 34f, 18f, WHITE, "?", to)
+                coin(canvas, x + 58, 29f, 14f, YELLOW, "?")
+                coin(canvas, x + 56, 80f, 11f, PINK, "?")
+            }
             else -> Unit
         }
     }
