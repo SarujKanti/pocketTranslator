@@ -119,6 +119,13 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 drawing(canvas, things.first, x - 56, 76f, 50f)
                 drawing(canvas, things.third, x + 54, 78f, 60f)
             }
+            HomePlace.NUMBERS -> {
+                drawing(canvas, R.drawable.ic_card_maths, x, 58f, 82f)
+                val marks = byClass(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "+", "8"))
+                coin(canvas, x - 62, 34f, 17f, YELLOW, marks[0])
+                coin(canvas, x + 62, 42f, 15f, PINK, marks[1])
+                coin(canvas, x - 54, 85f, 13f, SKY, marks[2])
+            }
             else -> Unit
         }
     }
