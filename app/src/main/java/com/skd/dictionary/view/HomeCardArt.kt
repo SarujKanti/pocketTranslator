@@ -99,6 +99,16 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 block(canvas, x + 25, 80f, 40f, 6f, SKY, letters[2])
                 block(canvas, x - 1, 39f, 42f, -3f, YELLOW, letters[0])
             }
+            HomePlace.WORDS -> {
+                val (drawing, word) = listOf(
+                    R.drawable.word_apple to "APPLE", R.drawable.word_cat to "CAT", R.drawable.word_drum to "DRUM"
+                )[classIndex]
+                drawing(canvas, drawing, x, 43f, 74f)
+                val start = x - (word.length * 23 - 3) / 2f
+                word.forEachIndexed { i, letter ->
+                    tile(canvas, start + i * 23 + 10, 91f, 20f, 23f, if (i % 2 == 0) -4f else 4f, letter.toString(), to)
+                }
+            }
             else -> Unit
         }
     }
