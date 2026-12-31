@@ -109,6 +109,16 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                     tile(canvas, start + i * 23 + 10, 91f, 20f, 23f, if (i % 2 == 0) -4f else 4f, letter.toString(), to)
                 }
             }
+            HomePlace.CHARTS -> {
+                val things = listOf(
+                    Triple(R.drawable.chart_fruits_apple, R.drawable.chart_animals_lion, R.drawable.chart_vehicles_car),
+                    Triple(R.drawable.chart_fruits_mango, R.drawable.chart_animals_tiger, R.drawable.chart_vehicles_bus),
+                    Triple(R.drawable.chart_fruits_banana, R.drawable.chart_animals_elephant, R.drawable.chart_vehicles_train)
+                )[classIndex]
+                drawing(canvas, things.second, x, 52f, 88f)
+                drawing(canvas, things.first, x - 56, 76f, 50f)
+                drawing(canvas, things.third, x + 54, 78f, 60f)
+            }
             else -> Unit
         }
     }
