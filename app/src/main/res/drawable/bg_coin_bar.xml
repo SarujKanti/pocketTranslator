@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The coin count in the top bar: a slim pill, inside a tap area as tall as the other buttons -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="10dp"
+    android:insetBottom="10dp">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/coin_fill" />
+        <stroke android:width="1dp" android:color="@color/coin_edge" />
+        <corners android:radius="999dp" />
+    </shape>
+</inset>
