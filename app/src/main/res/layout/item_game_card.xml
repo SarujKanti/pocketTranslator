@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One game on a menu: its drawing or sign on the card's colour, then its name and stars -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_margin="7dp"
+    android:layout_weight="1"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:paddingBottom="5dp"
+    android:stateListAnimator="@animator/press_sink">
+
+    <FrameLayout
+        android:id="@+id/gameTop"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/game_art_height">
+
+        <FrameLayout
+            android:layout_width="@dimen/game_art_circle"
+            android:layout_height="@dimen/game_art_circle"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_game_circle">
+
+            <ImageView
+                android:id="@+id/ivGame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:padding="12dp"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/tvGameSign"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autoSizeMaxTextSize="56sp"
+                android:autoSizeMinTextSize="14sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:padding="12dp"
+                android:textStyle="bold" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvGameName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:lines="2"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:textSize="@dimen/game_name_text"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvGameStars"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:gravity="center"
+        android:minHeight="26dp" />
+</LinearLayout>
