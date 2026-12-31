@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Big tablets (9 inch and up): a little larger than 7 inch tablets -->
-    <dimen name="header_height">88dp</dimen>
+    <dimen name="header_height">80dp</dimen>
     <dimen name="home_side_padding">72dp</dimen>
     <dimen name="result_min_height">180dp</dimen>
     <dimen name="pencil_length">140dp</dimen>
