@@ -120,7 +120,7 @@ class QuizScreen(
         // A new friend asks each question, and the picture sits on a new soft colour
         friend.text = friends[index % friends.size]
         picture.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
+            cornerRadius = 36 * context.resources.displayMetrics.density
             setColor(glows[index % glows.size])
             setStroke((5 * context.resources.displayMetrics.density).toInt(), 0xFFFFC94D.toInt())
         }
@@ -130,12 +130,13 @@ class QuizScreen(
         shown = q.answers.shuffled()
         answersBox.removeAllViews()
         val inflater = LayoutInflater.from(context)
-        // Two big tiles to a row, each its own bright colour
-        val rows = shown.chunked(2).map { pair ->
+        // Big tiles, each its own bright colour: three in one row, otherwise two to a row
+        val across = if (shown.size == 3) 3 else 2
+        val rows = shown.chunked(across).map { pair ->
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER
-                weightSum = 2f
+                weightSum = across.toFloat()
                 answersBox.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             } to pair
         }
