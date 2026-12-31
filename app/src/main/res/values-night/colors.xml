@@ -85,7 +85,6 @@
     <color name="home_hero_middle">#37287A</color>
     <color name="home_hero_end">#58296F</color>
     <color name="home_rim">#33FFFFFF</color>
-    <color name="home_icon_fill">#2EFFFFFF</color>
     <color name="home_tag_fill">#D91A2030</color>
     <color name="home_tag_text">#F2F5FF</color>
     <color name="home_picture_dim">#30000000</color>

@@ -120,7 +120,6 @@
     <color name="home_hero_middle">#6E4FE0</color>
     <color name="home_hero_end">#A24FD0</color>
     <color name="home_rim">#33FFFFFF</color>
-    <color name="home_icon_fill">#FFFFFF</color>
     <color name="home_tag_fill">#F2FFFFFF</color>
     <color name="home_tag_text">#1A2433</color>
     <color name="home_picture_dim">#00000000</color>
