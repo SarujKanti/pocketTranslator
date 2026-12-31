@@ -107,6 +107,8 @@
     <color name="chart_animals">#FF9F66</color>
     <color name="chart_birds">#F2BC55</color>
     <color name="chart_professions">#A6AEFF</color>
+    <color name="chart_body_parts">#4FD1DC</color>
+    <color name="chart_buildings">#F08BDD</color>
     <color name="chart_panel_base">#CBD3E6</color>
     <color name="chart_card_bg">#1F2533</color>
     <color name="chart_button_bg">#2D3547</color>
