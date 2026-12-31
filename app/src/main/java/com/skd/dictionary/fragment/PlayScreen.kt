@@ -130,7 +130,7 @@ class PlayScreen(
 
     fun open(level: String, rounds: List<WordRound>) {
         this.level = level
-        all = rounds
+        all = rounds.filter { it.game !in ReadGames.IN_COLOURING }
         root.isVisible = true
         showMenu()
     }
