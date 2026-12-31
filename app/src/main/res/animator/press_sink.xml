@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pressed card goes down a little, like a button; it keeps its size and nothing flashes -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <objectAnimator
+            android:duration="60"
+            android:propertyName="translationY"
+            android:valueTo="4dp"
+            android:valueType="floatType" />
+    </item>
+    <item>
+        <objectAnimator
+            android:duration="90"
+            android:propertyName="translationY"
+            android:valueTo="0dp"
+            android:valueType="floatType" />
+    </item>
+</selector>
