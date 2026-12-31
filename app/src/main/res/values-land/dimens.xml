@@ -15,11 +15,6 @@
     <dimen name="read_stage_height">96dp</dimen>
     <dimen name="login_side_padding">120dp</dimen>
     <dimen name="login_logo_height">68dp</dimen>
-    <!-- Play and Quiz start card -->
-    <dimen name="game_card_padding">12dp</dimen>
-    <dimen name="game_icon_text">40sp</dimen>
-    <dimen name="game_button_height">50dp</dimen>
-    <dimen name="game_button_margin">10dp</dimen>
     <dimen name="advance_switch_height">32dp</dimen>
     <dimen name="language_tab_height">36dp</dimen>
     <dimen name="language_card_padding">4dp</dimen>
