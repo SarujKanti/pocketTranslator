@@ -25,13 +25,17 @@ data class Chart(
  */
 object Charts {
 
+    private const val UKG = 2
+
     val all = listOf(
         Chart("fruits", R.string.chart_fruits, R.color.chart_fruits),
         Chart("vegetables", R.string.chart_vegetables, R.color.chart_vegetables),
         Chart("vehicles", R.string.chart_vehicles, R.color.chart_vehicles),
         Chart("animals", R.string.chart_animals, R.color.chart_animals),
         Chart("birds", R.string.chart_birds, R.color.chart_birds),
-        Chart("professions", R.string.chart_professions, R.color.chart_professions)
+        Chart("professions", R.string.chart_professions, R.color.chart_professions),
+        Chart("body_parts", R.string.chart_body_parts, R.color.chart_body_parts, onlyClass = UKG),
+        Chart("buildings", R.string.chart_buildings, R.color.chart_buildings, onlyClass = UKG)
     )
 
     /** The charts one class has. */
