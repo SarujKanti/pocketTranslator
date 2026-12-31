@@ -752,62 +752,70 @@ class NumberChartScreen(
     onClose: () -> Unit,
 ) : NumberScreen(parent, clips, NumberGames.intro(NumberGames.CHART), onClose) {
 
-    private val top = NumberGames.top(level)
+    private val highest = NumberGames.top(level)
     private val tiles = mutableListOf<TextView>()
-    private val stars = AppCompatTextView(context)
+    /** The board over the chart: the number tapped, its name, and what to count. */
+    private val badge = AppCompatTextView(context)
+    private val word = AppCompatTextView(context)
+    private val stars = LinearLayout(context)
+    private val places = AppCompatTextView(context)
+    private var columns = 5
+    private var current = 0
     private var running = false
+    /** Whether the screen is tall enough for a big board. */
+    private var big = false
 
     init {
+        // The app's own background, as on the menu the chart is opened from
+        frame.setBackgroundResource(R.drawable.bg_app)
+        // Sideways (a tablet on its side) the numbers go ten to a row, so the chart fits the height
+        val wide = parent.width > parent.height * 1.3f
+        columns = if (highest == 100 || wide) 10 else 5
+        val rows = (highest + columns - 1) / columns
+        val margin = if (columns == 10) dp(2f) else dp(4f)
+        var boardHeight = dp(if (highest <= 20) 152f else 118f)
+        // As big as the width allows, then smaller if the whole chart would not fit under the board
+        val byWidth = (across - dp(20f) - dp(8f)) / columns - 2 * margin
+        val room = parent.height - dp(64f) - boardHeight - dp(90f)
+        val byHeight = if (room > 0) room / rows - 2 * margin else Int.MAX_VALUE
+        val tileSize = minOf(byWidth, maxOf(dp(30f), minOf(byHeight, dp(if (highest == 100) 64f else 96f))))
+        // Sideways there is width to spare, so the tiles are wider than tall: easier to tap
+        val tileWidth = if (wide) minOf(byWidth, tileSize * 2) else tileSize
+        // What is left of the height goes to a bigger board, and some of it above, to sit in the middle
+        var spare = parent.height - dp(64f) - boardHeight - rows * (tileSize + 2 * margin) - dp(90f)
+        val more = dp(if (highest <= 20) 60f else 28f)
+        big = spare >= more
+        if (big) {
+            boardHeight += more
+            spare -= more
+        }
+
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(10f), dp(4f), dp(10f), dp(16f))
         }
-        // Sideways (a phone on its side, a TV) the numbers go ten to a row, so the chart fits the
-        // screen's little height; up to 20 it always fits whole, with no scrolling
-        val wide = parent.width > parent.height * 1.3f
-        val columns = if (top == 100 || wide) 10 else 5
-        val rows = (top + columns - 1) / columns
-        // Every column fits the screen's width whatever the phone's display size: the chart's own
-        // side padding and each tile's margins come off first
-        val margin = if (columns == 10) dp(2f) else dp(3f)
-        val byWidth = (parent.width - dp(20f) - dp(8f)) / columns - 2 * margin
-        val room = parent.height - dp(64f) - (if (top <= 20) dp(62f) else 0) - dp(84f)
-        val byHeight = if (top <= 20 && room > 0) room / rows - dp(6f) else Int.MAX_VALUE
-        val tileSize = minOf(byWidth, byHeight, dp(if (top == 100) 64f else 96f)).coerceAtLeast(dp(20f))
-        if (top <= 20) {
-            stars.apply {
-                gravity = Gravity.CENTER
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
-                background = card()
-                setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
-                minHeight = dp(54f)
-                text = context.getString(R.string.numbers_chart_hint)
-                setTextColor(DARK)
-            }
-            column.addView(stars, lp(MATCH, WRAP))
-        }
-        (1..top).chunked(columns).forEach { line ->
+        (1..highest).chunked(columns).forEach { line ->
             val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
             for (n in line) {
                 val t = AppCompatTextView(context).apply {
                     text = n.toString()
                     gravity = Gravity.CENTER
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, tileSize * if (top == 100) 0.42f else 0.5f)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, tileSize * if (highest == 100 && !wide) 0.44f else 0.5f)
                     setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(DARK)
-                    background = tileBack(0xFFFFFFFF.toInt())
+                    includeFontPadding = false
                     contentDescription = NumberWords.of(n)
                     isClickable = true
                     setOnClickListener { stop(); show(n, this) }
                 }
+                paint(t, n)
                 tiles += t
-                row.addView(t, LinearLayout.LayoutParams(tileSize, tileSize).apply { setMargins(margin, margin, margin, margin) })
+                row.addView(t, LinearLayout.LayoutParams(tileWidth, tileSize).apply { setMargins(margin, margin, margin, margin) })
             }
             column.addView(row)
         }
         val buttons = LinearLayout(context).apply { gravity = Gravity.CENTER }
-        if (top <= 20) buttons.addView(action(R.string.numbers_count_with_me) { countAlong(1) }.apply {
+        if (highest <= 20) buttons.addView(action(R.string.numbers_count_with_me) { countAlong(1) }.apply {
             layoutParams = LinearLayout.LayoutParams(WRAP, WRAP)
         })
         else {
@@ -816,14 +824,113 @@ class NumberChartScreen(
             buttons.addView(action(R.string.numbers_by_twos) { countAlong(2) })
         }
         column.addView(buttons, lp(MATCH, WRAP, dp(12f)))
-        body.addView(ScrollView(context).apply { addView(column) }, FrameLayout.LayoutParams(MATCH, MATCH))
+        // The board stays put while the chart under it scrolls, so the word is always in sight
+        body.addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, (spare / 3).coerceAtLeast(0), 0, 0)
+            addView(board(), LinearLayout.LayoutParams(minOf(across - dp(20f), dp(560f)), boardHeight).apply { bottomMargin = dp(6f) })
+            addView(ScrollView(context).apply { isFillViewport = true; addView(column) }, LinearLayout.LayoutParams(MATCH, 0, 1f))
+        }, FrameLayout.LayoutParams(MATCH, MATCH))
         clips.say(NumberGames.intro(NumberGames.CHART))
     }
 
-    private fun tileBack(fill: Int) = GradientDrawable().apply {
-        cornerRadius = dp(12f).toFloat()
-        setColor(fill)
-        setStroke(dp(2f), 0xFF64B5F6.toInt())
+    private fun board() = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        background = card(22f)
+        setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+        isClickable = true
+        setOnClickListener { if (current > 0 && !running) clips.say(NumberWords.of(current)) }
+
+        val line = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; isBaselineAligned = false }
+        val row = dp(if (big) 96f else 68f)
+        badge.apply {
+            text = "?"
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, row * 0.5f)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(0xFFFFFFFF.toInt())
+            background = pill(CANDY[0].first, 18f)
+        }
+        line.addView(badge, LinearLayout.LayoutParams(row, row))
+        word.apply {
+            text = context.getString(R.string.numbers_chart_hint)
+            gravity = Gravity.CENTER
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(DARK)
+            maxLines = 1
+            // "SEVENTY-SEVEN" shrinks to fit; "ONE" stays big
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                this, 14, 56, 1, TypedValue.COMPLEX_UNIT_SP,
+            )
+        }
+        line.addView(word, LinearLayout.LayoutParams(0, row, 1f).apply { marginStart = dp(10f) })
+        addView(line, lp(MATCH, WRAP))
+        if (highest <= 20) {
+            stars.orientation = LinearLayout.VERTICAL
+            stars.gravity = Gravity.CENTER
+            addView(stars, lp(MATCH, dp(if (big) 88f else 56f), dp(6f)))
+        } else {
+            places.gravity = Gravity.CENTER
+            places.setTextSize(TypedValue.COMPLEX_UNIT_PX, dp(18f).toFloat())
+            places.setTypeface(places.typeface, Typeface.BOLD)
+            places.setTextColor(0xFF5B6577.toInt())
+            addView(places, lp(MATCH, dp(26f), dp(4f)))
+        }
+    }
+
+    /** Puts [n] on the board; the stars after the first [there] pop in one by one, to be counted. */
+    private fun onBoard(n: Int, there: Int) {
+        current = n
+        val (face, edge) = colours(n)
+        badge.text = n.toString()
+        badge.background = pill(face, 18f)
+        word.text = NumberWords.of(n).uppercase()
+        word.setTextColor(edge)
+        popIn(word, 0)
+        if (highest > 20) {
+            places.text = NumberGames.tensAndOnes(n)
+            return
+        }
+        stars.removeAllViews()
+        // Ten to a row, in two fives, so they are quick to count
+        val size = dp(if (big) { if (n <= 10) 28f else 24f } else { if (n <= 10) 26f else 20f }).toFloat()
+        (1..n).chunked(10).forEach { line ->
+            val row = LinearLayout(context).apply { gravity = Gravity.CENTER }
+            for (k in line) {
+                val star = AppCompatTextView(context).apply {
+                    text = "⭐"
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+                    includeFontPadding = false
+                }
+                row.addView(star, LinearLayout.LayoutParams(WRAP, WRAP).apply {
+                    marginStart = dp(if ((k - 1) % 10 == 5) 12f else 1f)
+                })
+                if (k > there) popIn(star, (k - there - 1) * 90L)
+            }
+            stars.addView(row)
+        }
+    }
+
+    /** Each row of the chart has its own colour: the face's, and a darker one for edge and number. */
+    private fun colours(n: Int) = CANDY[((n - 1) / columns) % CANDY.size]
+
+    /** A tile at rest is white on a lip of its row's colour; [fill] lights its face. */
+    private fun paint(tile: TextView, n: Int, fill: Int? = null) {
+        val (face, edge) = colours(n)
+        val small = columns == 10
+        val radius = dp(if (small) 8f else 16f).toFloat()
+        val lip = dp(if (small) 3f else 5f)
+        val under = GradientDrawable().apply { cornerRadius = radius; setColor(edge) }
+        val over = GradientDrawable().apply {
+            cornerRadius = radius
+            setColor(fill ?: 0xFFFFFFFF.toInt())
+            setStroke(dp(if (small) 1f else 2f), face)
+        }
+        tile.background = android.graphics.drawable.LayerDrawable(arrayOf(under, over)).apply { setLayerInset(1, 0, 0, 0, lip) }
+        tile.setPadding(0, 0, 0, lip)
+        tile.setTextColor(if (fill == null) edge else DARK)
     }
 
     private fun action(label: Int, onTap: () -> Unit) = AppCompatTextView(context).apply {
@@ -833,7 +940,7 @@ class NumberChartScreen(
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(ContextCompat.getColor(context, R.color.play_on_sun))
         setBackgroundResource(R.drawable.bg_play_button)
-        setPadding(dp(10f), dp(10f), dp(10f), dp(14f))
+        setPadding(dp(16f), dp(10f), dp(16f), dp(14f))
         maxLines = 1
         // Three buttons share the width equally and shrink their words rather than run off the screen
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
@@ -844,12 +951,12 @@ class NumberChartScreen(
         layoutParams = LinearLayout.LayoutParams(0, WRAP, 1f).apply { setMargins(dp(5f), 0, dp(5f), 0) }
     }
 
-    private fun show(n: Int, tile: TextView, then: (() -> Unit)? = null) {
+    private fun show(n: Int, tile: TextView, there: Int = 0, then: (() -> Unit)? = null) {
         bounce(tile, 1.25f)
-        tile.background = tileBack(GLOW)
-        if (top <= 20) stars.text = "⭐".repeat(n)
+        paint(tile, n, GLOW)
+        onBoard(n, there)
         clips.say(NumberWords.of(n)) {
-            if (!running) tile.background = tileBack(0xFFFFFFFF.toInt())
+            if (!running) paint(tile, n)
             then?.invoke()
         }
     }
@@ -859,15 +966,15 @@ class NumberChartScreen(
         stop()
         running = true
         val t = turn
-        tiles.forEach { it.background = tileBack(0xFFFFFFFF.toInt()) }
         fun step(n: Int) {
-            if (t != turn || n > top) {
+            if (t != turn || n > highest) {
                 running = false
                 return
             }
             val tile = tiles[n - 1]
-            show(n, tile) {
-                tile.background = tileBack(if (by == 1) GLOW else SKIP)
+            // Counting on, the stars already there stay and only the new one pops in
+            show(n, tile, n - by) {
+                paint(tile, n, if (by == 1) GLOW else SKIP)
                 later(120) { step(n + by) }
             }
         }
@@ -878,7 +985,7 @@ class NumberChartScreen(
         turn++
         running = false
         clips.stopSpeaking()
-        tiles.forEach { it.background = tileBack(0xFFFFFFFF.toInt()) }
+        tiles.forEachIndexed { i, t -> paint(t, i + 1) }
     }
 
     override fun hear() = clips.say(NumberGames.intro(NumberGames.CHART))
