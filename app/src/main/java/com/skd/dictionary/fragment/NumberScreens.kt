@@ -51,12 +51,15 @@ abstract class NumberScreen(
     /** Goes up when the screen changes, so a step left over from before is dropped. */
     protected var turn = 0
     private var closed = false
+    /** The room kept clear at each side of a wide screen, and the width the screen then has. */
+    private val side = ((parent.width - dp(WIDEST_DP)) / 2).coerceAtLeast(0)
+    protected val across get() = parent.width - 2 * side
 
     init {
         parent.addView(frame, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val top = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12f), dp(8f), dp(12f), 0)
+            setPadding(side + dp(12f), dp(8f), side + dp(12f), 0)
         }
         // The title bar's Back leaves the game; this holds its place so the title stays in the middle
         top.addView(roundButton(R.drawable.ic_arrow_back, R.string.back) { onClose() }.apply { visibility = View.INVISIBLE })
@@ -74,6 +77,7 @@ abstract class NumberScreen(
             addView(titleView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(roundButton(R.drawable.ic_volume, R.string.quiz_hear) { hear() })
+        body.setPadding(side, 0, side, 0)
         frame.addView(top, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         frame.addView(body, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
             topMargin = dp(64f)
@@ -208,6 +212,7 @@ abstract class NumberScreen(
     protected fun lp(w: Int, h: Int, top: Int = 0) = LinearLayout.LayoutParams(w, h).apply { topMargin = top }
 
     companion object {
+        private const val WIDEST_DP = 760f
         const val DARK = 0xFF1A2433.toInt()
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
