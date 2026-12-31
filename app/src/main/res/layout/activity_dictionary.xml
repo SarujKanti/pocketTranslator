@@ -124,12 +124,10 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="7dp"
                 android:importantForAccessibility="no"
-                android:letterSpacing="0.04"
+                android:includeFontPadding="false"
                 android:text="@string/translate"
-                android:textAllCaps="true"
-                android:textColor="@color/text_primary"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
 
             <!-- As tall as the row, so a tap on the word turns it too -->
             <androidx.appcompat.widget.SwitchCompat
@@ -158,12 +156,11 @@
         <!-- The profile's picture; opens the Profile section of Settings -->
         <ImageButton
             android:id="@+id/btnProfile"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="2dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/profile"
-            android:padding="3dp"
+            android:padding="8dp"
             android:scaleType="fitCenter" />
     </LinearLayout>
 
