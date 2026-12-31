@@ -126,6 +126,12 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 coin(canvas, x + 62, 42f, 15f, PINK, marks[1])
                 coin(canvas, x - 54, 85f, 13f, SKY, marks[2])
             }
+            HomePlace.PLAY -> {
+                val letters = byClass(listOf("A", "B", "C"), listOf("c", "a", "t"), listOf("s", "u", "n"))
+                balloon(canvas, x - 45, 52f, 21f, PINK, letters[0])
+                balloon(canvas, x + 45, 56f, 21f, LEAF, letters[2])
+                balloon(canvas, x, 40f, 25f, SKY, letters[1])
+            }
             else -> Unit
         }
     }
