@@ -139,6 +139,7 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 coin(canvas, x + 58, 29f, 14f, YELLOW, "?")
                 coin(canvas, x + 56, 80f, 11f, PINK, "?")
             }
+            HomePlace.COLOURING -> palette(canvas, x)
             else -> Unit
         }
     }
