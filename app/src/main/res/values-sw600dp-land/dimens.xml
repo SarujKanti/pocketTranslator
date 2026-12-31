@@ -11,4 +11,9 @@
     <dimen name="language_tab_height">42dp</dimen>
     <dimen name="language_card_padding">9dp</dimen>
     <dimen name="learn_button_height">44dp</dimen>
+    <dimen name="game_side_padding">80dp</dimen>
+    <dimen name="game_art_height">130dp</dimen>
+    <dimen name="game_art_circle">108dp</dimen>
+    <dimen name="game_name_text">19sp</dimen>
+    <dimen name="game_star_text">22sp</dimen>
 </resources>
