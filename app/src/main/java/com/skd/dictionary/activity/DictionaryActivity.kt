@@ -940,7 +940,10 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost {
 
     private val showCoinCount: (Int) -> Unit = { balance ->
         runOnUiThread {
-            findViewById<TextView>(R.id.tvCoins)?.text = getString(R.string.coins_chip, balance)
+            findViewById<TextView>(R.id.tvCoins)?.let {
+                it.text = getString(R.string.coins_chip, balance)
+                it.contentDescription = resources.getQuantityString(R.plurals.coins_balance, balance, balance)
+            }
             coinSheet?.findViewById<TextView>(R.id.tvCoinBalance)?.text =
                 resources.getQuantityString(R.plurals.coins_balance, balance, balance)
         }

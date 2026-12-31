@@ -245,7 +245,7 @@
 
     <!-- Coins: earned by tracing letters, spent on the extra stories and rhymes -->
     <string name="coins_title">Coins</string>
-    <string name="coins_chip">🪙 %1$d</string>
+    <string name="coins_chip">%1$d</string>
     <plurals name="coin_lock">
         <item quantity="one">🔒 %1$d coin</item>
         <item quantity="other">🔒 %1$d coins</item>
