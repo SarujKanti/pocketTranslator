@@ -140,7 +140,13 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 coin(canvas, x + 56, 80f, 11f, PINK, "?")
             }
             HomePlace.COLOURING -> palette(canvas, x)
-            else -> Unit
+            HomePlace.LANGUAGES -> {
+                tile(canvas, x - 50, 66f, 44f, 50f, -10f, "అ", to)
+                tile(canvas, x + 50, 70f, 44f, 50f, 10f, "அ", to)
+                tile(canvas, x, 49f, 52f, 60f, 3f, "क", to)
+            }
+            // These show a cover, or their colours alone while there is none
+            HomePlace.STORIES, HomePlace.RHYMES -> Unit
         }
     }
 
