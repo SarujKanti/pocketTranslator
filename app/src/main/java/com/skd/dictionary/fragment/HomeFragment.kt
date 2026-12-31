@@ -1,5 +1,6 @@
 package com.skd.dictionary.fragment
 
+import android.animation.AnimatorInflater
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -7,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.SpannableString
@@ -22,7 +24,7 @@ import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
@@ -37,6 +39,7 @@ import com.skd.dictionary.utils.ReadLanguage
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.Stars
 import com.skd.dictionary.view.HomeCardArt
+import com.skd.dictionary.view.ShoreView
 import com.skd.dictionary.view.WaveView
 import java.util.Calendar
 
@@ -64,10 +67,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private data class Subject(val place: HomePlace, val from: Int, val to: Int)
 
-    /** What a subject's card holds for one class: the words under its name and the picture in its circle. */
-    private data class Inside(val about: String, val icon: String, val picture: Bitmap? = null, val drawing: Int = 0)
+    /** What a subject's card holds for one class: the words under its name, and a cover if it has one. */
+    private data class Inside(val about: String, val cover: Bitmap? = null)
 
-    /** When a card was last tapped, while its wave is still running. */
+    /** When a card was last tapped. */
     private var tappedAt = 0L
 
     private val subjects = listOf(
@@ -160,8 +163,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             for (column in 0 until columns) {
                 val subject = line.getOrNull(column)
                 val card = if (subject == null) View(requireContext()) else
-                    subjectCard(subject, inside(subject.place, classIndex, className, group, code), row)
-                row.addView(card, LinearLayout.LayoutParams(0, if (subject == null) 1 else dp(156), 1f).apply {
+                    subjectCard(subject, classIndex, inside(subject.place, classIndex, className, group, code), row)
+                val height = if (subject == null) 1 else LinearLayout.LayoutParams.WRAP_CONTENT
+                row.addView(card, LinearLayout.LayoutParams(0, height, 1f).apply {
                     setMargins(dp(6), dp(6), dp(6), dp(6))
                 })
             }
@@ -171,71 +175,63 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun inside(place: HomePlace, classIndex: Int, className: String, group: AgeGroup, code: String): Inside {
         val context = requireContext()
         val level = levels[classIndex]
-        fun byClass(nursery: String, lkg: String, ukg: String) = listOf(nursery, lkg, ukg)[classIndex]
         fun text(nursery: Int, lkg: Int, ukg: Int) = getString(listOf(nursery, lkg, ukg)[classIndex])
         return when (place) {
-            HomePlace.ENGLISH -> Inside(
-                text(R.string.home_english_nursery, R.string.home_english_lkg, R.string.home_english_ukg),
-                byClass("A", "a", "Aa")
-            )
-            HomePlace.WORDS -> Inside(getString(R.string.home_words_about), "", drawing = R.drawable.ic_card_words)
-            HomePlace.CHARTS -> Inside(getString(R.string.home_charts_about), "", drawing = R.drawable.ic_card_charts)
+            HomePlace.ENGLISH -> Inside(text(R.string.home_english_nursery, R.string.home_english_lkg, R.string.home_english_ukg))
+            HomePlace.WORDS -> Inside(getString(R.string.home_words_about))
+            HomePlace.CHARTS -> Inside(getString(R.string.home_charts_about))
             HomePlace.NUMBERS -> Inside(
                 getString(
                     R.string.home_count_activities,
                     text(R.string.home_maths_nursery, R.string.home_maths_lkg, R.string.home_maths_ukg),
                     NumberGames.TILES.getValue(level).size
-                ),
-                "",
-                drawing = R.drawable.ic_card_maths
+                )
             )
             HomePlace.STORIES -> written(context, code, "story", group.stories).let { titles ->
                 Inside(
-                    resources.getQuantityString(R.plurals.home_stories_count, titles.size, titles.size), "📚",
+                    resources.getQuantityString(R.plurals.home_stories_count, titles.size, titles.size),
                     titles.firstOrNull()?.let { cover(code, "story/${ReadingCatalogue.slug(it)}_p1.webp") }
                 )
             }
             HomePlace.RHYMES -> written(context, code, "poem", group.poems).let { titles ->
                 Inside(
-                    resources.getQuantityString(R.plurals.home_rhymes_count, titles.size, titles.size), "🎵",
+                    resources.getQuantityString(R.plurals.home_rhymes_count, titles.size, titles.size),
                     titles.firstOrNull()?.let {
                         val slug = ReadingCatalogue.slug(it)
                         cover(code, "poem/${slug}_0.webp", "poem/${slug}_0.jpg")
                     }
                 )
             }
-            HomePlace.PLAY -> Inside(
-                text(R.string.home_play_nursery, R.string.home_play_lkg, R.string.home_play_ukg),
-                byClass("🎈", "🔤", "📝")
-            )
-            HomePlace.QUIZ -> Inside(getString(R.string.home_quiz_class, className), "🧩")
+            HomePlace.PLAY -> Inside(text(R.string.home_play_nursery, R.string.home_play_lkg, R.string.home_play_ukg))
+            HomePlace.QUIZ -> Inside(getString(R.string.home_quiz_class, className))
             HomePlace.COLOURING -> {
                 val count = ColourPictures.forLevel(Drawings.all(context).values, level).size
-                Inside(resources.getQuantityString(R.plurals.home_pictures_count, count, count), "🎨")
+                Inside(resources.getQuantityString(R.plurals.home_pictures_count, count, count))
             }
-            HomePlace.LANGUAGES -> Inside(getString(R.string.home_languages_about), "अ")
+            HomePlace.LANGUAGES -> Inside(getString(R.string.home_languages_about))
         }
     }
 
-    private fun subjectCard(subject: Subject, inside: Inside, row: ViewGroup): View {
-        val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_home_card, row, false)
-        card.background = gradient(subject.from, subject.to, 26)
+    private fun subjectCard(subject: Subject, classIndex: Int, inside: Inside, row: ViewGroup): View {
+        val context = requireContext()
+        val card = LayoutInflater.from(context).inflate(R.layout.item_home_card, row, false)
+        val from = ContextCompat.getColor(context, subject.from)
+        val to = ContextCompat.getColor(context, subject.to)
+        val panel = ContextCompat.getColor(context, R.color.surface)
+        // The white panel of the name, standing on a lip of the subject's colour
+        fun rounded(color: Int) = GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(24).toFloat()
+        }
+        card.background = LayerDrawable(arrayOf(rounded(to), rounded(panel))).apply { setLayerInset(1, 0, 0, 0, dp(5)) }
         card.clipToOutline = true
-        card.findViewById<HomeCardArt>(R.id.cardArt).place = subject.place
-        card.findViewById<TextView>(R.id.tvCardIcon).apply {
-            text = if (inside.picture == null && inside.drawing == 0) inside.icon else ""
-            // Letters in the circle take the card's colour by day, and are white on its night glass
-            setTextColor(if (isNight()) Color.WHITE else ContextCompat.getColor(context, subject.to))
+        val dimmed = ContextCompat.getColor(context, R.color.home_picture_dim)
+        card.findViewById<HomeCardArt>(R.id.cardArt).show(subject.place, classIndex, from, to, inside.cover, dimmed)
+        card.findViewById<ShoreView>(R.id.cardShore).color = panel
+        card.findViewById<TextView>(R.id.tvCardTitle).apply {
+            setText(subject.place.title)
+            setTextColor(if (isNight()) ColorUtils.blendARGB(from, Color.WHITE, 0.45f) else to)
         }
-        card.findViewById<ImageView>(R.id.ivCardPicture).apply {
-            isVisible = inside.picture != null || inside.drawing != 0
-            if (inside.drawing != 0) setImageResource(inside.drawing)
-            inside.picture?.let { picture ->
-                setImageDrawable(RoundedBitmapDrawableFactory.create(resources, picture).apply { isCircular = true })
-                dim(this)
-            }
-        }
-        card.findViewById<TextView>(R.id.tvCardTitle).setText(subject.place.title)
         card.findViewById<TextView>(R.id.tvCardAbout).text = inside.about
         card.contentDescription = "${getString(subject.place.title)}: ${inside.about}"
         tappable(card) { host?.openFromHome(subject.place) }
@@ -350,24 +346,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         picture.setColorFilter(ContextCompat.getColor(requireContext(), R.color.home_picture_dim), PorterDuff.Mode.SRC_ATOP)
 
     /**
-     * A wave runs across the tapped card, which keeps its size, and its screen opens a moment
-     * later so the wave is seen. Taps in that moment are dropped, so only one card opens.
+     * The card sinks a little while pressed and its screen opens at once, with no flash. A second
+     * tap straight after is dropped, so only one screen opens.
      */
     private fun tappable(card: View, onTap: () -> Unit) {
-        card.foreground = ContextCompat.getDrawable(requireContext(), R.drawable.fg_home_card)
+        card.stateListAnimator = AnimatorInflater.loadStateListAnimator(card.context, R.animator.press_sink)
         card.setOnClickListener {
             val now = SystemClock.uptimeMillis()
-            if (now - tappedAt < OPEN_AFTER_MS) return@setOnClickListener
+            if (now - tappedAt < ONE_TAP_MS) return@setOnClickListener
             tappedAt = now
-            card.findViewById<WaveView>(R.id.cardWave).splash()
-            card.postDelayed({ if (isResumed) onTap() }, OPEN_AFTER_MS)
+            onTap()
         }
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        const val OPEN_AFTER_MS = 350L
+        const val ONE_TAP_MS = 600L
         val LEARNING = setOf(NumberGames.CHART, NumberGames.TRACE, NumberGames.TABLE_CHART)
     }
 }

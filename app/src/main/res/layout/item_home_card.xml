@@ -1,61 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A subject on the Home screen: a picture in a white circle, its name and what is inside -->
+<!-- A subject on the Home screen: its scene, a waving edge, and its name with what is inside -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="156dp"
+    android:layout_height="wrap_content"
     android:clickable="true"
     android:focusable="true">
-
-    <com.skd.dictionary.view.WaveView
-        android:id="@+id/cardWave"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no" />
 
     <com.skd.dictionary.view.HomeCardArt
         android:id="@+id/cardArt"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="118dp"
+        android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/tvCardIcon"
-        android:layout_width="68dp"
-        android:layout_height="68dp"
-        android:layout_gravity="end|top"
-        android:layout_margin="12dp"
-        android:background="@drawable/bg_home_icon"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:textSize="34sp"
-        android:textStyle="bold"
-        tools:text="📚" />
-
-    <!-- A class's own story or rhyme picture, round inside the same white circle -->
-    <ImageView
-        android:id="@+id/ivCardPicture"
-        android:layout_width="68dp"
-        android:layout_height="68dp"
-        android:layout_gravity="end|top"
-        android:layout_margin="12dp"
-        android:importantForAccessibility="no"
-        android:padding="3dp"
-        android:visibility="gone" />
+    <com.skd.dictionary.view.ShoreView
+        android:id="@+id/cardShore"
+        android:layout_width="match_parent"
+        android:layout_height="18dp"
+        android:layout_marginTop="101dp"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
+        android:layout_marginTop="118dp"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="11dp">
 
         <TextView
             android:id="@+id/tvCardTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             tools:text="Stories" />
 
@@ -64,8 +44,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="#F2FFFFFF"
+            android:lines="2"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp"
             tools:text="Listen and read along" />
     </LinearLayout>
