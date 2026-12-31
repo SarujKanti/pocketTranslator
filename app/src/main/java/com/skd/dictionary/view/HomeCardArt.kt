@@ -93,6 +93,12 @@ class HomeCardArt @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private fun scene(canvas: Canvas, x: Float) {
         fun byClass(nursery: List<String>, lkg: List<String>, ukg: List<String>) = listOf(nursery, lkg, ukg)[classIndex]
         when (place) {
+            HomePlace.ENGLISH -> {
+                val letters = byClass(listOf("A", "B", "C"), listOf("a", "b", "c"), listOf("Aa", "Bb", "Cc"))
+                block(canvas, x - 25, 80f, 40f, -5f, PINK, letters[1])
+                block(canvas, x + 25, 80f, 40f, 6f, SKY, letters[2])
+                block(canvas, x - 1, 39f, 42f, -3f, YELLOW, letters[0])
+            }
             else -> Unit
         }
     }
