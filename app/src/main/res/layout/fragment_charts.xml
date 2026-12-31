@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Charts card: six kinds of things filling the screen, then the pictures of the one that is
+<!-- The Charts card: the kinds of things, six filling the screen, then the pictures of the one that is
      tapped, which scroll -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -113,14 +113,20 @@
             xmlns:app="http://schemas.android.com/apk/res-auto" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/llCharts"
+    <ScrollView
+        android:id="@+id/svCharts"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingHorizontal="8dp"
-        android:paddingBottom="8dp" />
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/llCharts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingBottom="8dp" />
+    </ScrollView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvChart"

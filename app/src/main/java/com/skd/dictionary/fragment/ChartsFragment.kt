@@ -40,6 +40,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Alphabets
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Chart
 import com.skd.dictionary.utils.ChartPicture
 import com.skd.dictionary.utils.ChartProgress
 import com.skd.dictionary.utils.Charts
@@ -110,13 +111,19 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
             itemAnimator = null
         }
         view.findViewById<View>(R.id.btnPlayAll).setOnClickListener { if (playing) stop() else playAll() }
+        // The cards are sized from the room there is for them, again whenever that changes
+        view.findViewById<View>(R.id.svCharts).addOnLayoutChangeListener { scroller, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) scroller.post { sizeCards() }
+        }
         show(open)
     }
 
     /** Back to the cards, with the class's own pictures; called as the screen is opened from Home. */
     fun showList(forClass: Int) {
         classIndex = forClass
-        if (view != null) show(LIST)
+        val view = view ?: return
+        show(LIST)
+        view.findViewById<View>(R.id.svCharts).scrollTo(0, 0)
     }
 
     /** Goes quiet, and leaves Back alone, when another screen covers this one. */
@@ -128,11 +135,11 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
 
     private fun show(which: Int) {
         val view = view ?: return
-        open = if (which in Charts.all.indices) which else LIST
+        open = if (Charts.all.getOrNull(which) in Charts.chartsFor(classIndex)) which else LIST
         back.isEnabled = onScreen && open != LIST
         val chart = Charts.all.getOrNull(open)
         view.findViewById<View>(R.id.llChartsHeading).isVisible = chart == null
-        view.findViewById<View>(R.id.llCharts).isVisible = chart == null
+        view.findViewById<View>(R.id.svCharts).isVisible = chart == null
         view.findViewById<View>(R.id.llPlayHeader).isVisible = chart != null
         val grid = view.findViewById<RecyclerView>(R.id.rvChart)
         grid.isVisible = chart != null
@@ -158,7 +165,7 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
         val heard = ChartProgress.heard(context)
         val chart = Charts.all.getOrNull(open)
         if (chart == null) {
-            val all = Charts.all.flatMap { Charts.pictures(it, classIndex) }
+            val all = Charts.chartsFor(classIndex).flatMap { Charts.pictures(it, classIndex) }
             view.findViewById<TextView>(R.id.tvChartsDone).text =
                 getString(R.string.chart_done, ChartProgress.count(all, heard), all.size)
         } else {
@@ -174,34 +181,56 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
         }
     }
 
-    // ── The six kinds ──
+    // ── The kinds ──
 
-    /**
-     * Shares the whole height among the cards: two across on an upright screen, three on a
-     * sideways one.
-     */
+    private val cardColumns: Int
+        get() = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 3 else 2
+
+    /** Two cards across on an upright screen, three on a sideways one. */
     private fun showCards(box: LinearLayout) {
         box.removeAllViews()
-        val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val columns = if (sideways) 3 else 2
-        Charts.all.indices.chunked(columns).forEach { line ->
+        val columns = cardColumns
+        val gap = dp(if (isShort) 4 else 6)
+        Charts.chartsFor(classIndex).chunked(columns).forEach { line ->
             val row = LinearLayout(requireContext())
-            box.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            line.forEach { index ->
-                row.addView(chartCard(index, row), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                    val gap = dp(if (isShort) 4 else 6)
+            box.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0))
+            line.forEach { chart ->
+                row.addView(chartCard(chart, row), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
                     setMargins(gap, gap, gap, gap)
                 })
             }
+            // A short last row keeps its cards the width of the others
+            repeat(columns - line.size) {
+                row.addView(View(requireContext()), LinearLayout.LayoutParams(0, 0, 1f).apply { setMargins(gap, 0, gap, 0) })
+            }
+        }
+        sizeCards()
+    }
+
+    /**
+     * Six cards share the whole height between them. A class with more keeps its cards nearly that
+     * size and lets the next row peek in at the foot, so the child can see there is more below.
+     */
+    private fun sizeCards() {
+        val view = view ?: return
+        val scroller = view.findViewById<View>(R.id.svCharts)
+        val box = view.findViewById<LinearLayout>(R.id.llCharts)
+        val room = scroller.height - box.paddingTop - box.paddingBottom
+        if (room <= 0 || box.childCount == 0) return
+        val fits = SIX / cardColumns
+        val height = if (box.childCount <= fits) room / box.childCount else (room / (fits + PEEK)).toInt()
+        for (i in 0 until box.childCount) {
+            val row = box.getChildAt(i)
+            if (row.layoutParams.height == height) continue
+            row.layoutParams = row.layoutParams.apply { this.height = height }
         }
     }
 
     private val isShort get() = resources.configuration.screenHeightDp < SHORT_SCREEN_DP
 
-    /** One of the six kinds, with its first picture to show what is inside. */
-    private fun chartCard(index: Int, row: ViewGroup): View {
+    /** One of the kinds, with its first picture to show what is inside. */
+    private fun chartCard(chart: Chart, row: ViewGroup): View {
         val context = requireContext()
-        val chart = Charts.all[index]
         val title = getString(chart.title)
         val pictures = Charts.pictures(chart, classIndex)
         val color = color(chart.color)
@@ -238,7 +267,7 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
         card.contentDescription = "$title, $heard/${pictures.size}"
         card.stateListAnimator = AnimatorInflater.loadStateListAnimator(card.context, R.animator.press_sink)
         card.setOnClickListener {
-            show(index)
+            show(Charts.all.indexOf(chart))
             say(title)
         }
         return card
@@ -531,6 +560,8 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
         const val TALLEST = 320
         /** How much of the next row shows below the last whole one. */
         const val PEEK = 0.3f
+        /** How many cards fill the screen: the kinds every class has. */
+        const val SIX = 6
         const val KEPT_BYTES = 32 * 1024 * 1024
         const val LARGEST_PICTURE = 640
         val STAR_GOLD = 0xFFE59500.toInt()
