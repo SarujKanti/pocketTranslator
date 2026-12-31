@@ -69,6 +69,8 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
     private var open = LIST
     private var classIndex = 0
     private var onScreen = false
+    /** The cards still have to be made: their pictures are only drawn once the screen is looked at. */
+    private var stale = false
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -131,6 +133,7 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
         onScreen = on
         back.isEnabled = on && open != LIST
         if (!on) stop()
+        else if (stale) view?.let { showCards(it.findViewById(R.id.llCharts)) }
     }
 
     private fun show(which: Int) {
@@ -189,6 +192,8 @@ class ChartsFragment : Fragment(R.layout.fragment_charts) {
     /** Two cards across on an upright screen, three on a sideways one. */
     private fun showCards(box: LinearLayout) {
         box.removeAllViews()
+        stale = !onScreen
+        if (stale) return
         val columns = cardColumns
         val gap = dp(if (isShort) 4 else 6)
         Charts.chartsFor(classIndex).chunked(columns).forEach { line ->
