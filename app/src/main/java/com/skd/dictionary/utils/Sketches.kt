@@ -1,6 +1,7 @@
 package com.skd.dictionary.utils
 
 import android.content.Context
+import java.util.concurrent.ConcurrentHashMap
 
 /** One piece of a [Sketch]. [clip] keeps it inside the drawing's first shape. */
 data class SketchPart(val kind: String, val clip: Boolean, val argb: Int, val width: Float, val shapes: List<ShapeSpec>) {
@@ -20,16 +21,23 @@ data class SketchPart(val kind: String, val clip: Boolean, val argb: Int, val wi
 /** A picture to colour with a finger, in a [Sketches.SIZE] box. */
 data class Sketch(val name: String, val title: String, val parts: List<SketchPart>)
 
-/** The Nursery colouring pictures of assets/read/en/colour/sketch.txt. */
+/**
+ * Each class's colouring pictures, from assets/read/en/colour/sketch_<class>.txt. A file lists
+ * each picture as "drawing name | title" and then its parts, back to front, as
+ * "kind #colour width: shape; shape" with the shapes of drawings.txt (c, e, r, p, d):
+ * fill (a shape to colour, width = its edge), band (a thick line to colour), line (drawn over the
+ * picture), shine (coloured picture only), ink (small dark details), dot (small details).
+ */
 object Sketches {
 
     const val SIZE = 300f
-    const val FILE = "read/en/colour/sketch.txt"
+    /** The file of class [level]: "nursery", "lkg" or "ukg". */
+    fun file(level: String) = "read/en/colour/sketch_$level.txt"
 
-    @Volatile private var cache: List<Sketch>? = null
+    private val cache = ConcurrentHashMap<String, List<Sketch>>()
 
-    fun all(context: Context): List<Sketch> = cache ?: synchronized(this) {
-        cache ?: parse(context.assets.open(FILE).bufferedReader().use { it.readText() }).also { cache = it }
+    fun all(context: Context, level: String): List<Sketch> = cache.getOrPut(level) {
+        parse(context.assets.open(file(level)).bufferedReader().use { it.readText() })
     }
 
     private val PART = Regex("""(\w+)(\+clip)? #([0-9A-Fa-f]{6}) ([0-9.]+): (.+)""")

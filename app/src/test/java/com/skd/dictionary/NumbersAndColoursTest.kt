@@ -35,15 +35,6 @@ class NumbersAndColoursTest {
     private fun recorded(line: String) = File("$audio/clips/${ClipPlayer.slug(line)}.ogg").isFile
 
     @Test
-    fun eachClassHasItsOwnColouringPictures() {
-        val levels = listOf("nursery", "lkg", "ukg").map { com.skd.dictionary.utils.ColourLevels.pictures(drawings.values, it) }
-        levels.forEach { assertTrue("too few pictures: ${it.size}", it.size >= 15) }
-        val names = levels.map { list -> list.map { it.name }.toSet() }
-        assertTrue("a picture is in two classes", names[0].intersect(names[1]).isEmpty() && names[0].intersect(names[2]).isEmpty() && names[1].intersect(names[2]).isEmpty())
-        assertEquals("every picture is in a class", drawings.size, names.sumOf { it.size })
-    }
-
-    @Test
     fun saysNumbersTheWayChildrenLearnThem() {
         assertEquals("seven", NumberWords.of(7))
         assertEquals("forty-two", NumberWords.of(42))

@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
 import android.graphics.Shader
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -44,9 +45,16 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
     private var art: List<Path> = emptyList()
     private var shapes: List<Path> = emptyList()
     private val box = Matrix()
+    /** The part of the drawing's box the picture takes up, edges and all: what is fitted to the view. */
+    private var frame = RectF()
     private var scale = 1f
     private var coverage: SketchCoverage? = null
     private var praised = false
+    /** Half the width of the crayon's line in this picture. */
+    private var brush = BRUSH
+    /** The wax is kept smaller than a big screen, to spare memory. */
+    private var waxScale = 1f
+    private val whole = RectF()
 
     /** One line of the finger: [colour] 0 rubs out. Points are x, y pairs in the drawing's box. */
     private class Stroke(val colour: Int, var group: Int) {
@@ -66,6 +74,7 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
+    private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
     private val rubber = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         strokeCap = Paint.Cap.ROUND
         xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
@@ -74,11 +83,25 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
     fun show(picture: Sketch) {
         sketch = picture
         contentDescription = picture.title
+        brush = if (picture.parts.count { it.paintable } > MANY_PARTS) FINE_BRUSH else BRUSH
         art = picture.parts.map { part -> Drawings.path(PartSpec(PartSpec.LINE, "", part.shapes)) }
+        frame = frameOf(picture, art)
         strokes.clear()
         praised = false
         coverage = if (coloured) null else coverageOf(picture)
         build()
+    }
+
+    private fun frameOf(picture: Sketch, paths: List<Path>): RectF {
+        val all = RectF()
+        val one = RectF()
+        paths.forEachIndexed { i, path ->
+            path.computeBounds(one, true)
+            val edge = picture.parts[i].width / 2 + HALO
+            one.inset(-edge, -edge)
+            all.union(one)
+        }
+        return all
     }
 
     private fun coverageOf(picture: Sketch): SketchCoverage {
@@ -136,11 +159,13 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
     /** Fits the picture to the view and colours it again as far as it had been. */
     private fun build() {
         val picture = sketch ?: return
-        val side = min(width, height).toFloat()
-        if (side <= 0f) return
-        scale = side / BOX
+        if (width <= 0 || height <= 0 || frame.isEmpty) return
+        // As big as the view allows: the box's own margins are left off
+        scale = min(width / frame.width(), height / frame.height())
+        waxScale = min(1f, WAX_SIDE / maxOf(width, height))
+        whole.set(0f, 0f, width.toFloat(), height.toFloat())
         box.setScale(scale, scale)
-        box.postTranslate((width - side) / 2f, (height - side) / 2f)
+        box.postTranslate(width / 2f - frame.centerX() * scale, height / 2f - frame.centerY() * scale)
         val screen = art.map { Path(it).apply { transform(box) } }
         shapes = picture.parts.indices.map { solid(picture, screen, it, scale) }
         layers.values.forEach { it.first.recycle() }
@@ -154,6 +179,8 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
     override fun onDraw(canvas: Canvas) {
         val picture = sketch ?: return
         if (shapes.size != picture.parts.size) return
+        // A white border round the whole picture, so it stands out on the coloured paper, light or dark
+        if (!coloured) picture.parts.forEachIndexed { i, part -> edge(canvas, shapes[i], Color.WHITE, part.width + HALO * 2) }
         picture.parts.forEachIndexed { i, part ->
             canvas.save()
             if (part.clip && !part.paintable) canvas.clipPath(shapes[0])
@@ -166,7 +193,7 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
                     layers[part.argb]?.let { (wax, _) ->
                         canvas.save()
                         canvas.clipPath(path)
-                        canvas.drawBitmap(wax, 0f, 0f, null)
+                        canvas.drawBitmap(wax, null, whole, smooth)
                         canvas.restore()
                     }
                     edge(canvas, path, INK, if (part.kind == SketchPart.BAND) BAND_EDGE else maxOf(part.width, EDGE))
@@ -238,7 +265,7 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
         if (tens.size >= 2 && hypot(x - tens[tens.size - 2] / 10f, y - tens[tens.size - 1] / 10f) < NEXT_POINT) return
         if (line.colour != 0 && line.group == NONE) {
             // A stroke that starts off the picture takes the colour of the first shape it meets
-            val part = coverage?.partAt(x, y, BRUSH) ?: -1
+            val part = coverage?.partAt(x, y, brush) ?: -1
             if (part < 0) return
             line.group = sketch!!.parts[part].argb
         }
@@ -256,7 +283,7 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
         val fromX = if (at >= 2) line.points[at - 2] / 10f else x
         val fromY = if (at >= 2) line.points[at - 1] / 10f else y
         val point = floatArrayOf(fromX, fromY, x, y).also(box::mapPoints)
-        val wide = BRUSH * 2 * scale
+        val wide = brush * 2 * scale
         if (line.colour == 0) {
             rubber.strokeWidth = wide
             layers.values.forEach { (_, wax) -> dab(wax, point, rubber) }
@@ -264,12 +291,12 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
             layer(line.group)?.let { dab(it, point, wax(line.colour).apply { strokeWidth = wide }) }
         }
         // Note which spots are coloured now, along the whole piece
-        val steps = (hypot(x - fromX, y - fromY) / (BRUSH / 2)).toInt() + 1
+        val steps = (hypot(x - fromX, y - fromY) / (brush / 2)).toInt() + 1
         for (k in 1..steps) {
             val px = fromX + (x - fromX) * k / steps
             val py = fromY + (y - fromY) * k / steps
-            if (line.colour == 0) coverage?.erase(px, py, BRUSH)
-            else coverage?.paint(px, py, BRUSH) { picture.parts[it].argb == line.group }
+            if (line.colour == 0) coverage?.erase(px, py, brush)
+            else coverage?.paint(px, py, brush) { picture.parts[it].argb == line.group }
         }
     }
 
@@ -283,8 +310,13 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
     private fun layer(group: Int): Canvas? {
         if (width <= 0 || height <= 0) return null
         return layers.getOrPut(group) {
-            val sheet = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            sheet to Canvas(sheet)
+            val w = (width * waxScale).toInt().coerceAtLeast(1)
+            val h = (height * waxScale).toInt().coerceAtLeast(1)
+            val sheet = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            // Drawn on in the view's own measure. Worked out here: inside the canvas, "width" is its own
+            val across = w / width.toFloat()
+            val down = h / height.toFloat()
+            sheet to Canvas(sheet).apply { scale(across, down) }
         }.second
     }
 
@@ -368,7 +400,7 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
             line.points += if (left) (BOX * 10) else 0
             line.points += (y * 10).toInt()
             left = !left
-            y += BRUSH
+            y += brush
         }
         replay(line)
         invalidate()
@@ -382,11 +414,16 @@ class SketchView(context: Context, private val coloured: Boolean) : View(context
         const val BOX = 300
         const val INK = 0xFF253047.toInt()
         /** Outline widths on a colouring page, in the drawing's box. */
-        const val EDGE = 7f
+        /** The thinnest edge round a shape to colour. */
+        const val EDGE = 3f
         const val BAND_EDGE = 6f
-        const val DOT_EDGE = 3f
-        /** Half the width of the crayon's line: fat, for a small finger. */
+        const val DOT_EDGE = 2f
+        const val HALO = 6f
+        /** Half the width of the crayon's line: fat, for a small finger; finer for busy scenes. */
         const val BRUSH = 14f
+        const val FINE_BRUSH = 9f
+        const val MANY_PARTS = 12
+        const val WAX_SIDE = 900f
         const val NEXT_POINT = 2.5f
         const val SPOT = 6f
         const val GRAIN = 48

@@ -26,7 +26,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.AgeGroup
-import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.NumberGames
@@ -203,8 +202,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             HomePlace.PLAY -> Inside(text(R.string.home_play_nursery, R.string.home_play_lkg, R.string.home_play_ukg))
             HomePlace.QUIZ -> Inside(getString(R.string.home_quiz_class, className))
             HomePlace.COLOURING -> {
-                val count = if (level == "nursery") com.skd.dictionary.utils.Sketches.all(context).size
-                else ColourPictures.forLevel(Drawings.all(context).values, level).size
+                val count = com.skd.dictionary.utils.Sketches.all(context, level).size
                 Inside(resources.getQuantityString(R.plurals.home_pictures_count, count, count))
             }
             HomePlace.LANGUAGES -> Inside(getString(R.string.home_languages_about))

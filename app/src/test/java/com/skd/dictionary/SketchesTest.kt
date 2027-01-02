@@ -10,17 +10,39 @@ import java.io.File
 
 class SketchesTest {
 
-    private val sketches = Sketches.parse(File("src/main/assets/${Sketches.FILE}").readText())
+    private fun sketches(level: String) = Sketches.parse(File("src/main/assets/${Sketches.file(level)}").readText())
 
     @Test
-    fun hasTwentyPicturesWithSomethingToColourEach() {
-        assertEquals(20, sketches.size)
-        assertEquals(20, sketches.map { it.name }.toSet().size)
-        assertEquals(20, sketches.map { it.title }.toSet().size)
-        sketches.forEach { s ->
+    fun eachClassHasTwentyPicturesOfItsOwn() {
+        val all = listOf("nursery", "lkg", "ukg").flatMap { level ->
+            sketches(level).also { assertEquals(level, 20, it.size) }
+        }
+        assertEquals(60, all.map { it.name }.toSet().size)
+        all.forEach { s ->
             assertTrue(s.name, s.parts.any { it.paintable })
             assertTrue(s.name, s.parts.all { it.shapes.isNotEmpty() })
+            // The app draws paths of lines and curves only
+            s.parts.flatMap { it.shapes }.filter { it.kind == 'd' }.forEach { shape ->
+                assertTrue(s.name, shape.data.all { !it.isLetter() || it in "MLCQZ" })
+            }
         }
+    }
+
+    @Test
+    fun lkgHasColoursNurseryDoesNot() {
+        assertEquals(20, ColourNames.MORE.size)
+        assertEquals(40, (ColourNames.ALL + ColourNames.MORE).map { it.name }.toSet().size)
+        assertEquals(40, (ColourNames.ALL + ColourNames.MORE).map { it.argb }.toSet().size)
+    }
+
+    @Test
+    fun ukgMixesTwoColoursIntoAThird() {
+        val mixes = ColourNames.MIXES
+        assertEquals(16, mixes.size)
+        // No colour is made twice, and no pair is mixed twice
+        assertEquals(16, mixes.map { it.makes.name }.toSet().size)
+        assertEquals(16, mixes.map { setOf(it.first.name, it.second.name) }.toSet().size)
+        assertEquals("Red and yellow make orange.", mixes.first().said)
     }
 
     @Test

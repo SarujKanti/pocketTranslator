@@ -163,4 +163,6 @@
     <color name="home_colouring_to">#6340D6</color>
     <color name="home_languages_from">#F57676</color>
     <color name="home_languages_to">#B93552</color>
+    <!-- The paper a picture is coloured on -->
+    <color name="colour_paper">#FFD5F2E3</color>
 </resources>
