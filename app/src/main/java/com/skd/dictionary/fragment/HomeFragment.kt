@@ -18,7 +18,6 @@ import android.view.ViewGroup
 import androidx.annotation.StringRes
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -118,7 +117,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val stars = Stars.total(context)
         view.findViewById<TextView>(R.id.tvHomeStars).text = resources.getQuantityString(R.plurals.home_stars, stars, stars)
-        view.findViewById<ProgressBar>(R.id.homeStarBar).progress = stars % Stars.PER_BADGE
         val left = Stars.PER_BADGE - stars % Stars.PER_BADGE
         view.findViewById<TextView>(R.id.tvHomeBadge).text = resources.getQuantityString(
             R.plurals.home_badge, left, left, stars / Stars.PER_BADGE

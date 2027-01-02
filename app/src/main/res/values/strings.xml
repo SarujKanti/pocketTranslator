@@ -307,14 +307,13 @@
     <string name="tab_home">Home</string>
     <string name="home_hello">Hi, friend! 👋</string>
     <string name="home_hello_name">Hi, %1$s! 👋</string>
-    <string name="home_question">What shall we play today?</string>
     <plurals name="home_stars">
         <item quantity="one">⭐ %1$d star</item>
         <item quantity="other">⭐ %1$d stars</item>
     </plurals>
     <plurals name="home_badge">
-        <item quantity="one">%1$d more star for a new badge · 🏅 %2$d</item>
-        <item quantity="other">%1$d more stars for a new badge · 🏅 %2$d</item>
+        <item quantity="one">🏅 %2$d · %1$d to next</item>
+        <item quantity="other">🏅 %2$d · %1$d to next</item>
     </plurals>
     <string name="home_today">For you today</string>
     <string name="home_learn">Let\'s learn · %1$s</string>
