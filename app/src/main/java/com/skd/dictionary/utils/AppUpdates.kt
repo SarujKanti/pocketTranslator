@@ -52,7 +52,7 @@ class AppUpdates(
             .setMessage(R.string.update_message)
             .setPositiveButton(R.string.update_now) { _, _ ->
                 answeredThisRun = true
-                openPlayPage()
+                GrownUp.ask(activity) { openPlayPage() }
             }
             .setNegativeButton(R.string.update_later) { _, _ -> answeredThisRun = true }
             .setOnCancelListener { answeredThisRun = true }

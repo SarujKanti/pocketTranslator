@@ -30,6 +30,7 @@ import com.skd.dictionary.activity.LoginActivity
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Glass
+import com.skd.dictionary.utils.GrownUp
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.utils.ScreenTime
 import com.skd.dictionary.utils.SavedTranslations
@@ -108,9 +109,9 @@ class SettingsFragment : Fragment() {
         // A card's ripple stays inside its rounded corners
         listOf(R.id.cardAccount, R.id.cardPreferences, R.id.cardAbout, R.id.cardClear)
             .forEach { find<View>(it).clipToOutline = true }
-        find<View>(R.id.rowVoice).setOnClickListener { openVoiceSettings() }
+        find<View>(R.id.rowVoice).setOnClickListener { askGrownUp { openVoiceSettings() } }
         showVersion()
-        find<View>(R.id.rowPrivacy).setOnClickListener { openPrivacyPolicy() }
+        find<View>(R.id.rowPrivacy).setOnClickListener { askGrownUp { openPrivacyPolicy() } }
         find<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
 
         // Sections stay as they were when the screen is rebuilt, as after a change of theme
@@ -245,6 +246,7 @@ class SettingsFragment : Fragment() {
             Account.signOut(requireContext())
             showAccount()
         }
+        find<View>(R.id.btnDeleteAccount).setOnClickListener { askGrownUp { confirmDeleteAccount() } }
         showAccount()
     }
 
@@ -259,6 +261,10 @@ class SettingsFragment : Fragment() {
             .forEach { find<View>(it).isVisible = signedIn }
         find<View>(R.id.btnProfileAccount).isVisible = !signedIn && Account.isSetUp(requireContext())
         find<View>(R.id.btnLogout).isVisible = signedIn
+        find<View>(R.id.btnDeleteAccount).apply {
+            isVisible = signedIn
+            isEnabled = true
+        }
         refreshProfile()
     }
 
@@ -295,6 +301,37 @@ class SettingsFragment : Fragment() {
             startActivity(Intent("com.android.settings.TTS_SETTINGS"))
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(requireContext(), R.string.voice_settings_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Runs [then] once a grown-up has answered the sum. */
+    private fun askGrownUp(then: () -> Unit) {
+        openDialog?.dismiss()
+        openDialog = GrownUp.ask(requireContext()) { if (view != null) then() }
+    }
+
+    private fun confirmDeleteAccount() {
+        Glass.alert(requireContext())
+            .setTitle(R.string.delete_account)
+            .setMessage(R.string.delete_account_confirm)
+            .setPositiveButton(R.string.delete_account_yes) { _, _ -> deleteAccount() }
+            .setNegativeButton(R.string.cancel, null)
+            .create().also { Glass.style(it); openDialog?.dismiss(); openDialog = it }.show()
+    }
+
+    private fun deleteAccount() {
+        val context = requireContext().applicationContext
+        val button = find<View>(R.id.btnDeleteAccount)
+        button.isEnabled = false
+        Account.delete(requireActivity()) { result ->
+            val message = when (result) {
+                Account.Deletion.DELETED -> R.string.delete_account_done
+                Account.Deletion.WRONG_ACCOUNT -> R.string.delete_account_wrong
+                Account.Deletion.FAILED -> R.string.delete_account_failed
+                Account.Deletion.CANCELLED -> null
+            }
+            if (message != null) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            if (view != null) showAccount()
         }
     }
 

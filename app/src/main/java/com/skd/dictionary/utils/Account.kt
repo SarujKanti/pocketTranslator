@@ -17,6 +17,8 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -40,6 +42,13 @@ object Account {
 
     /** What happened when the grown-up tried to sign in. */
     enum class Result { SIGNED_IN, CANCELLED, NOT_SET_UP, NO_ACCOUNT, FAILED }
+
+    /** What happened when the grown-up asked to delete the account. */
+    enum class Deletion { DELETED, CANCELLED, WRONG_ACCOUNT, FAILED }
+
+    /** The account being deleted, or deleted: nothing more is written for it. */
+    @Volatile
+    private var deletingUid: String? = null
 
     private var remote: ListenerRegistration? = null
     private var coinsListener: ((Int) -> Unit)? = null
@@ -81,9 +90,82 @@ object Account {
 
     /** Shows Google's own account picker, then signs in to Firebase with the chosen account. */
     fun signIn(activity: Activity, done: (Result) -> Unit) {
+        pickGoogleAccount(activity, done) { token ->
+            FirebaseAuth.getInstance()
+                .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
+                .addOnCompleteListener { task ->
+                    val user = FirebaseAuth.getInstance().currentUser
+                    if (task.isSuccessful && user != null) {
+                        saveProfile(user)
+                        startSync(activity.applicationContext)
+                        done(Result.SIGNED_IN)
+                    } else {
+                        Log.w(TAG, "Firebase sign-in failed", task.exception)
+                        done(Result.FAILED)
+                    }
+                }
+        }
+    }
+
+    /**
+     * Deletes the signed-in account for good: its saved coins and user record, then the sign-in
+     * itself. Google's picker is shown first, so only the owner of the account can do it.
+     */
+    fun delete(activity: Activity, done: (Deletion) -> Unit) {
+        val user = if (isSetUp(activity)) FirebaseAuth.getInstance().currentUser else null
+        if (user == null || deletingUid == user.uid) {
+            done(Deletion.FAILED)
+            return
+        }
+        val cannot: (Result) -> Unit = {
+            done(if (it == Result.CANCELLED) Deletion.CANCELLED else Deletion.FAILED)
+        }
+        pickGoogleAccount(activity, cannot) { token ->
+            user.reauthenticate(GoogleAuthProvider.getCredential(token, null))
+                .addOnCompleteListener { check ->
+                    if (check.isSuccessful) {
+                        erase(activity.applicationContext, user, done)
+                    } else {
+                        Log.w(TAG, "Could not confirm the account", check.exception)
+                        done(
+                            if (check.exception is FirebaseAuthInvalidCredentialsException) Deletion.WRONG_ACCOUNT
+                            else Deletion.FAILED
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun erase(context: Context, user: FirebaseUser, done: (Deletion) -> Unit) {
+        // Stop copying coins first, or the record would be written again as it is removed
+        deletingUid = user.uid
+        stopSync()
+        val doc = FirebaseFirestore.getInstance().collection("users").document(user.uid)
+        // A transaction only succeeds at the server, so without a network this fails and says so
+        doc.firestore.runTransaction { transaction ->
+            transaction.delete(doc)
+            true
+        }.continueWithTask { removed ->
+            removed.exception?.let { throw it }
+            user.delete()
+        }.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                leave(context, forget = true)
+                done(Deletion.DELETED)
+            } else {
+                Log.w(TAG, "Could not delete the account", task.exception)
+                deletingUid = null
+                startSync(context)
+                done(Deletion.FAILED)
+            }
+        }
+    }
+
+    /** Google's account picker; [chosen] gets the proof of the account picked. */
+    private fun pickGoogleAccount(activity: Activity, failed: (Result) -> Unit, chosen: (String) -> Unit) {
         val clientId = webClientId(activity)
         if (!isSetUp(activity) || clientId == null) {
-            done(Result.NOT_SET_UP)
+            failed(Result.NOT_SET_UP)
             return
         }
         val request = GetCredentialRequest.Builder()
@@ -97,34 +179,22 @@ object Account {
                     if (credential !is CustomCredential ||
                         credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
                     ) {
-                        done(Result.FAILED)
+                        failed(Result.FAILED)
                         return
                     }
                     val token = try {
                         GoogleIdTokenCredential.createFrom(credential.data).idToken
                     } catch (e: Exception) {
                         Log.w(TAG, "Could not read the Google sign-in", e)
-                        done(Result.FAILED)
+                        failed(Result.FAILED)
                         return
                     }
-                    FirebaseAuth.getInstance()
-                        .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
-                        .addOnCompleteListener { task ->
-                            val user = FirebaseAuth.getInstance().currentUser
-                            if (task.isSuccessful && user != null) {
-                                saveProfile(user)
-                                startSync(activity.applicationContext)
-                                done(Result.SIGNED_IN)
-                            } else {
-                                Log.w(TAG, "Firebase sign-in failed", task.exception)
-                                done(Result.FAILED)
-                            }
-                        }
+                    chosen(token)
                 }
 
                 override fun onError(e: GetCredentialException) {
                     Log.w(TAG, "Google sign-in did not finish", e)
-                    done(
+                    failed(
                         when (e) {
                             // A sign-in Firebase is not set up for also arrives as a "cancel", with a reason
                             is GetCredentialCancellationException ->
@@ -161,6 +231,11 @@ object Account {
      */
     fun signOut(context: Context) {
         if (!isSetUp(context)) return
+        leave(context, forget = false)
+    }
+
+    /** Signs out; [forget] also removes what this phone kept for the account, once it is deleted. */
+    private fun leave(context: Context, forget: Boolean) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         stopSync()
         FirebaseAuth.getInstance().signOut()
@@ -171,6 +246,7 @@ object Account {
             phone.saveEarned(phone.balance, account.earnedDay, account.earnedThatDay)
         }
         Coins.get(context).use(phone)
+        if (forget && uid != null) context.deleteSharedPreferences("${PrefsCoinStore.GUEST}_$uid")
         Profile.clear(context)
     }
 
@@ -188,6 +264,7 @@ object Account {
      */
     private fun startSync(context: Context) {
         val user = FirebaseAuth.getInstance().currentUser ?: return
+        if (user.uid == deletingUid) return
         if (syncedUid == user.uid && remote != null) return
         stopSync()
         syncedUid = user.uid
@@ -218,6 +295,15 @@ object Account {
             if (snap == null || snap.metadata.isFromCache || snap.metadata.hasPendingWrites()) return@addSnapshotListener
             // The answer to this phone's own upload: that upload takes it from here
             if (doc.id in uploading) return@addSnapshotListener
+            if (!snap.exists()) {
+                // New, or deleted from another phone: check the account is still there before writing it
+                user.reload()
+                    .addOnSuccessListener { if (syncedUid == doc.id) upload(doc, coins, account) }
+                    .addOnFailureListener {
+                        if (it is FirebaseAuthInvalidUserException && syncedUid == doc.id) leave(context, forget = true)
+                    }
+                return@addSnapshotListener
+            }
             val cloud = cloudCoins(snap)
             if (cloud != null) {
                 applyingRemote = true
@@ -246,10 +332,11 @@ object Account {
      * the changes stay counted on the phone and go up later.
      */
     private fun upload(doc: DocumentReference, coins: Coins, account: CoinStore) {
-        if (!uploading.add(doc.id)) return
+        if (doc.id == deletingUid || !uploading.add(doc.id)) return
         val local = localCoins(account)
         val sent = account.unsynced
         doc.firestore.runTransaction { transaction ->
+            check(doc.id != deletingUid) { "The account is being deleted" }
             val written = mergeForCloud(local, sent, cloudCoins(transaction.get(doc)))
             transaction.set(
                 doc,

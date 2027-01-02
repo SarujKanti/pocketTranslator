@@ -528,4 +528,17 @@
     <string name="questions_getting">Getting today\'s questions…</string>
     <string name="questions_later">Later</string>
     <string name="card_title">%1$s (%2$s)</string>
+
+    <!-- A sum before anything meant for a parent -->
+    <string name="grown_up_title">For grown-ups</string>
+    <string name="grown_up_ask">What is %1$d × %2$d?</string>
+    <string name="grown_up_hint">Answer</string>
+    <string name="grown_up_continue">Continue</string>
+    <string name="grown_up_wrong">That is not right. Please ask a grown-up.</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_confirm">Delete your WordBloom account? The coins, stories and rhymes saved with it are removed for good. Google will ask you to choose your account once more.</string>
+    <string name="delete_account_yes">Delete</string>
+    <string name="delete_account_done">Your account was deleted.</string>
+    <string name="delete_account_wrong">Choose the same Google account you signed in with.</string>
+    <string name="delete_account_failed">The account was not deleted. Please check the internet and try again.</string>
 </resources>

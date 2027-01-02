@@ -35,6 +35,7 @@ import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.GrownUp
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ChartProgress
@@ -441,7 +442,7 @@ class ParentsReportActivity : AppCompatActivity() {
             minHeight = dp(44)
             setPadding(dp(20), 0, dp(20), 0)
             background = rounded(Color.TRANSPARENT, 22, border = ColorUtils.setAlphaComponent(danger, 110))
-            setOnClickListener { askToClear() }
+            setOnClickListener { GrownUp.ask(this@ParentsReportActivity) { askToClear() } }
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             topMargin = dp(12)
