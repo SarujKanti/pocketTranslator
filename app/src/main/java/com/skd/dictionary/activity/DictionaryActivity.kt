@@ -137,9 +137,6 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         onBackPressedDispatcher.addCallback(backHome)
         setContentView(R.layout.activity_dictionary)
         com.skd.dictionary.utils.AppUpdates(this)
-        com.skd.dictionary.utils.VersionLook.applyBars(
-            this, findViewById(R.id.viewHeader)
-        )
         // The input box filters by language, so restore the languages before it gets its text.
         savedInstanceState?.let {
             source = TranslationLanguages.named(it.getString(KEY_SOURCE))
@@ -763,7 +760,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         backHome.isEnabled = !home
         // The title bar's first button opens the menu on Home, and leads back to Home elsewhere
         findViewById<ImageButton>(R.id.btnMenu).apply {
-            setImageResource(if (home) R.drawable.ic_menu else R.drawable.ic_tab_home)
+            setImageResource(if (home) R.drawable.ic_menu else R.drawable.ic_home_house)
             contentDescription = getString(if (home) R.string.settings else R.string.tab_home)
         }
         findViewById<View>(R.id.homeContainer).isVisible = home
@@ -784,8 +781,10 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         // Inside a Home card the bar is just back, Home, the child's class and the coins
         val inCard = learning || reading || counting || screen == Screen.WORDS || screen == Screen.CHARTS
         findViewById<View>(R.id.btnBack).isVisible = inCard
+        // Translate keeps to Home and the saved translations: no coins and no profile
         findViewById<View>(R.id.translateToggle).isVisible = home
-        findViewById<View>(R.id.btnProfile).isVisible = !inCard
+        findViewById<View>(R.id.btnProfile).isVisible = !inCard && !translating
+        findViewById<View>(R.id.coinButton).isVisible = !translating
         showTitle()
     }
 
@@ -950,10 +949,13 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         runOnUiThread {
             findViewById<TextView>(R.id.tvCoins)?.let {
                 it.text = getString(R.string.coins_chip, balance)
+            }
+            findViewById<View>(R.id.coinButton)?.contentDescription =
+                resources.getQuantityString(R.plurals.coins_balance, balance, balance)
+            coinSheet?.findViewById<TextView>(R.id.tvCoinBalance)?.let {
+                it.text = getString(R.string.coins_chip, balance)
                 it.contentDescription = resources.getQuantityString(R.plurals.coins_balance, balance, balance)
             }
-            coinSheet?.findViewById<TextView>(R.id.tvCoinBalance)?.text =
-                resources.getQuantityString(R.plurals.coins_balance, balance, balance)
         }
     }
     private var coinSheet: BottomSheetDialog? = null
@@ -973,7 +975,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         showCoinCount(coins.balance)
         Account.resume(this)
         findViewById<View>(R.id.btnProfile).setOnClickListener { showSettings(openProfile = true) }
-        findViewById<View>(R.id.tvCoins).setOnClickListener {
+        findViewById<View>(R.id.coinButton).setOnClickListener {
             if (!Account.isSignedIn(this)) askToLogIn() else showCoinSheet()
         }
     }
