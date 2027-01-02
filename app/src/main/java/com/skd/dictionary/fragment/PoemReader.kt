@@ -28,6 +28,7 @@ class PoemReader(
     private val playColour: (String) -> Unit = {},
 ) : ReadAloudPlayer.Listener {
 
+    private val context = root.context
     private val screen = PoemScreen(root)
     private val player = ReadAloudPlayer(root.context, this)
 
@@ -158,6 +159,7 @@ class PoemReader(
     override fun onFinished() {
         screen.showWord(null)
         showButtons()
+        if (!oneLine) com.skd.dictionary.utils.KidRecord.finished(context, "poem", title)
         if (settings.repeatPoem && !oneLine) player.play()
     }
 
