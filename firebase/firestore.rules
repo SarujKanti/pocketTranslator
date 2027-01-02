@@ -6,9 +6,31 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
-    // Each signed-in grown-up can read and change only their own record (coins, unlocked titles).
+    // Each signed-in grown-up can read, change and delete only their own record.
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      // The only things the app saves
+      function allowed() {
+        return ['email', 'createdAt', 'lastLoginAt', 'coins', 'unlocked', 'traces'];
+      }
+      // Nothing of the wrong kind or absurdly large
+      function sane(data) {
+        return (!('coins' in data) || (data.coins is int && data.coins >= 0 && data.coins <= 100000))
+          && (!('unlocked' in data) || (data.unlocked is list && data.unlocked.size() <= 1000))
+          && (!('traces' in data) || (data.traces is map && data.traces.size() <= 2000))
+          && (!('email' in data) || (data.email is string && data.email.size() <= 320));
+      }
+
+      allow get, delete: if owner();
+      allow create: if owner()
+        && request.resource.data.keys().hasOnly(allowed())
+        && sane(request.resource.data);
+      allow update: if owner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowed())
+        && sane(request.resource.data);
     }
+    // Everything else is closed, which is Firestore's own default.
   }
 }

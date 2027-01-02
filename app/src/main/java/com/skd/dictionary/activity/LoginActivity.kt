@@ -16,6 +16,7 @@ import androidx.core.view.updatePadding
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.GrownUp
 import com.skd.dictionary.view.SplashLogoView
 
 /**
@@ -71,19 +72,21 @@ class LoginActivity : AppCompatActivity() {
         val google = findViewById<TextView>(R.id.btnLoginGoogle)
         val progress = findViewById<android.view.View>(R.id.progressLogin)
         google.setOnClickListener {
-            google.isEnabled = false
-            progress.isVisible = true
-            showNotice(null)
-            Account.signIn(this) { result ->
-                if (isFinishing || isDestroyed) return@signIn
-                google.isEnabled = true
-                progress.isVisible = false
-                when (result) {
-                    Account.Result.SIGNED_IN -> leave(signedIn = true)
-                    Account.Result.CANCELLED -> Unit
-                    Account.Result.NOT_SET_UP -> showNotice(R.string.login_not_set_up)
-                    Account.Result.NO_ACCOUNT -> showNotice(R.string.login_no_account)
-                    Account.Result.FAILED -> showNotice(R.string.login_failed)
+            GrownUp.ask(this) {
+                google.isEnabled = false
+                progress.isVisible = true
+                showNotice(null)
+                Account.signIn(this) { result ->
+                    if (isFinishing || isDestroyed) return@signIn
+                    google.isEnabled = true
+                    progress.isVisible = false
+                    when (result) {
+                        Account.Result.SIGNED_IN -> leave(signedIn = true)
+                        Account.Result.CANCELLED -> Unit
+                        Account.Result.NOT_SET_UP -> showNotice(R.string.login_not_set_up)
+                        Account.Result.NO_ACCOUNT -> showNotice(R.string.login_no_account)
+                        Account.Result.FAILED -> showNotice(R.string.login_failed)
+                    }
                 }
             }
         }

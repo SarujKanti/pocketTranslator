@@ -45,6 +45,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.appcompat.widget.SwitchCompat
 import com.skd.dictionary.R
+import com.skd.dictionary.utils.GrownUp
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.fragment.AlphabetFragment
@@ -509,7 +510,9 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
                 val send = Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, shown.translation)
-                startActivity(Intent.createChooser(send, getString(R.string.share_translation)))
+                GrownUp.ask(this) {
+                    startActivity(Intent.createChooser(send, getString(R.string.share_translation)))
+                }
             }
         }
     }
