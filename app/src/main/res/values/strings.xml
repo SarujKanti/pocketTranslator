@@ -146,7 +146,6 @@
     <string name="read_ages">Age %1$s</string>
     <string name="read_numbered">%1$d. %2$s</string>
     <string name="back">Back</string>
-    <string name="translate_switch">Show the Translate tab</string>
     <string name="read_to_me">Read to me</string>
     <string name="read_pause">Pause</string>
     <string name="read_again">Start again</string>

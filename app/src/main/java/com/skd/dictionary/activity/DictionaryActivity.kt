@@ -43,7 +43,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import androidx.appcompat.widget.SwitchCompat
 import com.skd.dictionary.R
 import com.skd.dictionary.utils.GrownUp
 import com.skd.dictionary.utils.Account
@@ -60,6 +59,7 @@ import com.skd.dictionary.fragment.ReadFragment
 import com.skd.dictionary.fragment.ReadHost
 import com.skd.dictionary.fragment.SettingsFragment
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.view.TranslateIcon
 import com.skd.dictionary.utils.ReadingCatalogue
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.adapter.LanguageSpinnerAdapter
@@ -245,8 +245,9 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         findViewById<View>(R.id.btnSaved).setOnClickListener { showSavedSheet() }
         setUpCoins()
 
-        findViewById<SwitchCompat>(R.id.switchTranslate).setOnCheckedChangeListener { _, on ->
-            if (on && screen != Screen.TRANSLATE) go(Screen.TRANSLATE)
+        findViewById<ImageButton>(R.id.btnOpenTranslate).apply {
+            setImageDrawable(TranslateIcon(resources.displayMetrics.density))
+            setOnClickListener { go(Screen.TRANSLATE) }
         }
     }
 
@@ -775,14 +776,13 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         findViewById<View>(R.id.readContainer).isVisible = reading
         readFragment?.setOnScreen(reading)
         numbersFragment?.setOnScreen(counting)
-        // The switch opens Translate, where the bookmark takes its place
-        findViewById<SwitchCompat>(R.id.switchTranslate).isChecked = translating
+        // On Translate the bookmark takes the Translate button's place
         findViewById<View>(R.id.btnSaved).isVisible = translating
         // Inside a Home card the bar is just back, Home, the child's class and the coins
         val inCard = learning || reading || counting || screen == Screen.WORDS || screen == Screen.CHARTS
         findViewById<View>(R.id.btnBack).isVisible = inCard
         // Translate keeps to Home and the saved translations: no coins and no profile
-        findViewById<View>(R.id.translateToggle).isVisible = home
+        findViewById<View>(R.id.btnOpenTranslate).isVisible = home
         findViewById<View>(R.id.btnProfile).isVisible = !inCard && !translating
         findViewById<View>(R.id.coinButton).isVisible = !translating
         showTitle()
