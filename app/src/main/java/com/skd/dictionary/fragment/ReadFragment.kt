@@ -529,6 +529,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             override fun onPlayingChanged(playing: Boolean) = showPlaying(playing)
             override fun onFinished() {
                 showPlaying(false)
+                if (section == SECTION_STORY) openTitle?.let { KidRecord.finished(requireContext(), "story", it) }
                 book?.onFinished()
             }
         })
