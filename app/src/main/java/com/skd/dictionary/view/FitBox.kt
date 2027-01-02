@@ -34,7 +34,9 @@ class FitBox @JvmOverloads constructor(
         val h = MeasureSpec.getSize(heightMeasureSpec)
         setMeasuredDimension(w, h)
         val g = grow((w - paddingLeft - paddingRight).coerceAtLeast(0))
-        val roomW = ((w - paddingLeft - paddingRight).coerceAtLeast(0) / g).toInt()
+        // Never wider than is comfortable: a tablet on its side keeps the game in the middle
+        val widest = (WIDEST_DP * resources.displayMetrics.density).toInt()
+        val roomW = minOf(((w - paddingLeft - paddingRight).coerceAtLeast(0) / g).toInt(), widest)
         val roomH = ((h - paddingTop - paddingBottom).coerceAtLeast(0) / g).toInt()
         for (i in 0 until childCount) {
             val c = getChildAt(i)
@@ -75,6 +77,8 @@ class FitBox @JvmOverloads constructor(
     }
 
     companion object {
+        private const val WIDEST_DP = 520
+
         /** The scale that makes a [cw] by [ch] block fit in [roomW] by [roomH]; never more than 1. */
         fun scaleFor(cw: Int, ch: Int, roomW: Int, roomH: Int, most: Float = 1f): Float {
             if (cw <= 0 || ch <= 0) return 1f

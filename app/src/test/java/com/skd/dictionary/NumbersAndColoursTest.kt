@@ -19,6 +19,14 @@ import kotlin.random.Random
 
 class NumbersAndColoursTest {
 
+    @Test
+    fun aNumberIsShownAsTensAndOnes() {
+        assertEquals("7 ones", NumberGames.tensAndOnes(7))
+        assertEquals("1 ten + 1 one", NumberGames.tensAndOnes(11))
+        assertEquals("4 tens + 2 ones", NumberGames.tensAndOnes(42))
+        assertEquals("10 tens", NumberGames.tensAndOnes(100))
+    }
+
     private val assets = "src/main/assets/read/en"
     private val audio = "../read_audio/src/main/assets/read/en/audio"
     private val drawings = Drawings.parse(File("$assets/colour/drawings.txt").readText()).associateBy { it.name }

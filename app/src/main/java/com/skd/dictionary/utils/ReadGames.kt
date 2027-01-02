@@ -121,6 +121,8 @@ object ReadGames {
     /** Colouring in any colours (Nursery). */
     const val COLOUR_FREE = "colouring"
     val COLOUR_GAMES = listOf(COLOUR_POP, COLOUR_PAINT, COLOUR_FREE)
+    /** The games left off the word games menu: painting pictures has a card of its own on Home. */
+    val IN_COLOURING = listOf(COLOUR_PAINT, COLOUR_FREE)
     val GAMES = listOf(POP, BUILD, READ, PICTURE_POP, FIND, LETTER, RHYME, FISH, MEMORY, MISSING, TRAIN, PEEK, LETTER_POP, FEED_PICTURE, COLOUR_POP, COLOUR_PAINT, COLOUR_FREE)
     val MEMORY_PROMPT: String get() = promptFor(ReadLanguage.code, MEMORY, "", "")
 

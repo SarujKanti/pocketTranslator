@@ -56,6 +56,7 @@ import com.skd.dictionary.fragment.WordsFragment
 import com.skd.dictionary.fragment.ChartsFragment
 import com.skd.dictionary.fragment.ChartsHost
 import com.skd.dictionary.fragment.ReadFragment
+import com.skd.dictionary.fragment.ReadHost
 import com.skd.dictionary.fragment.SettingsFragment
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.ReadingCatalogue
@@ -74,7 +75,7 @@ import com.skd.dictionary.utils.TranslatorHelper
 import com.skd.dictionary.viewModel.DictionaryViewModel
 import kotlin.math.max
 
-class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost {
+class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
 
     // Very big letters in the phone's settings are held to a size the screens fit
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -794,6 +795,10 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost {
             if (inCard) getString(R.string.card_title, getString(name), ReadingCatalogue.groups[AppSettings(this).classIndex].name)
             else com.skd.dictionary.utils.Brand.name(this)
         findViewById<View>(R.id.tvTagline).isVisible = !inCard && resources.getBoolean(R.bool.show_header_subtitle)
+    }
+
+    override fun leaveRead() {
+        go(Screen.HOME)
     }
 
     override fun chartChanged() {

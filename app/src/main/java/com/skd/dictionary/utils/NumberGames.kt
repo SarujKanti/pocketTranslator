@@ -110,6 +110,16 @@ object NumberGames {
         TABLES to ("Tables quiz" to "✖️"), TABLE_CHART to ("Times tables" to "📋"), NAMES to ("Number names" to "🔤"),
     )
 
+    /** What [n] is made of, as UKG learns place value: "4 tens + 2 ones". */
+    fun tensAndOnes(n: Int): String {
+        val tens = n / 10
+        val ones = n % 10
+        return listOfNotNull(
+            if (tens > 0) "$tens ${if (tens == 1) "ten" else "tens"}" else null,
+            if (ones > 0) "$ones ${if (ones == 1) "one" else "ones"}" else null,
+        ).joinToString(" + ")
+    }
+
     /** The highest number each age group works with. */
     fun top(level: String) = when (level) {
         "nursery" -> 10

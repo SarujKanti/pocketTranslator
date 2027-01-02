@@ -121,13 +121,17 @@
 
             <TextView
                 android:id="@+id/tvQuizPicture"
-                android:layout_width="170dp"
-                android:layout_height="170dp"
-                android:layout_marginTop="18dp"
-                android:layout_marginBottom="18dp"
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:autoSizeMaxTextSize="96sp"
+                android:autoSizeMinTextSize="28sp"
+                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_quiz_picture"
                 android:gravity="center"
-                android:textSize="88sp" />
+                android:padding="16dp"
+                android:textColor="#1A2433" />
 
             <LinearLayout
                 android:id="@+id/quizAnswers"

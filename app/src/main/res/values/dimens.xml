@@ -33,11 +33,6 @@
     <dimen name="poem_text_size">19sp</dimen>
     <dimen name="login_side_padding">28dp</dimen>
     <dimen name="login_logo_height">130dp</dimen>
-    <!-- Play and Quiz start card -->
-    <dimen name="game_card_padding">24dp</dimen>
-    <dimen name="game_icon_text">72sp</dimen>
-    <dimen name="game_button_height">60dp</dimen>
-    <dimen name="game_button_margin">20dp</dimen>
     <!-- Room kept clear at the bottom of a game for the reading buddy, and the buddy's size -->
     <dimen name="play_buddy_room">72dp</dimen>
     <dimen name="play_buddy_size">48sp</dimen>
@@ -64,4 +59,9 @@
     <dimen name="chart_dot_size">28dp</dimen>
     <dimen name="chart_star_size">22sp</dimen>
     <dimen name="chart_word_size">16sp</dimen>
+    <dimen name="game_side_padding">16dp</dimen>
+    <dimen name="game_art_height">108dp</dimen>
+    <dimen name="game_art_circle">88dp</dimen>
+    <dimen name="game_name_text">16sp</dimen>
+    <dimen name="game_star_text">18sp</dimen>
 </resources>

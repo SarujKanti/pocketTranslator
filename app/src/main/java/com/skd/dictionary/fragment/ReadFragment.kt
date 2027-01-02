@@ -49,9 +49,15 @@ import com.skd.dictionary.view.StoryStageView
  * "Read" tab. The reader picks a language and an age group, then stories, poems, play or quiz.
  * A story opens over the list, with a little stage where the characters come on as it is told, and
  * a button that reads it aloud and lights up the sentence being read. A poem opens on a screen of
- * its own, run by [PoemReader]. Quiz and Play open a picture quiz and a balloon game for Nursery,
- * LKG and UKG. Only English has titles so far.
+ * its own, run by [PoemReader]. Quiz and Play go straight into a picture quiz and the word games for
+ * Nursery, LKG and UKG, and leaving either goes back to Home. Only English has titles so far.
  */
+/** What the screen around [ReadFragment] does for it. */
+interface ReadHost {
+    /** A quiz or word game was left. */
+    fun leaveRead()
+}
+
 class ReadFragment : Fragment(R.layout.fragment_read) {
 
     private var ageIndex = 0
@@ -80,7 +86,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private var highlight: BackgroundColorSpan? = null
     private var stage: StoryStageView? = null
     private var wordVoice: ClipPlayer? = null
-    private var gameCard: View? = null
     private var clips: ClipPlayer? = null
     private var quiz: QuizScreen? = null
     private var play: PlayScreen? = null
@@ -111,6 +116,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         outState.putString(KEY_TITLE, openTitle)
         // The page being read, so a theme switch or a turn of the phone comes back to the same page and picture
         outState.putInt(KEY_PAGE, book?.currentPage ?: openPage)
+        outState.putBoolean(KEY_GAME, onScreen && (quiz?.isOpen == true || play?.isOpen == true))
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -119,7 +125,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         soon = view.findViewById(R.id.tvReadSoon)
         reader = view.findViewById(R.id.readReader)
         stage = view.findViewById<StoryStageView>(R.id.readStage).also { it.onSay = { name -> say(name) } }
-        gameCard = view.findViewById(R.id.readGameCard)
         setUpGames(view)
         titleAdapter = ReadTitleAdapter { openOrUnlock(it) }
         Coins.get(requireContext()).addListener(refreshLocks)
@@ -158,14 +163,16 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             val titles = if (section == SECTION_POEM) group.poems else group.stories
             if (isLocked(titles.indexOf(title), title)) openTitle = null else open(title)
         }
+        // So does a quiz or word game that was on screen; it starts afresh
+        if (savedInstanceState?.getBoolean(KEY_GAME) == true) startGame()
     }
 
     /** The levels of the language being read. */
     private fun levels(): List<AgeGroup> = ReadingCatalogue.groupsFor(requireContext(), ReadLanguage.code)
 
     /**
-     * Lists the titles of the chosen age group and section. Quiz and Play show the card that
-     * starts the game, for the age groups that have one.
+     * Lists the titles of the chosen age group and section. Quiz and Play have no list: [openSection]
+     * starts them.
      */
     private fun showSection() {
         val titles = when (section) {
@@ -184,9 +191,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             colourGrid?.scrollToPosition(0)
         }
         soon?.isVisible = titles.isEmpty() && game == null && !colouring
-        gameCard?.isVisible = game != null
         view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY && ReadLanguage.isEnglish
-        if (game != null) showGameCard()
     }
 
     private fun submitTitles(titles: List<String>) {
@@ -272,35 +277,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         return if (file in files) ReadLanguage.path("$kind/$file") else null
     }
 
-    private fun showGameCard() {
-        val view = view ?: return
-        val isQuiz = section == SECTION_QUIZ
-        view.findViewById<TextView>(R.id.tvGameIcon).text = if (isQuiz) "🧩" else "🔤"
-        view.findViewById<TextView>(R.id.tvGameTitle)
-            .setText(if (isQuiz) R.string.game_quiz_title else R.string.game_play_title)
-        view.findViewById<TextView>(R.id.tvGameAbout).setText(
-            when {
-                isQuiz -> R.string.game_quiz_about
-                ReadGames.level(group) == "lkg" -> R.string.game_play_about_lkg
-                ReadGames.level(group) == "ukg" -> R.string.game_play_about_ukg
-                else -> R.string.game_play_about_nursery
-            }
-        )
-        val icon = view.findViewById<View>(R.id.tvGameIcon)
-        icon.animate().cancel()
-        icon.rotation = -8f
-        icon.animate().rotation(8f).setDuration(700).withEndAction {
-            icon.animate().rotation(0f).setDuration(400).start()
-        }.start()
-    }
-
     private fun setUpGames(view: View) {
         val clips = ClipPlayer(requireContext()).also { this.clips = it }
         val cheers = readCheers()
-        quiz = QuizScreen(view.findViewById(R.id.readQuiz), clips, cheers) { closeGame() }
-        play = PlayScreen(view.findViewById(R.id.readPlay), clips, cheers) { closeGame() }
+        quiz = QuizScreen(view.findViewById(R.id.readQuiz), clips, cheers) { leaveGame() }
+        play = PlayScreen(view.findViewById(R.id.readPlay), clips, cheers) { leaveGame() }
         create = CreateStoryScreen(view.findViewById(R.id.readCreate), clips) { closeGame() }
-        view.findViewById<View>(R.id.btnGameStart).setOnClickListener { startGame() }
         view.findViewById<View>(R.id.readCreateCard).setOnClickListener {
             player?.pause()
             KidRecord.begin(requireContext(), KidRecord.CREATE)
@@ -353,7 +335,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             .setPositiveButton(R.string.questions_try_again) { _, _ ->
                 QuestionFile.refresh(context, force = true) { ok -> if (ok && isAdded) startGame() else if (isAdded) showNoQuestions() }
             }
-            .setNegativeButton(R.string.questions_later, null)
+            .setNegativeButton(R.string.questions_later) { _, _ -> leaveGame() }
+            .setOnCancelListener { leaveGame() }
             .show()
     }
 
@@ -363,6 +346,12 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         play?.close()
         create?.close()
         updateBack()
+    }
+
+    /** Closes what a child was playing. A quiz or word game has no screen under it, so Home follows. */
+    private fun leaveGame() {
+        closeGame()
+        if (section == SECTION_QUIZ || section == SECTION_PLAY) (activity as? ReadHost)?.leaveRead()
     }
 
     private fun folder() = ReadLanguage.path(folderName())
@@ -458,7 +447,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     private fun close() {
         if (colour?.isOpen == true) return closeColour()
         if (play?.backToMenu() == true) return
-        if (quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true) return closeGame()
+        if (quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true) return leaveGame()
         player?.stop()
         book?.close()
         poem?.close()
@@ -478,7 +467,10 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         showSection()
     }
 
-    /** From a Home card: this class's [wanted] section, with the story or rhyme [title] opened. */
+    /**
+     * From a Home card: this class's [wanted] section, with the story or rhyme [title] opened, or
+     * the quiz or word games started.
+     */
     fun openSection(wanted: Int, classIndex: Int, title: String? = null) {
         val view = view ?: return
         putAway()
@@ -487,6 +479,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         showSection()
         val titles = if (section == SECTION_POEM) group.poems else group.stories
         if (title != null && title in titles) openOrUnlock(title)
+        if ((section == SECTION_QUIZ || section == SECTION_PLAY) && gameFile() != null) startGame()
     }
 
     private fun putAway() {
@@ -700,7 +693,6 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         create?.release()
         create = null
         stage = null
-        gameCard = null
         highlight = null
         list = null
         colourGrid = null
@@ -720,6 +712,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         private const val KEY_SECTION = "read_section"
         private const val KEY_TITLE = "read_title"
         private const val KEY_PAGE = "read_page"
+        private const val KEY_GAME = "read_game"
         private const val WORD_GLOW_MS = 900L
         private val WORD = Regex("[A-Za-z][A-Za-z'’-]*")
     }
