@@ -676,9 +676,9 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         }
     }
 
-    private fun showSettings(openProfile: Boolean = false) {
+    private fun showSettings() {
         hideKeyboard()
-        settingsFragment?.prepare(openProfile)
+        settingsFragment?.prepare()
         leaveForSettings()
         drawer.openDrawer(GravityCompat.START)
     }
@@ -788,15 +788,21 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         showTitle()
     }
 
-    /** The app's name, or inside a Home card that card and the child's class, as in "Stories (LKG)". */
+    /** The app's name, "Translator" on Translate, or a Home card and the class, as in "Stories (LKG)". */
     private fun showTitle() {
         // Inside one chart the bar names it, as in "Birds (LKG)"
         val name = chartsFragment?.openTitle?.takeIf { screen == Screen.CHARTS } ?: card.title
         val inCard = screen != Screen.HOME && screen != Screen.TRANSLATE
-        findViewById<TextView>(R.id.tvTitle).text =
-            if (inCard) getString(R.string.card_title, getString(name), ReadingCatalogue.groups[AppSettings(this).classIndex].name)
-            else com.skd.dictionary.utils.Brand.name(this)
-        findViewById<View>(R.id.tvTagline).isVisible = !inCard && resources.getBoolean(R.bool.show_header_subtitle)
+        val translating = screen == Screen.TRANSLATE
+        findViewById<TextView>(R.id.tvTitle).text = when {
+            inCard -> getString(R.string.card_title, getString(name), ReadingCatalogue.groups[AppSettings(this).classIndex].name)
+            translating -> getString(R.string.translator_title)
+            else -> com.skd.dictionary.utils.Brand.name(this)
+        }
+        findViewById<TextView>(R.id.tvTagline).apply {
+            setText(if (translating) R.string.translator_tagline else R.string.app_tagline)
+            isVisible = !inCard && resources.getBoolean(R.bool.show_header_subtitle)
+        }
     }
 
     override fun leaveRead() {
@@ -974,7 +980,7 @@ class DictionaryActivity : AppCompatActivity(), HomeHost, ChartsHost, ReadHost {
         coins.addListener(showCoinCount)
         showCoinCount(coins.balance)
         Account.resume(this)
-        findViewById<View>(R.id.btnProfile).setOnClickListener { showSettings(openProfile = true) }
+        findViewById<View>(R.id.btnProfile).setOnClickListener { showSettings() }
         findViewById<View>(R.id.coinButton).setOnClickListener {
             if (!Account.isSignedIn(this)) askToLogIn() else showCoinSheet()
         }

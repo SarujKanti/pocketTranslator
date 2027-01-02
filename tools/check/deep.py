@@ -283,8 +283,8 @@ for ai in range(3):
 mark("settings")
 ensure(); tap(id="btnMenu", wait=3); shot("settings"); turn_twice("settings")
 for t in ("btnThemeDark", "btnThemeLight", "btnThemeDefault"):
-    tap(id="rowTheme", wait=1); tap(id=t, wait=3); shot("settings-" + t)
-tap(id="rowPencil", wait=1); tap(id="btnPencil3", wait=1); tap(id="rowVoice", wait=2); back(); tap(id="btnSettingsBack", wait=1); ensure()
+    tap(id="tabSettings", wait=1); tap(id=t, wait=3); shot("settings-" + t)
+tap(id="btnPencil3", wait=1); tap(id="rowVoice", wait=2); back(); back(); back(); ensure()
 
 mark("dictionary")
 ensure(); tap(id="tabTranslate", wait=3); shot("translate")

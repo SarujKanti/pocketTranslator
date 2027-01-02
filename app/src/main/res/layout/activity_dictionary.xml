@@ -148,7 +148,7 @@
             android:contentDescription="@string/saved_translations"
             android:src="@drawable/ic_bookmark" />
 
-        <!-- The profile's picture; opens the Profile section of Settings -->
+        <!-- The profile's picture; opens the drawer on its Profile tab -->
         <ImageButton
             android:id="@+id/btnProfile"
             android:layout_width="48dp"
