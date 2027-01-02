@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -104,12 +105,9 @@ class ParentsReportActivity : AppCompatActivity() {
         classIndex = savedInstanceState?.getInt(KEY_CLASS) ?: AppSettings(this).classIndex
         tab = savedInstanceState?.getInt(KEY_TAB) ?: R.id.report_summary
 
-        val root = vertical().apply { setBackgroundResource(R.drawable.bg_app) }
-        root.addView(header())
-        root.addView(classTabs(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            setMargins(dp(16), dp(4), dp(16), dp(8))
-        })
+        val root = vertical().apply { setBackgroundColor(colour(R.color.report_page)) }
+        val band = band()
+        root.addView(band)
 
         scroll = ScrollView(this).apply { isFillViewport = true }
         // On a wide screen the cards keep a comfortable width in the middle
@@ -130,9 +128,12 @@ class ParentsReportActivity : AppCompatActivity() {
         root.addView(tabs, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         setContentView(root)
+        // Light marks in the status bar, which sits on the purple band
+        WindowCompat.getInsetsController(window, root).isAppearanceLightStatusBars = false
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            v.setPadding(bars.left, 0, bars.right, bars.bottom)
+            band.setPadding(0, bars.top, 0, dp(12))
             // The bottom bar must not add the same room again
             WindowInsetsCompat.CONSUMED
         }
@@ -149,16 +150,33 @@ class ParentsReportActivity : AppCompatActivity() {
 
     // ── The frame around the report ──
 
+    /** The purple top of the screen: the way back, the title and the classes. */
+    private fun band() = vertical().apply {
+        val r = dp(28).toFloat()
+        background = heroColours().apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) }
+        elevation = dp(4).toFloat()
+        addView(header())
+        addView(classTabs(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setMargins(dp(16), dp(8), dp(16), 0)
+        })
+    }
+
+    private fun heroColours() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(colour(R.color.home_hero_start), colour(R.color.home_hero_middle), colour(R.color.home_hero_end)),
+    )
+
     private fun header() = horizontal().apply {
         setPadding(dp(16), dp(8), dp(16), dp(4))
         addView(ImageButton(context).apply {
             setImageResource(R.drawable.ic_arrow_back)
-            background = rounded(colour(R.color.surface), 22, border = colour(R.color.card_border))
-            imageTintList = ContextCompat.getColorStateList(context, R.color.text_primary)
+            background = rounded(0x30FFFFFF, 22)
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
             contentDescription = getString(R.string.back)
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(dp(44), dp(44)))
-        addView(text(getString(R.string.parents_title), 21f, strong = true), weighted().apply { marginStart = dp(12) })
+        addView(white(getString(R.string.parents_title), 21f, strong = true), weighted().apply { marginStart = dp(12) })
     }
 
     private fun classTabs() = ClassTabs(this).apply {
