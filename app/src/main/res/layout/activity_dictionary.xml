@@ -26,7 +26,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="4dp"
-        android:paddingEnd="@dimen/home_side_padding"
+        android:paddingEnd="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -98,14 +98,15 @@
         <TextView
             android:id="@+id/tvCoins"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_coin_chip"
-            android:contentDescription="@string/coins_title"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_coin_bar"
+            android:drawablePadding="4dp"
+            android:drawableStart="@drawable/ic_coin"
             android:gravity="center"
-            android:minWidth="56dp"
-            android:paddingStart="10dp"
+            android:includeFontPadding="false"
+            android:paddingStart="7dp"
             android:paddingEnd="10dp"
             android:textColor="@color/coin_text"
             android:textSize="14sp"
@@ -123,12 +124,10 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="7dp"
                 android:importantForAccessibility="no"
-                android:letterSpacing="0.04"
+                android:includeFontPadding="false"
                 android:text="@string/translate"
-                android:textAllCaps="true"
-                android:textColor="@color/text_primary"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
 
             <!-- As tall as the row, so a tap on the word turns it too -->
             <androidx.appcompat.widget.SwitchCompat
@@ -157,12 +156,11 @@
         <!-- The profile's picture; opens the Profile section of Settings -->
         <ImageButton
             android:id="@+id/btnProfile"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="2dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/profile"
-            android:padding="3dp"
+            android:padding="8dp"
             android:scaleType="fitCenter" />
     </LinearLayout>
 

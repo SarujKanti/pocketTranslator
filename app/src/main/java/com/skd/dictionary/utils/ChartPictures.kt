@@ -3,8 +3,8 @@ package com.skd.dictionary.utils
 import com.skd.dictionary.R
 
 /**
- * Every chart's sixty pictures, easiest first: Nursery sees the first ten, LKG the next twenty
- * and UKG the last thirty.
+ * Every chart's pictures. The first six have sixty each, easiest first: Nursery sees the first
+ * ten, LKG the next twenty and UKG the last thirty. Body parts and buildings are all for UKG.
  */
 object ChartPictures {
 
@@ -386,12 +386,64 @@ object ChartPictures {
         ChartPicture("professions/accountant", "Accountant", R.drawable.chart_professions_accountant)
     )
 
+    private val bodyParts = listOf(
+        ChartPicture("body_parts/hair", "Hair", R.drawable.chart_body_parts_hair),
+        ChartPicture("body_parts/head", "Head", R.drawable.chart_body_parts_head),
+        ChartPicture("body_parts/eye", "Eye", R.drawable.chart_body_parts_eye),
+        ChartPicture("body_parts/ear", "Ear", R.drawable.chart_body_parts_ear),
+        ChartPicture("body_parts/nose", "Nose", R.drawable.chart_body_parts_nose),
+        ChartPicture("body_parts/mouth", "Mouth", R.drawable.chart_body_parts_mouth),
+        ChartPicture("body_parts/teeth", "Teeth", R.drawable.chart_body_parts_teeth),
+        ChartPicture("body_parts/tongue", "Tongue", R.drawable.chart_body_parts_tongue),
+        ChartPicture("body_parts/neck", "Neck", R.drawable.chart_body_parts_neck),
+        ChartPicture("body_parts/shoulder", "Shoulder", R.drawable.chart_body_parts_shoulder),
+        ChartPicture("body_parts/chest", "Chest", R.drawable.chart_body_parts_chest),
+        ChartPicture("body_parts/stomach", "Stomach", R.drawable.chart_body_parts_stomach),
+        ChartPicture("body_parts/arm", "Arm", R.drawable.chart_body_parts_arm),
+        ChartPicture("body_parts/elbow", "Elbow", R.drawable.chart_body_parts_elbow),
+        ChartPicture("body_parts/wrist", "Wrist", R.drawable.chart_body_parts_wrist),
+        ChartPicture("body_parts/hand", "Hand", R.drawable.chart_body_parts_hand),
+        ChartPicture("body_parts/finger", "Finger", R.drawable.chart_body_parts_finger),
+        ChartPicture("body_parts/thumb", "Thumb", R.drawable.chart_body_parts_thumb),
+        ChartPicture("body_parts/leg", "Leg", R.drawable.chart_body_parts_leg),
+        ChartPicture("body_parts/knee", "Knee", R.drawable.chart_body_parts_knee),
+        ChartPicture("body_parts/ankle", "Ankle", R.drawable.chart_body_parts_ankle),
+        ChartPicture("body_parts/foot", "Foot", R.drawable.chart_body_parts_foot),
+        ChartPicture("body_parts/toes", "Toes", R.drawable.chart_body_parts_toes),
+        ChartPicture("body_parts/back", "Back", R.drawable.chart_body_parts_back)
+    )
+
+    private val buildings = listOf(
+        ChartPicture("buildings/school", "School", R.drawable.chart_buildings_school),
+        ChartPicture("buildings/hospital", "Hospital", R.drawable.chart_buildings_hospital),
+        ChartPicture("buildings/police_station", "Police Station", R.drawable.chart_buildings_police_station),
+        ChartPicture("buildings/fire_station", "Fire Station", R.drawable.chart_buildings_fire_station),
+        ChartPicture("buildings/post_office", "Post Office", R.drawable.chart_buildings_post_office),
+        ChartPicture("buildings/bank", "Bank", R.drawable.chart_buildings_bank),
+        ChartPicture("buildings/library", "Library", R.drawable.chart_buildings_library),
+        ChartPicture("buildings/supermarket", "Supermarket", R.drawable.chart_buildings_supermarket),
+        ChartPicture("buildings/bakery", "Bakery", R.drawable.chart_buildings_bakery),
+        ChartPicture("buildings/restaurant", "Restaurant", R.drawable.chart_buildings_restaurant),
+        ChartPicture("buildings/house", "House", R.drawable.chart_buildings_house),
+        ChartPicture("buildings/railway_station", "Railway Station", R.drawable.chart_buildings_railway_station),
+        ChartPicture("buildings/airport", "Airport", R.drawable.chart_buildings_airport),
+        ChartPicture("buildings/bus_station", "Bus Station", R.drawable.chart_buildings_bus_station),
+        ChartPicture("buildings/pharmacy", "Pharmacy", R.drawable.chart_buildings_pharmacy),
+        ChartPicture("buildings/cinema_hall", "Cinema Hall", R.drawable.chart_buildings_cinema_hall),
+        ChartPicture("buildings/temple", "Temple", R.drawable.chart_buildings_temple),
+        ChartPicture("buildings/museum", "Museum", R.drawable.chart_buildings_museum),
+        ChartPicture("buildings/hotel", "Hotel", R.drawable.chart_buildings_hotel),
+        ChartPicture("buildings/shopping_mall", "Shopping Mall", R.drawable.chart_buildings_shopping_mall)
+    )
+
     val byChart: Map<String, List<ChartPicture>> = mapOf(
         "fruits" to fruits,
         "vegetables" to vegetables,
         "vehicles" to vehicles,
         "animals" to animals,
         "birds" to birds,
-        "professions" to professions
+        "professions" to professions,
+        "body_parts" to bodyParts,
+        "buildings" to buildings
     )
 }

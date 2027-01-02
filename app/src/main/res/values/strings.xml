@@ -238,7 +238,7 @@
 
     <!-- Coins: earned by tracing letters, spent on the extra stories and rhymes -->
     <string name="coins_title">Coins</string>
-    <string name="coins_chip">🪙 %1$d</string>
+    <string name="coins_chip">%1$d</string>
     <plurals name="coin_lock">
         <item quantity="one">🔒 %1$d coin</item>
         <item quantity="other">🔒 %1$d coins</item>
@@ -362,6 +362,8 @@
     <string name="chart_animals">Animals</string>
     <string name="chart_birds">Birds</string>
     <string name="chart_professions">Professions</string>
+    <string name="chart_body_parts">Body Parts</string>
+    <string name="chart_buildings">Buildings</string>
     <string name="home_stories">Stories</string>
     <string name="home_rhymes">Rhymes</string>
     <string name="home_play">Word games</string>

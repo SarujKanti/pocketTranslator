@@ -142,6 +142,8 @@
     <color name="chart_animals">#D9500E</color>
     <color name="chart_birds">#B5730A</color>
     <color name="chart_professions">#4653DC</color>
+    <color name="chart_body_parts">#0E7C86</color>
+    <color name="chart_buildings">#B03A9C</color>
     <color name="chart_panel_base">#FFFFFF</color>
     <color name="chart_card_bg">#FFFFFF</color>
     <color name="chart_button_bg">#FFFFFF</color>
