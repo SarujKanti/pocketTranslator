@@ -418,6 +418,19 @@
     <string name="numbers_show_me">Show me</string>
 
     <!-- Colour games -->
+    <string name="colour_names_title">Colour Names</string>
+    <string name="colour_names_about">20 colours to see, hear and spell</string>
+    <string name="colour_names_card">Learn the colours</string>
+    <string name="colour_more_about">20 more colours to see, hear and spell</string>
+    <string name="colour_mix_title">Mix Colours</string>
+    <string name="colour_mix_about">Two colours make a new one</string>
+    <string name="colour_mix_card">Mix the colours</string>
+    <string name="colour_items_title">Colour Items</string>
+    <string name="colour_items_about">Pick a picture and colour it with your finger</string>
+    <string name="colour_sketch_about">Pick a crayon and drag your finger</string>
+    <string name="colour_rubber">Rubber</string>
+    <string name="colour_start_again">Start again</string>
+    <string name="colour_well_done">Well done! %1$s</string>
     <string name="colour_time">🎨 Colour time!</string>
     <string name="colour_look">Look 👀</string>
     <string name="colour_idea">Like this,\nor your way 🎨</string>
