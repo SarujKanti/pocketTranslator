@@ -4,8 +4,14 @@ import android.app.Activity
 import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.StateListDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,31 +20,36 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.core.widget.NestedScrollView
-import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
 import com.skd.dictionary.activity.LoginActivity
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
+import com.skd.dictionary.utils.Brand
+import com.skd.dictionary.utils.Coins
 import com.skd.dictionary.utils.Glass
 import com.skd.dictionary.utils.GrownUp
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.utils.ScreenTime
 import com.skd.dictionary.utils.SavedTranslations
-import com.skd.dictionary.utils.VersionLook
+import com.skd.dictionary.utils.Stars
+import com.skd.dictionary.view.DialDrawable
+import com.skd.dictionary.view.SquiggleDrawable
+import java.util.Locale
 import kotlin.concurrent.thread
-import kotlin.math.roundToInt
 
-/** The settings: theme, pencil thickness, profile, voice and the saved translations, in the drawer. */
+/** The drawer: the profile first, then the settings, then the app's own details. */
 class SettingsFragment : Fragment() {
 
     private lateinit var settings: AppSettings
@@ -59,14 +70,18 @@ class SettingsFragment : Fragment() {
         R.id.btnPlayOff, R.id.btnPlay15, R.id.btnPlay30, R.id.btnPlay45, R.id.btnPlay60
     )
 
-    /** The rows that open: the row, what opens under it, and its arrow. */
-    private val sections = listOf(
-        Section(R.id.rowTheme, R.id.optionsTheme, R.id.ivThemeChevron),
-        Section(R.id.rowPencil, R.id.optionsPencil, R.id.ivPencilChevron),
-        Section(R.id.rowPlayTime, R.id.optionsPlayTime, R.id.ivPlayTimeChevron),
-        Section(R.id.rowAbout, R.id.optionsAbout, R.id.ivAboutChevron),
-        Section(R.id.rowProfile, R.id.optionsProfile, R.id.ivProfileChevron)
+    private val panels = mapOf(
+        R.id.tabProfile to R.id.panelProfile,
+        R.id.tabSettings to R.id.panelPlay,
+        R.id.tabAbout to R.id.panelAbout
     )
+
+    private lateinit var dial: DialDrawable
+    private lateinit var squiggle: SquiggleDrawable
+
+    /** Speaks the sample of the voice; made the first time it is asked for. */
+    private var voice: TextToSpeech? = null
+    private var voiceReady = false
 
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -92,61 +107,57 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         settings = AppSettings(requireContext())
-        VersionLook.applyBars(requireActivity(), find(R.id.settingsHeader))
-        find<View>(R.id.btnSettingsBack).setOnClickListener {
-            requireActivity().findViewById<DrawerLayout>(R.id.drawer).closeDrawers()
-        }
-
-        sections.forEach { section ->
-            find<View>(section.row).setOnClickListener {
-                show(section, !find<View>(section.options).isVisible)
-            }
-        }
+        find<RadioGroup>(R.id.settingsTabs).setOnCheckedChangeListener { _, tab -> showTab(tab) }
         setUpTheme()
         setUpPencil()
         setUpPlayTime()
         setUpProfile()
         // A card's ripple stays inside its rounded corners
-        listOf(R.id.cardAccount, R.id.cardPreferences, R.id.cardAbout, R.id.cardClear)
-            .forEach { find<View>(it).clipToOutline = true }
+        listOf(R.id.cardAbout, R.id.cardClear).forEach { find<View>(it).clipToOutline = true }
+        find<View>(R.id.btnVoiceTry).setOnClickListener { hearVoice() }
         find<View>(R.id.rowVoice).setOnClickListener { askGrownUp { openVoiceSettings() } }
-        showVersion()
+        showAbout()
+        showSaved()
         find<View>(R.id.rowPrivacy).setOnClickListener { askGrownUp { openPrivacyPolicy() } }
         find<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
+    }
 
-        // Sections stay as they were when the screen is rebuilt, as after a change of theme
-        val open = savedInstanceState?.getIntArray(KEY_OPEN)
-        if (open != null) sections.filter { it.row in open }.forEach { show(it, true) }
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // The tab stays as it was when the screen is rebuilt, as after a change of theme
+        showTab(find<RadioGroup>(R.id.settingsTabs).checkedRadioButtonId)
     }
 
     private fun <T : View> find(id: Int): T = requireView().findViewById(id)
 
-    /**
-     * Called as the drawer is about to open: it starts at the top with everything folded away, or
-     * with the Profile section open when the profile's picture was tapped.
-     */
-    fun prepare(openProfile: Boolean) {
+    /** Called as the drawer is about to open: it always opens on the Profile tab, at the top. */
+    fun prepare() {
         if (view == null) return
-        sections.forEach { show(it, false) }
-        if (openProfile) show(sections.last(), true)
-        find<NestedScrollView>(R.id.settingsScroll).scrollTo(0, 0)
-        // Signing in may have happened elsewhere since it was last open
+        find<RadioGroup>(R.id.settingsTabs).check(R.id.tabProfile)
+        showTab(R.id.tabProfile)
+        // Signing in, earning or saving may have happened since it was last open
         showAccount()
+        showSaved()
     }
 
-    /** Puts the keyboard away as the drawer closes. */
+    /** Puts the keyboard away and stops the voice as the drawer closes. */
     fun closed() {
+        voice?.stop()
         val name = view?.findViewById<EditText>(R.id.etProfileName) ?: return
         name.clearFocus()
         requireContext().getSystemService(InputMethodManager::class.java)
             .hideSoftInputFromWindow(name.windowToken, 0)
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        val view = view ?: return
-        val open = sections.filter { view.findViewById<View>(it.options).isVisible }.map { it.row }
-        outState.putIntArray(KEY_OPEN, open.toIntArray())
+    private fun showTab(tab: Int) {
+        panels.forEach { (button, panel) -> find<View>(panel).isVisible = button == tab }
+        find<NestedScrollView>(R.id.settingsScroll).scrollTo(0, 0)
+        showLogout()
+    }
+
+    private fun showLogout() {
+        find<View>(R.id.btnLogout).isVisible = Account.isSignedIn(requireContext()) &&
+            find<RadioGroup>(R.id.settingsTabs).checkedRadioButtonId == R.id.tabProfile
     }
 
     override fun onResume() {
@@ -157,12 +168,10 @@ class SettingsFragment : Fragment() {
     override fun onDestroyView() {
         openDialog?.dismiss()
         openDialog = null
+        voice?.shutdown()
+        voice = null
+        voiceReady = false
         super.onDestroyView()
-    }
-
-    private fun show(section: Section, open: Boolean) {
-        find<View>(section.options).isVisible = open
-        find<View>(section.chevron).rotation = if (open) 180f else 0f
     }
 
     private fun setUpTheme() {
@@ -179,6 +188,8 @@ class SettingsFragment : Fragment() {
     }
 
     private fun setUpPlayTime() {
+        dial = DialDrawable(resources.displayMetrics.density, colour(R.color.bg_soft_button), colour(R.color.primary))
+        find<View>(R.id.tvPlayDial).background = dial
         val group = find<RadioGroup>(R.id.optionsPlayTime)
         group.check(playButtons[ScreenTime.CHOICES.indexOf(settings.playMinutes).coerceAtLeast(0)])
         group.setOnCheckedChangeListener { _, checkedId ->
@@ -189,14 +200,22 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showPlayTime() {
-        find<TextView>(R.id.tvPlayTimeValue).text = settings.playMinutes.let {
-            if (it == 0) getString(R.string.play_time_off) else getString(R.string.play_time_minutes, it)
-        }
+        val minutes = settings.playMinutes
+        find<TextView>(R.id.tvPlayTimeValue).text =
+            if (minutes == 0) getString(R.string.play_time_off) else getString(R.string.play_time_minutes, minutes)
+        find<TextView>(R.id.tvPlayDial).text = if (minutes == 0) "∞" else minutes.toString()
+        dial.share = if (minutes == 0) 1f else minutes / ScreenTime.CHOICES.last().toFloat()
     }
 
     private fun setUpPencil() {
+        val context = requireContext()
+        squiggle = SquiggleDrawable(resources.displayMetrics.density, colour(R.color.primary))
+        find<View>(R.id.viewPencilPreview).background = squiggle
+        pencilButtons.forEachIndexed { index, id ->
+            find<RadioButton>(id).background = pencilDot(index + 1)
+        }
         val group = find<RadioGroup>(R.id.groupPencil)
-        group.check(pencilButtons[settings.pencilThickness - 1])
+        group.check(pencilButtons[AppSettings(context).pencilThickness - 1])
         group.setOnCheckedChangeListener { _, checkedId ->
             val level = pencilButtons.indexOf(checkedId) + 1
             settings.pencilThickness = level
@@ -205,13 +224,37 @@ class SettingsFragment : Fragment() {
         showPencil(settings.pencilThickness)
     }
 
+    /** A dot that grows with the level, ringed when it is the one chosen. */
+    private fun pencilDot(level: Int): StateListDrawable {
+        val density = resources.displayMetrics.density
+        fun circle(fill: Int, edge: Int? = null) = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(fill)
+            if (edge != null) setStroke((2 * density).toInt(), edge)
+        }
+        fun dot(colour: Int, ringed: Boolean): LayerDrawable {
+            val ring = if (ringed) circle(colour(R.color.primary_container), colour(R.color.primary)) else circle(Color.TRANSPARENT)
+            return LayerDrawable(arrayOf(ring, circle(colour))).apply {
+                val ringSize = (42 * density).toInt()
+                val dotSize = ((8 + 5 * level) * density).toInt()
+                setLayerSize(0, ringSize, ringSize)
+                setLayerSize(1, dotSize, dotSize)
+                setLayerGravity(0, android.view.Gravity.CENTER)
+                setLayerGravity(1, android.view.Gravity.CENTER)
+            }
+        }
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_checked), dot(colour(R.color.primary), true))
+            addState(intArrayOf(), dot(colour(R.color.guide_line), false))
+        }
+    }
+
+    private fun colour(id: Int) = ContextCompat.getColor(requireContext(), id)
+
     private fun showPencil(level: Int) {
         find<TextView>(R.id.tvPencilValue).text =
             getString(R.string.pencil_level, level, AppSettings.PENCIL_LEVELS)
-        val height = PREVIEW_DP * AppSettings.pencilScale(level) * resources.displayMetrics.density
-        find<View>(R.id.viewPencilPreview).updateLayoutParams {
-            this.height = height.roundToInt()
-        }
+        squiggle.thicknessDp = PREVIEW_DP * AppSettings.pencilScale(level)
     }
 
     private fun setUpProfile() {
@@ -251,16 +294,17 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * Signed in: the picture and name to change, and Log out at the bottom. Signed out: neither,
-     * only the Sign in button.
+     * Signed in: the picture and name to change, and Log out at the bottom. Signed out: a plain
+     * picture and the Sign in card.
      */
     private fun showAccount() {
         val signedIn = Account.isSignedIn(requireContext())
         find<EditText>(R.id.etProfileName).setText(Profile.name(requireContext()).orEmpty())
-        listOf(R.id.ivProfilePhoto, R.id.btnProfilePhoto, R.id.etProfileName, R.id.btnProfileSave)
-            .forEach { find<View>(it).isVisible = signedIn }
-        find<View>(R.id.btnProfileAccount).isVisible = !signedIn && Account.isSetUp(requireContext())
-        find<View>(R.id.btnLogout).isVisible = signedIn
+        find<View>(R.id.btnProfilePhoto).isVisible = signedIn
+        find<View>(R.id.ivProfilePhoto).isClickable = signedIn
+        find<View>(R.id.cardName).isVisible = signedIn
+        find<View>(R.id.cardSignIn).isVisible = !signedIn && Account.isSetUp(requireContext())
+        showLogout()
         find<View>(R.id.btnDeleteAccount).apply {
             isVisible = signedIn
             isEnabled = true
@@ -268,24 +312,61 @@ class SettingsFragment : Fragment() {
         refreshProfile()
     }
 
-    /** Draws the name and picture again, after either has changed. */
+    /** Draws the name, picture and what has been earned again, after any of them has changed. */
     private fun refreshProfile() {
-        val density = resources.displayMetrics.density
-        find<TextView>(R.id.tvProfileTitle).text =
-            Profile.name(requireContext()) ?: getString(R.string.profile)
+        val context = requireContext()
+        find<TextView>(R.id.tvProfileTitle).text = Profile.name(context) ?: getString(R.string.profile_guest)
         find<TextView>(R.id.tvProfileValue).text =
-            Account.email(requireContext()) ?: getString(R.string.sign_in)
-        find<ImageView>(R.id.ivProfileRow)
-            .setImageDrawable(Profile.avatar(requireContext(), (44 * density).toInt()))
+            Account.email(context) ?: getString(R.string.profile_signed_out)
         find<ImageView>(R.id.ivProfilePhoto)
-            .setImageDrawable(Profile.avatar(requireContext(), (84 * density).toInt()))
-        Profile.fetchGooglePhoto(requireContext()) { if (view != null) refreshProfile() }
+            .setImageDrawable(Profile.avatar(context, (96 * resources.displayMetrics.density).toInt()))
+        val stars = Stars.total(context)
+        val left = Stars.PER_BADGE - stars % Stars.PER_BADGE
+        find<TextView>(R.id.tvStatCoins).text = Coins.get(context).balance.toString()
+        find<TextView>(R.id.tvStatStars).text = stars.toString()
+        find<TextView>(R.id.tvStatBadges).text = (stars / Stars.PER_BADGE).toString()
+        find<TextView>(R.id.tvBadgeNext).text = resources.getQuantityString(R.plurals.stars_to_badge, left, left)
+        find<ProgressBar>(R.id.progressBadge).apply {
+            max = Stars.PER_BADGE
+            progress = stars % Stars.PER_BADGE
+        }
+        Profile.fetchGooglePhoto(context) { if (view != null) refreshProfile() }
     }
 
-    private fun showVersion() {
+    private fun showAbout() {
         val context = requireContext()
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        find<TextView>(R.id.tvAboutName).text = Brand.name(context)
         find<TextView>(R.id.tvAboutValue).text = getString(R.string.about_version, version.orEmpty())
+    }
+
+    private fun showSaved() {
+        val count = SavedTranslations(requireContext()).all().size
+        find<TextView>(R.id.tvSavedCount).text = resources.getQuantityString(R.plurals.saved_count, count, count)
+    }
+
+    /** Says a line in the voice the app speaks with, so a change of voice can be heard. */
+    private fun hearVoice() {
+        val ready = voice
+        if (ready != null) {
+            if (voiceReady) say(ready)
+            return
+        }
+        voice = TextToSpeech(requireContext().applicationContext) { status ->
+            view?.post {
+                if (status == TextToSpeech.SUCCESS) {
+                    voiceReady = true
+                    voice?.let(::say)
+                } else if (view != null) {
+                    Toast.makeText(requireContext(), R.string.voice_settings_unavailable, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun say(engine: TextToSpeech) {
+        engine.language = Locale("en", "IN")
+        engine.speak(getString(R.string.voice_sample), TextToSpeech.QUEUE_FLUSH, null, "sample")
     }
 
     private fun openPrivacyPolicy() {
@@ -339,18 +420,17 @@ class SettingsFragment : Fragment() {
         Glass.alert(requireContext())
             .setTitle(R.string.clear_saved)
             .setMessage(R.string.clear_saved_confirm)
-            .setPositiveButton(R.string.delete_all) { _, _ -> SavedTranslations(requireContext()).clear() }
+            .setPositiveButton(R.string.delete_all) { _, _ ->
+                SavedTranslations(requireContext()).clear()
+                showSaved()
+            }
             .setNegativeButton(R.string.cancel, null)
             .create().also { Glass.style(it); openDialog?.dismiss(); openDialog = it }.show()
     }
 
     private class Theme(val button: Int, val label: Int, val mode: Int)
 
-    private class Section(val row: Int, val options: Int, val chevron: Int)
-
     companion object {
-        private const val KEY_OPEN = "open_sections"
-
         /** Height of the preview line at the middle thickness. */
         private const val PREVIEW_DP = 12f
     }

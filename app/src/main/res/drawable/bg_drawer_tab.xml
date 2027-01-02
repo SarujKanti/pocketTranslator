@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tab of the drawer: the chosen one is filled -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape>
+            <gradient android:angle="270" android:startColor="#2B7BFF" android:endColor="#1348C9" />
+            <corners android:radius="19dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape>
+            <solid android:color="@color/primary_container" />
+            <corners android:radius="19dp" />
+        </shape>
+    </item>
+    <item android:drawable="@color/transparent" />
+</selector>

@@ -167,4 +167,11 @@
     <color name="home_languages_to">#B93552</color>
     <!-- The paper a picture is coloured on -->
     <color name="colour_paper">#FFD5F2E3</color>
+
+    <!-- The top bar -->
+    <color name="header_start">#E3EDFF</color>
+    <color name="header_end">#FFF1D6</color>
+    <color name="header_rim">#FFC203</color>
+    <color name="header_button">#FFFFFF</color>
+    <color name="coin_badge">#D63B2F</color>
 </resources>

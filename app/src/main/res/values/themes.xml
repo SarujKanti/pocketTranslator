@@ -212,28 +212,9 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <!-- The word over a group of Settings cards -->
-    <style name="TextAppearance.Dictionary.SettingsSection" parent="">
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
     <style name="TextAppearance.Dictionary.SettingsValue" parent="">
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">13sp</item>
-    </style>
-
-    <!-- One of the five pencil thicknesses -->
-    <style name="Widget.Dictionary.Point" parent="">
-        <item name="android:layout_width">48dp</item>
-        <item name="android:layout_height">48dp</item>
-        <item name="android:background">@drawable/bg_point</item>
-        <item name="android:button">@null</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textColor">@color/segment_text</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- Buttons of the celebration card: yellow, and a quiet one -->
@@ -307,5 +288,87 @@
         <item name="android:lineSpacingExtra">2dp</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">17sp</item>
+    </style>
+
+    <!-- A tab at the top of the drawer -->
+    <style name="Widget.Dictionary.DrawerTab" parent="Widget.Dictionary.Segment">
+        <item name="android:background">@drawable/bg_drawer_tab</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- A white card in the drawer -->
+    <style name="Widget.Dictionary.DrawerCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:padding">14dp</item>
+    </style>
+
+    <style name="Widget.Dictionary.CardTitleRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="Widget.Dictionary.CardTitle" parent="TextAppearance.Dictionary.SettingsTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
+    </style>
+
+    <!-- One of the three little phones of the theme -->
+    <style name="Widget.Dictionary.ThemeTile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_choice</item>
+        <item name="android:button">@null</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- A dot to pick the pencil's thickness; the screen draws it -->
+    <style name="Widget.Dictionary.PencilDot" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+    </style>
+
+    <!-- Something earned, on the Profile tab -->
+    <style name="Widget.Dictionary.StatTile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="Widget.Dictionary.StatNumber" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.Dictionary.StatLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">12sp</item>
     </style>
 </resources>

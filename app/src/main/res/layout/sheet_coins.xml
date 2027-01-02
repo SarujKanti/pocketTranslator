@@ -12,17 +12,38 @@
         android:paddingEnd="22dp"
         android:paddingBottom="22dp">
 
-        <TextView
-            android:id="@+id/tvCoinBalance"
-            android:layout_width="match_parent"
+        <!-- A big coin with the count on top of it -->
+        <FrameLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_coin_chip"
-            android:gravity="center"
-            android:paddingTop="14dp"
-            android:paddingBottom="14dp"
-            android:textColor="@color/coin_text"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:layout_gravity="center_horizontal">
+
+            <ImageView
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_coin" />
+
+            <TextView
+                android:id="@+id/tvCoinBalance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_coin_badge"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="38dp"
+                android:paddingStart="10dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="7dp"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <include
             layout="@layout/coin_rules"

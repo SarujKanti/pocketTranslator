@@ -1,70 +1,193 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The account card of Settings: who it is, and what opens under it: photo, name and Google -->
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- The Profile tab: who it is, what they have earned, and the account -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/panelProfile"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/rowProfile"
-        style="@style/Widget.Dictionary.SettingsRow">
-
-        <ImageView
-            android:id="@+id/ivProfileRow"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="12dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvProfileTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
-
-            <TextView
-                android:id="@+id/tvProfileValue"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Dictionary.SettingsValue" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/ivProfileChevron"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_chevron_down" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/optionsProfile"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_home_hero"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:visibility="gone">
+        android:paddingStart="16dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="18dp">
 
-        <ImageView
-            android:id="@+id/ivProfilePhoto"
-            android:layout_width="84dp"
-            android:layout_height="84dp"
-            android:contentDescription="@string/profile_change_photo"
-            android:scaleType="fitCenter" />
+        <FrameLayout
+            android:layout_width="108dp"
+            android:layout_height="104dp">
 
-        <Button
-            android:id="@+id/btnProfilePhoto"
-            style="@style/Widget.Material3.Button.TextButton"
+            <FrameLayout
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/bg_circle_white">
+
+                <ImageView
+                    android:id="@+id/ivProfilePhoto"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/profile_change_photo"
+                    android:scaleType="fitCenter" />
+            </FrameLayout>
+
+            <ImageButton
+                android:id="@+id/btnProfilePhoto"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_circle_white"
+                android:contentDescription="@string/profile_change_photo"
+                android:elevation="3dp"
+                android:src="@drawable/ic_camera" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvProfileTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/profile_change_photo" />
+            android:layout_marginTop="10dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvProfileValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#E6FFFFFF"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- What the child has earned -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout style="@style/Widget.Dictionary.StatTile">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_coin" />
+
+            <TextView
+                android:id="@+id/tvStatCoins"
+                style="@style/Widget.Dictionary.StatNumber"
+                tools:text="4" />
+
+            <TextView
+                style="@style/Widget.Dictionary.StatLabel"
+                android:text="@string/stat_coins" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Dictionary.StatTile"
+            android:layout_marginStart="10dp">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_stat_star" />
+
+            <TextView
+                android:id="@+id/tvStatStars"
+                style="@style/Widget.Dictionary.StatNumber"
+                tools:text="12" />
+
+            <TextView
+                style="@style/Widget.Dictionary.StatLabel"
+                android:text="@string/stat_stars" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Dictionary.StatTile"
+            android:layout_marginStart="10dp">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_stat_badge" />
+
+            <TextView
+                android:id="@+id/tvStatBadges"
+                style="@style/Widget.Dictionary.StatNumber"
+                tools:text="1" />
+
+            <TextView
+                style="@style/Widget.Dictionary.StatLabel"
+                android:text="@string/stat_badges" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- How close the next badge is -->
+    <LinearLayout
+        style="@style/Widget.Dictionary.DrawerCard"
+        android:layout_marginTop="12dp">
+
+        <TextView
+            android:id="@+id/tvBadgeNext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle"
+            android:textSize="14sp" />
+
+        <ProgressBar
+            android:id="@+id/progressBadge"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_marginTop="10dp"
+            android:importantForAccessibility="no"
+            android:progressDrawable="@drawable/progress_badge" />
+    </LinearLayout>
+
+    <!-- Signed out: why to sign in, and the button -->
+    <LinearLayout
+        android:id="@+id/cardSignIn"
+        style="@style/Widget.Dictionary.DrawerCard"
+        android:layout_marginTop="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_keep_safe"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnProfileAccount"
+            style="@style/Widget.Dictionary.LearnButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/sign_in" />
+    </LinearLayout>
+
+    <!-- Signed in: the name to change -->
+    <LinearLayout
+        android:id="@+id/cardName"
+        style="@style/Widget.Dictionary.DrawerCard"
+        android:layout_marginTop="12dp">
 
         <EditText
             android:id="@+id/etProfileName"
@@ -90,23 +213,54 @@
             android:layout_marginTop="8dp"
             android:minHeight="44dp"
             android:text="@string/profile_save" />
-
-        <Button
-            android:id="@+id/btnProfileAccount"
-            style="@style/Widget.Dictionary.LearnButton"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="6dp"
-            android:minHeight="44dp"
-            android:text="@string/sign_in" />
-
-        <Button
-            android:id="@+id/btnDeleteAccount"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/delete_account"
-            android:textColor="@color/danger" />
     </LinearLayout>
-</merge>
+
+    <!-- Delete account: red all over, so it is easy to find and hard to mistake -->
+    <LinearLayout
+        android:id="@+id/btnDeleteAccount"
+        style="@style/Widget.Dictionary.SettingsRow"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_danger_card"
+        android:clickable="true"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp">
+
+        <ImageView
+            style="@style/Widget.Dictionary.SettingsIcon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:backgroundTint="@color/danger"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/surface" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/delete_account"
+                android:textColor="@color/danger"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/delete_account_hint"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:rotation="-90"
+            android:src="@drawable/ic_chevron_down"
+            app:tint="@color/danger" />
+    </LinearLayout>
+</LinearLayout>

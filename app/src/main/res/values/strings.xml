@@ -33,6 +33,8 @@
     <string name="voice_missing">No %1$s voice on this device. You can add it in the text-to-speech settings.</string>
 
     <string name="app_tagline">Explore&#160;Words. Discover&#160;Worlds.</string>
+    <string name="translator_title">Translator</string>
+    <string name="translator_tagline">Search what\'s in your mind</string>
     <string name="saved_translations">Saved translations</string>
     <string name="settings">Settings</string>
 
@@ -76,8 +78,6 @@
     <string name="theme_dark">Dark</string>
     <string name="pencil_thickness">Pencil thickness</string>
     <string name="pencil_level">Level %1$d of %2$d</string>
-    <string name="settings_account">Account</string>
-    <string name="settings_preferences">Preferences</string>
     <string name="voice_settings">Voice settings</string>
     <string name="voice_settings_value">Pronunciation speed &amp; pitch</string>
     <string name="voice_settings_unavailable">Voice settings are not available on this device</string>
@@ -146,7 +146,6 @@
     <string name="read_ages">Age %1$s</string>
     <string name="read_numbered">%1$d. %2$s</string>
     <string name="back">Back</string>
-    <string name="translate_switch">Show the Translate tab</string>
     <string name="read_to_me">Read to me</string>
     <string name="read_pause">Pause</string>
     <string name="read_again">Start again</string>
@@ -298,7 +297,6 @@
 
     <!-- Profile -->
     <string name="profile">Profile</string>
-    <string name="profile_add_name">Add your name</string>
     <string name="profile_name_hint">Your name</string>
     <string name="profile_change_photo">Change photo</string>
     <string name="profile_save">Save name</string>
@@ -536,9 +534,29 @@
     <string name="grown_up_continue">Continue</string>
     <string name="grown_up_wrong">That is not right. Please ask a grown-up.</string>
     <string name="delete_account">Delete account</string>
+    <string name="delete_account_hint">Removes your account and saved coins for good</string>
     <string name="delete_account_confirm">Delete your WordBloom account? The coins, stories and rhymes saved with it are removed for good. Google will ask you to choose your account once more.</string>
     <string name="delete_account_yes">Delete</string>
     <string name="delete_account_done">Your account was deleted.</string>
     <string name="delete_account_wrong">Choose the same Google account you signed in with.</string>
     <string name="delete_account_failed">The account was not deleted. Please check the internet and try again.</string>
+    <!-- The drawer -->
+    <string name="drawer_tab_about">About</string>
+    <string name="stat_coins">Coins</string>
+    <string name="stat_stars">Stars</string>
+    <string name="stat_badges">Badges</string>
+    <plurals name="stars_to_badge">
+        <item quantity="one">%d more star for your next badge</item>
+        <item quantity="other">%d more stars for your next badge</item>
+    </plurals>
+    <string name="profile_keep_safe">Sign in to keep your coins, stories and rhymes safe on every phone.</string>
+    <string name="profile_signed_out">Not signed in</string>
+    <string name="profile_guest">Hi, friend!</string>
+    <string name="voice_try">Hear it</string>
+    <string name="voice_change">Change voice</string>
+    <string name="voice_sample">Hello! A for apple. B for ball.</string>
+    <plurals name="saved_count">
+        <item quantity="one">%d saved on this phone</item>
+        <item quantity="other">%d saved on this phone</item>
+    </plurals>
 </resources>
