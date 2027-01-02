@@ -2,6 +2,7 @@ package com.skd.dictionary.fragment
 
 import android.animation.AnimatorInflater
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -25,6 +26,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
+import com.skd.dictionary.activity.ParentsReportActivity
 import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.AppSettings
@@ -90,6 +92,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setUpClasses(view.findViewById(R.id.homeClasses))
+        view.findViewById<View>(R.id.btnHomeReport).setOnClickListener {
+            startActivity(Intent(requireContext(), ParentsReportActivity::class.java))
+        }
         refresh()
         // The other classes' drawings are painted ahead, so changing class shows them at once
         view.postDelayed({ context?.let(HomeCardArt::prepare) }, PREPARE_AFTER_MS)
