@@ -91,6 +91,7 @@
     <color name="class_ukg_from">#6F58C4</color>
     <color name="class_ukg_to">#3F2A93</color>
     <color name="home_rim">#33FFFFFF</color>
+    <color name="report_page">#10131D</color>
     <color name="home_tag_fill">#D91A2030</color>
     <color name="home_tag_text">#F2F5FF</color>
     <color name="home_picture_dim">#30000000</color>

@@ -131,7 +131,9 @@ W, H = screen_size()
 for _ in range(3):
     adb("shell", "input", "swipe", str(W // 2), str(H * 8 // 10), str(W // 2), str(H * 3 // 10), "300"); time.sleep(1)
 shot("21-settings-bottom")
-if tap(id="rowParents", wait=4):
+# The parents report opens from the button on Home; close the drawer first
+back(); ensure_app()
+if tap(id="btnHomeReport", wait=4):
     shot("22-parents-report"); back()
 out = adb("logcat", "-d", out=True).decode("utf8", "replace")
 crash = "FATAL EXCEPTION" in out and PKG in out

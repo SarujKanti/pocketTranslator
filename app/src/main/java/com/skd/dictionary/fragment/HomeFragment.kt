@@ -2,6 +2,7 @@ package com.skd.dictionary.fragment
 
 import android.animation.AnimatorInflater
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -14,10 +15,10 @@ import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import androidx.annotation.StringRes
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -25,9 +26,11 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
+import com.skd.dictionary.activity.ParentsReportActivity
 import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
+import com.skd.dictionary.utils.DayPlan
 import com.skd.dictionary.utils.NumberGames
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.utils.ReadGames
@@ -89,6 +92,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setUpClasses(view.findViewById(R.id.homeClasses))
+        view.findViewById<View>(R.id.btnHomeReport).setOnClickListener {
+            startActivity(Intent(requireContext(), ParentsReportActivity::class.java))
+        }
         refresh()
         // The other classes' drawings are painted ahead, so changing class shows them at once
         view.postDelayed({ context?.let(HomeCardArt::prepare) }, PREPARE_AFTER_MS)
@@ -112,11 +118,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val stars = Stars.total(context)
         view.findViewById<TextView>(R.id.tvHomeStars).text = resources.getQuantityString(R.plurals.home_stars, stars, stars)
-        view.findViewById<ProgressBar>(R.id.homeStarBar).progress = stars % Stars.PER_BADGE
         val left = Stars.PER_BADGE - stars % Stars.PER_BADGE
         view.findViewById<TextView>(R.id.tvHomeBadge).text = resources.getQuantityString(
             R.plurals.home_badge, left, left, stars / Stars.PER_BADGE
         )
+        showDay(view)
         val level = levels[settings.classIndex]
         // Stories and rhymes stay in English, whatever language was last traced
         val code = ReadLanguage.ENGLISH
@@ -126,6 +132,68 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<TextView>(R.id.tvHomeLearn).text = getString(R.string.home_learn, className)
         showPicks(view.findViewById(R.id.homePicks), level, group, code)
         showSubjects(view.findViewById(R.id.homeSubjects), settings.classIndex, className, group, code)
+    }
+
+    private var today: DayPlan.Day? = null
+    private var dayFrame = 0
+
+    /** Puts the next of today's pictures or letters in the circle, every couple of seconds. */
+    private val turnDay = object : Runnable {
+        override fun run() {
+            val view = view ?: return
+            if (view.isShown) {
+                dayFrame++
+                showDayFrame(view, pop = true)
+            }
+            view.postDelayed(this, DAY_FRAME_MS)
+        }
+    }
+
+    private fun showDayFrame(view: View, pop: Boolean) {
+        val day = today ?: return
+        val picture = view.findViewById<ImageView>(R.id.ivDayPicture)
+        val letter = view.findViewById<TextView>(R.id.tvDayLetter)
+        picture.isVisible = day.pictures.isNotEmpty()
+        letter.isVisible = day.letters.isNotEmpty()
+        if (picture.isVisible) picture.setImageResource(day.pictures[dayFrame % day.pictures.size])
+        if (letter.isVisible) letter.text = day.letters[dayFrame % day.letters.size]
+        if (!pop) return
+        val shown: View = if (picture.isVisible) picture else letter
+        shown.scaleX = 0.4f
+        shown.scaleY = 0.4f
+        shown.animate().scaleX(1f).scaleY(1f).setDuration(DAY_POP_MS).setInterpolator(OvershootInterpolator()).start()
+    }
+
+    override fun onPause() {
+        view?.removeCallbacks(turnDay)
+        super.onPause()
+    }
+
+    /** Which day it is and what it is for; a tap goes straight to that subject. */
+    private fun showDay(view: View) {
+        val day = DayPlan.of(Calendar.getInstance().get(Calendar.DAY_OF_WEEK))
+        val subject = subjects.first { it.place == day.place }
+        val colour = ContextCompat.getColor(requireContext(), subject.to)
+        val title = getString(R.string.day_title, getString(day.name), getString(day.theme))
+        view.findViewById<View>(R.id.dayPicture).background.mutate().setTint(ColorUtils.setAlphaComponent(colour, 45))
+        view.findViewById<TextView>(R.id.tvDayLetter).setTextColor(
+            if (isNight()) ColorUtils.blendARGB(colour, Color.WHITE, 0.5f) else colour
+        )
+        today = day
+        dayFrame = 0
+        showDayFrame(view, pop = false)
+        view.removeCallbacks(turnDay)
+        view.postDelayed(turnDay, DAY_FRAME_MS)
+        view.findViewById<TextView>(R.id.tvDayTitle).apply {
+            text = title
+            setTextColor(if (isNight()) ColorUtils.blendARGB(colour, Color.WHITE, 0.5f) else colour)
+        }
+        view.findViewById<TextView>(R.id.tvDayText).setText(day.invite)
+        view.findViewById<View>(R.id.ivDayGo).background.mutate().setTint(colour)
+        view.findViewById<View>(R.id.dayStrip).apply {
+            contentDescription = "$title. ${getString(day.invite)}"
+            setOnClickListener { host?.openFromHome(day.place) }
+        }
     }
 
     private fun setUpClasses(row: ClassTabs) {
@@ -360,6 +428,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private companion object {
         const val ONE_TAP_MS = 600L
         const val PREPARE_AFTER_MS = 1500L
+        const val DAY_FRAME_MS = 2200L
+        const val DAY_POP_MS = 280L
         val LEARNING = setOf(NumberGames.CHART, NumberGames.TRACE, NumberGames.TABLE_CHART)
     }
 }

@@ -85,6 +85,18 @@ object KidRecord {
         save(context, "opened_$kind", list)
     }
 
+    /** A story or rhyme was heard to its end. */
+    fun finished(context: Context, kind: String, title: String) {
+        val list = map(context, "finished_$kind")
+        list.put(title, list.optInt(title) + 1)
+        save(context, "finished_$kind", list)
+    }
+
+    fun finishedList(context: Context, kind: String): Map<String, Int> {
+        val list = map(context, "finished_$kind")
+        return list.keys().asSequence().associateWith { list.optInt(it) }
+    }
+
     fun openedList(context: Context, kind: String): List<Pair<String, Int>> {
         val list = map(context, "opened_$kind")
         return list.keys().asSequence().map { it to list.optInt(it) }.sortedByDescending { it.second }.toList()

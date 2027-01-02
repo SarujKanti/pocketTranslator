@@ -418,54 +418,6 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- For grown-ups: what the child has done in the app -->
-                <LinearLayout
-                    android:id="@+id/cardParents"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_settings_card"
-                    android:orientation="vertical"
-                    android:padding="1dp">
-
-                    <LinearLayout
-                        android:id="@+id/rowParents"
-                        style="@style/Widget.Dictionary.SettingsRow">
-
-                        <ImageView
-                            style="@style/Widget.Dictionary.SettingsIcon"
-                            android:backgroundTint="@color/language_badge_plain"
-                            android:src="@drawable/ic_book_open"
-                            app:tint="@color/primary_dark" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/parents_row"
-                                android:textAppearance="@style/TextAppearance.Dictionary.SettingsTitle" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/parents_row_value"
-                                android:textAppearance="@style/TextAppearance.Dictionary.SettingsValue" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:importantForAccessibility="no"
-                            android:rotation="-90"
-                            android:src="@drawable/ic_chevron_down" />
-                    </LinearLayout>
-                </LinearLayout>
-
                 <!-- About the app, and its privacy policy, which is a page on the web -->
                 <LinearLayout
                     android:id="@+id/cardAbout"

@@ -19,69 +19,160 @@
             android:layout_height="wrap_content"
             app:layout_scrollFlags="scroll"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="16dp"
             android:background="@drawable/bg_home_hero"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="18dp">
+            android:orientation="vertical"
+            android:padding="12dp">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="0dp">
+
+                    <TextView
+                        android:id="@+id/tvHomeHello"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="#FFFFFF"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        tools:text="Hi, friend!" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvHomeStars"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="#FFE27A"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="⭐ 4 stars" />
+
+                        <TextView
+                            android:id="@+id/tvHomeBadge"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="12.5sp"
+                            tools:text="🏅 0 · 6 to next" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tvHomeHello"
+                    android:id="@+id/btnHomeReport"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#FFFFFF"
-                    android:textSize="24sp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_report_button"
+                    android:clickable="true"
+                    android:drawablePadding="6dp"
+                    android:elevation="3dp"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="40dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/parents_row"
+                    android:textColor="@color/report_button_text"
+                    android:textSize="12.5sp"
                     android:textStyle="bold"
-                    tools:text="Hi, friend!" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/home_question"
-                    android:textColor="#E6FFFFFF"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvHomeStars"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:textColor="#FFE27A"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    tools:text="⭐ 4 stars" />
-
-                <ProgressBar
-                    android:id="@+id/homeStarBar"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="12dp"
-                    android:max="10"
-                    android:progressDrawable="@drawable/bg_star_progress" />
-
-                <TextView
-                    android:id="@+id/tvHomeBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#E6FFFFFF"
-                    android:textSize="13sp"
-                    tools:text="6 more stars for a new badge" />
+                    app:drawableStartCompat="@drawable/ic_report_card"
+                    app:drawableTint="@color/report_button_text" />
             </LinearLayout>
 
-            <ImageView
-                android:layout_width="104dp"
-                android:layout_height="104dp"
-                android:layout_marginStart="12dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/mascot_bloom" />
+            <!-- Today's little theme: tapping it goes straight to that subject -->
+            <LinearLayout
+                android:id="@+id/dayStrip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_day_strip"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="52dp"
+                android:orientation="horizontal"
+                android:padding="8dp">
+
+                <FrameLayout
+                    android:id="@+id/dayPicture"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="@drawable/bg_day_emoji">
+
+                    <ImageView
+                        android:id="@+id/ivDayPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:padding="5dp" />
+
+                    <TextView
+                        android:id="@+id/tvDayLetter"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:textSize="23sp"
+                        android:textStyle="bold"
+                        tools:text="A" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvDayTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="Today is Monday · ABC day" />
+
+                    <TextView
+                        android:id="@+id/tvDayText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="Let us trace your letters!" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/ivDayGo"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_day_emoji"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_play"
+                    app:tint="#FFFFFF" />
+            </LinearLayout>
         </LinearLayout>
 
         <com.skd.dictionary.view.ClassTabs

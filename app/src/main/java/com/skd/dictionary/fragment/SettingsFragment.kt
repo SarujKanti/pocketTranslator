@@ -27,7 +27,6 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import com.skd.dictionary.R
 import com.skd.dictionary.activity.LoginActivity
-import com.skd.dictionary.activity.ParentsReportActivity
 import com.skd.dictionary.utils.Account
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Glass
@@ -113,10 +112,6 @@ class SettingsFragment : Fragment() {
         showVersion()
         find<View>(R.id.rowPrivacy).setOnClickListener { openPrivacyPolicy() }
         find<View>(R.id.rowClearSaved).setOnClickListener { confirmClearSaved() }
-        // The user asked for no sum lock: the report opens straight away
-        find<View>(R.id.rowParents).setOnClickListener {
-            startActivity(Intent(requireContext(), ParentsReportActivity::class.java))
-        }
 
         // Sections stay as they were when the screen is rebuilt, as after a change of theme
         val open = savedInstanceState?.getIntArray(KEY_OPEN)

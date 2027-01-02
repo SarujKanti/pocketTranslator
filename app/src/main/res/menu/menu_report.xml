@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The tabs of the parents' report card -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/report_summary"
+        android:icon="@drawable/ic_report_card"
+        android:title="@string/report_tab_summary" />
+    <item
+        android:id="@+id/report_reading"
+        android:icon="@drawable/ic_book_open"
+        android:title="@string/report_tab_reading" />
+    <item
+        android:id="@+id/report_charts"
+        android:icon="@drawable/ic_report_charts"
+        android:title="@string/home_charts" />
+    <item
+        android:id="@+id/report_maths"
+        android:icon="@drawable/ic_report_maths"
+        android:title="@string/home_maths" />
+    <item
+        android:id="@+id/report_practice"
+        android:icon="@drawable/ic_pencil"
+        android:title="@string/report_tab_practice" />
+</menu>
