@@ -429,7 +429,6 @@
     <!-- The parents' report -->
     <string name="parents_title">Report card</string>
     <string name="parents_row">Parent report</string>
-    <string name="parents_row_value">Time, stories, scores and letters</string>
     <string name="parents_private">Everything here is kept on this phone only. Nothing is sent anywhere.</string>
     <string name="parents_time">Time spent</string>
     <string name="parents_time_total">%1$s in all</string>
