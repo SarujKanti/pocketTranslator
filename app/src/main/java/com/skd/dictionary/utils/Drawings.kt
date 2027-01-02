@@ -113,7 +113,7 @@ object Drawings {
         return out
     }
 
-    private fun shape(text: String): ShapeSpec {
+    internal fun shape(text: String): ShapeSpec {
         val kind = text[0]
         return if (kind == 'd') ShapeSpec('d', emptyList(), text.substring(1).trim())
         else ShapeSpec(kind, text.substring(1).trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.map { it.toFloat() })

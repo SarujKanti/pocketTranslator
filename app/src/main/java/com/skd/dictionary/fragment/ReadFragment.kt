@@ -76,6 +76,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     /** The Colouring section's pictures. */
     private var colourGrid: RecyclerView? = null
     private val colourPictures = ColourPictures { colourIn(it) }
+    /** Nursery's Colouring has two sections of its own. */
+    private var nursery: NurseryColouring? = null
     private var soon: View? = null
     private var reader: View? = null
     private lateinit var titleAdapter: ReadTitleAdapter
@@ -117,6 +119,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         // The page being read, so a theme switch or a turn of the phone comes back to the same page and picture
         outState.putInt(KEY_PAGE, book?.currentPage ?: openPage)
         outState.putBoolean(KEY_GAME, onScreen && (quiz?.isOpen == true || play?.isOpen == true))
+        nursery?.save(outState)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -132,12 +135,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.read_columns))
             adapter = titleAdapter
         }
-        colourGrid = view.findViewById<RecyclerView>(R.id.rvColourPictures).apply {
-            // Pictures two to a row on a phone, more on wider screens
-            val columns = (resources.configuration.screenWidthDp / 170).coerceIn(2, 6)
-            layoutManager = GridLayoutManager(context, columns)
-            adapter = colourPictures
-        }
+        colourGrid = view.findViewById(R.id.rvColourPictures)
+        nursery = NurseryColouring(view as FrameLayout, clips!!, ::updateBack, ::warnIfQuiet)
         view.findViewById<View>(R.id.btnReadBack).setOnClickListener { close() }
         setUpReadAloud(view)
         poem = PoemReader(
@@ -158,6 +157,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
 
         showSection()
+        if (section == SECTION_COLOUR && ReadGames.level(group) == "nursery") savedInstanceState?.let { nursery?.restore(it) }
         // A title kept open across a turn of the phone stays shut if it was locked since.
         openTitle?.let { title ->
             val titles = if (section == SECTION_POEM) group.poems else group.stories
@@ -186,12 +186,26 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         val game = if (section == SECTION_QUIZ || section == SECTION_PLAY) gameFile() else null
         val colouring = section == SECTION_COLOUR
         colourGrid?.isVisible = colouring
-        if (colouring) {
-            colourPictures.submit(ColourPictures.forLevel(Drawings.all(requireContext()).values, ReadGames.level(group)))
-            colourGrid?.scrollToPosition(0)
-        }
+        if (colouring) showColouring()
         soon?.isVisible = titles.isEmpty() && game == null && !colouring
         view?.findViewById<View>(R.id.readCreateCard)?.isVisible = section == SECTION_STORY && ReadLanguage.isEnglish
+    }
+
+    /** Nursery has colour names and pictures to colour with a finger; the others copy pictures. */
+    private fun showColouring() {
+        val grid = colourGrid ?: return
+        val own = nursery
+        if (ReadGames.level(group) == "nursery" && own != null) {
+            grid.layoutManager = own.hubLayout()
+            grid.adapter = own.hub
+        } else {
+            // Pictures two to a row on a phone, more on wider screens
+            val columns = (resources.configuration.screenWidthDp / 170).coerceIn(2, 6)
+            grid.layoutManager = GridLayoutManager(requireContext(), columns)
+            grid.adapter = colourPictures
+            colourPictures.submit(ColourPictures.forLevel(Drawings.all(requireContext()).values, ReadGames.level(group)))
+        }
+        grid.scrollToPosition(0)
     }
 
     private fun submitTitles(titles: List<String>) {
@@ -445,6 +459,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun close() {
+        if (nursery?.isOpen == true) return nursery!!.close()
         if (colour?.isOpen == true) return closeColour()
         if (play?.backToMenu() == true) return
         if (quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true) return leaveGame()
@@ -483,6 +498,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun putAway() {
+        nursery?.close()
         closeColour()
         closeGame()
         if (openTitle != null) close()
@@ -495,6 +511,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
             player?.pause()
             poem?.pause()
             clips?.stopSpeaking()
+            nursery?.stop()
             play?.pause()
             create?.stopTelling()
             book?.pauseSound()
@@ -616,7 +633,7 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
     }
 
     private fun updateBack() {
-        back.isEnabled = onScreen && (openTitle != null || colour?.isOpen == true || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
+        back.isEnabled = onScreen && (openTitle != null || nursery?.isOpen == true || colour?.isOpen == true || quiz?.isOpen == true || play?.isOpen == true || create?.isOpen == true)
     }
 
     // ---- colour games ---------------------------------------------------------------------------
@@ -687,6 +704,8 @@ class ReadFragment : Fragment(R.layout.fragment_read) {
         book?.release()
         book = null
         colour?.close()
+        nursery?.release()
+        nursery = null
         colour = null
         quiz = null
         play = null
