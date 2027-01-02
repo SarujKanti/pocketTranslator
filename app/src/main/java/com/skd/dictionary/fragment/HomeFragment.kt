@@ -30,6 +30,7 @@ import com.skd.dictionary.utils.AgeGroup
 import com.skd.dictionary.utils.Drawings
 import com.skd.dictionary.utils.AppSettings
 import com.skd.dictionary.utils.Coins
+import com.skd.dictionary.utils.DayPlan
 import com.skd.dictionary.utils.NumberGames
 import com.skd.dictionary.utils.Profile
 import com.skd.dictionary.utils.ReadGames
@@ -121,6 +122,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<TextView>(R.id.tvHomeBadge).text = resources.getQuantityString(
             R.plurals.home_badge, left, left, stars / Stars.PER_BADGE
         )
+        showDay(view)
         val level = levels[settings.classIndex]
         // Stories and rhymes stay in English, whatever language was last traced
         val code = ReadLanguage.ENGLISH
@@ -130,6 +132,45 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<TextView>(R.id.tvHomeLearn).text = getString(R.string.home_learn, className)
         showPicks(view.findViewById(R.id.homePicks), level, group, code)
         showSubjects(view.findViewById(R.id.homeSubjects), settings.classIndex, className, group, code)
+    }
+
+    private var today: DayPlan.Day? = null
+    private var dayFrame = 0
+
+    /** Puts today's first picture or letter in the circle. */
+    private fun showDayFrame(view: View) {
+        val day = today ?: return
+        val picture = view.findViewById<ImageView>(R.id.ivDayPicture)
+        val letter = view.findViewById<TextView>(R.id.tvDayLetter)
+        picture.isVisible = day.pictures.isNotEmpty()
+        letter.isVisible = day.letters.isNotEmpty()
+        if (picture.isVisible) picture.setImageResource(day.pictures[dayFrame % day.pictures.size])
+        if (letter.isVisible) letter.text = day.letters[dayFrame % day.letters.size]
+    }
+
+    /** Which day it is and what it is for; a tap goes straight to that subject. */
+    private fun showDay(view: View) {
+        val day = DayPlan.of(Calendar.getInstance().get(Calendar.DAY_OF_WEEK))
+        val subject = subjects.first { it.place == day.place }
+        val colour = ContextCompat.getColor(requireContext(), subject.to)
+        val title = getString(R.string.day_title, getString(day.name), getString(day.theme))
+        view.findViewById<View>(R.id.dayPicture).background.mutate().setTint(ColorUtils.setAlphaComponent(colour, 45))
+        view.findViewById<TextView>(R.id.tvDayLetter).setTextColor(
+            if (isNight()) ColorUtils.blendARGB(colour, Color.WHITE, 0.5f) else colour
+        )
+        today = day
+        dayFrame = 0
+        showDayFrame(view)
+        view.findViewById<TextView>(R.id.tvDayTitle).apply {
+            text = title
+            setTextColor(if (isNight()) ColorUtils.blendARGB(colour, Color.WHITE, 0.5f) else colour)
+        }
+        view.findViewById<TextView>(R.id.tvDayText).setText(day.invite)
+        view.findViewById<View>(R.id.ivDayGo).background.mutate().setTint(colour)
+        view.findViewById<View>(R.id.dayStrip).apply {
+            contentDescription = "$title. ${getString(day.invite)}"
+            setOnClickListener { host?.openFromHome(day.place) }
+        }
     }
 
     private fun setUpClasses(row: ClassTabs) {

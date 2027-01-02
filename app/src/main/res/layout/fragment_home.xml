@@ -98,6 +98,81 @@
                     app:drawableStartCompat="@drawable/ic_report_card"
                     app:drawableTint="@color/report_button_text" />
             </LinearLayout>
+
+            <!-- Today's little theme: tapping it goes straight to that subject -->
+            <LinearLayout
+                android:id="@+id/dayStrip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_day_strip"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="52dp"
+                android:orientation="horizontal"
+                android:padding="8dp">
+
+                <FrameLayout
+                    android:id="@+id/dayPicture"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="@drawable/bg_day_emoji">
+
+                    <ImageView
+                        android:id="@+id/ivDayPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:padding="5dp" />
+
+                    <TextView
+                        android:id="@+id/tvDayLetter"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:textSize="23sp"
+                        android:textStyle="bold"
+                        tools:text="A" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvDayTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="Today is Monday · ABC day" />
+
+                    <TextView
+                        android:id="@+id/tvDayText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="Let us trace your letters!" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/ivDayGo"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_day_emoji"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_play"
+                    app:tint="#FFFFFF" />
+            </LinearLayout>
         </LinearLayout>
 
         <com.skd.dictionary.view.ClassTabs
