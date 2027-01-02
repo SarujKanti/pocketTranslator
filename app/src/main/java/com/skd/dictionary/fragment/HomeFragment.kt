@@ -15,6 +15,7 @@ import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import androidx.annotation.StringRes
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -137,8 +138,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var today: DayPlan.Day? = null
     private var dayFrame = 0
 
-    /** Puts today's first picture or letter in the circle. */
-    private fun showDayFrame(view: View) {
+    /** Puts the next of today's pictures or letters in the circle, every couple of seconds. */
+    private val turnDay = object : Runnable {
+        override fun run() {
+            val view = view ?: return
+            if (view.isShown) {
+                dayFrame++
+                showDayFrame(view, pop = true)
+            }
+            view.postDelayed(this, DAY_FRAME_MS)
+        }
+    }
+
+    private fun showDayFrame(view: View, pop: Boolean) {
         val day = today ?: return
         val picture = view.findViewById<ImageView>(R.id.ivDayPicture)
         val letter = view.findViewById<TextView>(R.id.tvDayLetter)
@@ -146,6 +158,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         letter.isVisible = day.letters.isNotEmpty()
         if (picture.isVisible) picture.setImageResource(day.pictures[dayFrame % day.pictures.size])
         if (letter.isVisible) letter.text = day.letters[dayFrame % day.letters.size]
+        if (!pop) return
+        val shown: View = if (picture.isVisible) picture else letter
+        shown.scaleX = 0.4f
+        shown.scaleY = 0.4f
+        shown.animate().scaleX(1f).scaleY(1f).setDuration(DAY_POP_MS).setInterpolator(OvershootInterpolator()).start()
+    }
+
+    override fun onPause() {
+        view?.removeCallbacks(turnDay)
+        super.onPause()
     }
 
     /** Which day it is and what it is for; a tap goes straight to that subject. */
@@ -160,7 +182,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         )
         today = day
         dayFrame = 0
-        showDayFrame(view)
+        showDayFrame(view, pop = false)
+        view.removeCallbacks(turnDay)
+        view.postDelayed(turnDay, DAY_FRAME_MS)
         view.findViewById<TextView>(R.id.tvDayTitle).apply {
             text = title
             setTextColor(if (isNight()) ColorUtils.blendARGB(colour, Color.WHITE, 0.5f) else colour)
@@ -405,6 +429,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private companion object {
         const val ONE_TAP_MS = 600L
         const val PREPARE_AFTER_MS = 1500L
+        const val DAY_FRAME_MS = 2200L
+        const val DAY_POP_MS = 280L
         val LEARNING = setOf(NumberGames.CHART, NumberGames.TRACE, NumberGames.TABLE_CHART)
     }
 }
